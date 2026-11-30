@@ -91,7 +91,14 @@
 - 前の `https://kudo12711-boop.github.io/last-two/〇〇/` は、GitHub が 新しいアドレスの同じ場所へ 自動で とばす（後ろの `?room=…` なども そのまま）。LINE で送ったリンク、QR コード、ブックマーク、かくしURL（try-…）も そのまま使える。11/30 に確かめた。
 - かくしURL は `games.hajimaruyo.com/try-…/`。検索よけ（noindex）は そのまま。
 - ラスト・ツーの招待リンクは、開いているアドレスに合わせて 自動で新しいアドレスになる。
-- 設定（くどうさんが 11/30 に済ませた）: お名前.com の DNS に CNAME `games` → `kudo12711-boop.github.io` と、GitHub のドメイン確認用の TXT。last-two の Settings → Pages → Custom domain に `games.hajimaruyo.com`、Enforce HTTPS。リポジトリの `CNAME` ファイルは この設定で GitHub が作ったもの。**消すと カスタムドメインが外れるので 消さない**。
+- 設定（くどうさんが 11/30 に済ませた）: お名前.com の DNS に CNAME `games` → `kudo12711-boop.github.io`（ユーザー名の変更のあと、`hajimaruyo.github.io` に直すことをおすすめ。下の「ユーザー名の変更」） と、GitHub のドメイン確認用の TXT。last-two の Settings → Pages → Custom domain に `games.hajimaruyo.com`、Enforce HTTPS。リポジトリの `CNAME` ファイルは この設定で GitHub が作ったもの。**消すと カスタムドメインが外れるので 消さない**。
+
+### GitHub のユーザー名の変更（2026-11-30、kudo12711-boop → hajimaruyo）
+
+- リポジトリは `github.com/hajimaruyo/last-two` になった（前の名前の URL も GitHub が転送する）。
+- 11/30 に確かめた: games.hajimaruyo.com はそのまま開く。前の `kudo12711-boop.github.io/last-two/…` も `hajimaruyo.github.io/last-two/…` も、games.hajimaruyo.com の同じ場所へ とぶ。
+- 前の名前の github.io からの転送は、ほかの人が前の名前（kudo12711-boop）を取ると止まる。ゲームの中と docs には前のアドレスに頼っているところは残していない（招待リンクは開いているアドレスから作る）。
+- DNS の CNAME は、いまの `kudo12711-boop.github.io` のままでも動いている（GitHub は games.hajimaruyo.com という名前で行き先を決めるため）が、前の名前が人に取られたときに備えて `hajimaruyo.github.io` に直すのがおすすめ。ドメインの確認（verified）は アカウントについているので、名前を変えても外れない。
 
 ### 記録（遊びのデータ）は 引っ越さない（くどうさん 11/30 の決定。前のアドレスの記録も「新しく始めるでいいです」）
 
