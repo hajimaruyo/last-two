@@ -2,7 +2,6 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<!-- hikkoshi --><script src="common/hikkoshi.js"></script><!-- /hikkoshi -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <!-- app -->
@@ -1192,7 +1191,7 @@ function onLeave(){
   Object.assign(ON, { peer: null, conn: null, open: false, host: false, code: "", oppFace: null, oppVideo: false, oppStream: null, H: null, called: false });
   $("invite").hidden = true;
 }
-const PAGE = /(^|\.)(github\.io|hajimaruyo\.com)$/.test(location.hostname) ? location.origin + location.pathname.replace(/[^/]*$/, "") : "https://kudo12711-boop.github.io/last-two/"; // 招待のURL。公開している場所に合わせる（ドメインを変えても そのまま動く）
+const PAGE = /(^|\.)(github\.io|hajimaruyo\.com)$/.test(location.hostname) ? location.origin + location.pathname.replace(/[^/]*$/, "") : "https://games.hajimaruyo.com/"; // 招待のURL。公開している場所に合わせる（ドメインを変えても そのまま動く）
 const INAPP = /\bLine\/|FBAN|FBAV|Instagram|MicroMessenger|Twitter|KAKAOTALK|; wv\)/i.test(navigator.userAgent);
 // phones drop the signalling socket while you are off in LINE sending the invite; reconnect with the same room id when you come back
 document.addEventListener("visibilitychange", () => {
@@ -1200,7 +1199,7 @@ document.addEventListener("visibilitychange", () => {
 });
 async function mkRoom(){
   onLeave();
-  try { await loadPeer(); } catch (e) { lobbyMsg((E ? "Couldn't load the connection tool. Check your internet, and open https://kudo12711-boop.github.io/last-two/ directly." : "つなぐ仕組みを読み込めませんでした。ネットにつながっているか確かめてください。Claudeの画面の中では使えないので、https://kudo12711-boop.github.io/last-two/ で開いてください。")); return; }
+  try { await loadPeer(); } catch (e) { lobbyMsg((E ? "Couldn't load the connection tool. Check your internet, and open https://games.hajimaruyo.com/ directly." : "つなぐ仕組みを読み込めませんでした。ネットにつながっているか確かめてください。Claudeの画面の中では使えないので、https://games.hajimaruyo.com/ で開いてください。")); return; }
   if (!window.RTCPeerConnection){ lobbyMsg((E ? "Online play doesn't work in this browser." : "このブラウザではオンライン対戦ができません。")); return; }
   const code = Array.from({ length: 5 }, () => "abcdefghjkmnpqrstuvwxyz23456789"[rnd(31)]).join("");
   ON.host = true; ON.code = code; lobbyMsg((E ? "Setting up the room…" : "部屋を準備しています…"));
@@ -1215,14 +1214,14 @@ async function mkRoom(){
   peer.on("call", onCall);
   peer.on("error", e => {
     if (e.type === "unavailable-id") return mkRoom();
-    lobbyMsg(e.type === "browser-incompatible" ? (E ? "Online play doesn't work in this browser." : "このブラウザではオンライン対戦ができません。") : (E ? "Couldn't connect. Open https://kudo12711-boop.github.io/last-two/ directly; if it still fails, wait a moment and try again." : "つながりませんでした。Claudeの画面の中では友だち対戦が使えないので、https://kudo12711-boop.github.io/last-two/ で開いてください。それでもだめなら、少し待ってもう一度押してください。"));
+    lobbyMsg(e.type === "browser-incompatible" ? (E ? "Online play doesn't work in this browser." : "このブラウザではオンライン対戦ができません。") : (E ? "Couldn't connect. Open https://games.hajimaruyo.com/ directly; if it still fails, wait a moment and try again." : "つながりませんでした。Claudeの画面の中では友だち対戦が使えないので、https://games.hajimaruyo.com/ で開いてください。それでもだめなら、少し待ってもう一度押してください。"));
   });
 }
 async function joinRoom(code){
   code = (code || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   if (code.length !== 5){ lobbyMsg((E ? "Room codes are 5 characters." : "部屋コードは5文字です。")); return; }
   onLeave();
-  try { await loadPeer(); } catch (e) { lobbyMsg((E ? "Couldn't load the connection tool. Check your internet, and open https://kudo12711-boop.github.io/last-two/ directly." : "つなぐ仕組みを読み込めませんでした。ネットにつながっているか確かめてください。Claudeの画面の中では使えないので、https://kudo12711-boop.github.io/last-two/ で開いてください。")); return; }
+  try { await loadPeer(); } catch (e) { lobbyMsg((E ? "Couldn't load the connection tool. Check your internet, and open https://games.hajimaruyo.com/ directly." : "つなぐ仕組みを読み込めませんでした。ネットにつながっているか確かめてください。Claudeの画面の中では使えないので、https://games.hajimaruyo.com/ で開いてください。")); return; }
   ON.host = false; ON.code = code; lobbyMsg((E ? "Joining the room…" : "部屋に入っています…"));
   const peer = ON.peer = new Peer();
   let tries = 0;

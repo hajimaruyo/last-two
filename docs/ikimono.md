@@ -8,8 +8,8 @@
 
 ## 遊ぶ場所
 
-- 公開ページ: https://kudo12711-boop.github.io/last-two/ikimono/
-- 英語で遊ぶ: https://kudo12711-boop.github.io/last-two/ikimono/?lang=en
+- 公開ページ: https://games.hajimaruyo.com/ikimono/
+- 英語で遊ぶ: https://games.hajimaruyo.com/ikimono/?lang=en
 - ファイル: リポジトリの `ikimono/index.html`（コピーは `/mnt/project-files/ikimono/index.html`）
 
 ## 生まれたきっかけ
@@ -157,5 +157,5 @@
 - 効果音は WebAudio で その場で作る（`sfx`）。最初のタップで音が出るようになる。
 - まわりの音: `ambStart(id, vol)` が ずっと鳴る音（ノイズにフィルターとゆらぎ、`ambBed`）を用意し、`AMBEV[id]` の ときどき鳴る音を `ambTick()`（毎フレーム）が ランダムな間かくで鳴らす。場面が変わると `showScene` → `sceneAmb()` で切りかえ（フェード）。ゆれる音は `habRustle()`（やわらかい音は `softNoise`）、あしおとは `habStep()`（景色が120px動くごと）。画面が かくれると AudioContext を止める。
 
-- アプリの準備（2026-11-19）: `manifest.webmanifest`（アプリの名札）、`app/` の仮アイコン、`app-files.json`（アプリとして開いたときに まとめて保存するファイルの一覧）、`<head>` に `common/app.js`（オフライン）と `common/hikkoshi.js`（games.hajimaruyo.com への記録の引っ越し）。ファイルを足したり変えたりしたら `node tools/make_app.cjs --no-icons` で一覧を作りなおす。くわしくは [app-plan.md](app-plan.md)。
+- アプリの準備（2026-11-19）: `manifest.webmanifest`（アプリの名札）、`app/` の仮アイコン、`app-files.json`（アプリとして開いたときに まとめて保存するファイルの一覧）、`<head>` に `common/app.js`（オフライン）と `common/hikkoshi.js`（games.hajimaruyo.com への記録の引っ越し）。ファイルを足したり変えたりしたら `node tools/make_app.cjs --no-icons` で一覧を作りなおす。くわしくは [app-plan.md](app-plan.md)。 ※ 記録の引っ越し（`common/hikkoshi.js`）は 2026-11-30 に外した（くどうさんの決定で、記録は引っ越さない）。
 - ごはんの見た目（v0.3）: `lookG(g, fd)` が もとの いでんし `g` から「いまの見た目」をつくる（キャッシュつき、`lookOf(e)`）。色は `DIET[i]` の色に むけて まぜる（色相は ベクトルで平均、量は `1 - exp(-n/15)`）。かたちと かざりは `g.dz = {blush, shine, plump, big, seeds, tall}`（ぶひんの おきかえは `DIET_PARTS`、見た目の かいすうは `effFd(e)`） を `drawCreature`（大きさ・よこ・たて）、`drawDiet`（うろこ・つや・つぶつぶ）、`drawFace`（ほっぺ）が読む。たまご（`mixGenome`）は もとの `e.g` を使う。ずかんの ごはん は `feedBook` / `renderDiet` / `tummy`。`makeLive` は ずかんの生きもの（e）を わたすと 見た目が その場で かわる。

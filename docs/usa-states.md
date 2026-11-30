@@ -8,7 +8,7 @@
 
 ## 遊ぶ場所
 
-- かくしURL: https://kudo12711-boop.github.io/last-two/try-a985755ea1ec1719/ （入口ページには のせていない、検索よけつき）
+- かくしURL: https://games.hajimaruyo.com/try-a985755ea1ec1719/ （入口ページには のせていない、検索よけつき）
 - ファイル: `/mnt/project-files/usa-states/`
 
 ## 生まれたきっかけ
