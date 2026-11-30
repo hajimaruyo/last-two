@@ -8,8 +8,8 @@
 
 ## 見る場所
 
-- https://kudo12711-boop.github.io/last-two/games/ （ログインなし）
-- 英語で見る: https://kudo12711-boop.github.io/last-two/games/?lang=en
+- https://games.hajimaruyo.com/games/ （ログインなし）
+- 英語で見る: https://games.hajimaruyo.com/games/?lang=en
 - ファイル: `/mnt/project-files/games/index.html`
 
 ## 生まれたきっかけ
@@ -59,4 +59,4 @@
 - かくしURL のゲームを足すとき: `GAMES` に `{id, url:"../try-…/", hidden:true, …}` を1行、`TEXT` の各言語の `games` に説明を1つ。`hidden:true` で「ためし版」の札（`TEXT.*.trial`）が付く。言語ごとに開く先を変えたいときは `urlEn`（英語のときだけ使う）。
 - 課金: `../common/kakin.js` を読み、`Kakin.setup({game: 'games', noFull: true})` でパスだけを案内。文字は TEXT の `pass` `passBtn` `passOn`。
 
-- アプリの準備（2026-11-19）: `manifest.webmanifest`（アプリの名札）、`app/` の仮アイコン、`app-files.json`（アプリとして開いたときに まとめて保存するファイルの一覧）、`<head>` に `common/app.js`（オフライン）と `common/hikkoshi.js`（games.hajimaruyo.com への記録の引っ越し）。ファイルを足したり変えたりしたら `node tools/make_app.cjs --no-icons` で一覧を作りなおす。くわしくは [app-plan.md](app-plan.md)。
+- アプリの準備（2026-11-19）: `manifest.webmanifest`（アプリの名札）、`app/` の仮アイコン、`app-files.json`（アプリとして開いたときに まとめて保存するファイルの一覧）、`<head>` に `common/app.js`（オフライン）と `common/hikkoshi.js`（games.hajimaruyo.com への記録の引っ越し）。ファイルを足したり変えたりしたら `node tools/make_app.cjs --no-icons` で一覧を作りなおす。くわしくは [app-plan.md](app-plan.md)。 ※ 記録の引っ越し（`common/hikkoshi.js`）は 2026-11-30 に外した（くどうさんの決定で、記録は引っ越さない）。

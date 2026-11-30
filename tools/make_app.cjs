@@ -28,10 +28,10 @@ function fileList(app) {
   else files = walk(dir, '', []).sort();
   // 共通のもの（../ はゲームのフォルダから見た場所）
   const up = app.dir === '.' ? '' : '../';
-  const common = [up + 'common/kakin.js', up + 'common/app.js', up + 'common/hikkoshi.js'];
+  const common = [up + 'common/kakin.js', up + 'common/app.js'];
   const h = crypto.createHash('sha1');
   for (const f of files) h.update(f + '\0').update(fs.readFileSync(path.join(dir, f)));
-  for (const c of ['common/kakin.js', 'common/app.js', 'common/hikkoshi.js']) if (fs.existsSync(path.join(ROOT, c))) h.update(fs.readFileSync(path.join(ROOT, c)));
+  for (const c of ['common/kakin.js', 'common/app.js']) if (fs.existsSync(path.join(ROOT, c))) h.update(fs.readFileSync(path.join(ROOT, c)));
   const all = files.map(f => (f === 'index.html' ? './' : f)).concat(common);
   return { version: h.digest('hex').slice(0, 12), files: all };
 }
@@ -65,16 +65,12 @@ function inject(app) {
   fs.writeFileSync(f, s);
 }
 
-// 記録の おひっこし（common/hikkoshi.js）は ゲームのプログラムより前に読む: <meta charset> のすぐ後
-function injectHikkoshi(app) {
+// 記録の おひっこし（common/hikkoshi.js）は 2026-11-30 にやめた（工藤さんの決定）。前に入れたタグが残っていれば外す
+function removeHikkoshi(app) {
   const f = path.join(ROOT, app.dir, 'index.html');
-  let s = fs.readFileSync(f, 'utf8');
-  const up = app.dir === '.' ? '' : '../';
-  const tag = `<!-- hikkoshi --><script src="${up}common/hikkoshi.js"></script><!-- /hikkoshi -->\n`;
-  if (/<!-- hikkoshi -->.*?<!-- \/hikkoshi -->\n?/.test(s)) s = s.replace(/<!-- hikkoshi -->.*?<!-- \/hikkoshi -->\n?/, tag);
-  else s = s.replace(/(<meta charset="utf-8">\n)/i, '$1' + tag);
-  if (!s.includes('common/hikkoshi.js')) throw new Error('no charset in ' + f);
-  fs.writeFileSync(f, s);
+  const s = fs.readFileSync(f, 'utf8');
+  const t = s.replace(/<!-- hikkoshi -->.*?<!-- \/hikkoshi -->\n?/, '');
+  if (t !== s) fs.writeFileSync(f, t);
 }
 
 function iconHtml(app, size, maskable) {
@@ -104,7 +100,7 @@ function iconHtml(app, size, maskable) {
     }
     fs.writeFileSync(path.join(dir, 'manifest.webmanifest'), JSON.stringify(manifest(app), null, 2) + '\n');
     inject(app);
-    injectHikkoshi(app);
+    removeHikkoshi(app);
   }
   // 一覧は名札とアイコンができてから作る（それも中に入るので）
   for (const app of apps) {

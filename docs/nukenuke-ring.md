@@ -8,7 +8,7 @@
 
 ## 遊ぶ場所
 
-- 公開ページ: https://kudo12711-boop.github.io/last-two/nukenuke-ring/ （ログインなしで誰でも遊べます。2026-10-30 公開）
+- 公開ページ: https://games.hajimaruyo.com/nukenuke-ring/ （ログインなしで誰でも遊べます。2026-10-30 公開）
 - Claude のページ（くどうさんだけが開けます。人に遊んでもらうときはページの「共有」から相手を追加）: https://claude.ai/artifact/PSX4VZySiZPo1ydbdRmSbM
 - ファイル: `/mnt/project-files/nukenuke-ring/nukenuke-ring.html`
 
@@ -77,4 +77,4 @@
 - 注意: 乱数は `Math.imul` を使うこと（ふつうの掛け算だと精度が落ちてループする）。
 - 今日のステージはブラウザの中で日付から作ります。ヒントはページ内のソルバーで次の一手を探します。
 
-- アプリの準備（2026-11-19）: `manifest.webmanifest`（アプリの名札）、`app/` の仮アイコン、`app-files.json`（アプリとして開いたときに まとめて保存するファイルの一覧）、`<head>` に `common/app.js`（オフライン）と `common/hikkoshi.js`（games.hajimaruyo.com への記録の引っ越し）。ファイルを足したり変えたりしたら `node tools/make_app.cjs --no-icons` で一覧を作りなおす。くわしくは [app-plan.md](app-plan.md)。
+- アプリの準備（2026-11-19）: `manifest.webmanifest`（アプリの名札）、`app/` の仮アイコン、`app-files.json`（アプリとして開いたときに まとめて保存するファイルの一覧）、`<head>` に `common/app.js`（オフライン）と `common/hikkoshi.js`（games.hajimaruyo.com への記録の引っ越し）。ファイルを足したり変えたりしたら `node tools/make_app.cjs --no-icons` で一覧を作りなおす。くわしくは [app-plan.md](app-plan.md)。 ※ 記録の引っ越し（`common/hikkoshi.js`）は 2026-11-30 に外した（くどうさんの決定で、記録は引っ越さない）。
