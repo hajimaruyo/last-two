@@ -83,6 +83,7 @@
 
 36. **2026-11-26** くどうさんが 都道府県パズルの英語版（アメリカの州・ヨーロッパの国）を作れるか たずね、アメリカから →「アメリカをお願いします」。都道府県パズルと同じ遊び方の「アメリカ 州パズル（USA States Puzzle）」v0.1 を作り、かくしURLで公開。[usa-states.md](usa-states.md)
 37. **2026-11-30** ゲームの置き場所を **games.hajimaruyo.com** に切りかえ（くどうさんが DNS・Custom domain・Enforce HTTPS を設定）。前のアドレスからは自動で とぶ。くどうさんの決定で 記録の引っ越しは作らず、`common/hikkoshi.js` を外した。docs・README・ラスト・ツーの中のアドレスを新しいものに直した →（[app-plan.md](app-plan.md)）
+38. **2026-11-30** GitHub のユーザー名を kudo12711-boop から **hajimaruyo** に変えた（くどうさん）。games.hajimaruyo.com はそのまま動くことを確かめ、入口ページの「©」と docs のリポジトリ名を直した →（[app-plan.md](app-plan.md)）
 
 ## お金の方針（2026-10-23 決定）
 
@@ -107,7 +108,7 @@
 
 ## 技術メモ（全体）
 
-- **リポジトリ** `kudo12711-boop/last-two`（Public）。`main` ブランチがそのまま GitHub Pages（https://games.hajimaruyo.com/）になります。
+- **リポジトリ** `hajimaruyo/last-two`（2026-11-30 に GitHub のユーザー名を kudo12711-boop から hajimaruyo に変えた）（Public）。`main` ブランチがそのまま GitHub Pages（https://games.hajimaruyo.com/）になります。
   - `/index.html` … ラスト・ツー
   - `/machigai/`、`/todofuken/`、`/camper/`、`/meiro/`、`/tentsunagi/`、`/fukuwarai/`、`/kezuri/`、`/nukenuke-ring/`、`/kakurenbo/`、`/oukoku/`、`/ikimono/`… それぞれ別のゲーム。ほかのゲームには影響しません。
   - `/games/` … 入口ページ（ゲームを公開したらここにもカードを足す）

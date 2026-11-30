@@ -70,7 +70,7 @@
 
 ## 技術メモ
 
-- リポジトリ `kudo12711-boop/last-two` の一番上の `index.html` が公開ページ（GitHub Pages、`main` ブランチ）。もとは `/mnt/project-files/last-two/last-two.html`（Artifact 用の中身だけ）。`index.html` は、その前に `<!doctype html>…<body>`（viewport、safe-area の余白、`[hidden]{display:none!important}`）を足し、後ろに `</body></html>` を付けたもの。更新するときは last-two.html を直してから index.html を作り直します。
+- リポジトリ `hajimaruyo/last-two`（2026-11-30 に GitHub のユーザー名を kudo12711-boop から hajimaruyo に変えた） の一番上の `index.html` が公開ページ（GitHub Pages、`main` ブランチ）。もとは `/mnt/project-files/last-two/last-two.html`（Artifact 用の中身だけ）。`index.html` は、その前に `<!doctype html>…<body>`（viewport、safe-area の余白、`[hidden]{display:none!important}`）を足し、後ろに `</body></html>` を付けたもの。更新するときは last-two.html を直してから index.html を作り直します。
 - 表情の読み取りは MediaPipe 系の顔ランドマーク（ブラウザ内で動き、映像はどこにも送らない）。キャラは SVG。
 - 友だち対戦は PeerJS の無料クラウドサーバー（アカウント不要、WebRTC）。部屋を作った側（ホスト）がゲームの正しい状態を持つ。顔のパラメータは約10回/秒で送る。メッセージ例: `t:'mode'`（映像/キャラ切りかえ）、`aim`（指の位置、-1で消す）。Artifact の中では動かず、GitHub Pages でのみ動く。
 - 招待URL: `https://games.hajimaruyo.com/?room=xxxxx&openExternalBrowser=1`（LINE が外部ブラウザで開く指定）。Android のアプリ内ブラウザには `intent://` で Chrome を開くリンク。
