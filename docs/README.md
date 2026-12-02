@@ -16,8 +16,7 @@
 | ぬけぬけリング | 1人用の連鎖パズル | v0.7 | [公開ページ](https://games.hajimaruyo.com/nukenuke-ring/) | [nukenuke-ring.md](nukenuke-ring.md) |
 | ラスト・ツー | 最後の2人の表情の読み合い | v1.5 | [公開ページ](https://games.hajimaruyo.com/) | [last-two.md](last-two.md) |
 | まちがいさがし | 幼児向け、写真でも遊べる（題材8つ・間違い11種類） | v0.8 | [公開ページ](https://games.hajimaruyo.com/machigai/) | [machigai.md](machigai.md) |
-| 都道府県パズル | 47都道府県の形をはめる（こどもステージつき） | v0.5 | [公開ページ](https://games.hajimaruyo.com/todofuken/) | [todofuken.md](todofuken.md) |
-| アメリカ 州パズル | 都道府県パズルの英語・アメリカ版。50州の形をはめる（こどもステージ15こ・シールずかん） | v0.1 | [かくしURL](https://games.hajimaruyo.com/try-a985755ea1ec1719/) | [usa-states.md](usa-states.md) |
+| 都道府県パズル | 都道府県（47）と アメリカの州（50）の形をはめる。地図とことば（日本語・English）を えらべる、こどもステージつき | v0.7 | [公開ページ](https://games.hajimaruyo.com/todofuken/)（アメリカは [?map=us](https://games.hajimaruyo.com/todofuken/?map=us)） | [todofuken.md](todofuken.md)・[usa-states.md](usa-states.md) |
 | キャンピングカー世界一周 | 放置型の車窓の旅 | テレビ（Fire TV）向けの画面（11/15）まで | [公開ページ](https://games.hajimaruyo.com/camper/) | [camper.md](camper.md) |
 | ゆびで めいろ | 幼児向け、指でなぞる迷路 | v0.5 | [公開ページ](https://games.hajimaruyo.com/meiro/) | [meiro.md](meiro.md) |
 | てんつなぎ | 幼児向け、番号順に点をつないで絵を完成（31まい、点は最大60こ） | v0.4 | [公開ページ](https://games.hajimaruyo.com/tentsunagi/) | [tentsunagi.md](tentsunagi.md) |
@@ -90,6 +89,7 @@
 40. **2026-12-02** キャンピングカーの窓辺の左はしに、キューのぬいぐるみを置いた（話さない・片づけられない、夜は目を閉じる、全画面では出ない）。[camper.md](camper.md)
 
 41. **2026-12-02** ラスト・ツー v1.5: 自分のキャラに「キュー」（ただ・表情に合わせて目・まゆ・くちばし・ほっぺ・つばさが動く）。[last-two.md](last-two.md)
+42. **2026-11-27** くどうさん「周パズルは都道府県の英語版と考えていましたが、同じアプリという扱いになっていませんか？」→「おすすめでおねがいします」。アメリカ版を 都道府県パズルの中へ まとめ、地図（日本・アメリカ）と ことば（日本語・English）を べつべつに えらべるようにした（v0.7）。[todofuken.md](todofuken.md)
 
 ## お金の方針（2026-10-23 決定）
 
