@@ -30,8 +30,11 @@ function fileList(app) {
   const up = app.dir === '.' ? '' : '../';
   // キュー（common/cue.js と その絵）は、それを読むゲームだけに足す
   const idx = path.join(dir, 'index.html');
-  const usesCue = fs.existsSync(idx) && fs.readFileSync(idx, 'utf8').includes('common/cue.js');
-  const cueFiles = usesCue ? ['common/cue.js'].concat(fs.readdirSync(path.join(ROOT, 'common/cue')).filter(f => f.endsWith('.svg')).sort().map(f => 'common/cue/' + f)) : [];
+  // （キャンピングカーは cue.js を使わず、窓辺のぬいぐるみの絵 cue_plush*.svg だけを使う）
+  const src = fs.existsSync(idx) ? fs.readFileSync(idx, 'utf8') : '';
+  const usesCue = src.includes('common/cue.js'), usesPlush = src.includes('cue_plush');
+  const svgs = fs.readdirSync(path.join(ROOT, 'common/cue')).filter(f => f.endsWith('.svg')).sort();
+  const cueFiles = (usesCue ? ['common/cue.js'] : []).concat(svgs.filter(f => f.startsWith('cue_plush') ? usesPlush : usesCue).map(f => 'common/cue/' + f));
   const commonRel = ['common/kakin.js', 'common/app.js'].concat(cueFiles);
   const common = commonRel.map(c => up + c);
   const h = crypto.createHash('sha1');
