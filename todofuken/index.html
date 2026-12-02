@@ -233,6 +233,7 @@ h1 ruby rt{font-size:.32em;font-weight:700;letter-spacing:.1em;color:var(--ink-s
 <canvas id="confetti"></canvas>
 
 <script src="../common/kakin.js"></script>
+<script src="../common/cue.js"></script>
 <script>
 /* 都道府県パズル v0.7（2026-11-27〜）: 1つのアプリで「日本」と「アメリカ」の地図をえらべる。ことば（日本語・English）は 地図とは べつに えらぶ。
    日本の形: dataofjapan/land（tools/shapes.json）。アメリカの形: us-atlas 3.0.1 states-albers-10m（アメリカ国勢調査局の地図、アラスカ・ハワイは左下）。
@@ -765,9 +766,11 @@ function finish(){
   $("#cTime").textContent=L().time(fmt(G.sec),e);
   $("#cBest").textContent=newBest&&prev.t?L().newBest:"";
   $("#clear").hidden=false; sClear(); say(k==="all"?"clearAll":"clear"); confetti();
+  // キュー（あいさつの小鳥）の「やったね」は、はじめてのクリア・じこベスト・ぜんぶ かんせい のときだけ
+  if((newBest||k==="all")&&window.Cue) Cue.yatta({lang:LANG});
 }
 function finishKid(){
-  const m=G.mode, next=M.kids[m.no];
+  const m=G.mode, next=M.kids[m.no], firstKid=!kidDone[m.k];
   kidDone[m.k]=true; store.set(M.store+"-kid",kidDone);
   $("#cTitle").textContent=L().stickerGet;
   $("#cStars").hidden=true; $("#cTime").textContent=L().kidDone(nameOf(m)); $("#cBest").textContent="";
@@ -775,6 +778,7 @@ function finishKid(){
   $("#cAgain").textContent=next?L().next:LM().tryAll;
   $("#cHome").textContent=L().choose;
   $("#clear").hidden=false; sClear(); say("clearKid"); confetti();
+  if(firstKid&&window.Cue) Cue.yatta({lang:LANG}); // はじめて その ステージの シールを もらったときだけ
 }
 $("#cAgain").onclick=()=>{
   const m=G.mode;
