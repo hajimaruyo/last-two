@@ -179,6 +179,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 </div></div>
 
 <script src="../common/kakin.js"></script>
+<script src="../common/cue.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -534,7 +535,7 @@ function hint(){const Q=G.Q;if(!Q||Q.done)return;const els=[...$('grid').childre
 function finish(){S.rounds++;let st=null;const left=STICKERS.filter(x=>!S.stickers.includes(x));
   if(left.length){st=pick(left);S.stickers.push(st)}save();
   sfx.fan();$('doneT').textContent=T().doneT;$('doneS').textContent=st||'🏆';$('doneP').textContent=st?T().doneP(S.stickers.length):T().doneFull;
-  $('done').hidden=false;say('done')}
+  $('done').hidden=false;say('done');window.Cue&&Cue.yatta();}
 const STICKERS=['🐶','🐱','🐰','🐻','🐼','🐨','🦁','🐯','🐸','🐵','🐧','🐤','🦄','🐳','🐬','🐙','🦋','🐞','🌸','🌻','🍓','🍒','🍉','🍩','🍰','🍭','🚗','🚀','🚂','⛵','🌈','⭐','🌙','☀️','🎈','🎁'];
 
 function goHome(){hush();run++;G=null;$('play').hidden=true;$('done').hidden=true;$('home').hidden=false;renderHome()}

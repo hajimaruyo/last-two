@@ -193,6 +193,7 @@ input[type=file]{display:none}
 </div></div>
 
 <script src="../common/kakin.js"></script>
+<script src="../common/cue.js"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -1139,6 +1140,7 @@ function win() {
   const r = pick(REWARDS); book.push(r); store.set('machigai-book', book);
   $('#reward').textContent = r;
   $('#clear').classList.add('on'); sfx.clear(); if (navigator.vibrate) navigator.vibrate([60, 60, 120]);
+  window.Cue&&Cue.yatta();
   confetti();
 }
 let confettiId = 0;
