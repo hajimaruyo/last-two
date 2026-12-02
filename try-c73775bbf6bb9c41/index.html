@@ -232,6 +232,7 @@ select,.panel input{font:inherit;font-size:1rem;padding:8px 10px;border-radius:1
 </section>
 
 <script src="../common/kakin.js"></script>
+<script src="../common/cue.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -495,7 +496,8 @@ function sparks(x,y,parent){for(let i=0;i<8;i++){const s=document.createElement(
   const a=i/8*Math.PI*2;s.style.left=x+'px';s.style.top=y+'px';s.style.setProperty('--dx',Math.cos(a)*70+'px');s.style.setProperty('--dy',Math.sin(a)*70+'px');parent.appendChild(s);setTimeout(()=>s.remove(),850)}}
 // a right answer for a letter; 3 = learned
 function gotLetter(ch){const g=S.got[COURSE];const was=g[ch]||0;g[ch]=was+1;save();
-  if(was<3&&g[ch]>=3){toast(T().learnedT(ch));return true}return false}
+  // 3回で その文字を おぼえた（ずかんに ⭐3つ）ときだけ、キュー（あいさつの小鳥）の「やったね」
+  if(was<3&&g[ch]>=3){toast(T().learnedT(ch));if(window.Cue)Cue.yatta({lang:LANG});return true}return false}
 const learnedCount=()=>SC().letters.filter(k=>(S.got[COURSE][k]||0)>=3).length;
 // letters a child is working on: the first N of the teaching order
 const unlockN=()=>S.unl[COURSE][SC().id]||6;
