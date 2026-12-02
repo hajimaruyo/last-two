@@ -2,7 +2,6 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<!-- hikkoshi --><script src="../common/hikkoshi.js"></script><!-- /hikkoshi -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ffe9a8">
 <title>てんつなぎ</title>
@@ -244,6 +243,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 </div></div>
 
 <script src="../common/kakin.js"></script>
+<script src="../common/cue.js"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -1280,10 +1280,11 @@ function complete() {
   setTimeout(() => { if (state === 'done') { (sfx[key] || sfx.custom)(); say('cry_' + key, true, () => { if (state === 'done') say('done_' + key, true); }); } }, 1100);
   setTimeout(() => { if (state === 'done') { showSay(curPic.custom ? T().done : T().doneOf(picName(curPic))); confetti(); } }, 1200);
   const book = store.get('tentsu-book', {});
+  const firstTime = !curPic.custom && !book[curPic.id];
   book[curPic.id] = (book[curPic.id] || 0) + 1; store.set('tentsu-book', book);
   $('#reward').textContent = curPic.custom ? '🖼️' : curPic.emoji;
   $('#clearName').textContent = curPic.custom ? T().clearCustom : T().clearOf(picName(curPic));
-  setTimeout(() => { if (state === 'done') $('#clear').classList.add('on'); }, 3600);
+  setTimeout(() => { if (state === 'done') { $('#clear').classList.add('on'); if (firstTime) window.Cue&&Cue.yatta(); } }, 3600);
 }
 
 /* ---------- えがく ---------- */

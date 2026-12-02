@@ -1,35 +1,35 @@
 # ゲーム開発の記録（目次）
 
-最終更新: 2026-11-27
+最終更新: 2026-12-02
 
 くどうさんと Claude が「ゲーム開発」プロジェクトで作ってきたゲームの記録です。ゲームごとに、生まれたきっかけ、くどうさんの声と直したこと、遊ぶ場所、これからやることをまとめています。各ファイルの下のほうにある「技術メモ」は、次に作業する Claude（や開発者）向けの作り方の説明です。
 
 ## ゲーム一覧
 
-公開中のゲームを選んで遊べる入口ページ: [あそびのいりぐち](https://kudo12711-boop.github.io/last-two/games/)（記録は [games.md](games.md)）
+公開中のゲームを選んで遊べる入口ページ: [あそびのいりぐち](https://games.hajimaruyo.com/games/)（記録は [games.md](games.md)）
 
 | ゲーム | どんなゲーム | いまの版 | 遊ぶ場所 | 記録 |
 |---|---|---|---|---|
 | チェイン・ノード | ババ抜きの連鎖をリアルタイム対戦に | v0.4（止まっている） | [Claude のページ](https://claude.ai/artifact/HeH8SpDMBTuyXFDSZkmhTH) | [chain-node.md](chain-node.md) |
 | 雪だるまパニック | 色ヒントつきの家族向けババ抜き | v0.1（止まっている） | [Claude のページ](https://claude.ai/artifact/K84cVFtwEVPtvigpT9Yjsx) | [yukidaruma.md](yukidaruma.md) |
 | ゆきどけ | 「あと一枚」の運だめし | v0.1（止まっている） | [Claude のページ](https://claude.ai/artifact/34nWk73xRYmMimZZe7sWKW) | [yukidoke.md](yukidoke.md) |
-| ぬけぬけリング | 1人用の連鎖パズル | v0.7 | [公開ページ](https://kudo12711-boop.github.io/last-two/nukenuke-ring/) | [nukenuke-ring.md](nukenuke-ring.md) |
-| ラスト・ツー | 最後の2人の表情の読み合い | v1.4 | [公開ページ](https://kudo12711-boop.github.io/last-two/) | [last-two.md](last-two.md) |
-| まちがいさがし | 幼児向け、写真でも遊べる（題材8つ・間違い11種類） | v0.8 | [公開ページ](https://kudo12711-boop.github.io/last-two/machigai/) | [machigai.md](machigai.md) |
-| 都道府県パズル | 都道府県（47）と アメリカの州（50）の形をはめる。地図とことば（日本語・English）を えらべる、こどもステージつき | v0.7（PR で公開まち） | [公開ページ](https://kudo12711-boop.github.io/last-two/todofuken/) | [todofuken.md](todofuken.md)・[usa-states.md](usa-states.md) |
-| キャンピングカー世界一周 | 放置型の車窓の旅 | テレビ（Fire TV）向けの画面（11/15）まで | [公開ページ](https://kudo12711-boop.github.io/last-two/camper/) | [camper.md](camper.md) |
-| ゆびで めいろ | 幼児向け、指でなぞる迷路 | v0.5 | [公開ページ](https://kudo12711-boop.github.io/last-two/meiro/) | [meiro.md](meiro.md) |
-| てんつなぎ | 幼児向け、番号順に点をつないで絵を完成（31まい、点は最大60こ） | v0.4 | [公開ページ](https://kudo12711-boop.github.io/last-two/tentsunagi/) | [tentsunagi.md](tentsunagi.md) |
-| ふくわらい | 幼児向け、写真の顔でも遊べる福笑い（目かくしモードつき） | v0.5 | [公開ページ](https://kudo12711-boop.github.io/last-two/fukuwarai/) | [fukuwarai.md](fukuwarai.md) |
-| もういいかい？ かくれんぼ | 幼児向け、さがす・おうちの写真・自分がかくれる の3つの遊び | v0.5 | [公開ページ](https://kudo12711-boop.github.io/last-two/kakurenbo/) | [kakurenbo.md](kakurenbo.md) |
-| ちいさな おうこく | プリンセス・王子・騎士・侍になって村のおねがいをかなえる、3つのステージ、着せかえと肖像画つき | v0.6 | [公開ページ](https://kudo12711-boop.github.io/last-two/oukoku/) | [oukoku.md](oukoku.md) |
-| けずって なにかな？ | 幼児向け、スクラッチをけずって当てる＋ずかん | v0.6 | [公開ページ](https://kudo12711-boop.github.io/last-two/kezuri/) | [kezuri.md](kezuri.md) |
-| ふしぎな いきもの ずかん | プログラムで描いた生きものと なかよくなって集め、2ひきから子どもを生む。あげた ごはんで 色も形も かわる | v0.5 | [公開ページ](https://kudo12711-boop.github.io/last-two/ikimono/) | [ikimono.md](ikimono.md) |
-| ひらがな あそび | 幼児が字を読めるようになる（しゃぼんだま・なまえ・どうぶつ・かるた）。ひらがな・ABC（日本語の案内）・ABC（英語）の3コース | v0.3 | [かくしURL](https://kudo12711-boop.github.io/last-two/try-c73775bbf6bb9c41/)（いりぐちにも ためし版として のせている） | [hiragana.md](hiragana.md) |
-| どうぶつ あみだくじ | 幼児〜小学生向け、あみだくじで遊ぶ（はしを かけて ごはんを とどける・どこに つくか あてる・家族の くじびき。おやつ・おてつだいは リストから えらべる、同じものを なんかいでも） | v0.4 | [かくしURL](https://kudo12711-boop.github.io/last-two/try-b0e17c086f1b01da/)（いりぐちにも ためし版として のせている） | [amida.md](amida.md) |
-| おなじ？ ちがう？ | 幼児向け、お手本と同じ絵・違う絵・違う動きを えらぶ（どうぶつ・アイス・のりもの・おうち・ロボット・かたち、★3段階） | v0.4 | [かくしURL](https://kudo12711-boop.github.io/last-two/try-cb0575cc80344ed4/)（いりぐちにも ためし版として のせている） | [onaji.md](onaji.md) |
-| ころころ ゆきだま | 幼児向け、雪の玉を ころがして 大きくし、かさねて かざる。ずかんに しまい、夜は みんなで ダンス | v0.6 | [かくしURL](https://kudo12711-boop.github.io/last-two/try-6c7ad175ab6aa707/)（いりぐちにも ためし版として のせている） | [yukidama.md](yukidama.md) |
-| ぽーん！ ボールなげ | 幼児向け、指で シュッと ボールを なげる。つみき たおし・ぱくぱく どうぶつ（食べものを なげる）・ふうせん わり の 3つ。1球で たくさん たおせる・割れる | v0.2 | [かくしURL](https://kudo12711-boop.github.io/last-two/try-ed3c16d137084dd7/)（いりぐちにも ためし版として のせている） | [pon.md](pon.md) |
+| ぬけぬけリング | 1人用の連鎖パズル | v0.7 | [公開ページ](https://games.hajimaruyo.com/nukenuke-ring/) | [nukenuke-ring.md](nukenuke-ring.md) |
+| ラスト・ツー | 最後の2人の表情の読み合い | v1.5 | [公開ページ](https://games.hajimaruyo.com/) | [last-two.md](last-two.md) |
+| まちがいさがし | 幼児向け、写真でも遊べる（題材8つ・間違い11種類） | v0.8 | [公開ページ](https://games.hajimaruyo.com/machigai/) | [machigai.md](machigai.md) |
+| 都道府県パズル | 都道府県（47）と アメリカの州（50）の形をはめる。地図とことば（日本語・English）を えらべる、こどもステージつき | v0.7 | [公開ページ](https://games.hajimaruyo.com/todofuken/)（アメリカは [?map=us](https://games.hajimaruyo.com/todofuken/?map=us)） | [todofuken.md](todofuken.md)・[usa-states.md](usa-states.md) |
+| キャンピングカー世界一周 | 放置型の車窓の旅 | テレビ（Fire TV）向けの画面（11/15）まで | [公開ページ](https://games.hajimaruyo.com/camper/) | [camper.md](camper.md) |
+| ゆびで めいろ | 幼児向け、指でなぞる迷路 | v0.5 | [公開ページ](https://games.hajimaruyo.com/meiro/) | [meiro.md](meiro.md) |
+| てんつなぎ | 幼児向け、番号順に点をつないで絵を完成（31まい、点は最大60こ） | v0.4 | [公開ページ](https://games.hajimaruyo.com/tentsunagi/) | [tentsunagi.md](tentsunagi.md) |
+| ふくわらい | 幼児向け、写真の顔でも遊べる福笑い（目かくしモードつき） | v0.5 | [公開ページ](https://games.hajimaruyo.com/fukuwarai/) | [fukuwarai.md](fukuwarai.md) |
+| もういいかい？ かくれんぼ | 幼児向け、さがす・おうちの写真・自分がかくれる の3つの遊び | v0.5 | [公開ページ](https://games.hajimaruyo.com/kakurenbo/) | [kakurenbo.md](kakurenbo.md) |
+| ちいさな おうこく | プリンセス・王子・騎士・侍になって村のおねがいをかなえる、3つのステージ、着せかえと肖像画つき | v0.6 | [公開ページ](https://games.hajimaruyo.com/oukoku/) | [oukoku.md](oukoku.md) |
+| けずって なにかな？ | 幼児向け、スクラッチをけずって当てる＋ずかん | v0.6 | [公開ページ](https://games.hajimaruyo.com/kezuri/) | [kezuri.md](kezuri.md) |
+| ふしぎな いきもの ずかん | プログラムで描いた生きものと なかよくなって集め、2ひきから子どもを生む。あげた ごはんで 色も形も かわる | v0.5 | [公開ページ](https://games.hajimaruyo.com/ikimono/) | [ikimono.md](ikimono.md) |
+| ひらがな あそび | 幼児が字を読めるようになる（しゃぼんだま・なまえ・どうぶつ・かるた）。ひらがな・ABC（日本語の案内）・ABC（英語）の3コース | v0.3 | [かくしURL](https://games.hajimaruyo.com/try-c73775bbf6bb9c41/)（いりぐちにも ためし版として のせている） | [hiragana.md](hiragana.md) |
+| どうぶつ あみだくじ | 幼児〜小学生向け、あみだくじで遊ぶ（はしを かけて ごはんを とどける・どこに つくか あてる・家族の くじびき。おやつ・おてつだいは リストから えらべる、同じものを なんかいでも） | v0.4 | [かくしURL](https://games.hajimaruyo.com/try-b0e17c086f1b01da/)（いりぐちにも ためし版として のせている） | [amida.md](amida.md) |
+| おなじ？ ちがう？ | 幼児向け、お手本と同じ絵・違う絵・違う動きを えらぶ（どうぶつ・アイス・のりもの・おうち・ロボット・かたち、★3段階） | v0.4 | [かくしURL](https://games.hajimaruyo.com/try-cb0575cc80344ed4/)（いりぐちにも ためし版として のせている） | [onaji.md](onaji.md) |
+| ころころ ゆきだま | 幼児向け、雪の玉を ころがして 大きくし、かさねて かざる。ずかんに しまい、夜は みんなで ダンス | v0.6 | [かくしURL](https://games.hajimaruyo.com/try-6c7ad175ab6aa707/)（いりぐちにも ためし版として のせている） | [yukidama.md](yukidama.md) |
+| ぽーん！ ボールなげ | 幼児向け、指で シュッと ボールを なげる。つみき たおし・ぱくぱく どうぶつ（食べものを なげる）・ふうせん わり の 3つ。1球で たくさん たおせる・割れる | v0.2 | [かくしURL](https://games.hajimaruyo.com/try-ed3c16d137084dd7/)（いりぐちにも ためし版として のせている） | [pon.md](pon.md) |
 
 全ゲーム共通の課金のしくみ: [kakin.md](kakin.md)
 
@@ -81,7 +81,15 @@
 35. **2026-11-25** くどうさん「一つのボールで複数の積み木を倒せたり…風船はもっと連続的に割れるように…口にめがけて投げるものを食べ物に」→ ぽーん！ ボールなげ v0.2（おもい ボールで つみきが まとめて たおれる、ふうせんは たばで うかび 割れが つぎつぎ ひろがる、ぱくぱく どうぶつ は 食べもの 7しゅるいを なげる）。[pon.md](pon.md)
 
 36. **2026-11-26** くどうさんが 都道府県パズルの英語版（アメリカの州・ヨーロッパの国）を作れるか たずね、アメリカから →「アメリカをお願いします」。都道府県パズルと同じ遊び方の「アメリカ 州パズル（USA States Puzzle）」v0.1 を作り、かくしURLで公開。[usa-states.md](usa-states.md)
-37. **2026-11-27** くどうさん「周パズルは都道府県の英語版と考えていましたが、同じアプリという扱いになっていませんか？」→「おすすめでおねがいします」。アメリカ版を 都道府県パズルの中へ まとめ、地図（日本・アメリカ）と ことば（日本語・English）を べつべつに えらべるようにした（v0.7）。[todofuken.md](todofuken.md)
+37. **2026-11-30** ゲームの置き場所を **games.hajimaruyo.com** に切りかえ（くどうさんが DNS・Custom domain・Enforce HTTPS を設定）。前のアドレスからは自動で とぶ。くどうさんの決定で 記録の引っ越しは作らず、`common/hikkoshi.js` を外した。docs・README・ラスト・ツーの中のアドレスを新しいものに直した →（[app-plan.md](app-plan.md)）
+38. **2026-11-30** GitHub のユーザー名を kudo12711-boop から **hajimaruyo** に変えた（くどうさん）。games.hajimaruyo.com はそのまま動くことを確かめ、入口ページの「©」と docs のリポジトリ名を直した →（[app-plan.md](app-plan.md)）
+
+39. **2026-12-02** くどうさん「キューを入れる作業を いま始めてよい」→ あいさつの小鳥「キュー」を 入口ページ（その日の最初の あいさつ、出さない設定）と 子ども向け6本（ごほうびの「やったね！」）に入れた。[games.md](games.md)
+
+40. **2026-12-02** キャンピングカーの窓辺の左はしに、キューのぬいぐるみを置いた（話さない・片づけられない、夜は目を閉じる、全画面では出ない）。[camper.md](camper.md)
+
+41. **2026-12-02** ラスト・ツー v1.5: 自分のキャラに「キュー」（ただ・表情に合わせて目・まゆ・くちばし・ほっぺ・つばさが動く）。[last-two.md](last-two.md)
+42. **2026-11-27** くどうさん「周パズルは都道府県の英語版と考えていましたが、同じアプリという扱いになっていませんか？」→「おすすめでおねがいします」。アメリカ版を 都道府県パズルの中へ まとめ、地図（日本・アメリカ）と ことば（日本語・English）を べつべつに えらべるようにした（v0.7）。[todofuken.md](todofuken.md)
 
 ## お金の方針（2026-10-23 決定）
 
@@ -106,12 +114,12 @@
 
 ## 技術メモ（全体）
 
-- **リポジトリ** `kudo12711-boop/last-two`（Public）。`main` ブランチがそのまま GitHub Pages（https://kudo12711-boop.github.io/last-two/）になります。
+- **リポジトリ** `hajimaruyo/last-two`（2026-11-30 に GitHub のユーザー名を kudo12711-boop から hajimaruyo に変えた）（Public）。`main` ブランチがそのまま GitHub Pages（https://games.hajimaruyo.com/）になります。
   - `/index.html` … ラスト・ツー
   - `/machigai/`、`/todofuken/`、`/camper/`、`/meiro/`、`/tentsunagi/`、`/fukuwarai/`、`/kezuri/`、`/nukenuke-ring/`、`/kakurenbo/`、`/oukoku/`、`/ikimono/`… それぞれ別のゲーム。ほかのゲームには影響しません。
   - `/games/` … 入口ページ（ゲームを公開したらここにもカードを足す）
   - `/common/kakin.js` … 全ゲーム共通の課金のしくみ（新しいゲームにも入れる。[kakin.md](kakin.md)）
-  - `/common/app.js`・`/sw.js` … オフライン、`/common/hikkoshi.js` … 新しいアドレスへの記録の引っ越し、`tools/make_app.cjs` … 名札・アイコン・ファイル一覧を作る（新しいゲームは `tools/apps.json` に足して実行。[app-plan.md](app-plan.md)）
+  - `/common/app.js`・`/sw.js` … オフライン、（`/common/hikkoshi.js` … 記録の引っ越しは 2026-11-30 に外した）、`tools/make_app.cjs` … 名札・アイコン・ファイル一覧を作る（新しいゲームは `tools/apps.json` に足して実行。[app-plan.md](app-plan.md)） ※ 記録の引っ越し（`common/hikkoshi.js`）は 2026-11-30 に外した（くどうさんの決定で、記録は引っ越さない）。
   - `/docs/` … この記録
 - 変更は作業ブランチ → PR → マージ の順。マージすると1〜2分で公開ページに反映されます。
 - **プロジェクトの共有フォルダ** `/mnt/project-files/` に、各ゲームの HTML と作るための道具（`tools/`）があります。ゲームによっては、リポジトリの HTML がこの道具で作られたものなので、直すときはもと（src や tools）を直してから作り直します。各ゲームの技術メモを参照してください。

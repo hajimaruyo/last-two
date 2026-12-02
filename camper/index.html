@@ -2,7 +2,6 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<!-- hikkoshi --><script src="../common/hikkoshi.js"></script><!-- /hikkoshi -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#6b4a33">
@@ -65,6 +64,10 @@ header .r{text-align:right;white-space:nowrap}
 .curtain::after{content:"";position:absolute;left:0;right:20%;top:46%;height:9px;background:var(--tie);border-radius:4px}
 #sill{position:absolute;left:28px;right:28px;bottom:-4px;height:18px;background:linear-gradient(var(--s1),var(--s2));border-radius:6px;z-index:3;box-shadow:0 4px 8px rgba(0,0,0,.25)}
 #sill span{position:absolute;bottom:10px;font-size:26px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));animation:pop .5s ease both}
+#sill{--cuex:94px}.f-retro #sill{--cuex:106px}.f-round #sill{--cuex:calc(21% + 90px)}
+#sill .cueplush{position:absolute;left:var(--cuex);bottom:8px;height:44px;width:auto;pointer-events:none;user-select:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));transform-origin:50% 100%;animation:cuesway 7s ease-in-out infinite}
+@keyframes cuesway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@media (prefers-reduced-motion:reduce){#sill .cueplush{animation:none}}
 @keyframes pop{from{transform:translateY(6px);opacity:0}}
 #winwrap.night #sill::before{content:"";position:absolute;left:-10%;right:-10%;bottom:4px;height:60px;background:radial-gradient(ellipse at 50% 100%,rgba(255,200,110,.35),transparent 70%);pointer-events:none}
 #win.sea{box-shadow:0 0 0 10px #f2f4f5,0 0 0 13px #9fb3bf,0 10px 26px 12px rgba(30,60,90,.3);border-radius:28px}
@@ -3948,13 +3951,25 @@ function updateSill() {
   });
   if (SI.length) { items = [items[0], ...SI, items[2]]; tips.splice(1, 2, ...ST, tips[2]); }
   SILL_TIPS = tips; SILL_KEYS = items.map((e, i) => SI.length && i > 0 && i <= SI.length ? SK[i - 1] : null);
-  const key = items.join('') + tips.join('');
+  const key = items.join('') + tips.join('') + (cueOff() ? '' : (hr >= 19 || hr < 5) ? 'cue-n' : 'cue-d');
   $('#winwrap').classList.toggle('night', hr >= 19 || hr < 5);
   if ($('#sill').dataset.k === key) return;
   $('#sill').dataset.k = key;
   // 数に合わせて、左から右へ等間隔に並べる（多いときは少し小さく）
   const n = items.length, fs = n > 6 ? 21 : n > 4 ? 24 : 26;
-  $('#sill').innerHTML = items.map((e, i) => `<span data-i="${i}" style="left:calc(${(7 + 86 * i / (n - 1)).toFixed(1)}% - ${fs / 2}px);font-size:${fs}px">${e}</span>`).join('') + '<div id="silltip" hidden></div>';
+  $('#sill').innerHTML = cueSill(hr >= 19 || hr < 5) + items.map((e, i) => `<span data-i="${i}" style="left:${sillX(i / (n - 1), fs)};font-size:${fs}px">${e}</span>`).join('') + '<div id="silltip" hidden></div>';
+}
+// 窓辺の左はし（音・ラジオのボタンのすぐ右）の決まった席に、ぬいぐるみのキュー（あいさつの小鳥）。話さない・片づけられない。
+// 夜は目を閉じた絵。入口ページの「キュー（あいさつの小鳥）を出す」を外すと出さない（localStorage cue-v1 の off）。
+function cueOff() { try { return !!(JSON.parse(localStorage.getItem('cue-v1')) || {}).off; } catch (e) { return false; } }
+// 置き物の横の位置（0〜1）。キューがいるときは、音・ラジオのボタンの右にいるキューのさらに右から並べる
+function sillX(f, fs) {
+  if (cueOff()) return `calc(${(7 + 86 * f).toFixed(1)}% - ${fs / 2}px)`;
+  return `calc(var(--cuex) + 72px + (93% - var(--cuex) - 72px) * ${f.toFixed(3)} - ${fs / 2}px)`;
+}
+function cueSill(night) {
+  if (cueOff()) return '';
+  return `<img class="cueplush" src="../common/cue/cue_plush${night ? '_night' : ''}.svg" alt="${J('キュー', 'Cue')}" draggable="false">`;
 }
 // 窓辺の小物の説明（マウスを合わせる・タップする）
 let SILL_TIPS = [], SILL_KEYS = [];

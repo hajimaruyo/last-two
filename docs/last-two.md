@@ -8,7 +8,7 @@
 
 ## 遊ぶ場所
 
-- スマホ・iPad・パソコン（カメラも使えます）: https://kudo12711-boop.github.io/last-two/
+- スマホ・iPad・パソコン（カメラも使えます）: https://games.hajimaruyo.com/
 - LINE などアプリの中で開くとカメラが使えないので、ChromeやSafariで開いてください（画面上に「ブラウザで開く」ボタンが出ます）。
 - 古い Claude のページ（カメラは使えません）: https://claude.ai/artifact/WMPypzjDa8EjpMUpyDjHzx
 - ファイル: `/mnt/project-files/last-two/last-two.html`（もと）と `index.html`（公開用）
@@ -28,6 +28,7 @@
 - **CPU**: ポン太（顔に出やすく正直）、ミケ（正直なときとでたらめなとき）、クロ（顔色でウソもつき、あなたのクセを覚える）。ミケとクロはカメラに映るあなたの表情も読む。
 - **友だち対戦**: 「友だちと」→「部屋を作る」→ LINE・共有・QRコードで招待。2人そろったら両方が「準備OK！」を押すと始まる。カメラをつけると、キャラで表情をまねるか、本物の映像を見せるかを選べる。自分が引く番は相手の顔が大きくなり「あなたの番！」と出る。
 - **きせかえ**: コイン（勝ち30・負け10、はじめての友だちと遊ぶと2人とも+100）で、キャラ（ひと・ねこ・くま・ロボ・うさぎ・おばけ）、カード柄、マンガ効果を買える。シーズン1「はじまりの卓」のパス（レベル20まで）。友だち3人と遊ぶとカード柄「なかよし」。
+- **キュー**（v1.5）: あいさつの小鳥「キュー」を、自分のキャラとして ただで選べる（きせかえ→キャラ。売り物ではない。CPU の顔には使わない）。カメラの表情に合わせて、目（ふつう・にっこり・ウインク・目を閉じる・まんまる）、まゆ（怒り・困り・おどろき）、くちばし（とじる・あける・大きくあける・とがらせる）、ほっぺ、つばさ（うれしい・びっくりで上がる）が切りかわり、顔の向き・かたむきにもついてくる。
 - 一度遊んだ友だちはリストに残り、「また遊ぶ」ですぐ部屋を作れる。
 - **英語**: 右上の「English」で切りかえ（英語のときは「日本語」）。英語のときは LINE で送るボタンを出さない（共有・URLコピー・QR はそのまま）。CPU の名前は Pip・Mittens・Shadow。値段は「ストアが決める」と表示。
 
@@ -54,6 +55,7 @@
 | 10/24 | v1.1〜1.3 | 「いらないボタンがある（それババだよ等）」「2人入るとすぐ始まる」「表情ボタンもいらない」「ドキッが鳴らない」「ババを引いたら自動でシャッフル」 | 話しかけ・スタンプ・表情ボタンを削除（ショップのスタンプ売り場も）。「準備OK」を2人が押してから開始。スマホのスピーカーでも聞こえる音に変更。ババを引いたら自動でまぜる |
 | 10/24 | — | 「ポイントは何に使えますか」「お金で買う仕組みは？」 | きせかえに使うと説明。本番はアプリ内課金、コインはサーバーで管理、資金決済法の注意を案内 |
 | 11/11 | v1.4 | 「全てのアプリについて海外展開を確かめてください」→「進めてください」 | 画面・セリフ・遊び方・結果・ショップ・友だち対戦のメッセージをすべて英語にも。英語では LINE ボタンを隠し、値段は「ストアが決める」表示に |
+| 12/02 | v1.5 | 「キューを入れる作業を いま始めてよい」「進められるところまでどんどん進めて」 | 自分のキャラに「キュー」を追加（ただ・だれでも選べる）。形と色は絵のとおりで、目・まゆ・くちばし・ほっぺ・つばさを表情に合わせて切りかえる。友だち対戦では相手の画面にもキューで出る（古い版の相手には「ひと」で出る） |
 
 ## お金のこと（2026-10-23 くどうさんが採用）
 
@@ -70,13 +72,14 @@
 
 ## 技術メモ
 
-- リポジトリ `kudo12711-boop/last-two` の一番上の `index.html` が公開ページ（GitHub Pages、`main` ブランチ）。もとは `/mnt/project-files/last-two/last-two.html`（Artifact 用の中身だけ）。`index.html` は、その前に `<!doctype html>…<body>`（viewport、safe-area の余白、`[hidden]{display:none!important}`）を足し、後ろに `</body></html>` を付けたもの。更新するときは last-two.html を直してから index.html を作り直します。
+- リポジトリ `hajimaruyo/last-two`（2026-11-30 に GitHub のユーザー名を kudo12711-boop から hajimaruyo に変えた） の一番上の `index.html` が公開ページ（GitHub Pages、`main` ブランチ）。もとは `/mnt/project-files/last-two/last-two.html`（Artifact 用の中身だけ）。`index.html` は、その前に `<!doctype html>…<body>`（viewport、safe-area の余白、`[hidden]{display:none!important}`）を足し、後ろに `</body></html>` を付けたもの。更新するときは last-two.html を直してから index.html を作り直します。
 - 表情の読み取りは MediaPipe 系の顔ランドマーク（ブラウザ内で動き、映像はどこにも送らない）。キャラは SVG。
 - 友だち対戦は PeerJS の無料クラウドサーバー（アカウント不要、WebRTC）。部屋を作った側（ホスト）がゲームの正しい状態を持つ。顔のパラメータは約10回/秒で送る。メッセージ例: `t:'mode'`（映像/キャラ切りかえ）、`aim`（指の位置、-1で消す）。Artifact の中では動かず、GitHub Pages でのみ動く。
-- 招待URL: `https://kudo12711-boop.github.io/last-two/?room=xxxxx&openExternalBrowser=1`（LINE が外部ブラウザで開く指定）。Android のアプリ内ブラウザには `intent://` で Chrome を開くリンク。
+- 招待URL: `https://games.hajimaruyo.com/?room=xxxxx&openExternalBrowser=1`（LINE が外部ブラウザで開く指定）。Android のアプリ内ブラウザには `intent://` で Chrome を開くリンク。
 - 保存: localStorage `lasttwo-inv`（持ち物）、`lasttwo-pid`（プレイヤーID）。友だちリストも端末の中だけ。
 - QR コードは cdnjs の qrcodejs。心臓の音は WebAudio で合成（スマホで聞こえる中くらいの高さ）。
+- キュー（v1.5）: `cueFace(v, wink)` が 512×512 の正面の絵の座標で描き、`scale(.23)` で 64×64 の顔の枠に入れる。`SKINS.cue` は `own: true` の目印だけで、`avatarInner` が `cueFace` に回す。色は `CUE_C`（絵の色のまま。変えない）。`INV.owned.skin` に いつも `cue` を足す（買わなくても選べる）。
 - 英語対応（v1.4）: `LANG`（`?lang=` → localStorage `lasttwo-lang` → `games-lang` → ブラウザの言語）と `E`（英語なら true）。HTML は日本語のまま書き、英語のときだけ最初に `if (E){…}` で文字を差しかえる。動くセリフは `E ? 英語 : 日本語` で書いている。表情の名前（`moodOf`）は内部では日本語のまま使い、表示のときだけ `moodTxt()` で英語にする（友だち対戦で送る `mood` も日本語のまま）。
 - Claude は GitHub でリポジトリを新しく作ったり、Pages をオンにしたりはできません（くどうさんの操作が必要）。
 
-- アプリの準備（2026-11-19）: `manifest.webmanifest`（アプリの名札）、`app/` の仮アイコン、`app-files.json`（アプリとして開いたときに まとめて保存するファイルの一覧）、`<head>` に `common/app.js`（オフライン）と `common/hikkoshi.js`（games.hajimaruyo.com への記録の引っ越し）。ファイルを足したり変えたりしたら `node tools/make_app.cjs --no-icons` で一覧を作りなおす。くわしくは [app-plan.md](app-plan.md)。
+- アプリの準備（2026-11-19）: `manifest.webmanifest`（アプリの名札）、`app/` の仮アイコン、`app-files.json`（アプリとして開いたときに まとめて保存するファイルの一覧）、`<head>` に `common/app.js`（オフライン）と `common/hikkoshi.js`（games.hajimaruyo.com への記録の引っ越し）。ファイルを足したり変えたりしたら `node tools/make_app.cjs --no-icons` で一覧を作りなおす。くわしくは [app-plan.md](app-plan.md)。 ※ 記録の引っ越し（`common/hikkoshi.js`）は 2026-11-30 に外した（くどうさんの決定で、記録は引っ越さない）。

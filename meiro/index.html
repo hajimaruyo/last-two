@@ -2,7 +2,6 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<!-- hikkoshi --><script src="../common/hikkoshi.js"></script><!-- /hikkoshi -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ffe9a8">
 <title>ゆびで めいろ</title>
@@ -146,6 +145,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 </div></div>
 
 <script src="../common/kakin.js"></script>
+<script src="../common/cue.js"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -571,7 +571,7 @@ function goal() {
   const r = pick(REWARDS); book.push(r); store.set('meiro-book', book);
   $('#reward').textContent = r;
   clearTimeout(clearTimer);
-  clearTimer = setTimeout(() => { if (state === 'clear') $('#clear').classList.add('on'); }, 1700);
+  clearTimer = setTimeout(() => { if (state === 'clear') { $('#clear').classList.add('on'); window.Cue&&Cue.yatta(); } }, 1700);
 }
 $('#btnHint').onclick = () => {
   if (state !== 'play') return;

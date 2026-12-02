@@ -2,7 +2,6 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<!-- hikkoshi --><script src="../common/hikkoshi.js"></script><!-- /hikkoshi -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ffe9a8">
 <title>まちがいさがし</title>
@@ -194,6 +193,7 @@ input[type=file]{display:none}
 </div></div>
 
 <script src="../common/kakin.js"></script>
+<script src="../common/cue.js"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -1140,6 +1140,7 @@ function win() {
   const r = pick(REWARDS); book.push(r); store.set('machigai-book', book);
   $('#reward').textContent = r;
   $('#clear').classList.add('on'); sfx.clear(); if (navigator.vibrate) navigator.vibrate([60, 60, 120]);
+  window.Cue&&Cue.yatta();
   confetti();
 }
 let confettiId = 0;
