@@ -28,10 +28,18 @@ function fileList(app) {
   else files = walk(dir, '', []).sort();
   // 共通のもの（../ はゲームのフォルダから見た場所）
   const up = app.dir === '.' ? '' : '../';
-  const common = [up + 'common/kakin.js', up + 'common/app.js'];
+  // キュー（common/cue.js と その絵）は、それを読むゲームだけに足す
+  const idx = path.join(dir, 'index.html');
+  // （キャンピングカーは cue.js を使わず、窓辺のぬいぐるみの絵 cue_plush*.svg だけを使う）
+  const src = fs.existsSync(idx) ? fs.readFileSync(idx, 'utf8') : '';
+  const usesCue = src.includes('common/cue.js'), usesPlush = src.includes('cue_plush');
+  const svgs = fs.readdirSync(path.join(ROOT, 'common/cue')).filter(f => f.endsWith('.svg')).sort();
+  const cueFiles = (usesCue ? ['common/cue.js'] : []).concat(svgs.filter(f => f.startsWith('cue_plush') ? usesPlush : usesCue).map(f => 'common/cue/' + f));
+  const commonRel = ['common/kakin.js', 'common/app.js'].concat(cueFiles);
+  const common = commonRel.map(c => up + c);
   const h = crypto.createHash('sha1');
   for (const f of files) h.update(f + '\0').update(fs.readFileSync(path.join(dir, f)));
-  for (const c of ['common/kakin.js', 'common/app.js']) if (fs.existsSync(path.join(ROOT, c))) h.update(fs.readFileSync(path.join(ROOT, c)));
+  for (const c of commonRel) if (fs.existsSync(path.join(ROOT, c))) h.update(fs.readFileSync(path.join(ROOT, c)));
   const all = files.map(f => (f === 'index.html' ? './' : f)).concat(common);
   return { version: h.digest('hex').slice(0, 12), files: all };
 }

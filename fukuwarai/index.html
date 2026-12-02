@@ -223,6 +223,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 <div id="say"></div>
 
 <script src="../common/kakin.js"></script>
+<script src="../common/cue.js"></script>
 <script>
 'use strict';
 /* ---------- ほぞん ---------- */
@@ -1007,7 +1008,7 @@ function finish() {
   $('#score').innerHTML = `<span class="st">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span><br>${t('match')} ${sc}%<br><small style="font-size:12px;font-weight:400;opacity:.7">${t('moveHint')}</small>`;
   $('#tray').classList.add('hidden'); $('#panel').classList.add('on');
   requestAnimationFrame(layout);
-  if (good) { sfx.good(); setTimeout(() => speak('good'), 300); confetti(); }
+  if (good) { sfx.good(); setTimeout(() => speak('good'), 300); confetti(); if (stars === 3) window.Cue&&Cue.yatta(); }
   else { sfx.funny(); setTimeout(() => speak('funny'), 250); bigSay(lang === 'ja' ? 'わはは！' : 'Ha ha!'); }
 }
 

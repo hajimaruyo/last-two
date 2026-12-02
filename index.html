@@ -261,7 +261,7 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px soli
 <div class="wrap">
   <header>
     <div class="inapp" id="inapp" hidden><p><b>アプリの中で開いています。</b>ここではカメラが使えないことがあります。ChromeやSafariで開き直してください。</p><div><a id="extOpen" href="#">ブラウザで開く</a><button id="extCopy">URLをコピー</button></div><p class="lnote" id="extNote">うまく開かないときは「URLをコピー」を押して、ChromeやSafariのアドレス欄に貼りつけてください。</p></div>
-    <h1>ラスト・ツー<small>試作 v1.4・1対1、ババの読み合い（1ゲーム約1分）</small></h1>
+    <h1>ラスト・ツー<small>試作 v1.5・1対1、ババの読み合い（1ゲーム約1分）</small></h1>
     <div class="controls">
       <div class="modes"><button id="modeCpu" aria-pressed="true">CPUと</button><button id="modeOn" aria-pressed="false">友だちと</button></div>
       <label for="level" class="lv" id="levelLab">相手</label>
@@ -372,7 +372,7 @@ if (E){
   $("inapp").querySelector("p").innerHTML = "<b>You're inside an app.</b> The camera may not work here. Please reopen in Chrome or Safari.";
   H("extOpen", "Open in browser"); H("extCopy", "Copy link");
   H("extNote", "If it doesn't open, press \"Copy link\" and paste it into the Chrome or Safari address bar.");
-  document.querySelector("h1").innerHTML = "Last Two<small>Prototype v1.4 · 1-on-1 Joker mind games (about 1 min per game)</small>";
+  document.querySelector("h1").innerHTML = "Last Two<small>Prototype v1.5 · 1-on-1 Joker mind games (about 1 min per game)</small>";
   H("modeCpu", "vs CPU"); H("modeOn", "vs Friend"); H("levelLab", "Rival");
   $("level").innerHTML = '<option value="0">Pip (easy)</option><option value="1" selected>Mittens (normal)</option><option value="2">Shadow (hard)</option>';
   H("sound", "Sound on"); $("shopBtn").firstChild.textContent = "Style "; H("start", "Start");
@@ -911,7 +911,7 @@ function exaggerate(v){
 // --- cosmetics: everything here only changes looks, never the odds ---
 const ITEMS = {
   skin: [{ id: "hito", name: E ? "Human" : "ひと", price: 0 }, { id: "neko", name: E ? "Cat" : "ねこ", price: 0 }, { id: "kuma", name: E ? "Bear" : "くま", price: 300 }, { id: "robo", name: E ? "Robot" : "ロボ", price: 500 },
-    { id: "usagi", name: E ? "Bunny" : "うさぎ", price: 800 }, { id: "obake", name: E ? "Ghost" : "おばけ", pass: true }],
+    { id: "usagi", name: E ? "Bunny" : "うさぎ", price: 800 }, { id: "obake", name: E ? "Ghost" : "おばけ", pass: true }, { id: "cue", name: E ? "Cue" : "キュー", free: true }],
   back: [{ id: "classic", name: E ? "Classic" : "クラシック", price: 0 }, { id: "dots", name: E ? "Dots" : "ドット", price: 200 }, { id: "ichimatsu", name: E ? "Checkers" : "市松", price: 300 }, { id: "neon", name: E ? "Neon" : "ネオン", price: 400 },
     { id: "stars", name: E ? "Starry sky" : "星空", pass: true }, { id: "gold", name: E ? "Golden Joker" : "金のババ", pass: true }, { id: "nakayoshi", name: E ? "Best friends" : "なかよし", invite: 3 }],
   stamp: [{ id: "basic", name: E ? "Basic" : "きほん", price: 0, lines: ["それ、ババだよ", "それはババじゃないよ", "それ、ババ？", "どうかな〜", "はやく引いて！", "うーん…"] },
@@ -933,6 +933,8 @@ try {
   if (saved && saved.owned) Object.assign(INV, saved);
   else { const old = localStorage.getItem("lasttwo-skin"); if (old === "kuma" || old === "robo"){ INV.owned.skin.push(old); INV.equip.skin = old; } }
 } catch (e) {}
+// キュー（あいさつの小鳥）は だれでも ただで選べる（売り物にしない）
+if (!INV.owned.skin.includes("cue")) INV.owned.skin.push("cue");
 function saveInv(){ try { localStorage.setItem("lasttwo-inv", JSON.stringify(INV)); } catch (e) {} }
 const SKIN = { get id(){ return INV.equip.skin; }, set id(x){ INV.equip.skin = x; saveInv(); } };
 // each character only changes what sits behind and around the face; the moving parts are shared
@@ -947,6 +949,7 @@ const SKINS = {
     top: "", front: `<ellipse cx="32" cy="39.5" rx="2.2" ry="1.6" class="heart"/>` },
   obake: { head: `<path d="M8 36a24 24 0 0 1 48 0v20l-6-4-6 4-6-4-6 4-6-4-6 4-6-4-6 4z" class="obake"/>`, cheek: "obake",
     top: `<path d="M30 9q2-6 6-7q-1 4 1 7" class="obake"/>`, front: "" },
+  cue: { head: "", cheek: "cue", top: "", front: "", own: true }, // キューは cueFace() で ぜんぶ描く
   robo: { head: `<path d="M32 4v7" class="ln"/><circle cx="32" cy="4" r="3" class="fx"/><rect x="2" y="29" width="6" height="12" rx="2" class="roboD"/><rect x="56" y="29" width="6" height="12" rx="2" class="roboD"/><rect x="8" y="11" width="48" height="46" rx="12" class="robo"/>`, cheek: "robo",
     top: `<path d="M14 18h36" class="ln" stroke-width="1.5" opacity=".4"/>`, front: "" }
 };
@@ -956,6 +959,45 @@ function sparkle(x, y, r, fxId){
   if (fxId === "flower") return [0, 72, 144, 216, 288].map(a => `<circle cx="${(x + Math.cos(a * Math.PI / 180) * r * .5).toFixed(1)}" cy="${(y + Math.sin(a * Math.PI / 180) * r * .5).toFixed(1)}" r="${(r * .38).toFixed(1)}" class="heart"/>`).join("") + `<circle cx="${x}" cy="${y}" r="${(r * .3).toFixed(1)}" class="fx"/>`;
   const k = r / 4;
   return `<path d="M${x} ${y - 4 * k}l${1.5 * k} ${2.5 * k} ${2.5 * k} ${1.5 * k}-${2.5 * k} ${1.5 * k}-${1.5 * k} ${2.5 * k}-${1.5 * k}-${2.5 * k}-${2.5 * k}-${1.5 * k} ${2.5 * k}-${1.5 * k}z" class="fx"/>`;
+}
+// キュー: 絵（512×512 の正面の絵とパーツ）の形と色は そのままに、目・まゆ・くちばし・ほっぺ・つばさを顔の動きで切りかえる
+const CUE_C = { ink: "#3B2A20", body: "#F26B33", belly: "#FFF1DC", wing: "#E8562A", beak: "#F6A33A", cheek: "#F7A1A8" };
+function cueFace(v, wink){
+  const C = CUE_C, f = x => x.toFixed(1), S = `stroke="${C.ink}" stroke-linejoin="round" stroke-linecap="round"`;
+  const ox = v.yaw * 22, oy = v.pitch * 14, hx = v.hx * 16, hy = v.hy * 12; // 顔の向き・位置（512の絵の単位）
+  const sx = 1 + v.puff * .07 + v.smile * .03, sy = 1 + v.jaw * .05 - v.smile * .02;
+  const open = (v.openL + v.openR) / 2, happy = v.smile > .5 || (v.smile > .3 && v.squint > .3);
+  const eye = (cx, o) => {
+    if (o < .3) return (v.smile > .3 || wink)
+      ? `<path d="M${cx - 16} 306 Q${cx} 284 ${cx + 16} 306" fill="none" ${S} stroke-width="9"/>`
+      : `<path d="M${cx - 16} 298 Q${cx} 314 ${cx + 16} 298" fill="none" ${S} stroke-width="9"/>`;
+    if (happy) return `<path d="M${cx - 16} 306 Q${cx} 284 ${cx + 16} 306" fill="none" ${S} stroke-width="9"/>`;
+    const px = v.gx * 6, py = v.gy * 4;
+    if (o > 1.15) return `<circle cx="${cx}" cy="296" r="20" fill="#fff" ${S} stroke-width="6"/><circle cx="${f(cx + px * 1.3)}" cy="${f(298 + py)}" r="9" fill="${C.ink}"/>`;
+    const ry = 14 * Math.max(.45, Math.min(1, o));
+    return `<ellipse cx="${f(cx + px)}" cy="${f(300 + py)}" rx="14" ry="${f(ry)}" fill="${C.ink}"/><circle cx="${f(cx + px + 5)}" cy="${f(295 + py)}" r="5" fill="#fff"/>`;
+  };
+  let brow = "";
+  if (v.down > .4 && v.smile < .2) brow = `<path d="M208 270 L240 280" ${S} stroke-width="8"/><path d="M304 270 L272 280" ${S} stroke-width="8"/>`;
+  else if (v.inner > .4) brow = `<path d="M208 280 L240 268" ${S} stroke-width="8"/><path d="M304 280 L272 268" ${S} stroke-width="8"/>`;
+  else if (v.outer > .5 || open > 1.15) brow = `<path d="M212 266 Q226 258 240 266" fill="none" ${S} stroke-width="7"/><path d="M272 266 Q286 258 300 266" fill="none" ${S} stroke-width="7"/>`;
+  let beak;
+  if (v.jaw > .5) beak = `<ellipse cx="256" cy="334" rx="17" ry="16" fill="${C.ink}"/><path d="M241 342 Q256 368 271 342 Z" ${S} stroke-width="6" fill="${C.beak}"/><path d="M234 308 L278 308 L256 324 Z" ${S} stroke-width="6" fill="${C.beak}"/>`;
+  else if (v.jaw > .18) beak = `<ellipse cx="256" cy="330" rx="15" ry="9" fill="${C.ink}"/><path d="M244 334 Q256 352 268 334 Z" ${S} stroke-width="6" fill="${C.beak}"/><path d="M236 314 L276 314 L256 330 Z" ${S} stroke-width="6" fill="${C.beak}"/>`;
+  else if (v.pucker > .5) beak = `<ellipse cx="256" cy="330" rx="11" ry="10" ${S} stroke-width="6" fill="${C.beak}"/><ellipse cx="256" cy="330" rx="3" ry="3" fill="${C.ink}"/>`;
+  else beak = `<path d="M238 320 L274 320 L256 342 Z" ${S} stroke-width="6" fill="${C.beak}"/>`;
+  const ck = 1 + v.smile * .35 + v.puff * .9, cko = Math.min(1, .75 + v.smile * .5 + v.puff * .5).toFixed(2);
+  // つばさ: うれしい・びっくりで 少し上がる
+  const wa = Math.min(1, v.smile * 1.1 + (v.jaw > .45 ? .8 : 0)) * 26;
+  const wing = (cx, rot, a) => `<ellipse cx="${cx}" cy="338" rx="42" ry="20" transform="rotate(${f(rot + a)} ${cx} ${f(338)})" fill="${C.wing}" ${S} stroke-width="10"/>`;
+  return `<g transform="translate(${f(32 + hx * .23)} ${f(34 + hy * .23)}) rotate(${f(v.roll * 57.3)}) scale(.23) translate(-256 -318)">
+    <g transform="translate(256 418) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-256 -418)">
+    <ellipse cx="218" cy="420" rx="34" ry="18" fill="${C.beak}" ${S} stroke-width="10"/><ellipse cx="294" cy="420" rx="34" ry="18" fill="${C.beak}" ${S} stroke-width="10"/>
+    <circle cx="256" cy="318" r="98" fill="${C.body}" ${S} stroke-width="10"/><ellipse cx="256" cy="356" rx="64" ry="54" fill="${C.belly}"/>
+    <g transform="translate(${f(ox)} ${f(oy)})">
+    <ellipse cx="204" cy="334" rx="${f(14 * ck)}" ry="${f(10 * ck)}" fill="${C.cheek}" opacity="${cko}"/><ellipse cx="308" cy="334" rx="${f(14 * ck)}" ry="${f(10 * ck)}" fill="${C.cheek}" opacity="${cko}"/>
+    ${eye(226, v.openL)}${eye(286, v.openR)}${brow}${beak}</g>
+    ${wing(170, -38, -wa)}${wing(342, 38, wa)}</g></g>`;
 }
 function avatarInner(v, skinId = SKIN.id, fxId = INV.equip.fx){
   const sk = SKINS[skinId] || SKINS.hito, f = x => x.toFixed(1), open = (v.openL + v.openR) / 2;
@@ -979,6 +1021,7 @@ function avatarInner(v, skinId = SKIN.id, fxId = INV.equip.fx){
   if (v.down > .5 && v.smile < .2) fx += `<path d="M46 8q3 3 0 6M52 8q-3 3 0 6M46 8q3 3 6 0M46 14q3-3 6 0" class="anger"/>`;
   if (v.pucker > .5) fx += `<path d="M54 44c-3-4-8-1-4 3l4 4 4-4c4-4-1-7-4-3z" class="heart"/>`;
   if (wink){ const x = v.openL < v.openR ? 8 : 56; fx += sparkle(x, 26, 3, fxId); }
+  if (sk.own) return cueFace(v, wink) + fx;
   const puffs = v.puff > .15 ? `<circle cx="${f(17 - v.puff * 3)}" cy="43" r="${f(cheekR)}" class="${sk.cheek}"/><circle cx="${f(47 + v.puff * 3)}" cy="43" r="${f(cheekR)}" class="${sk.cheek}"/>` : "";
   const bl = Math.min(.9, v.smile * 1.2 + v.puff * .6).toFixed(2), blR = f(4 + v.smile * 2 + v.puff * 2);
   return `<g transform="translate(${f(hx)} ${f(hy)}) rotate(${f(v.roll * 57.3)} 32 35) translate(32 35) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-32 -35)">

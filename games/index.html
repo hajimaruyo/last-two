@@ -52,6 +52,7 @@ a.card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .pass{margin-top:28px;padding:14px 16px;border-radius:18px;background:var(--card);border:2px solid var(--line);font-size:14px;color:var(--sub);line-height:1.6}
 .pass p{margin:0 0 10px}
 footer{margin-top:36px;color:var(--sub);font-size:12px;text-align:center}
+.cue-slot{margin-top:12px}
 </style>
 <!-- app -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -74,10 +75,11 @@ footer{margin-top:36px;color:var(--sub);font-size:12px;text-align:center}
   <p class="lead" data-t="lead"></p>
   <main id="sections"></main>
   <section class="pass"><p data-t="pass"></p><div id="kkSlot"></div></section>
-  <footer data-t="footer"></footer>
+  <footer><span data-t="footer"></span><div id="cueSlot" class="cue-slot"></div></footer>
 </div>
 
 <script src="../common/kakin.js"></script>
+<script src="../common/cue.js"></script>
 <script>
 // ゲームの一覧。新しいゲームを公開したら、ここに1つ足すだけで入口ページに並びます。
 // 文字はすべて下の TEXT（言語ごとの辞書）にあり、言語を足すときは TEXT に1つ足します。
@@ -184,6 +186,8 @@ function render(lang){
     var kb = el("button","kk-parent", Kakin.hasPass() ? T.passOn : T.passBtn); kb.type = "button"; kb.onclick = function(){ Kakin.open(); }; slot.appendChild(kb);
     Kakin.setup({ onChange:function(){ render(lang); } });
   }
+  var cs = document.getElementById("cueSlot"); cs.textContent = "";
+  if (window.Cue) cs.appendChild(Cue.toggle({ lang: lang }));
   var root = document.getElementById("sections"); root.textContent = "";
   ["kids","all"].forEach(function(g){
     var h = el("h2", null, T.groups[g][0]); h.appendChild(el("small", null, T.groups[g][1])); root.appendChild(h);
@@ -209,6 +213,7 @@ document.querySelectorAll(".lang button").forEach(function(b){
   });
 });
 render(pickLang());
+if (window.Cue) setTimeout(function(){ Cue.hello({ lang: document.documentElement.lang }); }, 600);
 </script>
 </body>
 </html>

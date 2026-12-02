@@ -1,6 +1,6 @@
 # ゲーム開発の記録（目次）
 
-最終更新: 2026-11-30
+最終更新: 2026-12-02
 
 くどうさんと Claude が「ゲーム開発」プロジェクトで作ってきたゲームの記録です。ゲームごとに、生まれたきっかけ、くどうさんの声と直したこと、遊ぶ場所、これからやることをまとめています。各ファイルの下のほうにある「技術メモ」は、次に作業する Claude（や開発者）向けの作り方の説明です。
 
@@ -14,7 +14,7 @@
 | 雪だるまパニック | 色ヒントつきの家族向けババ抜き | v0.1（止まっている） | [Claude のページ](https://claude.ai/artifact/K84cVFtwEVPtvigpT9Yjsx) | [yukidaruma.md](yukidaruma.md) |
 | ゆきどけ | 「あと一枚」の運だめし | v0.1（止まっている） | [Claude のページ](https://claude.ai/artifact/34nWk73xRYmMimZZe7sWKW) | [yukidoke.md](yukidoke.md) |
 | ぬけぬけリング | 1人用の連鎖パズル | v0.7 | [公開ページ](https://games.hajimaruyo.com/nukenuke-ring/) | [nukenuke-ring.md](nukenuke-ring.md) |
-| ラスト・ツー | 最後の2人の表情の読み合い | v1.4 | [公開ページ](https://games.hajimaruyo.com/) | [last-two.md](last-two.md) |
+| ラスト・ツー | 最後の2人の表情の読み合い | v1.5 | [公開ページ](https://games.hajimaruyo.com/) | [last-two.md](last-two.md) |
 | まちがいさがし | 幼児向け、写真でも遊べる（題材8つ・間違い11種類） | v0.8 | [公開ページ](https://games.hajimaruyo.com/machigai/) | [machigai.md](machigai.md) |
 | 都道府県パズル | 47都道府県の形をはめる（こどもステージつき） | v0.5 | [公開ページ](https://games.hajimaruyo.com/todofuken/) | [todofuken.md](todofuken.md) |
 | アメリカ 州パズル | 都道府県パズルの英語・アメリカ版。50州の形をはめる（こどもステージ15こ・シールずかん） | v0.1 | [かくしURL](https://games.hajimaruyo.com/try-a985755ea1ec1719/) | [usa-states.md](usa-states.md) |
@@ -84,6 +84,12 @@
 36. **2026-11-26** くどうさんが 都道府県パズルの英語版（アメリカの州・ヨーロッパの国）を作れるか たずね、アメリカから →「アメリカをお願いします」。都道府県パズルと同じ遊び方の「アメリカ 州パズル（USA States Puzzle）」v0.1 を作り、かくしURLで公開。[usa-states.md](usa-states.md)
 37. **2026-11-30** ゲームの置き場所を **games.hajimaruyo.com** に切りかえ（くどうさんが DNS・Custom domain・Enforce HTTPS を設定）。前のアドレスからは自動で とぶ。くどうさんの決定で 記録の引っ越しは作らず、`common/hikkoshi.js` を外した。docs・README・ラスト・ツーの中のアドレスを新しいものに直した →（[app-plan.md](app-plan.md)）
 38. **2026-11-30** GitHub のユーザー名を kudo12711-boop から **hajimaruyo** に変えた（くどうさん）。games.hajimaruyo.com はそのまま動くことを確かめ、入口ページの「©」と docs のリポジトリ名を直した →（[app-plan.md](app-plan.md)）
+
+39. **2026-12-02** くどうさん「キューを入れる作業を いま始めてよい」→ あいさつの小鳥「キュー」を 入口ページ（その日の最初の あいさつ、出さない設定）と 子ども向け6本（ごほうびの「やったね！」）に入れた。[games.md](games.md)
+
+40. **2026-12-02** キャンピングカーの窓辺の左はしに、キューのぬいぐるみを置いた（話さない・片づけられない、夜は目を閉じる、全画面では出ない）。[camper.md](camper.md)
+
+41. **2026-12-02** ラスト・ツー v1.5: 自分のキャラに「キュー」（ただ・表情に合わせて目・まゆ・くちばし・ほっぺ・つばさが動く）。[last-two.md](last-two.md)
 
 ## お金の方針（2026-10-23 決定）
 
