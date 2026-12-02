@@ -8,8 +8,8 @@
 
 ## 遊ぶ場所
 
-- https://kudo12711-boop.github.io/last-two/oukoku/ （ログインなし）
-- 英語で遊ぶ: https://kudo12711-boop.github.io/last-two/oukoku/?lang=en
+- https://games.hajimaruyo.com/oukoku/ （ログインなし）
+- 英語で遊ぶ: https://games.hajimaruyo.com/oukoku/?lang=en
 - ファイル: `/mnt/project-files/oukoku/index.html`
 
 ## 生まれたきっかけ
@@ -106,7 +106,7 @@ Claude が3案を出しました。
 - 課金: `<script src="../common/kakin.js">` を ゲームの script の前に読み、`Kakin.setup({game: 'oukoku', ...})`。🔒は `.kk-lock` クラス、さわったら `Kakin.ask()`、ぜんぶ版かどうかは `Kakin.full()`。むりょうの範囲は `FREE_RES`。🔒の村人は うすく表示して 🔒をつけ、おねがい（S.active）には入れない（前の保存で入っていたら renderKingdom で 入れかえる）。お店のボタンは ⚙️ せってい の中（`#mK`）。
 - 英語の AI の声（2026-11-11）: `oukoku/voice/en/<キー>.mp3`（日本語と同じキー144こ、プレイヤーの名前は入れない）。`vbuf()` が 英語のときは `en/` を つけて読む。作り方は `/mnt/project-files/i18n/tools/en_voice.py`（`{キー: [声, 文]}` の形）。
 
-- アプリの準備（2026-11-19）: `manifest.webmanifest`（アプリの名札）、`app/` の仮アイコン、`app-files.json`（アプリとして開いたときに まとめて保存するファイルの一覧）、`<head>` に `common/app.js`（オフライン）と `common/hikkoshi.js`（games.hajimaruyo.com への記録の引っ越し）。ファイルを足したり変えたりしたら `node tools/make_app.cjs --no-icons` で一覧を作りなおす。くわしくは [app-plan.md](app-plan.md)。
+- アプリの準備（2026-11-19）: `manifest.webmanifest`（アプリの名札）、`app/` の仮アイコン、`app-files.json`（アプリとして開いたときに まとめて保存するファイルの一覧）、`<head>` に `common/app.js`（オフライン）と `common/hikkoshi.js`（games.hajimaruyo.com への記録の引っ越し）。ファイルを足したり変えたりしたら `node tools/make_app.cjs --no-icons` で一覧を作りなおす。くわしくは [app-plan.md](app-plan.md)。 ※ 記録の引っ越し（`common/hikkoshi.js`）は 2026-11-30 に外した（くどうさんの決定で、記録は引っ越さない）。
 
 - 日本語の声（2026-11-23〜）: VOICEVOX。台本は `/mnt/project-files/voice-ja/build_lines.py`、作るのは `make_voicevox.py`。フォルダは `voice/ja/<key>.mp3`（前は `voice/<key>.mp3` の Kokoro）。きまり・クレジット・作り方は [voice-ja.md](voice-ja.md)。
 - おはなし（v0.7）: `T().stories[n]`・`T().ends[n]`、声は `voice/ja|en/story_n.mp3`・`end_n.mp3`。台本は build_lines.py（日本語）と en_voice.py の keyed（英語、af_heart）。写真の顔は SVG の `mask`（radialGradient 0.72→1 で ぼかす）。

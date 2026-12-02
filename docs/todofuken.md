@@ -8,7 +8,7 @@
 
 ## 遊ぶ場所
 
-- https://kudo12711-boop.github.io/last-two/todofuken/ （ログインなし）
+- https://games.hajimaruyo.com/todofuken/ （ログインなし）
 - Claude のページ: https://claude.ai/artifact/Wcg2R2ihK9YmD2eN4fzzte
 - ファイル: `/mnt/project-files/todofuken/`
 
@@ -61,7 +61,8 @@
 
 ## これから
 
-- お子さんが遊んだ感想待ち。ピースを もったときの 名前の読み上げは v0.6 で入れた。
+- 英語のアメリカ版（50州）を 2026-11-26 に 別のゲームとして作った: [usa-states.md](usa-states.md)。ヨーロッパ版も 同じしくみで作れる。
+- お子さんが遊んだ感想待ち。ピースを もったときの 名前の読み上げは v0.6 で入れた。ステージの順番をむずかしさ順にする、などが次の候補。
 - 英語版を つくるか（日本向けだけと 割り切るか）は くどうさんが 決める。
 
 ---
@@ -75,7 +76,7 @@
 - 課金: `<script src="../common/kakin.js">` を ゲームの script の前に読み、`Kakin.setup({game: 'todofuken', ...})`。🔒は `.kk-lock` クラス、さわったら `Kakin.ask()`、ぜんぶ版かどうかは `Kakin.full()`。むりょうの範囲は `FREE_MODES`（`s1`〜`s4` `hk` `kt`）。`startGame` の はじめで止めるので、地図のタップや「つぎの ステージへ」も 同じように🔒になる。お店のボタンはホームの下の `#kkSlot`。
 - 声の順番待ち（2026-11-16）: 声はすべて `vqAdd()` の順番待ち（`VQ`）を通す。前の声を止めずに、終わったら次を鳴らす（AudioBuffer の `onended`、読み上げの `onend`、念のための時間切れ `max`）。`mode` なし＝待つ、`'idle'`＝ほかの声が鳴っていなければだけ（おしゃべり）、`'swap'`＝`'swap'` どうしだけ入れかわる（数を数える声・タップで名前）。`tag` で同じ種類の声が積み重ならないようにする（`vqHas()`）。止めるのは `hush()` だけ（画面を出るとき・音を消すとき・声のためし・録音の再生）。同じしくみは [ひらがな あそび](hiragana.md)・[ちいさな おうこく](oukoku.md) でも使っている。
 
-- アプリの準備（2026-11-19）: `manifest.webmanifest`（アプリの名札）、`app/` の仮アイコン、`app-files.json`（アプリとして開いたときに まとめて保存するファイルの一覧）、`<head>` に `common/app.js`（オフライン）と `common/hikkoshi.js`（games.hajimaruyo.com への記録の引っ越し）。ファイルを足したり変えたりしたら `node tools/make_app.cjs --no-icons` で一覧を作りなおす。くわしくは [app-plan.md](app-plan.md)。
+- アプリの準備（2026-11-19）: `manifest.webmanifest`（アプリの名札）、`app/` の仮アイコン、`app-files.json`（アプリとして開いたときに まとめて保存するファイルの一覧）、`<head>` に `common/app.js`（オフライン）と `common/hikkoshi.js`（games.hajimaruyo.com への記録の引っ越し）。ファイルを足したり変えたりしたら `node tools/make_app.cjs --no-icons` で一覧を作りなおす。くわしくは [app-plan.md](app-plan.md)。 ※ 記録の引っ越し（`common/hikkoshi.js`）は 2026-11-30 に外した（くどうさんの決定で、記録は引っ越さない）。
 
 - 読み上げ（2026-11-23〜）: 県の名前は `INFO[i][0]`（漢字）を 端末の読み上げに わたす。ひらがな（`INFO[i][1]`）は 画面の ふりがな だけ。[voice-ja.md](voice-ja.md)
 - 声（v0.6）: `voice/vv_*/`（n1〜n47 県名、f1〜f47 とくさん、p0〜p4 ほめことば、here・close・glow・hintS・clearAll・clear・clearKid・nost）。台本は `/mnt/project-files/voice-ja/build_lines.py` の `G['todofuken']`。`say(keys)` は キーの ならびを つなげて よむ。`opt.ai`（0＝たんまつの こえ）。

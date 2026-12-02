@@ -8,7 +8,7 @@
 
 ## 遊ぶ場所
 
-- 公開ページ: https://kudo12711-boop.github.io/last-two/meiro/ （ログインなしで誰でも遊べます。2026-10-25 公開）（英語: `?lang=en`）
+- 公開ページ: https://games.hajimaruyo.com/meiro/ （ログインなしで誰でも遊べます。2026-10-25 公開）（英語: `?lang=en`）
 - ファイル: `/mnt/project-files/meiro/index.html`、画面の画像 `/mnt/project-files/meiro/screenshot.png`
 
 ## 生まれたきっかけ
@@ -57,6 +57,10 @@
 
 ---
 
+## キュー（2026-12-02）
+
+くどうさんの「キューを入れる作業を いま始めてよい」で、あいさつの小鳥「キュー」の「やったね！」を入れた。出るのは ゴールして シールを もらったとき。画面の左下に 2〜3秒、声なし、タップで消える。入口ページの いちばん下の「キュー（あいさつの小鳥）を出す」を外すと出ない。しくみは [games.md](games.md) の技術メモ（`common/cue.js`）。
+
 ## 技術メモ
 
 - リポジトリ `meiro/index.html`（1ファイル）＋ `meiro/voice/<声>/<場面><番号>.mp3`（場面: start, cheer, bump, item, here, hint, goal）。PR #15 で公開。
@@ -71,6 +75,6 @@
 - 英語（2026-11-11）: 言語は `?lang=ja|en` → 前回えらんだもの（localStorage `meiro-lang`）→ 入口ページで えらんだもの（`games-lang`）→ ブラウザの言語（日本語以外は英語）。文字は `TEXT`（ja / en）。声の設定は `ai:1`〜`ai:4`（AIのこえ 何番）で、日本語は jf_alpha / jf_gongitsune / jf_nezumi / jf_tebukuro、英語は af_heart / af_bella / bf_emma / am_michael の フォルダから読む（むかしの `ai:jf_alpha` も読める）。英語の声は `/mnt/project-files/i18n/tools/en_voice.py`（Kokoro-82M v1.0 onnx、espeak の英語読み）で作った。
 - 声の順番待ち（2026-11-16）: 声はすべて `vqAdd()` の順番待ち（`VQ`）を通す。前の声を止めずに、終わったら次を鳴らす（AudioBuffer の `onended`、読み上げの `onend`、念のための時間切れ `max`）。`mode` なし＝待つ、`'idle'`＝ほかの声が鳴っていなければだけ（おしゃべり）、`'swap'`＝`'swap'` どうしだけ入れかわる（数を数える声・タップで名前）。`tag` で同じ種類の声が積み重ならないようにする（`vqHas()`）。止めるのは `hush()` だけ（画面を出るとき・音を消すとき・声のためし・録音の再生）。同じしくみは [ひらがな あそび](hiragana.md)・[ちいさな おうこく](oukoku.md) でも使っている。
 
-- アプリの準備（2026-11-19）: `manifest.webmanifest`（アプリの名札）、`app/` の仮アイコン、`app-files.json`（アプリとして開いたときに まとめて保存するファイルの一覧）、`<head>` に `common/app.js`（オフライン）と `common/hikkoshi.js`（games.hajimaruyo.com への記録の引っ越し）。ファイルを足したり変えたりしたら `node tools/make_app.cjs --no-icons` で一覧を作りなおす。くわしくは [app-plan.md](app-plan.md)。
+- アプリの準備（2026-11-19）: `manifest.webmanifest`（アプリの名札）、`app/` の仮アイコン、`app-files.json`（アプリとして開いたときに まとめて保存するファイルの一覧）、`<head>` に `common/app.js`（オフライン）と `common/hikkoshi.js`（games.hajimaruyo.com への記録の引っ越し）。ファイルを足したり変えたりしたら `node tools/make_app.cjs --no-icons` で一覧を作りなおす。くわしくは [app-plan.md](app-plan.md)。 ※ 記録の引っ越し（`common/hikkoshi.js`）は 2026-11-30 に外した（くどうさんの決定で、記録は引っ越さない）。
 
 - 日本語の声（2026-11-23〜）: VOICEVOX。台本は `/mnt/project-files/voice-ja/build_lines.py`、作るのは `make_voicevox.py`。フォルダは `voice/vv_himari|vv_metan|vv_zunda|vv_hau/`（AIのこえ 1〜4。前の Kokoro の jf_* は消した）。きまり・クレジット・作り方は [voice-ja.md](voice-ja.md)。

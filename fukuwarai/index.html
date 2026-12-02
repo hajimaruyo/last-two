@@ -2,7 +2,6 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<!-- hikkoshi --><script src="../common/hikkoshi.js"></script><!-- /hikkoshi -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ffe4ec">
 <title>ふくわらい</title>
@@ -224,6 +223,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 <div id="say"></div>
 
 <script src="../common/kakin.js"></script>
+<script src="../common/cue.js"></script>
 <script>
 'use strict';
 /* ---------- ほぞん ---------- */
@@ -1026,7 +1026,7 @@ function finish() {
   $('#score').innerHTML = `<span class="st">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span><br>${t('match')} ${sc}%<br><small style="font-size:12px;font-weight:400;opacity:.7">${t('moveHint')}</small>`;
   $('#tray').classList.add('hidden'); $('#panel').classList.add('on');
   requestAnimationFrame(layout);
-  if (good) { sfx.good(); setTimeout(() => speak('good'), 300); confetti(); }
+  if (good) { sfx.good(); setTimeout(() => speak('good'), 300); confetti(); if (stars === 3) window.Cue&&Cue.yatta(); }
   else { sfx.funny(); setTimeout(() => speak('funny'), 250); bigSay(lang === 'ja' ? 'わはは！' : 'Ha ha!'); }
 }
 

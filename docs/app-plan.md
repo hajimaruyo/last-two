@@ -1,6 +1,6 @@
 # 有料化とアプリ化の進め方
 
-最終更新: 2026-11-19 ／ いまの段階: アカウントの要らない準備（名札・アイコン・オフライン・記録の引っ越し・説明文の下書き）ができた。ドメインの切りかえ待ち
+最終更新: 2026-11-30 ／ いまの段階: アカウントの要らない準備（名札・アイコン・オフライン・説明文の下書き）ができた。**ゲームの置き場所は 2026-11-30 に games.hajimaruyo.com へ切りかえ済み**（記録の引っ越しの しくみは作らないことになった）
 
 ## ひとことで
 
@@ -77,46 +77,35 @@
 
 ## 進める順番（11/19 更新）
 
-1. いま（くどうさん）: 開業届 → D-U-N-S 番号。games.hajimaruyo.com への切りかえ（下の手順）。
-2. いま（Claude、✅ 11/19）: アプリの名札・仮アイコン・オフラインのしくみ・記録の引っ越しのしくみ・プライバシーポリシーとストアの説明文の下書き。
+1. いま（くどうさん）: 開業届 → D-U-N-S 番号。games.hajimaruyo.com への切りかえは ✅ 11/30 に済んだ。
+2. いま（Claude、✅ 11/19）: アプリの名札・仮アイコン・オフラインのしくみ・プライバシーポリシーとストアの説明文の下書き。
 3. D-U-N-S が届いたら: Google Play の組織アカウントを登録 → Claude が TWA のアプリを作る（`assetlinks.json` を置く）→ 小さくテスト（まずは無料のまま）。
 4. テストが終わったら: Play の支払いを `Kakin.provider` につなぎ、ぜんぶ版とファミリーパスを本物にして公開。ブラウザ版は お試しに。
 5. つぎに: キャンピングカー（天気サービスを見直してから。スマホは Play、テレビは Amazon）→ ぬけぬけリング（広告とパス）→ ラスト・ツー（サーバーを自分のものにしてから）。
 
-## games.hajimaruyo.com への切りかえ
+## games.hajimaruyo.com への切りかえ（✅ 2026-11-30 済み）
 
-### アドレスが どう変わるか
+### アドレスが どう変わったか
 
-- 今の `https://kudo12711-boop.github.io/last-two/〇〇/` が `https://games.hajimaruyo.com/〇〇/` になる（例: めいろ → games.hajimaruyo.com/meiro/、ラスト・ツー → games.hajimaruyo.com/）。
-- **前のアドレスは自動で新しいアドレスへ とぶ**（GitHub が転送する。後ろの部分も そのまま）。LINE で送ったリンク、QR コード、ブックマーク、ホーム画面のアイコン、かくしURL（try-…）も そのまま使える。
-- かくしURL は `games.hajimaruyo.com/try-…/` になる。検索よけ（noindex）は そのまま。
-- ラスト・ツーの招待リンクは、開いているアドレスに合わせて自動で新しいアドレスになる（11/19 に直した）。
+- 今の公開ページは `https://games.hajimaruyo.com/〇〇/`（例: めいろ → games.hajimaruyo.com/meiro/、ラスト・ツー → games.hajimaruyo.com/、入口ページ → games.hajimaruyo.com/games/）。
+- 前の `https://kudo12711-boop.github.io/last-two/〇〇/` は、GitHub が 新しいアドレスの同じ場所へ 自動で とばす（後ろの `?room=…` なども そのまま）。LINE で送ったリンク、QR コード、ブックマーク、かくしURL（try-…）も そのまま使える。11/30 に確かめた。
+- かくしURL は `games.hajimaruyo.com/try-…/`。検索よけ（noindex）は そのまま。
+- ラスト・ツーの招待リンクは、開いているアドレスに合わせて 自動で新しいアドレスになる。
+- 設定（くどうさんが 11/30 に済ませた）: お名前.com の DNS に CNAME `games` → `kudo12711-boop.github.io`（ユーザー名の変更のあと、`hajimaruyo.github.io` に直すことをおすすめ。下の「ユーザー名の変更」） と、GitHub のドメイン確認用の TXT。last-two の Settings → Pages → Custom domain に `games.hajimaruyo.com`、Enforce HTTPS。リポジトリの `CNAME` ファイルは この設定で GitHub が作ったもの。**消すと カスタムドメインが外れるので 消さない**。
 
-### 記録の引っ越し（くどうさん 11/19「引っ越してください」）
+### GitHub のユーザー名の変更（2026-11-30、kudo12711-boop → hajimaruyo）
 
-ブラウザは 記録を アドレスごとに分けて保存するので、そのままでは 新しいアドレスで 記録が見えなくなる。そこで `common/hikkoshi.js` を全ゲームに入れた（新しいアドレスのときだけ動く。前のアドレスでは何もしない）。
+- リポジトリは `github.com/hajimaruyo/last-two` になった（前の名前の URL も GitHub が転送する）。
+- 11/30 に確かめた: games.hajimaruyo.com はそのまま開く。前の `kudo12711-boop.github.io/last-two/…` も `hajimaruyo.github.io/last-two/…` も、games.hajimaruyo.com の同じ場所へ とぶ。
+- 前の名前の github.io からの転送は、ほかの人が前の名前（kudo12711-boop）を取ると止まる。ゲームの中と docs には前のアドレスに頼っているところは残していない（招待リンクは開いているアドレスから作る）。
+- DNS の CNAME は、いまの `kudo12711-boop.github.io` のままでも動いている（GitHub は games.hajimaruyo.com という名前で行き先を決めるため）が、前の名前が人に取られたときに備えて `hajimaruyo.github.io` に直すのがおすすめ。ドメインの確認（verified）は アカウントについているので、名前を変えても外れない。
 
-- 新しいアドレスで はじめて開くと、前のアドレスにある「おひっこしページ」へ一瞬とんで もどる。そのあいだに 進み具合・設定・コイン・シール・図鑑・旅などを うつす。
-- 写真・録音（まちがいさがし・てんつなぎ・けずって・かくれんぼ・キャンピングカーの保存）が あれば、画面の上に「前のアドレスで とった 写真や 録音を うつしますか？ [うつす]」が出る。押すと 小さな窓が開いて うつす。
-- うつせないもの: **Fire TV のキャンピングカーの旅**（テレビでは クッキーに保存しているため）。切りかえの前に、テレビの「📱 スマホで受けとる」か 引き継ぎコードで 移しておく。お知らせ（🔔）・カメラ・マイクの許可は、新しいアドレスで もう一度 たずねられる。
-- 前のアドレスが使えなくなるので、おひっこしページは 別のリポジトリ `kudo12711-boop/hikkoshi`（`https://kudo12711-boop.github.io/hikkoshi/`）に置く。中身は このリポジトリの `tools/hikkoshi-bridge/`（`index.html` と `ok.txt`）。
+### 記録（遊びのデータ）は 引っ越さない（くどうさん 11/30 の決定。前のアドレスの記録も「新しく始めるでいいです」）
 
-### 手順（だれが・何を）
-
-1. **くどうさん**: GitHub で 新しいリポジトリ `hikkoshi` を作る（Public、README つき）。→ Claude に知らせる。
-2. **Claude**: `hikkoshi` に `index.html` と `ok.txt` を置く。（Claude が書きこめないときは、くどうさんが `tools/hikkoshi-bridge/` の2つを「Add file → Upload files」で入れる）
-3. **くどうさん**: `hikkoshi` の Settings → Pages → Branch を `main`、フォルダ `/ (root)` にして Save。
-4. **くどうさん（おすすめ）**: ドメインの確認（ほかの人に games.hajimaruyo.com を使われないようにする）。GitHub 右上の自分のアイコン → Settings → Pages → 「Add a domain」→ `hajimaruyo.com` を入れる → 表示された TXT レコードを DNS に足す（名前は `_github-pages-challenge-kudo12711-boop`、値は GitHub に出る文字）→ GitHub で「Verify」。
-5. **くどうさん**: DNS に CNAME を1つ足す。
-
-   | 種類 | ホスト名 | 値（向き先） | TTL |
-   |---|---|---|---|
-   | CNAME | `games` | `kudo12711-boop.github.io` | 3600（そのままで よい） |
-
-   値に `/last-two` は付けない。お名前.com では 末尾の「.」は いらない。
-6. **くどうさん**: DNS が広まるのを待つ（数分〜数時間）。そのあと **Claude に一声**（おひっこしの しくみが公開ずみか、おひっこしページが動くかを 確かめてから 次へ）。
-7. **くどうさん**: `last-two` の Settings → Pages → Custom domain に `games.hajimaruyo.com` を入れて Save。チェックが緑になったら「Enforce HTTPS」に チェック（証明書ができるまで 最大1時間ほど）。
-8. **Claude**: 前のアドレスから とぶか、記録が うつるかを確かめ、記録（docs）のアドレスを新しいものに直す。
+- ブラウザは 記録を アドレスごとに分けて保存するので、新しいアドレスでは 記録が空から始まる（進み具合・コイン・シール・図鑑・写真・録音・キャンピングカーの旅・ためしの お金のしくみで買ったもの など）。
+- 11/19 に作った 引っ越しのしくみ（`common/hikkoshi.js` と 別リポジトリ `hikkoshi` の おひっこしページ）は、遊んでいるのが いまは くどうさんだけなので **作らない・使わない** ことになった。11/30 に `common/hikkoshi.js`・`tools/hikkoshi-bridge/` と 各ゲームの読みこみタグを外した。
+- 前のアドレスの記録は ブラウザの中に残っているが、前のアドレスのページが もう開けない（新しいアドレスへ とぶ）ので、ゲームの中から読み出す手段は ない。手で移せるのは キャンピングカーの「💾 引き継ぎコード」を前に保存しておいた場合だけ（新しいアドレスの 設定 → 旅の引き継ぎ → コードを使う で もどせる）。
+- お知らせ（🔔）・カメラ・マイクの許可は、新しいアドレスで もう一度 たずねられる。ホーム画面に置いたアイコンは 前のアドレスのものなので、置きなおすとよい。
 
 ## これまでの流れ
 
@@ -124,7 +113,8 @@
 |---|---|---|
 | 11/19 | 「有料化とアプリ化の整理」のメモ、「2段階にするかどうかの判断もお任せします」 | リポジトリの実物を確かめ、ゲームごとの おすすめ・Play に出す方法・支払いの選び方・アカウントが要る作業・決めることを このページにまとめた |
 | 11/19 | 屋号「はじまるよ」・hajimaruyo.com に決定。Play は組織アカウント（開業届 → D-U-N-S のあと）。ゲームは games.hajimaruyo.com。「アカウントが要らない準備を進めてください」 | 14本に アプリの名札（manifest）と仮アイコン、オフラインのしくみ（`sw.js`・`common/app.js`。ネットを切って遊べるのを確かめた）。ラスト・ツーの招待リンクを アドレスに合わせるよう直した。DNS の値と切りかえの手順を まとめた。プライバシーポリシーと ストアの説明文の下書き（共有フォルダ `app/`） |
-| 11/19 | 「記録を新しいアドレスへ引っ越してください」「Amazon への登録は Fire テレビ版が出せる状況に近づいた時に」 | 記録の引っ越し（`common/hikkoshi.js` と おひっこしページ）。2つのアドレスを まねた試しで、進み具合と 録音（Blob）が うつること、2回目は何もしないこと、よそからのリンクでは 書きこまないことを確かめた |
+| 11/19 | 「記録を新しいアドレスへ引っ越してください」（→ 11/30 に取りやめ）「Amazon への登録は Fire テレビ版が出せる状況に近づいた時に」 | 記録の引っ越し（`common/hikkoshi.js` と おひっこしページ）。2つのアドレスを まねた試しで、進み具合と 録音（Blob）が うつること、2回目は何もしないこと、よそからのリンクでは 書きこまないことを確かめた |
+| 11/30 | 「おひっこしの仕組みは作らない」。DNS と Custom domain・Enforce HTTPS を設定し「動作確認と資料のアドレス直しを」 | 新しいアドレスで ゲームが開くこと、前のアドレス（下の階・かくしURL・招待リンク）から とぶこと、名札（manifest）と オフラインの しくみ（sw.js）が新しいアドレスで出ることを確かめた。引っ越しのしくみを外し、ラスト・ツーの中の予備のアドレス・README・docs のアドレスを games.hajimaruyo.com に直した |
 
 ## 下書き（共有フォルダ）
 
@@ -133,13 +123,13 @@
 
 ## 技術メモ
 
-- アプリ用のファイルは `node tools/make_app.cjs` で作る（設定は `tools/apps.json`）。各ゲームに `manifest.webmanifest`、`app/icon-192.png`・`icon-512.png`・`icon-maskable-512.png`（仮。絵文字を色の板にのせたもの）、`app-files.json`、`<head>` の `<!-- app -->〜<!-- /app -->` と `<!-- hikkoshi -->`。アイコンを変えずに一覧だけ作りなおすときは `--no-icons`。ゲームのファイルを変えたら 作りなおす（`app-files.json` の version が変わり、アプリが まとめて取りなおす）。
+- アプリ用のファイルは `node tools/make_app.cjs` で作る（設定は `tools/apps.json`）。各ゲームに `manifest.webmanifest`、`app/icon-192.png`・`icon-512.png`・`icon-maskable-512.png`（仮。絵文字を色の板にのせたもの）、`app-files.json`、`<head>` の `<!-- app -->〜<!-- /app -->`（前に入れた `<!-- hikkoshi -->` が残っていれば外す）。アイコンを変えずに一覧だけ作りなおすときは `--no-icons`。ゲームのファイルを変えたら 作りなおす（`app-files.json` の version が変わり、アプリが まとめて取りなおす）。
 - まとめアプリ用の名札は `games/manifest.webmanifest`（scope は `../` = サイト全体）。ラスト・ツーの名札は サイトの いちばん上（`/manifest.webmanifest`）。
 - オフライン: `sw.js`（サイトの いちばん上、scope もサイト全体）。ページは ネット優先（直したら すぐ出る）、絵・声などは 保存したものを先に出して うしろで入れかえ。保存の名前は `?v=` を外したもの。よそのサイトは フォントと CDN だけ。`camper/` は さわらない（camper は自分の `camper/sw.js`）。ふつうのブラウザでは 一度開いたものだけ保存し、アプリとして開いたとき（display-mode standalone など、または `?app=1`）だけ `app-files.json` を まとめて保存する。
-- 記録の引っ越し: `common/hikkoshi.js` は `<meta charset>` のすぐ後（ゲームのプログラムより前）。`*.hajimaruyo.com` のときだけ動く。`asobi-hikkoshi`（localStorage）= `done` か `idb`。`ok.txt` を先に読んで おひっこしページが あるときだけ とぶ（GitHub Pages は `Access-Control-Allow-Origin: *` を返すので読める）。もどりの `#hk=` は、この窓から とんだとき（sessionStorage `hk-tried`）だけ受けつける。写真・録音は `window.open` の小窓から `postMessage`（相手のアドレスを確かめる）。おひっこしページは `*.hajimaruyo.com` と localhost にしか記録を わたさない。試しは localhost で `?hk-test=<おひっこしページのURL>`。アプリとして開いたときは とばない。しばらくして（例: 2027年春）みんなが うつしたころに 外す。
+- 記録の引っ越し（`common/hikkoshi.js`）は 2026-11-30 に外した。もし また要るときは git の履歴（11/19 の PR #150）から もどせる。
 
 
-- TWA は Bubblewrap（Google の道具）で作れる。GitHub Pages は Jekyll で `.` で始まるフォルダを出さないので、`.well-known/assetlinks.json` を置くときは `_config.yml` に `include: [".well-known"]` を足す（または `.nojekyll`。ただし docs の .md の見え方が変わる）。サイトとアプリを結びつける `/.well-known/assetlinks.json` が サイトの いちばん上に要るが、いまの GitHub Pages は `kudo12711-boop.github.io/last-two/` という「下の階」なので置けない。**屋号のドメインを GitHub Pages につなぐ（カスタムドメイン）と解決する**（`kudo12711-boop.github.io` という名前のリポジトリを別に作って置く手もあるが、アドレスが github.io のままになる）。これも屋号のドメインを先に決める理由。
+- TWA は Bubblewrap（Google の道具）で作れる。GitHub Pages は Jekyll で `.` で始まるフォルダを出さないので、`.well-known/assetlinks.json` を置くときは `_config.yml` に `include: [".well-known"]` を足す（または `.nojekyll`。ただし docs の .md の見え方が変わる）。サイトとアプリを結びつける `/.well-known/assetlinks.json` が サイトの いちばん上に要るが、11/30 に games.hajimaruyo.com へ切りかえたので、`games.hajimaruyo.com/.well-known/assetlinks.json` に置ける（前は `kudo12711-boop.github.io/last-two/` という「下の階」だったので置けなかった）（`kudo12711-boop.github.io` という名前のリポジトリを別に作って置く手もあるが、アドレスが github.io のままになる）。これも屋号のドメインを先に決める理由。
 - TWA から Play の支払い: Digital Goods API ＋ Payment Request API。`Kakin.provider = {buy, restore}` をこれで実装する。月額パスは Play の定期購入にする。
 - オフライン: ゲームごとに service worker を足し、声や絵のファイル（てんつなぎ 約12MB、ひらがな 約11MB など）を最初に読みこんでおく。まとめアプリでは ゲームを開いたときに そのゲームの分だけ保存する。
 - 子ども向けアプリは Play の「ファミリー向け」のきまり（広告の制限、個人情報の扱い、外へのリンクの制限）を守る。いまの子ども向けゲームは 広告なし・外へのリンクほぼなし・写真は端末の中だけ なので 合っている。

@@ -2,7 +2,6 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<!-- hikkoshi --><script src="../common/hikkoshi.js"></script><!-- /hikkoshi -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fff4dc">
 <title>あそびのいりぐち</title>
@@ -53,6 +52,7 @@ a.card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .pass{margin-top:28px;padding:14px 16px;border-radius:18px;background:var(--card);border:2px solid var(--line);font-size:14px;color:var(--sub);line-height:1.6}
 .pass p{margin:0 0 10px}
 footer{margin-top:36px;color:var(--sub);font-size:12px;text-align:center}
+.cue-slot{margin-top:12px}
 </style>
 <!-- app -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -75,10 +75,11 @@ footer{margin-top:36px;color:var(--sub);font-size:12px;text-align:center}
   <p class="lead" data-t="lead"></p>
   <main id="sections"></main>
   <section class="pass"><p data-t="pass"></p><div id="kkSlot"></div></section>
-  <footer data-t="footer"></footer>
+  <footer><span data-t="footer"></span><div id="cueSlot" class="cue-slot"></div></footer>
 </div>
 
 <script src="../common/kakin.js"></script>
+<script src="../common/cue.js"></script>
 <script>
 // ゲームの一覧。新しいゲームを公開したら、ここに1つ足すだけで入口ページに並びます。
 // 文字はすべて下の TEXT（言語ごとの辞書）にあり、言語を足すときは TEXT に1つ足します。
@@ -108,7 +109,7 @@ var TEXT = {
   ja:{
     title:"あそびのいりぐち",
     lead:"遊びたいゲームを えらんでね。どれも ブラウザで そのまま遊べます。",
-    footer:"© kudo12711-boop",
+    footer:"© hajimaruyo",
     pass:"おうちのかたへ: 子ども向けゲームは、すこし むりょうで遊べて、「ぜんぶ版」（ゲームごとの買い切り）か「👪 ファミリーパス」（月ごと、ぜんぶのゲーム）で ぜんぶ遊べます。広告は出しません。いまは おためし版で、お金は かかりません。",
     passBtn:"👪 ファミリーパスを見る", passOn:"👪 ファミリーパス 利用中", trial:"🧪 ためし版",
     groups:{kids:["子ども向け","2〜8さいくらい"], all:["みんなで・ひとりで","子どもから おとなまで"]},
@@ -135,7 +136,7 @@ var TEXT = {
   en:{
     title:"Game Corner",
     lead:"Pick a game to play. Everything runs right in your browser.",
-    footer:"© kudo12711-boop · Some games are still in Japanese only.",
+    footer:"© hajimaruyo · Some games are still in Japanese only.",
     pass:"For grown-ups: each kids game has a free part. Unlock everything with the game's full version (one-time) or the 👪 Family Pass (monthly, every game). No ads. This is a trial: no money is charged.",
     passBtn:"👪 See the Family Pass", passOn:"👪 Family Pass active", trial:"🧪 Trial",
     groups:{kids:["For kids","about ages 2–8"], all:["For everyone","kids to grown-ups"]},
@@ -185,6 +186,8 @@ function render(lang){
     var kb = el("button","kk-parent", Kakin.hasPass() ? T.passOn : T.passBtn); kb.type = "button"; kb.onclick = function(){ Kakin.open(); }; slot.appendChild(kb);
     Kakin.setup({ onChange:function(){ render(lang); } });
   }
+  var cs = document.getElementById("cueSlot"); cs.textContent = "";
+  if (window.Cue) cs.appendChild(Cue.toggle({ lang: lang }));
   var root = document.getElementById("sections"); root.textContent = "";
   ["kids","all"].forEach(function(g){
     var h = el("h2", null, T.groups[g][0]); h.appendChild(el("small", null, T.groups[g][1])); root.appendChild(h);
@@ -210,6 +213,7 @@ document.querySelectorAll(".lang button").forEach(function(b){
   });
 });
 render(pickLang());
+if (window.Cue) setTimeout(function(){ Cue.hello({ lang: document.documentElement.lang }); }, 600);
 </script>
 </body>
 </html>

@@ -3,7 +3,7 @@
  *
  * いまは「買うふり」です。ボタンを押しても お金は動かず、買ったことは
  * この端末の localStorage（キー: asobi-kakin-v1）にだけ記録されます。
- * 同じサイト（kudo12711-boop.github.io/last-two/）の ゲームどうしで共有されるので、
+ * 同じサイト（games.hajimaruyo.com。2026-11-30 までは kudo12711-boop.github.io/last-two/）の ゲームどうしで共有されるので、
  * ファミリーパスを1回買えば、ほかのゲームでも「ぜんぶ あそべる」になります。
  *
  * 本物の支払いにするとき（アプリ化のとき）は、Kakin.provider を差しかえます。

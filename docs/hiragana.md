@@ -4,7 +4,7 @@
 
 ## 遊ぶ場所
 
-- かくしURL: https://kudo12711-boop.github.io/last-two/try-c73775bbf6bb9c41/ （コースを決めて開く: `?course=hira` / `?course=abcja` / `?course=abcen`。むかしの `?lang=en` は abcen）
+- かくしURL: https://games.hajimaruyo.com/try-c73775bbf6bb9c41/ （コースを決めて開く: `?course=hira` / `?course=abcja` / `?course=abcen`。むかしの `?lang=en` は abcen）
 - はじめの 4案モック（Claude のページ、ログインが必要。いまは古い）: https://claude.ai/artifact/TAFNWLnUHy5AFAeMm3SZRA
 
 ## 公開の方針（2026-11-16 くどうさん決定）
@@ -71,9 +71,9 @@ LINE でつながっている人に試してもらうため、「かくしURL」
 - 声: 1文字（`k0`〜`k45`＝あ〜ん、`a0`〜`a25`＝A〜Z）は てんつなぎ の声をコピー。それ以外のセリフは `LINES`（index.html の `//@@LINES-BEGIN`〜`END`）から `/mnt/project-files/hiragana/tools/make_voice.py` で作る（Kokoro-82M v1.0 onnx、日本語は misaki の G2P。助詞の「は」は わ に直す）。セリフを取り出す: index.html の data〜LINES-END を node で評価して JSON に（`tools/lines.json`）。huggingface は つながらないので、聞き取りでの選びなおしは していない。
 - ④「ロボと」: よみふだを読み終えてから 1.2秒後に、ロボの手が 6.5〜9秒かけて正解の札へ動く。
 
-- アプリの準備（2026-11-19）: `manifest.webmanifest`（アプリの名札）、`app/` の仮アイコン、`app-files.json`（アプリとして開いたときに まとめて保存するファイルの一覧）、`<head>` に `common/app.js`（オフライン）と `common/hikkoshi.js`（games.hajimaruyo.com への記録の引っ越し）。ファイルを足したり変えたりしたら `node tools/make_app.cjs --no-icons` で一覧を作りなおす。くわしくは [app-plan.md](app-plan.md)。
+- アプリの準備（2026-11-19）: `manifest.webmanifest`（アプリの名札）、`app/` の仮アイコン、`app-files.json`（アプリとして開いたときに まとめて保存するファイルの一覧）、`<head>` に `common/app.js`（オフライン）と `common/hikkoshi.js`（games.hajimaruyo.com への記録の引っ越し）。ファイルを足したり変えたりしたら `node tools/make_app.cjs --no-icons` で一覧を作りなおす。くわしくは [app-plan.md](app-plan.md)。 ※ 記録の引っ越し（`common/hikkoshi.js`）は 2026-11-30 に外した（くどうさんの決定で、記録は引っ越さない）。
 - v0.4 の しくみ: `SETS[ja|en]` が もじの なかま（id: sei/daku/you/kata、upper/lower。letters・key・order・similar・form）。いまの なかまは `S.set[コース]`、`SC()` が それを かえす（ぜんぶ版で ないときは さいしょの なかま）。`setOf(字)` で なかまを さがし、`letterKey` は ぜんぶの なかまから 声の キーを きめる（k=あ〜ん と カタカナ、d=がぎぐ、j=きゃ、a=ABC と 小文字）。`tok(ことば)` は ねじれる音を 1つに まとめる。`form` は カタカナ（h2k）・小文字に かえる。
 - 記録の ふえた ところ: `set`（コースごとの なかま）、`unl`（コース→なかま→ しゃぼんだまで 出す 字の数。前の `unlock` は さいしょの なかまに うつす）、`miss`（まちがえた 回数。おうちのかた の「まちがえやすい 字」）。
-- なまえの 録音: IndexedDB `hiragana-rec`、ストア `rec`、キー `name-<コース>`（Blob）。声の くさりの 中では `'@rec'` という キーで ならべる（`playOne` → `playRec`）。おひっこし（hikkoshi.js）で 写真・録音 と いっしょに うつる。
+- なまえの 録音: IndexedDB `hiragana-rec`、ストア `rec`、キー `name-<コース>`（Blob）。声の くさりの 中では `'@rec'` という キーで ならべる（`playOne` → `playRec`）。（記録の引っ越しは 11/30 に外した。）
 - 声を 足したときは `/mnt/project-files/voice-ja/build_lines.py`（`H` の d・j・an_ の行）→ `python make_voicevox.py hiragana <repo>/try-c73775bbf6bb9c41/voice d0,d1,...`（`VV_SKIP_NEWER=0`）。
 - 日本語の声（2026-11-23〜）: VOICEVOX。台本は `/mnt/project-files/voice-ja/build_lines.py`（`H`）、作るのは `make_voicevox.py hiragana`。フォルダは `voice/vv_himari|vv_metan|vv_zunda|vv_hau/`（前の Kokoro の jf_* は消した）。この前の make_voice.py（Kokoro）は 英語の声にだけ使う。[voice-ja.md](voice-ja.md)
