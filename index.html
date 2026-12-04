@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="app/icon-192.png">
 <script src="common/app.js" defer></script>
 <!-- /app -->
+<script src="common/home.js"></script>
 </head>
 <body>
 <title>ラスト・ツー</title>
@@ -266,6 +267,7 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px soli
       <div class="modes"><button id="modeCpu" aria-pressed="true">CPUと</button><button id="modeOn" aria-pressed="false">友だちと</button></div>
       <label for="level" class="lv" id="levelLab">相手</label>
       <select id="level"><option value="0">ポン太（よわい）</option><option value="1" selected>ミケ（ふつう）</option><option value="2">クロ（つよい）</option></select>
+      <button id="homeBtn" aria-label="ほかのゲーム" title="ほかのゲーム">🏠</button>
       <button id="sound" aria-pressed="true">音 オン</button>
       <button id="langBtn" lang="en">English</button>
       <button id="shopBtn">きせかえ <span class="coins" id="coinTop">0</span></button>
@@ -363,6 +365,8 @@ const E = LANG === "en";
 // English: swap the fixed page text once at start (Japanese stays in the HTML)
 document.documentElement.lang = LANG;
 $("langBtn").textContent = E ? "日本語" : "English"; $("langBtn").lang = E ? "ja" : "en";
+// 🏠 来た入口（あそびのいりぐち／おすすめだけの入口）へもどる（common/home.js）
+if (window.Home) { $("homeBtn").onclick = () => Home.go(E ? "en" : "ja"); if (E) { $("homeBtn").ariaLabel = $("homeBtn").title = "More games"; } } else $("homeBtn").hidden = true;
 $("langBtn").addEventListener("click", () => { try { localStorage.setItem("lasttwo-lang", E ? "ja" : "en"); } catch (e) {}
   const u = new URL(location.href); u.searchParams.delete("lang"); location.href = u.href; });
 if (E){
