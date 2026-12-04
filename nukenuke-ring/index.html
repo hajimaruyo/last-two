@@ -32,7 +32,8 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--glow);outline
 header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 h1{font-family:var(--display);font-weight:400;font-size:1.7rem;margin:0;line-height:1.15;letter-spacing:.04em;text-wrap:balance}
 h1 small{display:block;font-family:var(--body);font-size:.75rem;color:var(--muted);letter-spacing:0}
-.hbtns{display:flex;gap:6px}
+.hbtns{display:flex;gap:6px;flex-wrap:wrap}
+.hbtns button{white-space:nowrap;padding:6px 9px}
 
 .hud{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--felt);border:1.5px solid var(--rail);border-radius:14px;padding:8px 12px}
 .hud .st{font-family:var(--display);font-size:1.05rem;white-space:nowrap}
@@ -179,12 +180,14 @@ h1 small{display:block;font-family:var(--body);font-size:.75rem;color:var(--mute
 <link rel="apple-touch-icon" href="app/icon-192.png">
 <script src="../common/app.js" defer></script>
 <!-- /app -->
+<script src="../common/home.js"></script>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1 id="h1">ぬけぬけリング<small>1人用・連鎖パズル 試作 v0.7</small></h1>
     <div class="hbtns">
+      <button id="home" aria-label="ほかのゲーム" title="ほかのゲーム">🏠</button>
       <button id="sound" aria-pressed="true">音 オン</button>
       <button id="bgm" aria-pressed="false">BGM オフ</button>
       <button id="lang">English</button>
@@ -695,6 +698,8 @@ if(E){document.documentElement.lang="en";document.title="Nukenuke Ring";
       <li>A green dot marks a card that will pair if passed. Instead of clearing right away, line up the front cards first for a big chain.</li>
       <li>Later worlds add the <b>Joker</b>, <b>locked hands</b>, <b>ice cards</b>, <b>back cards</b> and <b>anchor cards</b>.</li>`;}
 $("lang").textContent=E?"日本語":"English";
+// 🏠 来た入口へもどる（common/home.js）
+if(window.Home){$("home").onclick=()=>Home.go(E?"en":"ja");if(E){$("home").ariaLabel=$("home").title="More games";}}else $("home").hidden=true;
 $("lang").onclick=()=>{store.set("lang",E?"ja":"en");const u=new URL(location.href);u.searchParams.delete("lang");location.href=u.toString();};
 $("ov").onclick=e=>{if(e.target===$("ov")&&$("pClose"))closePanel();};
 const sb=$("sound");const syncSound=()=>{sb.textContent=E?(soundOn?"Sound on":"Sound off"):soundOn?"音 オン":"音 オフ";sb.setAttribute("aria-pressed",soundOn);};

@@ -153,7 +153,7 @@ input[type=file]{display:none}
   <input type="file" id="fileCam" accept="image/*" capture="environment">
 
   <div id="book"><b data-t="book"></b> <span id="bookCount"></span><div id="bookList"></div></div>
-  <div class="foot"><button id="btnHelp" data-t="help"></button><button id="btnSnd"></button><button id="btnLang"></button></div>
+  <div class="foot"><button id="btnGames">🏠</button><button id="btnHelp" data-t="help"></button><button id="btnSnd"></button><button id="btnLang"></button></div>
 </section>
 
 <section id="game" class="screen">
@@ -197,6 +197,7 @@ input[type=file]{display:none}
 
 <script src="../common/kakin.js"></script>
 <script src="../common/cue.js"></script>
+<script src="../common/home.js"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -502,7 +503,9 @@ function initVoiceUI() {
     else if (voiceMode === 'dev') tts(T().devTest);
   };
 }
-function updSndBtn() { $('#btnSnd').textContent = soundOn ? T().sndOn : T().sndOff; $('#btnLang').textContent = T().lang; }
+function updSndBtn() { $('#btnSnd').textContent = soundOn ? T().sndOn : T().sndOff; $('#btnLang').textContent = T().lang; $('#btnGames').ariaLabel = $('#btnGames').title = LANG === 'ja' ? 'ほかのゲーム' : 'More games'; }
+// 🏠 来た入口（あそびのいりぐち／おすすめだけの入口）へもどる（common/home.js）
+if (window.Home) $('#btnGames').onclick = () => { sfx.tap(); Home.go(LANG); }; else $('#btnGames').hidden = true;
 $('#btnLang').onclick = () => { sfx.tap(); setLang(LANG === 'ja' ? 'en' : 'ja'); };
 $('#optLang').onclick = e => { const b = e.target.closest('button'); if (b) { setLang(b.dataset.v); renderVoiceSel(); } };
 $('#btnSnd').onclick = () => { soundOn = !soundOn; if (!soundOn) hush(); store.set('machigai-sound', soundOn); updSndBtn(); if (soundOn) sfx.tap(); };

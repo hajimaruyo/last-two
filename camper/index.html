@@ -213,9 +213,9 @@ body.full #toasts{top:auto;bottom:calc(70px + env(safe-area-inset-bottom))}
 .stats{display:flex;gap:6px;justify-content:space-between;font-size:12px;color:var(--ink2)}
 .stats b{display:block;color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
 .stats>div{flex:1;text-align:center}
-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
 .evc{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}.evc.fest{background:#fff8ee}.evc.nat{background:#f1f8f0}.eve{font-size:30px;line-height:1}.evc>div>b{display:block;font-size:15px}.evc>div>small{display:block;color:var(--ink2);font-size:12px}.evc p{margin:4px 0;font-size:13px;line-height:1.55}.evv{font-weight:700}.evv.v3{color:#2c7a3f}.evv.v2{color:#2f6fa0}.evv.v1{color:#9a6a1a}.evv.v0{color:#8a7f74}
-nav button{border:0;background:var(--wood2);color:#fff7ea;border-radius:16px;padding:9px 4px 8px;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 3px 0 #4b3423}
+nav button{border:0;background:var(--wood2);color:#fff7ea;border-radius:16px;padding:9px 2px 8px;font-size:12px;white-space:nowrap;letter-spacing:-.04em;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 3px 0 #4b3423}
 nav button span{font-size:22px;line-height:1}
 nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #4b3423}
 /* 横向き（iPad・スマホ横）では、パネルを右側に */
@@ -358,11 +358,13 @@ body.lite #win>button,body.tv #win>button{background:rgba(0,0,0,.5)}
       <button id="b-ev"><span>🗓</span>イベント</button>
       <button id="b-photo"><span>📷</span>絵はがき</button>
       <button id="b-set"><span>⚙️</span>設定</button>
+      <button id="b-home"><span>🏠</span>ゲーム</button>
     </nav>
   </section>
 </div>
 <div id="modal" class="modal" hidden><div id="sheet"></div></div>
 <script src="../common/kakin.js"></script>
+<script src="../common/home.js"></script>
 <script>
 // ルートのデータ。各区間(leg)は「止まる町」の並び。町: [名前, 緯度, 経度, 町のまわりの景色, そこまでの道の景色, 'r'=道/'s'=船, 海域, 名所]
 const LEGS = {
@@ -2534,7 +2536,7 @@ if (EN) { // 英語のときは、表示だけに使うデータを英語に置�
   q('#b-gaze').textContent = '🖼 Gaze mode'; q('#b-gaze').setAttribute('aria-label', 'Gaze mode');
   q('#b-snd').setAttribute('aria-label', 'Sound'); q('#b-info').setAttribute('aria-label', 'Info display'); q('#fsmap').setAttribute('aria-label', 'Open map');
   q('.stats').innerHTML = '<div>Distance<b id="total">0 km</b></div><div>Around the world<b id="lap">Lap 1</b></div><div>Speed<b id="spd"></b></div>';
-  [['#b-map', '🗺', 'Map'], ['#b-rec', '📖', 'Log'], ['#b-ev', '🗓', 'Events'], ['#b-photo', '📷', 'Postcard'], ['#b-set', '⚙️', 'Settings']].forEach(([id, e, t]) => { q(id).innerHTML = `<span>${e}</span>${t}`; });
+  [['#b-map', '🗺', 'Map'], ['#b-rec', '📖', 'Log'], ['#b-ev', '🗓', 'Events'], ['#b-photo', '📷', 'Postcard'], ['#b-set', '⚙️', 'Settings'], ['#b-home', '🏠', 'Games']].forEach(([id, e, t]) => { q(id).innerHTML = `<span>${e}</span>${t}`; });
 }
 /* ===== 小道具 ===== */
 const $ = s => document.querySelector(s);
@@ -5145,7 +5147,7 @@ cv.addEventListener('click', e => {
 document.addEventListener('visibilitychange', () => { if (!st) return; if (document.hidden) { tick(); save(); mirrorSave(true); } else back(); });
 window.addEventListener('pagehide', () => { if (st) { tick(); save(); mirrorSave(true); } });
 window.addEventListener('resize', resize);
-$('#b-map').onclick = () => showMap(+(lsGet('camper-mapz') || 0)); $('#b-rec').onclick = () => showRecord(); $('#b-set').onclick = showSettings; $('#b-ev').onclick = () => showEvents(); $('#b-photo').onclick = postcard; $('#fork').onclick = showFork;
+$('#b-map').onclick = () => showMap(+(lsGet('camper-mapz') || 0)); $('#b-rec').onclick = () => showRecord(); $('#b-set').onclick = showSettings; $('#b-ev').onclick = () => showEvents(); $('#b-photo').onclick = postcard; $('#b-home').onclick = () => window.Home ? Home.go(EN ? 'en' : 'ja') : (location.href = '../games/'); $('#fork').onclick = showFork;
 // 全画面：景色だけを画面いっぱいに。さわらないでいるとボタンや文字が消える
 let wakeLock = null, calmT = 0;
 let FSI = (() => { try { return localStorage.getItem('camper-fsinfo') || 'full'; } catch (e) { return 'full'; } })();
