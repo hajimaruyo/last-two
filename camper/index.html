@@ -2673,7 +2673,7 @@ const PRICE = 480, BUNDLE = 980;
 const TRIC = window.TRIAL && TRIAL.on ? TRIAL.camper : null;
 const trialMsg = () => { const x = TRIAL.text[EN ? 'en' : 'ja']; modal(`<h2>🔒 ${x.title}</h2><p>${x.sub}</p><p class="note">${J(`おためし版は、世界一周 ${TRIC.laps}周までです。窓の景色や ひろいもの、記録は そのまま 楽しめます。`, `The trial goes around the world ${TRIC.laps === 1 ? 'once' : TRIC.laps + ' times'}. You can still enjoy the view, the beachcombing and your travel log.`)}</p><button class="big ghost" data-close>${J('とじる', 'Close')}</button>`); };
 // ファミリーパス（../common/kakin.js、あそびのいりぐち共通）を持っていれば、追加ルートもぜんぶ選べる
-function owns(id) { if (TRIC && !TRIC.extraRoutes) return !LEG[id].paid; return !LEG[id].paid || OWNED.includes(id) || QS.has('allroutes') || !!(window.Kakin && Kakin.hasPass()); }
+function owns(id) { if (TRIC && !TRIC.extraRoutes) return !LEG[id].paid; return !LEG[id].paid || OWNED.includes(id) || QS.has('allroutes') || !!(window.Kakin && (Kakin.hasPass() || Kakin.owns('camper:routes'))); } // owns は テスト用の いりぐち（hj-allplay）でも true
 const PAID = () => Object.keys(LEG).filter(id => LEG[id].paid);
 function buyRoutes(ids) { OWNED = [...new Set([...OWNED, ...ids])]; try { localStorage.setItem('camper-owned', JSON.stringify(OWNED)); } catch (e) { } }
 function showShop(focus, back) {

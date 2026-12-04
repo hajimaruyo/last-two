@@ -7,8 +7,10 @@
  *
  * 「ここまで」の画面には 値段・買うボタンを 出さない（common/kakin.js も 同じ）。
  */
+// ぜんぶ あそべる いりぐち（テスト用のかくしURL）を開いた端末では、制限なし（hj-allplay）
+var HJ_ALL = false; try { HJ_ALL = localStorage.getItem('hj-allplay') === '1'; } catch (e) {}
 window.TRIAL = {
-  on: true,
+  on: !HJ_ALL,
   // キャンピングカー世界一周: ふつうのルートで 世界一周 何周まで。追加ルートは 出さない
   camper: { laps: 1, extraRoutes: false },
   // ぬけぬけリング: ワールド いくつまで（1ワールド10面）、つめぬけ 何問まで（入門から）。今日のステージは そのまま
