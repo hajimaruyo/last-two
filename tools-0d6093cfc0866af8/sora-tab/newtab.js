@@ -3,6 +3,7 @@
  * 空と景色は engine.js（もよう・背景メーカーと同じ部品）でプログラムが描きます。
  * Chrome 拡張では chrome.storage と chrome.search を使い、ふつうのページでは localStorage と Google 検索に切りかえます。
  * テスト用: ?hour=18.5&weather=rain&land=sea&lang=en
+ * 天気: ノルウェー気象局（MET Norway）。地名さがし: OpenStreetMap Nominatim（2026-12-04 に Open-Meteo から切りかえ）
  */
 (function () {
   'use strict';
@@ -13,7 +14,7 @@
     ja: {
       settings: 'せってい', place: '天気の場所', useHere: 'いまの場所を使う', noWeather: '天気を使わない', cityPh: '都市の名前（例: 大阪）', find: 'さがす',
       scenery: 'けしき', display: '表示', h12: '12時間表示（午前・午後）', showSearch: '検索ボックスを出す', anim: '雨や雪を動かす', language: 'ことば',
-      privacy: '天気を使うときだけ、場所（緯度・経度）を Open-Meteo（無料の天気サービス）に送ります。それ以外は、この端末の中だけで動きます。',
+      privacy: '天気を使うときだけ、場所（緯度・経度。約1kmにまるめたもの）を ノルウェー気象局（MET Norway）に送ります。都市の名前でさがすときは、その名前を OpenStreetMap の地名さがし（Nominatim）に送ります。どちらも はじまるよ の中継サーバーを通すことがあります。それ以外は、この端末の中だけで動きます。天気: Data from MET Norway（CC BY 4.0）／地名: © OpenStreetMap contributors',
       close: 'とじる', search: '検索', noPlace: '場所が決まっていません（天気なし）', notFound: '見つかりませんでした', geoFail: '場所がわかりませんでした。都市の名前でさがしてください',
       morning: 'おはようございます', day: 'こんにちは', evening: 'こんばんは', night: 'おやすみなさい',
       am: '午前', pm: '午後',
@@ -23,7 +24,7 @@
     en: {
       settings: 'Settings', place: 'Weather location', useHere: 'Use my location', noWeather: 'No weather', cityPh: 'City name (e.g. Paris)', find: 'Search',
       scenery: 'Scenery', display: 'Display', h12: '12-hour clock', showSearch: 'Show search box', anim: 'Animate rain and snow', language: 'Language',
-      privacy: 'Only when weather is on, your location (latitude and longitude) is sent to Open-Meteo, a free weather service. Everything else stays on this device.',
+      privacy: 'Only when weather is on, your location (latitude and longitude, rounded to about 1 km) is sent to MET Norway, the Norwegian Meteorological Institute. A city name you search for is sent to OpenStreetMap Nominatim. Both may pass through a small hajimaruyo relay server. Everything else stays on this device. Weather: Data from MET Norway (CC BY 4.0) / Places: © OpenStreetMap contributors',
       close: 'Close', search: 'Search the web', noPlace: 'No location set (weather off)', notFound: 'No results', geoFail: 'Could not get your location. Please search by city name.',
       morning: 'Good morning', day: 'Good afternoon', evening: 'Good evening', night: 'Good night',
       am: 'AM', pm: 'PM',
@@ -100,25 +101,42 @@
     else wx.textContent = '';
   }
 
-  // ---- 天気（Open-Meteo、無料・登録なし） ----
-  function kindOf(code) {
-    if (code <= 1) return 'clear';
-    if (code <= 3) return 'cloudy';
-    if (code === 45 || code === 48) return 'fog';
-    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
-    if (code >= 95) return 'storm';
-    return 'rain';
+  // ---- 天気（ノルウェー気象局 MET Norway の予報 Locationforecast 2.0。Data from MET Norway, CC BY 4.0） ----
+  // WX_RELAY に中継（Cloudflare Worker、tools/wx-relay/worker.js）のアドレスを入れると、天気も地名さがしもそこを通す。空なら直接よぶ
+  var WX_RELAY = '';
+  function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  function viaRelay(path, direct) { return WX_RELAY ? getJSON(WX_RELAY + path).catch(function () { return getJSON(direct); }) : getJSON(direct); }
+  // MET の天気の名前（symbol_code、例 partlycloudy_day）→ このタブの6種類
+  function kindOfSym(sym, cloud) {
+    var b = String(sym || '').replace(/_(day|night|polartwilight)$/, '');
+    if (!b) return cloud >= 45 ? 'cloudy' : 'clear';
+    if (/thunder/.test(b)) return 'storm';
+    if (/snow|sleet/.test(b)) return 'snow';
+    if (/rain/.test(b)) return 'rain';
+    if (b === 'fog') return 'fog';
+    if (b === 'partlycloudy' || b === 'cloudy') return 'cloudy';
+    return 'clear';
   }
   function fetchWeather(force) {
     if (!cfg.place) return;
     if (!force && cfg.wx && Date.now() - cfg.wx.at < 30 * 60 * 1000) return;
-    var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + cfg.place.lat.toFixed(2) + '&longitude=' + cfg.place.lon.toFixed(2) +
-      '&current=temperature_2m,weather_code&timezone=auto';
-    fetch(u).then(function (r) { return r.json(); }).then(function (j) {
-      if (!j || !j.current) return;
-      cfg.wx = { kind: kindOf(j.current.weather_code), temp: j.current.temperature_2m, at: Date.now() };
+    var q = 'lat=' + cfg.place.lat.toFixed(2) + '&lon=' + cfg.place.lon.toFixed(2);
+    viaRelay('/wx?' + q, 'https://api.met.no/weatherapi/locationforecast/2.0/compact?' + q).then(function (j) {
+      var ts = j && j.properties && j.properties.timeseries; if (!ts || !ts.length) return;
+      var e = ts[0], now = Date.now();
+      for (var i = 0; i < ts.length; i++) { if (Date.parse(ts[i].time) <= now) e = ts[i]; else break; }
+      var d = e.data && e.data.instant && e.data.instant.details; if (!d) return;
+      var s = (e.data.next_1_hours || e.data.next_6_hours || {}).summary;
+      cfg.wx = { kind: kindOfSym(s && s.symbol_code, d.cloud_area_fraction || 0), temp: d.air_temperature, at: Date.now() };
       save(); drawSky(); drawClock(); startFx();
     }).catch(function () {});
+  }
+  // 地名さがし（OpenStreetMap Nominatim）の答えを {name, admin1, country, latitude, longitude} にそろえる
+  function nomi(list) {
+    return { results: (list || []).map(function (x) {
+      var a = x.address || {};
+      return { name: x.name || (x.display_name || '').split(',')[0], admin1: a.state || a.province || a.region || '', country: a.country || '', latitude: +(+x.lat).toFixed(4), longitude: +(+x.lon).toFixed(4) };
+    }) };
   }
 
   // ---- 雨と雪 ----
@@ -213,8 +231,10 @@
     e.preventDefault();
     var name = $('city').value.trim(); if (!name) return;
     var box = $('cities'); box.textContent = '…';
-    fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=' + langCode() + '&name=' + encodeURIComponent(name))
-      .then(function (r) { return r.json(); }).then(function (j) {
+    var gq = 'q=' + encodeURIComponent(name) + '&lang=' + langCode();
+    (WX_RELAY ? getJSON(WX_RELAY + '/geo?' + gq).catch(function () { return null; }) : Promise.resolve(null)).then(function (j) {
+      return j || getJSON('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=' + langCode() + '&q=' + encodeURIComponent(name)).then(nomi);
+    }).then(function (j) {
         box.innerHTML = '';
         if (!j.results || !j.results.length) { box.textContent = L().notFound; return; }
         j.results.forEach(function (c) {

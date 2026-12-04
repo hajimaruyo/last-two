@@ -63,6 +63,175 @@
   }
   function accents(p) { return p.length > 1 ? p.slice(1) : p; }
 
+  // 三日月（円から少しずらした円をくりぬいた形）。パスだけで描くので SVG にもなる
+  function crescent(ctx, x, y, r1, col) {
+    var dx = r1 * 0.45, dy = -r1 * 0.2, r2 = r1 * 0.92, d = Math.sqrt(dx * dx + dy * dy);
+    var a = (r1 * r1 - r2 * r2 + d * d) / (2 * d), beta = Math.acos(clamp(a / r1, -1, 1)), phi = Math.atan2(dy, dx);
+    var P1 = [Math.cos(phi + beta) * r1, Math.sin(phi + beta) * r1], P2 = [Math.cos(phi - beta) * r1, Math.sin(phi - beta) * r1];
+    var g2 = Math.atan2(P2[1] - dy, P2[0] - dx), g1 = Math.atan2(P1[1] - dy, P1[0] - dx), TAU = Math.PI * 2;
+    var sweep = ((g1 - g2) % TAU + TAU) % TAU, mid = g2 + sweep / 2, want = phi + Math.PI;
+    var diff = Math.abs(((mid - want) % TAU + TAU + Math.PI) % TAU - Math.PI);
+    ctx.save(); ctx.translate(x, y); ctx.fillStyle = col; ctx.beginPath();
+    ctx.arc(0, 0, r1, phi + beta, phi - beta + TAU, false);
+    ctx.arc(dx, dy, r2, g2, g1, diff > Math.PI / 2);
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+
+  // 幅や高さを ちょうど割り切れる大きさに（つなぎ目なしのため）
+  function fitCell(len, cell, even) {
+    var n = Math.max(1, Math.round(len / cell));
+    if (even && n % 2) n++;
+    return len / n;
+  }
+
+  // ---- 和柄 ----
+  function seigaiha(E) { // 青海波
+    var ctx = E.ctx, w = E.w, h = E.h, S = E.S, p = E.p, o = E.o, ac = accents(p);
+    ctx.fillStyle = p[0]; ctx.fillRect(0, 0, w, h);
+    var R0 = (22 + o.scale * 110) * S, cw = fitCell(w, R0 * 2), R = cw / 2, ph = fitCell(h, R), rh = ph / 2, ky = ph / R;
+    var nr = 3 + Math.round(o.density * 4), lw = R * (0.03 + 0.05 * (1 - o.soft));
+    var rows = Math.round(h / rh), cols = Math.round(w / cw);
+    for (var j = -2; j <= rows + 2; j++) {
+      var y = j * rh, xo = ((j % 2) + 2) % 2 ? R : 0;
+      for (var i = -1; i <= cols + 1; i++) {
+        ctx.save(); ctx.translate(i * cw + xo, y); ctx.scale(1, ky);
+        for (var k = 0; k < nr; k++) {
+          var rad = R * (1 - k / nr);
+          ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2);
+          ctx.fillStyle = k % 2 ? p[0] : ac[(k / 2) % ac.length]; ctx.fill();
+        }
+        ctx.beginPath(); ctx.arc(0, 0, R - lw / 2, 0, Math.PI * 2);
+        ctx.strokeStyle = p[0]; ctx.lineWidth = lw; ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
+  function asanoha(E) { // 麻の葉
+    var ctx = E.ctx, w = E.w, h = E.h, S = E.S, p = E.p, o = E.o, ac = accents(p), R3 = Math.sqrt(3);
+    ctx.fillStyle = p[0]; ctx.fillRect(0, 0, w, h);
+    var a = fitCell(w, (40 + o.scale * 170) * S), ph = fitCell(h, a * R3), th = ph / 2;
+    var cols = Math.round(w / a), rows = Math.round(h / th);
+    var k = 0.15 + o.density * 0.5, shades = [mix(p[0], ac[0], k * 0.35), mix(p[0], ac[0], k * 0.7), mix(p[0], ac[0], k)];
+    var fills = [[], [], []], lines = [];
+    function P(i, r) { return [i * a + ((((r % 2) + 2) % 2) ? a / 2 : 0), r * th]; }
+    function tri(A, Bp, C) {
+      var G = [(A[0] + Bp[0] + C[0]) / 3, (A[1] + Bp[1] + C[1]) / 3], V = [A, Bp, C];
+      for (var e = 0; e < 3; e++) {
+        var V0 = V[e], V1 = V[(e + 1) % 3], an = Math.atan2(V1[1] - V0[1], V1[0] - V0[0]);
+        an = ((an % Math.PI) + Math.PI) % Math.PI;
+        fills[Math.round(an / (Math.PI / 3)) % 3].push([G, V0, V1]);
+        lines.push([V0, V1], [G, V0]);
+      }
+    }
+    for (var r = -1; r <= rows + 1; r++) for (var i = -1; i <= cols + 1; i++) {
+      if (((r % 2) + 2) % 2 === 0) { tri(P(i, r), P(i + 1, r), P(i, r + 1)); tri(P(i, r + 1), P(i + 1, r + 1), P(i + 1, r)); }
+      else { tri(P(i, r), P(i + 1, r), P(i + 1, r + 1)); tri(P(i, r + 1), P(i + 1, r + 1), P(i, r)); }
+    }
+    fills.forEach(function (list, n) {
+      ctx.beginPath();
+      list.forEach(function (t) { ctx.moveTo(t[0][0], t[0][1]); ctx.lineTo(t[1][0], t[1][1]); ctx.lineTo(t[2][0], t[2][1]); ctx.closePath(); });
+      ctx.fillStyle = shades[n]; ctx.fill();
+    });
+    ctx.beginPath();
+    lines.forEach(function (l) { ctx.moveTo(l[0][0], l[0][1]); ctx.lineTo(l[1][0], l[1][1]); });
+    ctx.strokeStyle = ac[0]; ctx.lineWidth = a * (0.008 + 0.025 * (1 - o.soft)); ctx.lineCap = 'round'; ctx.stroke();
+  }
+
+  function ichimatsu(E) { // 市松
+    var ctx = E.ctx, w = E.w, h = E.h, S = E.S, p = E.p, o = E.o, ac = accents(p);
+    ctx.fillStyle = p[0]; ctx.fillRect(0, 0, w, h);
+    var c0 = (18 + o.scale * 170) * S, cw = fitCell(w, c0, true), ch = fitCell(h, c0, true);
+    var cols = Math.round(w / cw), rows = Math.round(h / ch), two = o.density > 0.55 && ac.length > 1 && cols % 4 === 0 && rows % 4 === 0;
+    var inset = Math.min(cw, ch) * 0.04 * (1 - o.soft);
+    for (var j = 0; j < rows; j++) for (var i = 0; i < cols; i++) {
+      if ((i + j) % 2) continue;
+      ctx.fillStyle = two && (Math.floor(i / 2) + Math.floor(j / 2)) % 2 ? ac[1] : ac[0];
+      ctx.fillRect(i * cw + inset, j * ch + inset, cw - inset * 2 + 0.5, ch - inset * 2 + 0.5);
+    }
+  }
+
+  function shippo(E) { // 七宝
+    var ctx = E.ctx, w = E.w, h = E.h, S = E.S, p = E.p, o = E.o, ac = accents(p);
+    ctx.fillStyle = p[0]; ctx.fillRect(0, 0, w, h);
+    var r0 = (20 + o.scale * 110) * S, cw = fitCell(w, r0 * 2), ch = fitCell(h, r0 * 2), R = cw / 2, ky = ch / cw;
+    var cols = Math.round(w / cw), rows = Math.round(h / ch), cs = [];
+    for (var j = -1; j <= rows + 1; j++) for (var i = -1; i <= cols + 1; i++) { cs.push([i * cw, j * ch]); cs.push([i * cw + cw / 2, j * ch + ch / 2]); }
+    // 円ごとに うすく塗ると、かさなりの花びらが こくなる
+    ctx.fillStyle = rgba(ac[0], 0.12 + o.density * 0.25);
+    cs.forEach(function (c) { ctx.beginPath(); ctx.save(); ctx.translate(c[0], c[1]); ctx.scale(1, ky); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.restore(); ctx.fill(); });
+    ctx.beginPath();
+    cs.forEach(function (c) { ctx.save(); ctx.translate(c[0], c[1]); ctx.scale(1, ky); ctx.moveTo(R, 0); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.restore(); });
+    ctx.strokeStyle = ac[1 % ac.length]; ctx.lineWidth = R * (0.025 + 0.05 * (1 - o.soft)); ctx.stroke();
+    ctx.fillStyle = ac[2 % ac.length]; ctx.beginPath();
+    for (j = -1; j <= rows + 1; j++) for (i = -1; i <= cols + 1; i++) {
+      [[i * cw + cw / 2, j * ch], [i * cw, j * ch + ch / 2]].forEach(function (q) { ctx.moveTo(q[0] + R * 0.12, q[1]); ctx.arc(q[0], q[1], R * 0.12, 0, Math.PI * 2); });
+    }
+    ctx.fill();
+  }
+
+  function yagasuri(E) { // 矢絣
+    var ctx = E.ctx, w = E.w, h = E.h, S = E.S, p = E.p, o = E.o, ac = accents(p);
+    ctx.fillStyle = p[0]; ctx.fillRect(0, 0, w, h);
+    var cw = fitCell(w, (20 + o.scale * 110) * S, true), fh = fitCell(h, cw * (1.1 + (1 - o.density) * 1.2));
+    var cols = Math.round(w / cw), rows = Math.round(h / fh), d = cw * 0.38;
+    for (var i = 0; i < cols; i++) {
+      var x0 = i * cw, x1 = x0 + cw, xm = x0 + cw / 2, off = i % 2 ? fh / 2 : 0;
+      ctx.fillStyle = ac[(i % 2) % ac.length]; ctx.beginPath();
+      for (var j = -1; j <= rows; j++) {
+        var y0 = j * fh + off;
+        ctx.moveTo(x0, y0); ctx.lineTo(xm, y0 + d); ctx.lineTo(x1, y0); ctx.lineTo(x1, y0 + fh / 2); ctx.lineTo(xm, y0 + d + fh / 2); ctx.lineTo(x0, y0 + fh / 2); ctx.closePath();
+      }
+      ctx.fill();
+      ctx.beginPath(); ctx.moveTo(xm, 0); ctx.lineTo(xm, h); // 矢の軸
+      ctx.strokeStyle = rgba(p[0], 0.85); ctx.lineWidth = cw * (0.03 + 0.04 * (1 - o.soft)); ctx.stroke();
+    }
+  }
+
+  // ---- 質感（紙・布）。線と円だけで描くので、PNG と SVG で同じになる ----
+  function texture(E) {
+    var kind = E.o.texture; if (!kind || kind === 'none') return;
+    var ctx = E.ctx, w = E.w, h = E.h, S = E.S, tr = rng(E.seed * 7 + 99), i;
+    ctx.save();
+    if (kind === 'paper') {
+      for (i = 0; i < 40; i++) { // むら
+        var x = tr() * w, y = tr() * h, rad = (80 + tr() * 260) * S, light = tr() < 0.5, al = 0.03 + tr() * 0.04;
+        (function (rad, light, al) {
+          wrap(E, x, y, rad, function (X, Y) {
+            var g = ctx.createRadialGradient(X, Y, 0, X, Y, rad), c = light ? '#ffffff' : '#5a4a3a';
+            g.addColorStop(0, rgba(c, al)); g.addColorStop(1, rgba(c, 0));
+            ctx.fillStyle = g; ctx.fillRect(X - rad, Y - rad, rad * 2, rad * 2);
+          });
+        })(rad, light, al);
+      }
+      var groups = [['rgba(255,255,255,0.22)', []], ['rgba(70,55,40,0.10)', []]];
+      for (i = 0; i < 1400; i++) { // せんい
+        var fx = tr() * w, fy = tr() * h, len = (8 + tr() * 30) * S, an = tr() * Math.PI, bend = (tr() - 0.5) * len * 0.6;
+        groups[tr() < 0.55 ? 0 : 1][1].push([fx, fy, len, an, bend]);
+      }
+      groups.forEach(function (g) {
+        ctx.beginPath();
+        g[1].forEach(function (f) {
+          wrap(E, f[0], f[1], f[2], function (X, Y) {
+            var dx = Math.cos(f[3]) * f[2] / 2, dy = Math.sin(f[3]) * f[2] / 2;
+            ctx.moveTo(X - dx, Y - dy); ctx.quadraticCurveTo(X - dy * f[4] / f[2], Y + dx * f[4] / f[2], X + dx, Y + dy);
+          });
+        });
+        ctx.strokeStyle = g[0]; ctx.lineWidth = 0.9 * S; ctx.lineCap = 'round'; ctx.stroke();
+      });
+    } else if (kind === 'cloth') {
+      var gx = fitCell(w, 5 * S), gy = fitCell(h, 5 * S), lvl = [['rgba(0,0,0,0.07)', []], ['rgba(0,0,0,0.13)', []], ['rgba(255,255,255,0.12)', []]];
+      for (var yy = 0; yy < h - 0.5; yy += gy) lvl[Math.floor(tr() * 3)][1].push([0, yy + gy / 2, w, yy + gy / 2, gy]);
+      for (var xx = 0; xx < w - 0.5; xx += gx) lvl[Math.floor(tr() * 3)][1].push([xx + gx / 2, 0, xx + gx / 2, h, gx]);
+      lvl.forEach(function (L) {
+        ctx.beginPath();
+        L[1].forEach(function (l) { ctx.moveTo(l[0], l[1]); ctx.lineTo(l[2], l[3]); });
+        ctx.strokeStyle = L[0]; ctx.lineWidth = Math.min(gx, gy) * 0.45; ctx.stroke();
+      });
+    }
+    ctx.restore();
+  }
+
   // ---- 種類ごとの描き方 ----
 
   function waves(E) {
@@ -298,12 +467,7 @@
       var gm = ctx.createRadialGradient(mx, my, mr * 0.8, mx, my, mr * 3.5);
       gm.addColorStop(0, 'rgba(255,250,220,0.25)'); gm.addColorStop(1, 'rgba(255,250,220,0)');
       ctx.fillStyle = gm; ctx.fillRect(mx - mr * 4, my - mr * 4, mr * 8, mr * 8);
-      var mc2 = document.createElement('canvas'), R = Math.ceil(mr) + 2; mc2.width = mc2.height = R * 2;
-      var m2 = mc2.getContext('2d');
-      m2.fillStyle = '#fff6d8'; m2.beginPath(); m2.arc(R, R, mr, 0, Math.PI * 2); m2.fill();
-      m2.globalCompositeOperation = 'destination-out';
-      m2.beginPath(); m2.arc(R + mr * 0.45, R - mr * 0.2, mr * 0.92, 0, Math.PI * 2); m2.fill();
-      ctx.drawImage(mc2, mx - R, my - R);
+      crescent(ctx, mx, my, mr, '#fff6d8');
     }
   }
 
@@ -504,7 +668,12 @@
     { id: 'polka', ja: 'みずたま', en: 'Polka dots', fn: polka, tile: 'xy', pal: 'kohaku' },
     { id: 'stripes', ja: 'しましま', en: 'Stripes', fn: stripes, tile: 'xy', pal: 'mint' },
     { id: 'geometric', ja: 'かたち', en: 'Shapes', fn: geometric, tile: 'xy', pal: 'vivid' },
-    { id: 'sky', ja: 'そらと けしき', en: 'Sky & scenery', fn: sky, tile: '', pal: null }
+    { id: 'sky', ja: 'そらと けしき', en: 'Sky & scenery', fn: sky, tile: '', pal: null },
+    { id: 'seigaiha', ja: '青海波', en: 'Seigaiha waves', fn: seigaiha, tile: 'xy', pal: 'ai', wa: true },
+    { id: 'asanoha', ja: '麻の葉', en: 'Asanoha leaves', fn: asanoha, tile: 'xy', pal: 'ai', wa: true },
+    { id: 'shippo', ja: '七宝', en: 'Shippo circles', fn: shippo, tile: 'xy', pal: 'hajimaru', wa: true },
+    { id: 'ichimatsu', ja: '市松', en: 'Ichimatsu checks', fn: ichimatsu, tile: 'xy', pal: 'beni', wa: true },
+    { id: 'yagasuri', ja: '矢絣', en: 'Yagasuri arrows', fn: yagasuri, tile: 'xy', pal: 'beni', wa: true }
   ];
   var PALETTES = [
     { id: 'pastel', ja: 'パステル', en: 'Pastel', c: ['#fdf6ec', '#f7c6c7', '#c3e5e0', '#f9e3a3', '#cdb4db'] },
@@ -518,13 +687,17 @@
     { id: 'sakura', ja: 'さくら', en: 'Blossom', c: ['#fff5f7', '#ffc2d1', '#ff8fab', '#fb6f92', '#b5e48c'] },
     { id: 'neon', ja: 'ネオン', en: 'Neon', c: ['#0d0221', '#ff2a6d', '#05d9e8', '#d1f7ff', '#7700a6'] },
     { id: 'kohaku', ja: 'こはく', en: 'Amber', c: ['#fffbf0', '#ffd166', '#ef8354', '#8a5a44', '#4f6d7a'] },
-    { id: 'mint', ja: 'ミント', en: 'Mint', c: ['#f1faee', '#a8dadc', '#457b9d', '#1d3557', '#e63946'] }
+    { id: 'mint', ja: 'ミント', en: 'Mint', c: ['#f1faee', '#a8dadc', '#457b9d', '#1d3557', '#e63946'] },
+    { id: 'hajimaru', ja: 'はじまるよ', en: 'Hajimaruyo', c: ['#fbf8f2', '#f26b33', '#4a8fd1', '#3b2a20', '#a9cdee'] },
+    { id: 'ai', ja: '藍', en: 'Indigo', c: ['#f4efe4', '#1f3a68', '#3f6aa1', '#c9a227', '#8fb0d6'] },
+    { id: 'beni', ja: '紅', en: 'Crimson', c: ['#fbf3ea', '#b7282e', '#2b2b2b', '#e8a598', '#d4a64a'] },
+    { id: 'matcha', ja: '抹茶', en: 'Matcha', c: ['#f3f1e4', '#6b8e4e', '#c5d6a5', '#3e4a2f', '#d9b27c'] }
   ];
 
   function render(canvas, opts) {
     var ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
     var o = {
-      type: 'waves', palette: PALETTES[0].c, seed: 1, density: 0.5, scale: 0.5, soft: 0.5, grain: 0, tile: false
+      type: 'waves', palette: PALETTES[0].c, seed: 1, density: 0.5, scale: 0.5, soft: 0.5, grain: 0, tile: false, texture: 'none'
     };
     for (var key in opts) if (opts[key] !== undefined) o[key] = opts[key];
     var type = TYPES.filter(function (t) { return t.id === o.type; })[0] || TYPES[0];
@@ -534,9 +707,105 @@
     ctx.clearRect(0, 0, w, h);
     type.fn(E);
     ctx.restore();
+    texture(E);
     grain(E);
     return canvas;
   }
 
-  root.Backdrop = { render: render, TYPES: TYPES, PALETTES: PALETTES, skyAt: skyAt, mix: mix, lum: lum, rng: rng, version: '0.1' };
+
+  // ---- SVG で保存（拡大してもぼやけない） ----
+  // canvas の描き方をそのまま記録して SVG の形にする「にせの canvas」。engine が使う命令だけを持つ。
+  function parseColor(c) {
+    c = String(c).trim();
+    var m = /^rgba?\(([^)]+)\)$/i.exec(c);
+    if (m) { var v = m[1].split(',').map(function (x) { return parseFloat(x); }); return [rgb2hex(v.slice(0, 3)), v.length > 3 ? v[3] : 1]; }
+    return [c, 1];
+  }
+  function num(v) { return Math.round(v * 10) / 10; }
+  function SvgCtx(w, h) {
+    this.w = w; this.h = h; this.out = []; this.defs = []; this.ids = {}; this.n = 0; this.stack = [];
+    this.m = [1, 0, 0, 1, 0, 0]; this.d = ''; this.cur = null; this.start = null;
+    this.fillStyle = '#000'; this.strokeStyle = '#000'; this.lineWidth = 1; this.lineCap = 'butt'; this.lineJoin = 'miter';
+    this.globalAlpha = 1; this.shadowColor = 'rgba(0,0,0,0)'; this.shadowBlur = 0; this.shadowOffsetX = 0; this.shadowOffsetY = 0;
+    this.globalCompositeOperation = 'source-over'; this.filter = 'none';
+  }
+  var KEYS = ['fillStyle', 'strokeStyle', 'lineWidth', 'lineCap', 'lineJoin', 'globalAlpha', 'shadowColor', 'shadowBlur', 'shadowOffsetX', 'shadowOffsetY', 'globalCompositeOperation'];
+  SvgCtx.prototype = {
+    save: function () { var o = { m: this.m.slice() }, t = this; KEYS.forEach(function (k) { o[k] = t[k]; }); this.stack.push(o); },
+    restore: function () { var o = this.stack.pop(); if (!o) return; var t = this; this.m = o.m; KEYS.forEach(function (k) { t[k] = o[k]; }); },
+    transform: function (a, b, c, d, e, f) { var m = this.m; this.m = [m[0] * a + m[2] * b, m[1] * a + m[3] * b, m[0] * c + m[2] * d, m[1] * c + m[3] * d, m[0] * e + m[2] * f + m[4], m[1] * e + m[3] * f + m[5]]; },
+    translate: function (x, y) { this.transform(1, 0, 0, 1, x, y); },
+    scale: function (x, y) { this.transform(x, 0, 0, y, 0, 0); },
+    rotate: function (a) { var c = Math.cos(a), s = Math.sin(a); this.transform(c, s, -s, c, 0, 0); },
+    setTransform: function (a, b, c, d, e, f) { this.m = [a, b, c, d, e, f]; },
+    P: function (x, y) { var m = this.m; return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; },
+    pt: function (q) { return num(q[0]) + ' ' + num(q[1]); },
+    beginPath: function () { this.d = ''; this.cur = null; },
+    moveTo: function (x, y) { this.cur = this.start = [x, y]; this.d += 'M' + this.pt(this.P(x, y)); },
+    lineTo: function (x, y) { if (!this.cur) return this.moveTo(x, y); this.cur = [x, y]; this.d += 'L' + this.pt(this.P(x, y)); },
+    closePath: function () { if (this.cur) { this.d += 'Z'; this.cur = this.start; } },
+    quadraticCurveTo: function (cx, cy, x, y) { if (!this.cur) this.moveTo(cx, cy); this.cur = [x, y]; this.d += 'Q' + this.pt(this.P(cx, cy)) + ' ' + this.pt(this.P(x, y)); },
+    bezierCurveTo: function (a, b, c, d, x, y) { if (!this.cur) this.moveTo(a, b); this.cur = [x, y]; this.d += 'C' + this.pt(this.P(a, b)) + ' ' + this.pt(this.P(c, d)) + ' ' + this.pt(this.P(x, y)); },
+    arc: function (x, y, r, a0, a1, ccw) {
+      var TAU = Math.PI * 2, sweep;
+      if (!ccw) { sweep = a1 - a0; if (sweep >= TAU) sweep = TAU; else { while (sweep < 0) sweep += TAU; } }
+      else { sweep = a1 - a0; if (sweep <= -TAU) sweep = -TAU; else { while (sweep > 0) sweep -= TAU; } }
+      var sx = x + r * Math.cos(a0), sy = y + r * Math.sin(a0);
+      if (this.cur) this.lineTo(sx, sy); else this.moveTo(sx, sy);
+      var segs = Math.max(1, Math.ceil(Math.abs(sweep) / (Math.PI / 2) - 1e-9)), da = sweep / segs, k = 4 / 3 * Math.tan(da / 4), a = a0;
+      for (var i = 0; i < segs; i++) {
+        var b = a + da, c0 = Math.cos(a), s0 = Math.sin(a), c1 = Math.cos(b), s1 = Math.sin(b);
+        this.bezierCurveTo(x + r * (c0 - k * s0), y + r * (s0 + k * c0), x + r * (c1 + k * s1), y + r * (s1 - k * c1), x + r * c1, y + r * s1);
+        a = b;
+      }
+    },
+    rect: function (x, y, w, h) { this.moveTo(x, y); this.lineTo(x + w, y); this.lineTo(x + w, y + h); this.lineTo(x, y + h); this.closePath(); },
+    fillRect: function (x, y, w, h) { var d = this.d, c = this.cur; this.beginPath(); this.rect(x, y, w, h); this.fill(); this.d = d; this.cur = c; },
+    clearRect: function () {},
+    createLinearGradient: function (x0, y0, x1, y1) { return { t: 'linear', c: [x0, y0, x1, y1], s: [], addColorStop: function (o, c) { this.s.push([o, c]); } }; },
+    createRadialGradient: function (x0, y0, r0, x1, y1, r1) { return { t: 'radial', c: [x0, y0, r0, x1, y1, r1], s: [], addColorStop: function (o, c) { this.s.push([o, c]); } }; },
+    getImageData: function () { throw new Error('svg'); },
+    putImageData: function () {},
+    drawImage: function () {},
+    def: function (key, body) { if (!this.ids[key]) { this.ids[key] = 'k' + (++this.n); this.defs.push(body.replace('@ID', this.ids[key])); } return this.ids[key]; },
+    paint: function (style, kind) { // 戻り値: [属性の文字列]
+      if (typeof style === 'string') { var pc = parseColor(style), a = pc[1] * this.globalAlpha; return kind + '="' + pc[0] + '"' + (a < 1 ? ' ' + kind + '-opacity="' + num(a * 1000) / 1000 + '"' : ''); }
+      var g = style, m = this.m, gt = 'matrix(' + m.map(function (v) { return Math.round(v * 1e4) / 1e4; }).join(' ') + ')';
+      var stops = g.s.map(function (q) { var c = parseColor(q[1]); return '<stop offset="' + q[0] + '" stop-color="' + c[0] + '"' + (c[1] < 1 ? ' stop-opacity="' + num(c[1] * 1000) / 1000 + '"' : '') + '/>'; }).join('');
+      var body = g.t === 'linear'
+        ? '<linearGradient id="@ID" gradientUnits="userSpaceOnUse" x1="' + num(g.c[0]) + '" y1="' + num(g.c[1]) + '" x2="' + num(g.c[2]) + '" y2="' + num(g.c[3]) + '" gradientTransform="' + gt + '">' + stops + '</linearGradient>'
+        : '<radialGradient id="@ID" gradientUnits="userSpaceOnUse" fx="' + num(g.c[0]) + '" fy="' + num(g.c[1]) + '" fr="' + num(g.c[2]) + '" cx="' + num(g.c[3]) + '" cy="' + num(g.c[4]) + '" r="' + num(g.c[5]) + '" gradientTransform="' + gt + '">' + stops + '</radialGradient>';
+      var id = this.def(body, body);
+      return kind + '="url(#' + id + ')"' + (this.globalAlpha < 1 ? ' ' + kind + '-opacity="' + this.globalAlpha + '"' : '');
+    },
+    extra: function () {
+      var s = '', sc = parseColor(this.shadowColor);
+      if (sc[1] > 0 && (this.shadowBlur > 0 || this.shadowOffsetX || this.shadowOffsetY)) {
+        var body = '<filter id="@ID" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="' + num(this.shadowOffsetX) + '" dy="' + num(this.shadowOffsetY) + '" stdDeviation="' + num(this.shadowBlur / 2) + '" flood-color="' + sc[0] + '" flood-opacity="' + num(sc[1] * 1000) / 1000 + '"/></filter>';
+        s += ' filter="url(#' + this.def(body, body) + ')"';
+      }
+      if (this.globalCompositeOperation === 'screen' || this.globalCompositeOperation === 'lighter') s += ' style="mix-blend-mode:screen"';
+      return s;
+    },
+    fill: function () { if (this.d) this.out.push('<path d="' + this.d + '" ' + this.paint(this.fillStyle, 'fill') + this.extra() + '/>'); },
+    stroke: function () {
+      if (!this.d) return;
+      var m = this.m, k = Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2]));
+      this.out.push('<path d="' + this.d + '" fill="none" ' + this.paint(this.strokeStyle, 'stroke') + ' stroke-width="' + num(this.lineWidth * k * 100) / 100 + '"' +
+        (this.lineCap !== 'butt' ? ' stroke-linecap="' + this.lineCap + '"' : '') + (this.lineJoin !== 'miter' ? ' stroke-linejoin="' + this.lineJoin + '"' : '') + this.extra() + '/>');
+    }
+  };
+  function toSVG(w, h, opts) {
+    var ctx = new SvgCtx(w, h), fake = { width: w, height: h, getContext: function () { return ctx; } };
+    render(fake, opts);
+    var g = opts && opts.grain > 0 ? opts.grain : 0, noise = '';
+    if (g) { // ざらざらは SVG のノイズで近いものを
+      var id = ctx.def('grain', '<filter id="@ID" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/><feColorMatrix type="saturate" values="0"/></filter>');
+      noise = '<rect width="' + w + '" height="' + h + '" filter="url(#' + id + ')" opacity="' + num(g * 0.35 * 100) / 100 + '" style="mix-blend-mode:overlay"/>';
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' +
+      '<defs>' + ctx.defs.join('') + '</defs><g>' + ctx.out.join('') + '</g>' + noise + '</svg>';
+  }
+
+  root.Backdrop = { toSVG: toSVG, render: render, TYPES: TYPES, PALETTES: PALETTES, skyAt: skyAt, mix: mix, lum: lum, rng: rng, version: '0.2' };
 })(typeof window !== 'undefined' ? window : this);

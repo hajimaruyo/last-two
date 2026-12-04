@@ -31,12 +31,12 @@
 - **けしき**: やま・うみ・おか・まち・そらだけ。ふだんは「日がわり」（日付で変わる）。夜のまちは窓に明かり、うみは太陽の光の道。
 - **時計**: あいさつ（おはようございます／こんにちは／こんばんは／おやすみなさい）、日付と曜日、天気と気温。12時間表示も選べる。
 - **検索**: Chrome にふだん設定している検索サイトで検索（`chrome.search`）。せっていで消せる。
-- **天気の場所**: 「いまの場所を使う」か、都市の名前でさがす（Open-Meteo の地名さがし）。「天気を使わない」も選べる。天気は30分ごとに取りなおす。
+- **天気の場所**: 「いまの場所を使う」か、都市の名前でさがす（OpenStreetMap の地名さがし Nominatim。2026-12-04 まで Open-Meteo）。「天気を使わない」も選べる。天気は30分ごとに取りなおす。
 - **ことば**: 日本語・英語（自動で選ぶ。せっていで変えられる）。
 
 ## 約束ごと
 
-- 天気を使うときだけ、場所（緯度・経度）を Open-Meteo（無料・登録なし）に送る。それ以外は端末の中だけ。
+- 天気を使うときだけ、場所（緯度・経度。約1kmにまるめる）を ノルウェー気象局（MET Norway）に送る。都市の名前でさがすときは、その名前を OpenStreetMap（Nominatim）に送る。どちらも はじまるよ の中継サーバー（[weather-relay.md](weather-relay.md)）を通すことがある。それ以外は端末の中だけ。表示: Data from MET Norway（CC BY 4.0）／© OpenStreetMap contributors（設定のいちばん下）。
 - 拡張機能がお願いする権限は「保存（storage）」と「検索（search）」だけ。閲覧履歴などは読まない。
 
 ## お金の予定（まだ入れていない）
@@ -49,6 +49,7 @@
 | 日付 | つくり手の声 | 対応 |
 |---|---|---|
 | 2026-11-12 | 1と5に興味があります | v0.1 を作成（Chrome 拡張として読みこめる） |
+| 2026-12-04 | （ノルウェーの天気について）「その空タブについてもノルウェーの情報を使うことになるのですか？そうであればそれで進めてください」 | 天気を Open-Meteo から ノルウェー気象局（MET Norway）に、地名さがしを OpenStreetMap（Nominatim）に切りかえ。キャンピングカーと同じ中継サーバーを使える形（`WX_RELAY`）。共有フォルダの `sora-tab/` を直した。リポジトリの かくしフォルダには #192 のマージのあとで入れる |
 | 2026-12-04 | 1、2のアイコン作りを始めて。課金して良いレベルか | アイコンを作り直し（16/32/48/128）、かくしURLに移した（v0.1.1）。売り物チェックは下の節 |
 
 ## これから
@@ -73,7 +74,7 @@
 1. **絵の質**: 雲の形と色、まちの窓や屋根、うみ・やまの奥行き。時計のまわりは雲を薄くして読みやすく。
 2. **動き**: 雲がゆっくり流れる、日の出・日の入りが少しずつ変わる。「毎回開くのが楽しい」の芯。
 3. **けしきと季節を増やす**（さくら・花火・紅葉・雪国・南の島など）。有料のテーマパックの中身になる。
-4. **天気サービス**: Open-Meteo の無料版は お金をとる用途には使えない。有料にする前に、有料プランか別のサービスに切りかえ（キャンピングカーと同じ課題）。
+4. **天気サービス**: ✅ 2026-12-04 に ノルウェー気象局（MET Norway、無料・有料アプリでも可）へ切りかえ済み（キャンピングカーと同じ）。地名さがしは OpenStreetMap の Nominatim（無料。たくさん使うのは不可）。残りは中継サーバーづくり（[weather-relay.md](weather-relay.md)）。
 5. **お金の入口**: Chrome ウェブストアには支払いのしくみが無い（2020年に終了）。売るなら ExtensionPay や Stripe など外の支払いを入れる。まず無料で出して使う人を集め、あとでテーマパックを売る形が現実的。
 6. **ストアに出す準備**: 説明文と画面の画像、プライバシーの説明ページ、つくり手の開発者登録（1回 5ドル）。
 
@@ -81,10 +82,10 @@
 
 ## 技術メモ
 
-- Chrome 拡張（Manifest V3）。`manifest.json` の `chrome_url_overrides.newtab` で新しいタブを `newtab.html` にする。権限は `storage` と `search` だけ。Open-Meteo は誰からでも読める（CORS が開いている）ので、`host_permissions` はいらない。
+- Chrome 拡張（Manifest V3）。`manifest.json` の `chrome_url_overrides.newtab` で新しいタブを `newtab.html` にする。権限は `storage` と `search` だけ。MET Norway と Nominatim は誰からでも読める（CORS が開いている）ので、`host_permissions` はいらない。
 - 拡張のページではページの中に直接スクリプトを書けない（CSP）ので、`newtab.js` を別ファイルにしている。
 - 空は `engine.js`（`moyou/engine.js` のコピー）の `type:'sky'`。**engine.js は moyou 側を直して `sh <かくしフォルダ>/sora-tab/build.sh` でコピー**（同時に かくしフォルダの `sora-tab.zip` も作り直す）。
-- `newtab.js`: 設定は `chrome.storage.local`（ふつうのページでは localStorage）のキー `soratab-v1` = `{lang, land, h12, showSearch, anim, place:{name,lat,lon}, wx:{kind,temp,at}}`。天気コードの変換は `kindOf()`（WMO の番号）。雨・雪は `#fx` の canvas で動かし、タブが見えないときは止める。
+- `newtab.js`: 設定は `chrome.storage.local`（ふつうのページでは localStorage）のキー `soratab-v1` = `{lang, land, h12, showSearch, anim, place:{name,lat,lon}, wx:{kind,temp,at}}`。天気は `fetchWeather()`：`WX_RELAY`（中継のアドレス）があれば `中継/wx`、なければ `https://api.met.no/weatherapi/locationforecast/2.0/compact` を直接（座標は小数2けた）。いまの時間の `next_1_hours.summary.symbol_code` を `kindOfSym()` で6種類に（〜thunder→かみなり、snow・sleet→ゆき、rain→あめ、fog→きり、partlycloudy・cloudy→くもり、ほか→はれ）。地名さがしは `中継/geo`、なければ Nominatim を直接よび `nomi()` で形をそろえる。雨・雪は `#fx` の canvas で動かし、タブが見えないときは止める。
 - アイコン（`icons/`）は 2026-12-04 に作り直し（下の「アイコン」）。
 - 名前と説明は `_locales/en` と `_locales/ja`（ブラウザの言語で切りかわる）。
-- この作業環境からは Open-Meteo につながらないため、天気の取得はテストでは仮の返事に置きかえて確認した（キャンピングカーで同じ API を本番で使っている）。拡張としての読みこみと、新しいタブがそらタブになることは Chromium で確認済み。
+- この作業環境からは天気サービスにつながらないため、天気と地名さがしはテストでは仮の返事に置きかえて確認した（2026-12-04 の MET Norway への切りかえも同じ。キャンピングカーと同じ API）。拡張としての読みこみと、新しいタブがそらタブになることは Chromium で確認済み。
