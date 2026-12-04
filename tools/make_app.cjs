@@ -38,7 +38,7 @@ function fileList(app) {
   // そろえた絵（common/emoji.js と Twemoji の絵）は、それを読むゲームだけに足す
   const emoFiles = src.includes('common/emoji.js') ? ['common/emoji.js'].concat(fs.readdirSync(path.join(ROOT, 'common/twemoji')).filter(f => f.endsWith('.svg')).sort().map(f => 'common/twemoji/' + f)) : [];
   // 🏠 もどるボタン（common/home.js）は、それを読むゲームだけに足す
-  const homeFiles = src.includes('common/home.js') ? ['common/home.js'] : [];
+  const homeFiles = (src.includes('common/home.js') ? ['common/home.js'] : []).concat(src.includes('common/trial.js') ? ['common/trial.js'] : []);
   const commonRel = ['common/kakin.js', 'common/app.js'].concat(cueFiles, emoFiles, homeFiles);
   const common = commonRel.map(c => up + c);
   const h = crypto.createHash('sha1');

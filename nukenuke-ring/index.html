@@ -181,6 +181,7 @@ h1 small{display:block;font-family:var(--body);font-size:.75rem;color:var(--mute
 <script src="../common/app.js" defer></script>
 <!-- /app -->
 <script src="../common/home.js"></script>
+<script src="../common/trial.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -442,6 +443,10 @@ let G=null, busy=false, hintMove=null;
 const kind=id=>id[0];
 const nOf=id=>+id.slice(1);
 const worldOf=id=>kind(id)==="s"?Math.floor(nOf(id)/PER):-1;
+// おためし版（common/trial.js）: ワールドと つめぬけの 数を しぼる。広告・買う・月額パスは 出さない。今日のステージは そのまま
+const TRI=window.TRIAL&&TRIAL.on?TRIAL.nukenuke:null;
+const trialLocked=id=>!!TRI&&((kind(id)==="s"&&worldOf(id)>=TRI.worlds)||(kind(id)==="t"&&nOf(id)>=TRI.tsume)||(kind(id)==="u"&&nOf(id)>=TRI.worlds)||id==="vip");
+function trialStop(){const x=TRIAL.text[E?"en":"ja"];panel(`<h2>🔒 ${x.title}</h2><p>${x.sub}</p><p class="note">${E?`You can play worlds 1–${TRI.worlds}, the first ${TRI.tsume} puzzles and today's stage.`:`ワールド1〜${TRI.worlds}、つめぬけ ${TRI.tsume}問、今日のステージで 遊べます。`}</p><div class="pbtns"><button id="pClose" class="primary">${E?"Close":"閉じる"}</button></div>`);$("pClose").onclick=closePanel;}
 function label(id){return id==="daily"?J("今日"):id==="vip"?J("特別"):kind(id)==="u"?J("れんしゅう"):kind(id)==="t"?(E?`P${nOf(id)+1}`:`つめ${nOf(id)+1}`):`${worldOf(id)+1}-${nOf(id)%PER+1}`;}
 function stageData(id){if(kind(id)==="u"){const T=TUT[nOf(id)];return T?[T.board[0],T.board[1],T.steps.length,1]:null;}return id==="daily"?(window._daily=window._daily||dailyLevel()):id==="vip"?(window._vip=window._vip||specialLevel()):kind(id)==="t"?TSUME[nOf(id)]:STAGES[nOf(id)];}
 function nextId(id){if(id==="daily"||id==="vip"||kind(id)==="u")return null;const n=nOf(id)+1,list=kind(id)==="t"?TSUME:STAGES;return n<list.length?kind(id)+n:null;}
@@ -453,6 +458,7 @@ function setRule(){
   $("rule").hidden=!txt;$("rule").innerHTML=txt;
 }
 function load(id){
+  if(trialLocked(id)){if(G){trialStop();return;}id="s0";}
   if(!stageData(id))id="s0";
   const L=stageData(id);
   G={idx:id,s:L[0].map(a=>a.slice()),lock:L[1],lim:L[2],mc:L[3],moves:0,score:0,maxc:0,hist:[],hints:0,freeUndo:FREE_UNDO,chains:[],tut:kind(id)==="u"?nOf(id):null,step:0};
@@ -595,7 +601,7 @@ function win(){
   if(k==="daily"&&W.lastDaily!==today()){W.streak=W.lastDaily===today(-1)?W.streak+1:1;W.lastDaily=today();saveW();}
   W.clears++;saveW();
   const showResult=()=>result(n,got);
-  if(!W.pass&&W.clears%3===0)showAd(E?"Congratulations!":"クリアおめでとう！",showResult);else showResult();
+  if(!TRI&&!W.pass&&W.clears%3===0)showAd(E?"Congratulations!":"クリアおめでとう！",showResult);else showResult();
 }
 function result(n,got){
   const nx=nextId(G.idx);
@@ -662,18 +668,20 @@ function showMenu(tab){
   let html=`<h2>${E?"Stages":"ステージ"}</h2><div class="tabs" role="tablist"><button role="tab" id="tabS" aria-selected="${tab==="s"}">${E?"Worlds":"ワールド"}</button><button role="tab" id="tabT" aria-selected="${tab==="t"}">${E?"Puzzles":"つめぬけ"}</button></div>`;
   const doneToday=W.lastDaily===today();
   html+=E?`<button class="primary daily" id="pDaily">Today's stage ${doneToday?"(cleared)":""}${W.streak&&W.lastDaily>=today(-1)?` · ${W.streak}-day streak`:""}</button>`:`<button class="primary daily" id="pDaily">今日のステージ ${doneToday?"クリア済み":""}${W.streak&&W.lastDaily>=today(-1)?`・連続${W.streak}日`:""}</button>`;
-  html+=E?`<button class="special" id="pVip">Today's special stage${W.pass?"":" (monthly pass)"}${W.lastVip===today()?" · cleared":""}</button>`:`<button class="special" id="pVip">今日の特別ステージ${W.pass?"":"（月額パス）"}${W.lastVip===today()?"・クリア済み":""}</button>`;
+  if(!TRI)html+=E?`<button class="special" id="pVip">Today's special stage${W.pass?"":" (monthly pass)"}${W.lastVip===today()?" · cleared":""}</button>`:`<button class="special" id="pVip">今日の特別ステージ${W.pass?"":"（月額パス）"}${W.lastVip===today()?"・クリア済み":""}</button>`;
   if(tab==="s"){
     const curW=G&&kind(G.idx)==="s"?worldOf(G.idx):0;
     WORLDS.forEach((W,w)=>{
       const ids=Array.from({length:PER},(_,k)=>"s"+(w*PER+k));
+      if(TRI&&w>=TRI.worlds){html+=`<div class="world closed trial"><h3><button disabled>🔒 ${E?"World ":"ワールド"}${w+1} ${W.name}</button></h3></div>`;return;}
       html+=`<div class="world${w===curW?"":" closed"}"><h3><button aria-expanded="${w===curW}">${E?"World ":"ワールド"}${w+1} ${W.name}<span>★${sum(ids)}/${PER*3}</span></button></h3><div class="list">${ids.map(stageBtn).join("")}</div>${TUT[w]?`<button class="tutbtn" data-tut="${w}">${E?"Practice the gimmick":"仕掛けのれんしゅう"}</button>`:""}</div>`;
     });
     html+=E?`<p class="note">★ collected: ${sum(STAGES.map((_,k)=>"s"+k))} / ${STAGES.length*3}. Clear a stage to open the next one. Tap a world name to open it.</p>`:`<p class="note">集めた★ ${sum(STAGES.map((_,k)=>"s"+k))} / ${STAGES.length*3}。ひとつ前をクリアすると次が開きます。ワールド名をタップすると開きます。</p>`;
   }else{
-    const ids=TSUME.map((_,k)=>"t"+k);
+    const ids=TSUME.map((_,k)=>"t"+k).filter(id=>!trialLocked(id));
     html+=`<div class="world"><h3>${E?"Puzzles":"つめぬけ"}<span>★${sum(ids)}/${ids.length*3}</span></h3><div class="list">${ids.map(stageBtn).join("")}</div></div><p class="note">${E?"Clear everything in exactly the given moves. Only one first move works.":"手数ぴったりで全部消す問題です。正解の1手目はひとつだけ。"}</p>`;
   }
+  if(TRI)html+=`<p class="note">🔒 ${TRIAL.text[E?"en":"ja"].title}: ${E?`worlds 1–${TRI.worlds}, ${TRI.tsume} puzzles and today's stage.`:`ワールド1〜${TRI.worlds}、つめぬけ ${TRI.tsume}問、今日のステージ。`}</p>`;
   html+=`<div class="pbtns"><button id="pClose">${E?"Close":"閉じる"}</button></div>`;
   panel(html);
   $("panel").querySelectorAll(".tutbtn").forEach(b=>b.onclick=()=>{closePanel();load("u"+b.dataset.tut);});
@@ -681,7 +689,7 @@ function showMenu(tab){
   $("panel").querySelectorAll(".world h3 button").forEach(b=>b.onclick=()=>{const w=b.closest(".world");w.classList.toggle("closed");b.setAttribute("aria-expanded",!w.classList.contains("closed"));});
   $("tabS").onclick=()=>showMenu("s");$("tabT").onclick=()=>showMenu("t");
   $("pDaily").onclick=()=>{$("pDaily").textContent=E?"Making…":"作っています…";setTimeout(()=>{closePanel();load("daily");},30);};
-  $("pVip").onclick=()=>{if(!W.pass){showPass();return;}$("pVip").textContent=E?"Making…":"作っています…";setTimeout(()=>{closePanel();load("vip");},30);};
+  if($("pVip"))$("pVip").onclick=()=>{if(!W.pass){showPass();return;}$("pVip").textContent=E?"Making…":"作っています…";setTimeout(()=>{closePanel();load("vip");},30);};
   $("pClose").onclick=closePanel;
 }
 $("undo").onclick=undo;$("hint").onclick=hint;$("reset").onclick=()=>{if(!busy){load(G.idx);}};
@@ -742,6 +750,7 @@ function saveW(){store.set("wallet",W);}
 if(W.lastGift!==today()){if(W.lastGift&&W.hint<5)W.hint++;W.lastGift=today();saveW();}
 function renderWallet(){
   const el=$("wallet");if(!el||!G)return;
+  if(TRI){W.pass=false;el.innerHTML=E?`<span>Hints <b>${W.hint}</b> · Undo: free <b>${G.freeUndo}</b> + tickets <b>${W.undo}</b></span><button id="wShop">About</button>`:`<span>ヒント <b>${W.hint}</b>・1手もどす 無料 <b>${G.freeUndo}</b>＋券 <b>${W.undo}</b></span><button id="wShop">くわしく</button>`;$("wShop").onclick=()=>showShop();return;}
   el.innerHTML=E?(W.pass?`<span class="pass">Monthly pass on (trial) · unlimited hints and undos</span><button id="wShop">Pass</button>`:
     `<span>Hints <b>${W.hint}</b> · Undo: free <b>${G.freeUndo}</b> + tickets <b>${W.undo}</b></span><button id="wShop">Get more</button>`):W.pass?`<span class="pass">月額パス有効（試作）・ヒントと1手もどすは使い放題</span><button id="wShop">パス</button>`:
     `<span>ヒント <b>${W.hint}</b>・1手もどす 無料 <b>${G.freeUndo}</b>＋券 <b>${W.undo}</b></span><button id="wShop">ふやす</button>`;
@@ -754,6 +763,10 @@ function showAd(title,done){
 }
 function grant(what,n,msg){W[what]+=n;saveW();renderWallet();say(msg);}
 function showShop(need){
+  if(TRI){const hd=need==="hint"?(E?"You're out of hints.":"ヒントがなくなりました。"):need==="undo"?(E?"You've used this stage's free undos.":"このステージの無料の「1手もどす」を使い切りました。"):"";
+    panel(E?`<h2>Hints and undo</h2>${hd?`<p>${hd}</p>`:""}<p class="note">You get 1 new hint a day (up to 5). Each stage has ${FREE_UNDO} free undos. "Restart" is always free.</p><p class="note">${TRIAL.text.en.sub}</p><div class="pbtns"><button id="pClose" class="primary">Close</button></div>`
+      :`<h2>ヒントと1手もどす</h2>${hd?`<p>${hd}</p>`:""}<p class="note">ヒントは毎日1つ増えます（5つまで）。「1手もどす」は各ステージ${FREE_UNDO}回まで無料です。「はじめから」はいつでも無料です。</p><p class="note">${TRIAL.text.ja.sub}</p><div class="pbtns"><button id="pClose" class="primary">閉じる</button></div>`);
+    $("pClose").onclick=closePanel;return;}
   const head=need==="hint"?(E?"You're out of hints.":"ヒントがなくなりました。"):need==="undo"?(E?"You've used this stage's free undos.":"このステージの無料の「1手もどす」を使い切りました。"):"";
   panel(E?`<h2>Hints and undo</h2>${head?`<p>${head}</p>`:""}
     <p class="note">You get 1 new hint a day (up to 5). Each stage has ${FREE_UNDO} free undos; after that, undo uses a ticket. "Restart" is always free.</p>

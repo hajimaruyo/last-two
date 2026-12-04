@@ -195,6 +195,7 @@ input[type=file]{display:none}
   <button class="big" id="btnHelpClose" style="justify-content:center;margin-top:14px" data-t="close"></button>
 </div></div>
 
+<script src="../common/trial.js"></script>
 <script src="../common/kakin.js"></script>
 <script src="../common/cue.js"></script>
 <script src="../common/home.js"></script>
@@ -270,6 +271,12 @@ function pickLang() {
   return TEXT[nav] ? nav : 'en';
 }
 let LANG = pickLang();
+// おためし版（common/trial.js）: おうちのかたへ の「ぜんぶ版」の らんを おためし版の説明に かえる
+const TR = window.TRIAL && TRIAL.on ? TRIAL.machigai : null;
+if (TR) {
+  TEXT.ja.fullH = '🔒 おためし版'; TEXT.ja.fullNote = 'おためし版です。お金は かかりません。広告も ありません。「のはら」（' + TR.counts.join('つ・') + 'つ）と、しゃしんで あそぶ（1日' + TR.photosPerDay + 'まいまで）、こえの録音が 使えます。';
+  TEXT.en.fullH = '🔒 Trial version'; TEXT.en.fullNote = 'This is a trial version. It\'s free, with no ads. You can play “Meadow” (' + TR.counts.join(' or ') + ' differences), photo mode (' + TR.photosPerDay + ' photo a day) and voice recording.';
+}
 const T = () => TEXT[LANG];
 function applyText() {
   const t = T();
@@ -989,20 +996,21 @@ function makePhotoPuzzle(base, n, avoid = []) {
 
 /* ---------- ゲーム ---------- */
 document.addEventListener('pointerdown', () => { if (voiceMode.startsWith('ai:')) aiLoad(aiId()); }, { once: true, capture: true });
-let N = [3, 5, 7].includes(+store.get('machigai-n', 3)) ? +store.get('machigai-n', 3) : 3, cur = null, src = null; // src = {theme} or {base}
+let N = [3, 5, 7].includes(+store.get('machigai-n', 3)) && (!(window.TRIAL && TRIAL.on) || TRIAL.machigai.counts.includes(+store.get('machigai-n', 3))) ? +store.get('machigai-n', 3) : 3, cur = null, src = null; // src = {theme} or {base}
 const cvA = $('#cvA'), cvB = $('#cvB'), picA = $('#picA'), picB = $('#picB');
 let lastFind = 0;
 
 const selN = () => document.querySelectorAll('.lvl button').forEach(x => x.classList.toggle('sel', +x.dataset.n === N));
 selN();
-document.querySelectorAll('.lvl button').forEach(b => b.onclick = () => { N = +b.dataset.n; store.set('machigai-n', N); selN(); sfx.tap(); });
-/* 課金（../common/kakin.js、いまは おためし）: むりょうは のはら ＋ しゃしん1日2まい */
-const FREE_THEMES = ['field'], FREE_PHOTOS = 2;
+document.querySelectorAll('.lvl button').forEach(b => b.onclick = () => { if (typeof countOpen === 'function' && !countOpen(+b.dataset.n)) { sfx.tap(); Kakin.ask(); return; } N = +b.dataset.n; store.set('machigai-n', N); selN(); sfx.tap(); });
+/* 課金（../common/kakin.js）: むりょうは のはら ＋ しゃしん1日2まい。おためし版（common/trial.js）では もっと すくなく（のはら の 3つ・5つ、しゃしん1日1まい） */
+const FREE_THEMES = TR ? TR.themes : ['field'], FREE_PHOTOS = TR ? TR.photosPerDay : 2;
+const countOpen = n => !TR || TR.counts.includes(n) || Kakin.full();
 const themeOpen = th => FREE_THEMES.includes(th) || Kakin.full();
 const today = () => new Date().toDateString();
 const photoUsed = () => { const u = store.get('machigai-photo-day', null); return u && u.d === today() ? u.n : 0; };
 const photoOk = () => Kakin.full() || photoUsed() < FREE_PHOTOS;
-function renderLocks() { document.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('kk-lock', !themeOpen(b.dataset.theme))); }
+function renderLocks() { document.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('kk-lock', !themeOpen(b.dataset.theme))); document.querySelectorAll('.lvl button').forEach(b => b.classList.toggle('kk-lock', !countOpen(+b.dataset.n))); }
 Kakin.setup({
   game: 'machigai', lang: () => LANG, onChange: renderLocks,
   name: { ja: 'まちがいさがし', en: 'Spot the Difference' },

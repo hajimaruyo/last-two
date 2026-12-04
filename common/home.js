@@ -6,14 +6,14 @@
  *   ・おすすめだけの入口（PICK_DIR）… おすすめの4本だけ
  * ゲームを開いたとき、ひとつ前のページ（document.referrer）が どちらかの入口なら、
  * それを sessionStorage に覚えておき、🏠 を押すと そこへもどります。
- * どちらからも来ていない（Xのリンクなどから直接来た）ときは、あそびのいりぐち へもどります。
+ * どちらからも来ていない（Xのリンクなどから直接来た）ときは、おすすめだけの入口 へもどります（2026-12-04 つくり手の決定）。
  *
  * 使い方: <script src="../common/home.js"></script> のあと
  *   Home.url('ja' or 'en')  … もどり先のURL
  *   Home.go('ja' or 'en')   … もどる
  */
 (function () {
-  var PICK_DIR = 'try-28652ea5e93a279b/'; // おすすめだけの入口（公開前の見本。公開するときに名前をかえる）
+  var PICK_DIR = 'play/'; // おすすめだけの入口（games.hajimaruyo.com/play/。2026-12-04 にかくしURL try-28652ea5e93a279b/ から移した）
   var KEY = 'hj-home';
   var me = document.currentScript && document.currentScript.src;
   var root = me ? me.replace(/common\/home\.js(\?.*)?$/, '') : new URL('../', location.href).href;
@@ -33,7 +33,7 @@
   remember();
 
   function url(lang) {
-    var h = homes[0];
+    var h = homes[1]; // ふだんは おすすめだけの入口。あそびのいりぐち から来たときだけ そこへ
     try { var s = sessionStorage.getItem(KEY); if (s && homes.indexOf(s) >= 0) h = s; } catch (e) {}
     return h + (lang && lang !== 'ja' ? '?lang=' + lang : '');
   }
@@ -41,6 +41,6 @@
   window.Home = {
     url: url,
     go: function (lang) { location.href = url(lang); },
-    isPick: function () { return url() === homes[1]; }
+    isPick: function () { return url().indexOf(homes[1]) === 0; }
   };
 })();

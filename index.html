@@ -11,6 +11,7 @@
 <script src="common/app.js" defer></script>
 <!-- /app -->
 <script src="common/home.js"></script>
+<script src="common/trial.js"></script>
 </head>
 <body>
 <title>ラスト・ツー</title>
@@ -366,6 +367,9 @@ const E = LANG === "en";
 document.documentElement.lang = LANG;
 $("langBtn").textContent = E ? "日本語" : "English"; $("langBtn").lang = E ? "ja" : "en";
 // 🏠 来た入口（あそびのいりぐち／おすすめだけの入口）へもどる（common/home.js）
+// おためし版（common/trial.js）: きせかえのお店・シーズンパス・広告の枠を出さない。CPU・友だち対戦と、持っているキャラ（ひと・キュー など）は そのまま
+const NOSHOP = !!(window.TRIAL && TRIAL.on && !TRIAL.lasttwo.shop);
+if (NOSHOP) $("shopBtn").hidden = true;
 if (window.Home) { $("homeBtn").onclick = () => Home.go(E ? "en" : "ja"); if (E) { $("homeBtn").ariaLabel = $("homeBtn").title = "More games"; } } else $("homeBtn").hidden = true;
 $("langBtn").addEventListener("click", () => { try { localStorage.setItem("lasttwo-lang", E ? "ja" : "en"); } catch (e) {}
   const u = new URL(location.href); u.searchParams.delete("lang"); location.href = u.href; });
@@ -1465,8 +1469,8 @@ function earn(win){
   INV.coins += c; INV.xp += x; saveInv(); updateCoins();
   return { c, x, up: level() > before ? level() : 0 };
 }
-function earnHTML(e){ return E ? `<p class="earn">+${e.c} coins　+${e.x} XP${e.up ? `　Season pass level ${e.up}!` : ""}</p>` : `<p class="earn">+${e.c}コイン　+${e.x}XP${e.up ? `　シーズンパス レベル${e.up}になりました！` : ""}</p>`; }
-function adHTML(){ return INV.pass ? "" : (E ? `<div class="adbox">Ad space (prototype)<br>No ads with the season pass</div>` : `<div class="adbox">広告スペース（試作）<br>シーズンパスを持っていると広告は出ません</div>`); }
+function earnHTML(e){ if (NOSHOP) return ""; return E ? `<p class="earn">+${e.c} coins　+${e.x} XP${e.up ? `　Season pass level ${e.up}!` : ""}</p>` : `<p class="earn">+${e.c}コイン　+${e.x}XP${e.up ? `　シーズンパス レベル${e.up}になりました！` : ""}</p>`; }
+function adHTML(){ return INV.pass || NOSHOP ? "" : (E ? `<div class="adbox">Ad space (prototype)<br>No ads with the season pass</div>` : `<div class="adbox">広告スペース（試作）<br>シーズンパスを持っていると広告は出ません</div>`); }
 function updateCoins(){ $("coinTop").textContent = INV.coins; }
 function fillSkinSelect(){
   $("skin").innerHTML = ITEMS.skin.filter(x => owns("skin", x.id)).map(x => `<option value="${x.id}">${x.name}</option>`).join("");
@@ -1542,7 +1546,7 @@ $("overlayHost").addEventListener("click", e => {
     renderShop();
   }
 });
-$("shopBtn").addEventListener("click", () => openShop());
+$("shopBtn").addEventListener("click", () => { if (!NOSHOP) openShop(); });
 fillSkinSelect(); updateCoins();
 
 // --- inviting friends: share sheet, LINE, QR code, and a local list of people you have played ---
@@ -1569,7 +1573,7 @@ function meetFriend(pid){
     let extra = "";
     if (it && n >= it.invite && !owns("back", it.id)){ grant("back", it.id); extra = E ? `　${it.invite} friends! You got the card back "${it.name}"` : `　友だち${it.invite}人達成！カード柄「${it.name}」をもらいました`; }
     saveInv(); updateCoins();
-    lobbyMsg(E ? `Connected with ${ON.oppName}! New friend bonus +100 coins${extra}` : `${ON.oppName}さんとつながりました！　はじめての相手ボーナス +100コイン${extra}`);
+    lobbyMsg(NOSHOP ? (E ? `Connected with ${ON.oppName}!${extra}` : `${ON.oppName}さんとつながりました！${extra}`) : E ? `Connected with ${ON.oppName}! New friend bonus +100 coins${extra}` : `${ON.oppName}さんとつながりました！　はじめての相手ボーナス +100コイン${extra}`);
   }
   renderFriends();
 }
