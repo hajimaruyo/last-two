@@ -121,6 +121,7 @@
 | 11/15 | #131〜#135 | 「その画面で戻るボタンを押すと、このゲームの画面から離れてしまいます」「渡り鳥は雲よりも手前、富士山よりも手前に表示されるべき」「5分でスクリーンセーバーになりました」 | ①ながら見の画面で「もどる」を押してもアプリから出ないように（もどるのあと、次にリモコンを押したときに受け皿を作りなおす。ブラウザは操作なしで作った受け皿を飛ばすため）。②渡り鳥・ワシ・気球・花火を、雲・遠くの山・富士山・手前の丘より前に描く（流れ星・オーロラ・虹は奥のまま）。③スクリーンセーバー：見えない動画を音ありでも流し、画面を消さないお願い（Wake Lock）をリモコンを押したときと30秒ごとに出しなおす。設定（?debug）に状態を表示。ただし Fire TV では5分でスクリーンセーバーになるのは止められていない |
 | 12/02 | （未取りこみ） | 「キューを入れる作業を いま始めてよい」「進められるところまでどんどん進めて」 | 窓辺に、あいさつの小鳥「キュー」のぬいぐるみを置いた。席は左はし（音・ラジオのボタンのすぐ右）で決まっていて、ほかの置き物はその右に並ぶ。話さない・さわっても何も出ない・片づけられない。ゆっくり左右にゆれる（「動きを減らす」設定ならゆれない）。夜（19時〜朝5時）は目を閉じた絵。全画面・ながら見・テレビの全画面では窓辺ごと出ない。入口ページの「キュー（あいさつの小鳥）を出す」を外すと出さない |
 | 12/04 | （未取りこみ） | 「（おすすめ4本の入口を）すぐに取りかかってください」 | 下の画面の ボタンに「🏠 ゲーム」を足した（6つに。字が はみ出さないよう つめた）。来た入口（あそびのいりぐち／おすすめだけの入口）へ もどる（`common/home.js`）。部品 `tools/src.html`・`tools/main.js` にも同じ直し |
+| 12/04 | （このPR） | 「ではノルウェーの方に切り替えましょう。作業を進めてください。」 | 天気を Open-Meteo から ノルウェー気象局（MET Norway）に切りかえ。中継サーバー（Cloudflare Worker）のコードと手順書（[weather-relay.md](weather-relay.md)）。中継ができるまでは端末から直接よぶ。現地の時刻は近くの町の時間帯から出すようにした（夏時間こみ）。みぞれ を新しく表示。設定の「天気について」に Data from MET Norway |
 | 12/04 | （未取りこみ） | 「（HQ からの連絡を）読んでください」（おすすめ4本の入口の決定） | おためし版（`common/trial.js` の camper）: 世界一周 1周で 出発地に 止まり「おためし版は ここまで」。追加ルートは 分かれ道にも 設定にも 出さない（買う画面・値段も 出さない）。🏠 は ふだん おすすめの入口（play/）へ |
 
 ## これから
@@ -139,6 +140,7 @@
     - 11/16 つくり手の依頼で、B・C・D2 の「ためし動画」（ゲームの絵柄で作った30秒ほどのアニメ）を作った。かくしURL https://games.hajimaruyo.com/try-69e9755fd8bf7873/ （noindex、どこからもリンクなし。`?scene=b|c|d` で場面指定）。録画は /mnt/project-files/camper/endings/ending-b.mp4・ending-c.mp4・ending-d2.mp4。あくまで見せ方の試しで、本番ゲームには入れていない（結末はまだ**未決定**）。
     - つくり手の指摘：「地図が出てくるということは、その作成者がいるということ」。作成者の見せ方の案：(1) 最後までなぞのまま／(2) 3か所目で「地図をかいたのは未来の自分だった」とわかる（今の結末Dに近い）／(3) 昔の旅人や地図職人がいて、地図が完成するにつれて少しずつ正体がわかる（A の旅人と合わせることもできる）。
   - まだ決めること：蜃気楼の都をどちらの砂漠にするか、無料／有料の分け方（案：竜宮城まで無料、残り2か所は「なぞの旅人パック」480円）、地図のかけらの出やすさ、作る順番（宝の地図から作るのがおすすめ）。
+- 【つくり手の作業】天気の中継サーバー（Cloudflare Worker）を作る。手順は [weather-relay.md](weather-relay.md)。アドレスを Claude に知らせると、`tools/main.js` の `WX_RELAY` に入れて切りかえる。
 - 本物の天気が取れているか、つくり手の端末で確認（「（予想）」と出ていないか）。作業環境からは天気の取得を試せていません。
 - 有料化の候補で残っているもの: 「あと2時間でパリに着きます」のようなお知らせ、季節限定の名所・おみやげ、絵はがきを LINE で送る。
 - アフリカと南米のルートは時速60kmで約18日と長いので、長すぎれば短くする。
@@ -155,7 +157,10 @@
 - キュー（12/02）: 絵は `common/cue/cue_plush.svg`・`cue_plush_night.svg`。`tools/main.js` の `cueSill()`（出さない設定は localStorage `cue-v1` の off）と `sillX()`（置き物の横位置。キューがいるときは `--cuex` の右から並べる）。席の位置は `tools/src.html` の `#sill{--cuex:…}`（窓のかざり wood/retro/round ごとに、音・ラジオのボタンにかぶらない値）。
 - テレビ向け: `tools/tv.js`（見分け・リモコン操作・なめらかさ・クッキー保存・音声ファイルの音・絵はがきQR・設定の診断）。ためし用に同じものを `camper/tv-test.html` にも置いている（`python3 tools/build.py camper/tv-test.html`）。設定の「開いたときに残っていた旅」「音をためす」などの調べるための表示は、アドレスに `?debug` を付けたときだけ出る。ためし用の見本の旅は `?demo=day` ／ `?demo=night`（`?km=` の見本と同じく保存しない）。Fire TV のスクリーンセーバー（5分）は、Silk ではウェブページから防げなかった（見えない動画・Wake Lock とも効かず。11/15 打ち切り）。いまは Fire TV の設定「ディスプレイとサウンド→スクリーンセーバー→開始時間→しない」で止めてもらう。アプリにするときに、画面を消さない設定で対応する。Fire TV のブラウザは、閉じると保存を消す・Web Audio が鳴らない・画像を保存できない・半透明や角丸の重ね合わせが重い、の4点に注意。
 - 部品: `tools/data.js`（ルート・町・豆知識）、`tools/sight.js`（観光の中身: COUNTRY, CITY_C, CITY, GENERIC）、`tools/main.js`（本体）、`tools/src.html`（ひな形）、`tools/land.txt`（世界の陸地マップ）。`python3 tools/build.py <出力先>` で1つの HTML にまとめ、リポジトリの `camper/index.html` に置く。
-- 天気は Open-Meteo、地名は BigDataCloud（どちらも無料・キー不要）。有料にするときの天気サービスの比べは [weather-api.md](weather-api.md)（2026-12-04）。
+- 天気（2026-12-04〜）: ノルウェー気象局（MET Norway）の Locationforecast 2.0 compact。`tools/main.js` の `fetchWx()`。`WX_RELAY`（中継のアドレス）があれば `中継/wx?lat=&lon=`、なければ `https://api.met.no/weatherapi/locationforecast/2.0/compact` を直接（座標は小数2けた。ブラウザが Expires まで答えを覚えるので、同じ場所で聞き直さない）。`metNow()` がいまの時間の値をとり出し、`metCode()` が天気の名前（symbol_code）をこれまでの天気の番号（WMO 形式）に直す。中継のコードは `tools/wx-relay/worker.js`（リポジトリ）、手順と決まりは [weather-relay.md](weather-relay.md)。比べた表は [weather-api.md](weather-api.md)。地名は BigDataCloud（商用の条件はまだ未確認）。
+  - 項目の対応: 気温 `air_temperature`（℃）、雲 `cloud_area_fraction`（%）、風 `wind_speed`（m/秒 → ×3.6 で km/時）、天気 `next_1_hours.summary.symbol_code`（`_day`/`_night` をとって番号へ: clearsky 0・fair 1・partlycloudy 2・cloudy 3・fog 45・lightrain/rain/heavyrain 61/63/65・〜showers 80/81/82・lightsnow/snow/heavysnow 71/73/75・snowshowers 85/86・sleet 68/69（みぞれ、新しく追加）・〜thunder 95）。
+  - なくなったもの: ひょう（96・99）は MET に無いので出なくなった。きりさめ（51〜55）は「小雨」、こおる雨（56・57・66・67）は「みぞれ」か「雨」になる。「いま」の値は15分ごと（Open-Meteo）から1時間ごとの予報に。
+  - 現地の時刻: MET は時刻のずれを返さないので、`tzOffAt()` が 400km 以内のいちばん近い町の時間帯（`TZ_STOPS`、162の町）から、ブラウザの時計のしくみ（Intl）で夏時間こみのずれを出す。海の上で町から遠いときは経度から（船の時間と同じ考え方）。天気が取れないときも正しい現地時刻になった。
 - 写真: ja.wikipedia.org の API（prop=pageimages, pilicense=free）を画面から直接呼ぶ。まず題名で探し、なければ検索の上位。結果は localStorage `camper-img` に400件まで覚える（見つからなかったものも覚える。通信エラーは覚えない）。同時に3件まで。
 - 陸地: 埋めこみの land.txt（110m）に加え、camper/land50.txt（Natural Earth 50m、0.05度）と camper/land10.txt（10m、点の間を約0.025度以上に間引き、約1.9MB）を拡大時に読みこむ。作り方は tools/make_land_detail.js（npm の world-atlas と topojson-client）。
 - 描画の重さ対策: キャンバスの画素数は約220万までにしぼる。1コマに14ms以上かかると画素数を3割ずつ下げ、下限なら1コマおきに描く（main.js の resize と frame）。
@@ -164,7 +169,7 @@
 - ひろいもの（11/12）: main.js の `FINDS`（絵・名前・英語名・説明・出る海・出やすさ）。海の出来事 `bottle` が出るとき `pickFind(海域)` で中身を決める（ev.item）。保存は `st.finds`（id → n, first, last。where は日本語の町の名前の配列）と `st.letters`（新しい順、300通まで。about=手紙に書かれた町）。この機能より前に拾ったボトルは本数（st.bottles）だけ。陸の物は FINDS の8番目が 'land'/'walk'、出る条件は `LAND_OK`、ヒントは `FIND_HINT`。道ばたの出来事は 'roadfind'（ev.item）。つくる物は `CRAFTS`（材料 [ids, 数, 名前]）、`st.crafts`。窓辺のキー st.shelf は おみやげのキー／'f:id'（ひろいもの）／'c:id'（つくった物）。
 - 天体イベント・お祭り（11/12）: `tools/sky.js`（build.py が main.js のうしろにつなげる）。流星群 `SHOWERS`、月食 `LUNAR`・日食 `SOLAR`（ベッセル要素、出典 EclipseWise / Fred Espenak、2030年まで）、お祭り `FEST`（町の名前と日付のきまり。イースター・旧正月・満月などは計算）と季節のできごと `NATURE`（`ssn(月,日,月,日)`）。星座は `CONST`（赤経・赤緯・等級・線）を `starAltAz` で計算、`drawConst()`（設定 localStorage `camper-const`）。`upcoming()` が案内、`skyCheck()` が1秒ごとに今の空を調べる。記録は `st.sky`。プランは `findPlan()`（`branchesAll` × 速さ）→ `st.plan`（km があれば advance() がそこで停車）。
 - 引き継ぎコードは `CAMPER1-` ＋ deflate ＋ base64url。
-- テスト用の URL パラメータ: `?km=N`、`&pick=L1a,L2a,L4a,L6a`、`&h=時間`、`&ev=dolphin`、`&wx=天気コード`、`&temp=`、`?fast`（観光時間 ÷600）、`?allroutes`。
+- テスト用の URL パラメータ: `?km=N`、`&pick=L1a,L2a,L4a,L6a`、`&h=時間`、`&ev=dolphin`、`&wx=天気コード`（68 でみぞれ）、`&temp=`、`?fast`（観光時間 ÷600）、`?allroutes`。
 - 注意: リセット時は、ページを離れる前に保存し直さないよう `st=null` にしてから再読み込みする（PR #9 の不具合）。
 - 課金（2026-11-03〜）: `tools/src.html` で `../common/kakin.js` を読み、`owns()` は `Kakin.hasPass()` でも true。お店の「ファミリーパスを見る」は `Kakin.setup({noFull: true})` で「ぜんぶ版」を出さず パスだけを案内。直すときは `tools/main.js` を直して `python3 tools/build.py <出力先>` で作り直す。
 

@@ -2155,6 +2155,8 @@ const EN_T = {"日本〜韓国〜中国":"Japan, Korea & China",
 "くもり":"cloudy",
 "きり":"fog",
 "きりさめ":"drizzle",
+"みぞれ":"sleet",
+"はげしいみぞれ":"heavy sleet",
 "こおる雨":"freezing rain",
 "小雨":"light rain",
 "雨":"rain",
@@ -2799,20 +2801,91 @@ const WX = {
   51: ['きりさめ', '🌦'], 53: ['きりさめ', '🌦'], 55: ['きりさめ', '🌦'], 56: ['こおる雨', '🌧'], 57: ['こおる雨', '🌧'],
   61: ['小雨', '🌧'], 63: ['雨', '🌧'], 65: ['大雨', '🌧'], 66: ['こおる雨', '🌧'], 67: ['こおる雨', '🌧'],
   71: ['小雪', '🌨'], 73: ['雪', '🌨'], 75: ['大雪', '❄️'], 77: ['雪', '🌨'], 80: ['にわか雨', '🌦'], 81: ['にわか雨', '🌧'], 82: ['はげしいにわか雨', '⛈'],
-  85: ['にわか雪', '🌨'], 86: ['はげしいにわか雪', '❄️'], 95: ['かみなり雨', '⛈'], 96: ['ひょうとかみなり', '⛈'], 99: ['ひょうとかみなり', '⛈'],
+  85: ['にわか雪', '🌨'], 86: ['はげしいにわか雪', '❄️'], 68: ['みぞれ', '🌨'], 69: ['はげしいみぞれ', '🌨'], 95: ['かみなり雨', '⛈'], 96: ['ひょうとかみなり', '⛈'], 99: ['ひょうとかみなり', '⛈'],
 };
 if (EN) for (const k in WX) WX[k] = [tr(WX[k][0]), WX[k][1]];
-const RAIN = { 51: .2, 53: .3, 55: .4, 56: .3, 57: .4, 61: .4, 63: .6, 65: .9, 66: .5, 67: .7, 80: .4, 81: .6, 82: .9, 95: .8, 96: .8, 99: .9 };
-const SNOW = { 71: .35, 73: .6, 75: .9, 77: .3, 85: .5, 86: .8 };
+const RAIN = { 68: .3, 69: .5, 51: .2, 53: .3, 55: .4, 56: .3, 57: .4, 61: .4, 63: .6, 65: .9, 66: .5, 67: .7, 80: .4, 81: .6, 82: .9, 95: .8, 96: .8, 99: .9 };
+const SNOW = { 68: .3, 69: .5, 71: .35, 73: .6, 75: .9, 77: .3, 85: .5, 86: .8 };
 let wx = null, wxBusy = false, geo = null, geoBusy = false;
 async function getJSON(url, ms = 8000) {
   const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), ms);
   try { const r = await fetch(url, { signal: ac.signal }); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { clearTimeout(tm); }
 }
+// 天気はノルウェー気象局（MET Norway）の予報 Locationforecast 2.0（Data from MET Norway, CC BY 4.0）。
+// WX_RELAY に中継（Cloudflare Worker、tools/wx-relay/worker.js。作り方は docs/weather-relay.md）のアドレスを入れると、そこを通す。空なら直接よぶ（少ない数ならよいと決まりにある）。
+const WX_RELAY = '';
 async function fetchWx(ll) {
-  const u = `https://api.open-meteo.com/v1/forecast?latitude=${ll[0].toFixed(3)}&longitude=${ll[1].toFixed(3)}&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m&timezone=auto`;
-  const j = await getJSON(u);
-  return { temp: j.current.temperature_2m, code: j.current.weather_code, cloud: j.current.cloud_cover, wind: j.current.wind_speed_10m, off: j.utc_offset_seconds, ll, at: Date.now(), real: true };
+  const q = `lat=${ll[0].toFixed(2)}&lon=${ll[1].toFixed(2)}`; // 小数2けた（約1km）。同じ場所なら前の答えを使い回せる
+  let j = null;
+  if (WX_RELAY) try { j = await getJSON(`${WX_RELAY}/wx?${q}`); } catch (e) { j = null; }
+  if (!j) j = await getJSON(`https://api.met.no/weatherapi/locationforecast/2.0/compact?${q}`);
+  const m = metNow(j); if (!m) throw new Error('no wx');
+  return Object.assign(m, { off: tzOffAt(ll), ll, at: Date.now(), real: true });
+}
+// いまの時刻に近い1時間分をとり出す。風は m/秒 → km/時
+function metNow(j) {
+  const ts = j && j.properties && j.properties.timeseries; if (!ts || !ts.length) return null;
+  const now = Date.now(); let e = ts[0];
+  for (const t of ts) { if (Date.parse(t.time) <= now) e = t; else break; }
+  const d = e.data && e.data.instant && e.data.instant.details; if (!d || typeof d.air_temperature !== 'number') return null;
+  const s = (e.data.next_1_hours || e.data.next_6_hours || {}).summary, cloud = d.cloud_area_fraction || 0;
+  return { temp: d.air_temperature, code: metCode(s && s.symbol_code, cloud), cloud, wind: (d.wind_speed || 0) * 3.6 };
+}
+// MET の天気の名前（symbol_code）→ このゲームの天気の番号（WX の番号。WMO の番号と同じ形）
+function metCode(sym, cloud) {
+  const b = String(sym || '').replace(/_(day|night|polartwilight)$/, '').replace(/^lights(?=sleet|snow)/, 'light');
+  const byCloud = cloud < 20 ? 0 : cloud < 45 ? 1 : cloud < 75 ? 2 : 3;
+  if (!b) return byCloud;
+  if (/thunder/.test(b)) return 95;
+  const lv = /^light/.test(b) ? 0 : /^heavy/.test(b) ? 2 : 1, sh = /showers/.test(b);
+  if (/sleet/.test(b)) return lv < 2 ? 68 : 69;
+  if (/snow/.test(b)) return sh ? (lv < 2 ? 85 : 86) : [71, 73, 75][lv];
+  if (/rain/.test(b)) return sh ? [80, 81, 82][lv] : [61, 63, 65][lv];
+  const M = { clearsky: 0, fair: 1, partlycloudy: 2, cloudy: 3, fog: 45 };
+  return b in M ? M[b] : byCloud;
+}
+// 現地の時刻のずれ（夏時間こみ）。MET は時刻のずれを返さないので、近くの町（400km 以内）の時間帯から出す。海の上などは経度から
+const TZ_STOPS = {
+  'Asia/Tokyo': '東京 富士山のふもと 名古屋 京都 大阪 広島 福岡 釧路 札幌 函館 青森 仙台', 'Asia/Seoul': '釜山 ソウル 仁川',
+  'Asia/Shanghai': '天津 北京 西安 蘭州 敦煌 トルファン ウルムチ エレンホト 桂林', 'Asia/Almaty': 'アルマトイ', 'Asia/Tashkent': 'タシケント サマルカンド ブハラ',
+  'Asia/Ashgabat': 'アシガバート', 'Asia/Tehran': 'マシュハド テヘラン タブリーズ', 'Europe/Istanbul': 'カッパドキア イスタンブール', 'Europe/Sofia': 'ソフィア',
+  'Europe/Belgrade': 'ベオグラード', 'Europe/Budapest': 'ブダペスト', 'Europe/Vienna': 'ウィーン ザルツブルク', 'Asia/Ulaanbaatar': 'ウランバートル',
+  'Asia/Irkutsk': 'ウランウデ バイカル湖 イルクーツク', 'Asia/Krasnoyarsk': 'クラスノヤルスク', 'Asia/Novosibirsk': 'ノヴォシビルスク', 'Asia/Omsk': 'オムスク',
+  'Asia/Yekaterinburg': 'エカテリンブルク', 'Europe/Moscow': 'カザン モスクワ', 'Europe/Minsk': 'ミンスク', 'Europe/Warsaw': 'ワルシャワ クラクフ', 'Europe/Prague': 'プラハ',
+  'Asia/Ho_Chi_Minh': 'ハロン湾 ハノイ', 'Asia/Vientiane': 'ビエンチャン', 'Asia/Bangkok': 'バンコク', 'Asia/Kuala_Lumpur': 'クアラルンプール', 'Asia/Singapore': 'シンガポール',
+  'Asia/Colombo': 'コロンボ', 'Indian/Maldives': 'モルディブ', 'Asia/Kolkata': 'ムンバイ', 'Africa/Djibouti': 'ジブチ', 'Africa/Cairo': 'スエズ カイロ アレクサンドリア',
+  'Europe/Athens': 'アテネ テッサロニキ', 'Europe/Rome': 'ベネチア フィレンツェ ローマ チビタベッキア', 'Europe/Madrid': 'バルセロナ サラゴサ マドリード ビルバオ',
+  'Europe/Berlin': 'ミュンヘン ベルリン', 'Europe/Zurich': 'チューリッヒ', 'Europe/Paris': 'パリ ボルドー', 'Europe/Copenhagen': 'コペンハーゲン', 'Europe/Stockholm': 'ストックホルム',
+  'Europe/Helsinki': 'ロヴァニエミ', 'Europe/Oslo': 'トロムソ ロフォーテン諸島 ベルゲン', 'Europe/Lisbon': 'リスボン', 'Atlantic/Azores': 'アゾレス諸島', 'Atlantic/Canary': 'カナリア諸島',
+  'America/New_York': 'ニューヨーク ピッツバーグ マイアミ', 'America/Chicago': 'シカゴ オマハ ニューオーリンズ ヒューストン',
+  'America/Denver': 'デンバー ロッキー山脈 モアブ モニュメントバレー エルパソ ホワイトサンズ アルバカーキ', 'America/Phoenix': 'グランドキャニオン セドナ ツーソン',
+  'America/Los_Angeles': 'ラスベガス ロサンゼルス サンフランシスコ シアトル', 'America/Vancouver': 'バンクーバー', 'America/Anchorage': 'ダッチハーバー', 'Pacific/Honolulu': 'ホノルル',
+  'America/Puerto_Rico': 'サンフアン', 'Africa/Casablanca': 'カサブランカ マラケシュ サハラ砂漠', 'Africa/Dakar': 'ダカール', 'America/Noronha': 'フェルナンド・デ・ノローニャ',
+  'America/Sao_Paulo': 'リオデジャネイロ', 'America/Argentina/Buenos_Aires': 'イグアスの滝 ブエノスアイレス バルデス半島 ペリト・モレノ氷河 ウシュアイア',
+  'America/Argentina/Mendoza': 'メンドーサ', 'America/Santiago': 'サンティアゴ アタカマ砂漠 プエルト・モン', 'America/Punta_Arenas': 'キングジョージ島 南極半島 プンタアレナス トーレス・デル・パイネ',
+  'America/La_Paz': 'ウユニ塩湖', 'America/Lima': 'クスコ リマ', 'Pacific/Galapagos': 'ガラパゴス諸島', 'America/Panama': 'パナマ', 'America/Guatemala': 'グアテマラ',
+  'America/Mexico_City': 'メキシコシティ', 'America/Chihuahua': 'チワワ', 'Atlantic/Reykjavik': 'レイキャビク', 'America/Nuuk': 'タシーラク カコルトック ヌーク イルリサット',
+  'America/Iqaluit': 'イカルイト', 'America/St_Johns': 'セントジョンズ', 'America/Halifax': 'ハリファックス', 'America/Toronto': 'ケベック モントリオール ナイアガラの滝',
+  'Pacific/Tahiti': 'タヒチ', 'Pacific/Fiji': 'フィジー', 'Pacific/Auckland': 'オークランド', 'Australia/Sydney': 'シドニー ブルーマウンテンズ',
+  'Australia/Darwin': 'ウルル アリススプリングス', 'Australia/Brisbane': 'ケアンズ', 'Pacific/Guam': 'グアム',
+};
+let tzPts = null; const tzFmt = {}; let tzMemo = {}, tzMemoN = 0;
+function tzOff(tz, ms) {
+  const f = tzFmt[tz] || (tzFmt[tz] = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }));
+  const p = {}; for (const x of f.formatToParts(ms)) p[x.type] = +x.value;
+  return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second) - Math.floor(ms / 1000) * 1000) / 60000) * 60;
+}
+function tzOffAt(ll) {
+  const lonOff = Math.round(ll[1] / 15) * 3600, ms = Date.now(), k = `${ll[0].toFixed(1)},${ll[1].toFixed(1)},${Math.floor(ms / 36e5)}`;
+  if (k in tzMemo) return tzMemo[k];
+  let off = lonOff;
+  try {
+    if (!tzPts) { const z = {}; for (const t in TZ_STOPS) for (const n of TZ_STOPS[t].split(' ')) z[n] = t; tzPts = []; for (const id in LEGS) for (const s of LEGS[id].stops) if (z[s[0]]) tzPts.push([s[1], s[2], z[s[0]]]); }
+    let best = null, bd = 400; for (const p of tzPts) { const d = hav(ll, p); if (d < bd) { bd = d; best = p[2]; } }
+    if (best) off = tzOff(best, ms);
+  } catch (e) { off = lonOff; }
+  if (++tzMemoN > 300) { tzMemo = {}; tzMemoN = 0; }
+  return (tzMemo[k] = off);
 }
 // 天気が取れないときの「それっぽい」天気
 function fakeWx(ll) {
@@ -2824,7 +2897,7 @@ function fakeWx(ll) {
   const cloud = Math.round(clamp(n * 1.3 - 0.1) * 100);
   let code = cloud < 20 ? 0 : cloud < 45 ? 1 : cloud < 70 ? 2 : 3;
   if (n > 0.82) code = temp < 1 ? 73 : 61;
-  return { temp, code, cloud, wind: 8 + n * 25, off: Math.round(ll[1] / 15) * 3600, ll, at: now, real: false };
+  return { temp, code, cloud, wind: 8 + n * 25, off: tzOffAt(ll), ll, at: now, real: false };
 }
 async function refreshWx(force) {
   if (wxBusy || !P) return;
@@ -2862,7 +2935,7 @@ function wxState() {
     snowCover: (snow > 0 && w.temp < 2) || w.temp < -2, frost: w.temp < -6 };
 }
 const nowMs = () => Date.now() + (QS.has('h') ? +QS.get('h') * 36e5 : 0);
-function localDate() { const off = wx ? wx.off : Math.round(P.ll[1] / 15) * 3600; return new Date(nowMs() + off * 1000); }
+function localDate() { const off = wx ? wx.off : tzOffAt(P.ll); return new Date(nowMs() + off * 1000); }
 
 /* ===== 名所 ===== */
 const LMNAME = {
@@ -4280,7 +4353,7 @@ function settingsEn(cur) {
   <input type="range" id="s-vol" min="0.1" max="1" step="0.05" value="${SVOL}" aria-label="Volume"><p class="note">Engine, rain, wind, waves, town bustle, birds and insects, and the campfire play to match the place and the weather. Sound may not play in silent mode.</p>
   <h3>Notifications</h3><div class="frames"><button data-notify="on" class="${NOTIFY ? 'on' : ''}">🔔 On</button><button data-notify="off" class="${NOTIFY ? '' : 'on'}">🔕 Off</button></div><p class="note">While this page stays open and you are using other tabs or apps, you'll get a notification when a sight is coming up, when the van parks in a town, and just before a fork in the road. Nothing arrives while the page or browser is closed. On iPhone this works only after adding the page to your Home Screen.</p>
   <h3>Van speed</h3>${speedButtons()}<p class="note">Changing speed doesn't change the distance you've already driven.</p>
-  <h3>About the weather</h3><p class="note">Weather and temperature come live from Open-Meteo (a free weather service). If it can't connect, "(est.)" is shown and a likely weather for the season and place is used.</p>
+  <h3>About the weather</h3><p class="note">Weather and temperature come from the forecast of MET Norway, the Norwegian Meteorological Institute (Data from MET Norway, <a href="https://api.met.no/" target="_blank" rel="noopener">api.met.no</a>, CC BY 4.0). If it can't connect, "(est.)" is shown and a likely weather for the season and place is used.</p>
   <h3>Extra routes</h3><p class="note">${PAID().filter(owns).length ? 'Your routes: ' + PAID().filter(owns).map(id => LEG[id].icon + ' ' + LEG[id].name).join(', ') : `There are ${PAID().length}: ${PAID().map(id => LEG[id].name).join(', ')}.`}</p><button class="big" id="b-shop">🛒 See extra routes</button>
   <h3>Transfer your trip</h3><p class="note">Save your trip as a "transfer code" in case you change phones or your data is lost. ${st.backupAt ? `Last saved: ${durText((Date.now() - st.backupAt) / 36e5)} ago` : 'Not saved yet.'}</p><button class="big" id="b-backup">💾 Make or use a transfer code</button>
   <h3>Start over</h3><p class="note">To choose a different starting point, reset your trip. Your field guide and records will also be erased.</p><button class="big ghost danger" id="reset">Reset trip</button>
@@ -4297,7 +4370,7 @@ function showSettings() {
   <input type="range" id="s-vol" min="0.1" max="1" step="0.05" value="${SVOL}" aria-label="音の大きさ"><p class="note">エンジン、雨、風、波、町のざわめき、鳥や虫の声、たき火の音が、その場所と天気に合わせて流れます。マナーモードだと鳴らないことがあります。</p>
   <h3>お知らせ（通知）</h3><div class="frames"><button data-notify="on" class="${NOTIFY ? 'on' : ''}">🔔 知らせる</button><button data-notify="off" class="${NOTIFY ? '' : 'on'}">🔕 知らせない</button></div><p class="note">このページを開いたまま、ほかのタブやアプリを見ているときに、名所が近づいたとき・町で停車したとき・分かれ道の手前で、お知らせを出します。ページやブラウザを閉じているあいだは届きません。iPhoneは、ホーム画面に追加したときだけ使えます。</p>
   <h3>キャンピングカーの速さ</h3>${speedButtons()}<p class="note">速さを変えても、ここまで進んだ距離はそのままです。</p>
-  <h3>天気について</h3><p class="note">天気と気温は Open-Meteo（無料の天気サービス）から、その場所のいまの値を取ってきています。つながらないときは「（予想）」と表示して、季節と場所からそれらしい天気にします。</p>
+  <h3>天気について</h3><p class="note">天気と気温は ノルウェー気象局（MET Norway）の予報から、その場所のいまの時間の値を取ってきています（Data from MET Norway、<a href="https://api.met.no/" target="_blank" rel="noopener">api.met.no</a>、CC BY 4.0）。つながらないときは「（予想）」と表示して、季節と場所からそれらしい天気にします。</p>
   <h3>追加ルート</h3><p class="note">${PAID().filter(owns).length ? '持っているルート：' + PAID().filter(owns).map(id => LEG[id].icon + ' ' + LEG[id].name).join('、') : `${PAID().map(id => LEG[id].name).join('、')}の${PAID().length}つがあります。`}</p><button class="big" id="b-shop">🛒 追加ルートを見る</button>
   <h3>旅の引き継ぎ</h3><p class="note">機種変更やデータが消えたときのために、旅を「引き継ぎコード」で保存できます。${st.backupAt ? `前回の保存：${durText((Date.now() - st.backupAt) / 36e5)}前` : 'まだ一度も保存していません。'}</p><button class="big" id="b-backup">💾 引き継ぎコードを作る・使う</button>
   <h3>はじめから</h3><p class="note">出発地を選びなおしたいときは、旅をリセットしてください。図鑑や記録も消えます。</p><button class="big ghost danger" id="reset">旅をリセットする</button>
@@ -5777,7 +5850,7 @@ function drawConst(hz, sa) {
 // 今夜（現地の21時ごろ）見える星座
 function tonightConst() {
   if (!P) return [];
-  const off = wx ? wx.off : Math.round(P.ll[1] / 15) * 3600, loc = new Date(Date.now() + off * 1000);
+  const off = wx ? wx.off : tzOffAt(P.ll), loc = new Date(Date.now() + off * 1000);
   let t = Date.UTC(loc.getUTCFullYear(), loc.getUTCMonth(), loc.getUTCDate(), 21) - off * 1000; if (t < Date.now() - 3 * 36e5) t += 864e5;
   return Object.keys(CONST).map(k => { const C = CONST[k], alts = C[6].map(s => starAltAz(s[0], s[1], P.ll[0], P.ll[1], t)), up = alts.filter(a => a[0] > 10); return { k, n: up.length / C[6].length, alt: Math.max(...alts.map(a => a[0])), az: alts[0][1] }; }).filter(o => o.n >= .6).sort((a, b) => b.alt - a.alt);
 }
