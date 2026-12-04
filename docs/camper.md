@@ -155,7 +155,7 @@
 - キュー（12/02）: 絵は `common/cue/cue_plush.svg`・`cue_plush_night.svg`。`tools/main.js` の `cueSill()`（出さない設定は localStorage `cue-v1` の off）と `sillX()`（置き物の横位置。キューがいるときは `--cuex` の右から並べる）。席の位置は `tools/src.html` の `#sill{--cuex:…}`（窓のかざり wood/retro/round ごとに、音・ラジオのボタンにかぶらない値）。
 - テレビ向け: `tools/tv.js`（見分け・リモコン操作・なめらかさ・クッキー保存・音声ファイルの音・絵はがきQR・設定の診断）。ためし用に同じものを `camper/tv-test.html` にも置いている（`python3 tools/build.py camper/tv-test.html`）。設定の「開いたときに残っていた旅」「音をためす」などの調べるための表示は、アドレスに `?debug` を付けたときだけ出る。ためし用の見本の旅は `?demo=day` ／ `?demo=night`（`?km=` の見本と同じく保存しない）。Fire TV のスクリーンセーバー（5分）は、Silk ではウェブページから防げなかった（見えない動画・Wake Lock とも効かず。11/15 打ち切り）。いまは Fire TV の設定「ディスプレイとサウンド→スクリーンセーバー→開始時間→しない」で止めてもらう。アプリにするときに、画面を消さない設定で対応する。Fire TV のブラウザは、閉じると保存を消す・Web Audio が鳴らない・画像を保存できない・半透明や角丸の重ね合わせが重い、の4点に注意。
 - 部品: `tools/data.js`（ルート・町・豆知識）、`tools/sight.js`（観光の中身: COUNTRY, CITY_C, CITY, GENERIC）、`tools/main.js`（本体）、`tools/src.html`（ひな形）、`tools/land.txt`（世界の陸地マップ）。`python3 tools/build.py <出力先>` で1つの HTML にまとめ、リポジトリの `camper/index.html` に置く。
-- 天気は Open-Meteo、地名は BigDataCloud（どちらも無料・キー不要）。
+- 天気は Open-Meteo、地名は BigDataCloud（どちらも無料・キー不要）。有料にするときの天気サービスの比べは [weather-api.md](weather-api.md)（2026-12-04）。
 - 写真: ja.wikipedia.org の API（prop=pageimages, pilicense=free）を画面から直接呼ぶ。まず題名で探し、なければ検索の上位。結果は localStorage `camper-img` に400件まで覚える（見つからなかったものも覚える。通信エラーは覚えない）。同時に3件まで。
 - 陸地: 埋めこみの land.txt（110m）に加え、camper/land50.txt（Natural Earth 50m、0.05度）と camper/land10.txt（10m、点の間を約0.025度以上に間引き、約1.9MB）を拡大時に読みこむ。作り方は tools/make_land_detail.js（npm の world-atlas と topojson-client）。
 - 描画の重さ対策: キャンバスの画素数は約220万までにしぼる。1コマに14ms以上かかると画素数を3割ずつ下げ、下限なら1コマおきに描く（main.js の resize と frame）。
