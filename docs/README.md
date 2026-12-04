@@ -1,6 +1,6 @@
 # ゲーム開発の記録（目次）
 
-最終更新: 2026-12-02
+最終更新: 2026-12-04
 
 くどうさんと Claude が「ゲーム開発」プロジェクトで作ってきたゲームの記録です。ゲームごとに、生まれたきっかけ、くどうさんの声と直したこと、遊ぶ場所、これからやることをまとめています。各ファイルの下のほうにある「技術メモ」は、次に作業する Claude（や開発者）向けの作り方の説明です。
 
@@ -31,6 +31,15 @@
 | おなじ？ ちがう？ | 幼児向け、お手本と同じ絵・違う絵・違う動きを えらぶ（どうぶつ・アイス・のりもの・おうち・ロボット・かたち・おさかな・むし・おようふく、★3段階） | v0.5 | [かくしURL](https://games.hajimaruyo.com/try-cb0575cc80344ed4/)（いりぐちにも ためし版として のせている） | [onaji.md](onaji.md) |
 | ころころ ゆきだま | 幼児向け、雪の玉を ころがして 大きくし、かさねて かざる。ずかんに しまい、夜は みんなで ダンス | v0.7 | [かくしURL](https://games.hajimaruyo.com/try-6c7ad175ab6aa707/)（いりぐちにも ためし版として のせている） | [yukidama.md](yukidama.md) |
 | ぽーん！ ボールなげ | 幼児向け、指で シュッと ボールを なげる。つみき たおし・ぱくぱく どうぶつ（食べものを なげる）・ふうせん わり の 3つ。なげる強さは 端末に あわせて 自動で ちょうせい。1球で たくさん たおせる・割れる | v0.3 | [かくしURL](https://games.hajimaruyo.com/try-ed3c16d137084dd7/)（いりぐちにも ためし版として のせている） | [pon.md](pon.md) |
+
+## 実用ツール一覧
+
+プログラムで描くしくみを、ゲームではなく道具として使うもの（2026-11-12 から）。ゲームではないので、入口ページ（あそびのいりぐち）には のせていません。
+
+| ツール | どんな道具 | いまの版 | 使う場所 | 記録 |
+|---|---|---|---|---|
+| もよう・背景メーカー | AI なしで背景・模様を作って保存（将来 Canva・Figma のプラグインに） | v0.1.1（アイコンつき、マージ待ち。まだ売り物の出来ではない） | [かくしURL](https://games.hajimaruyo.com/tools-0d6093cfc0866af8/moyou/) | [moyou.md](moyou.md) |
+| そらタブ | 新しいタブに いまの時刻と天気の空（Chrome 拡張） | v0.1.1（アイコンつき、マージ待ち。まだ売り物の出来ではない） | [かくしURL](https://games.hajimaruyo.com/tools-0d6093cfc0866af8/sora-tab/newtab.html) | [sora-tab.md](sora-tab.md) |
 
 全ゲーム共通の課金のしくみ: [kakin.md](kakin.md)
 
@@ -131,6 +140,7 @@
 - **リポジトリ** `hajimaruyo/last-two`（2026-11-30 に GitHub のユーザー名を kudo12711-boop から hajimaruyo に変えた）（Public）。`main` ブランチがそのまま GitHub Pages（https://games.hajimaruyo.com/）になります。
   - `/index.html` … ラスト・ツー
   - `/machigai/`、`/todofuken/`、`/camper/`、`/meiro/`、`/tentsunagi/`、`/fukuwarai/`、`/kezuri/`、`/nukenuke-ring/`、`/kakurenbo/`、`/oukoku/`、`/ikimono/`… それぞれ別のゲーム。ほかのゲームには影響しません。
+  - `/tools-0d6093cfc0866af8/`（かくしフォルダ）… 実用ツール もよう・背景メーカー（`moyou/`）と そらタブ（`sora-tab/`、Chrome 拡張、zip は `sora-tab.zip`）。描く部品 `moyou/engine.js` を2つで共有。アイコンは `tools/tool-icons/make_icons.cjs`
   - `/games/` … 入口ページ（ゲームを公開したらここにもカードを足す）
   - `/common/kakin.js` … 全ゲーム共通の課金のしくみ（新しいゲームにも入れる。[kakin.md](kakin.md)）
   - `/common/app.js`・`/sw.js` … オフライン、（`/common/hikkoshi.js` … 記録の引っ越しは 2026-11-30 に外した）、`tools/make_app.cjs` … 名札・アイコン・ファイル一覧を作る（新しいゲームは `tools/apps.json` に足して実行。[app-plan.md](app-plan.md)） ※ 記録の引っ越し（`common/hikkoshi.js`）は 2026-11-30 に外した（くどうさんの決定で、記録は引っ越さない）。
