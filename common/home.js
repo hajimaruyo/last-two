@@ -17,7 +17,9 @@
   var KEY = 'hj-home';
   var me = document.currentScript && document.currentScript.src;
   var root = me ? me.replace(/common\/home\.js(\?.*)?$/, '') : new URL('../', location.href).href;
-  var homes = [root + 'games/', root + PICK_DIR];
+  var ALL_DIR = 'try-8fb443b4905eaf17/'; // ぜんぶ あそべる いりぐち（テスト用のかくしURL）
+  var homes = [root + 'games/', root + PICK_DIR, root + ALL_DIR];
+  var all = false; try { all = localStorage.getItem('hj-allplay') === '1'; } catch (e) {}
 
   function remember() {
     try {
@@ -33,7 +35,7 @@
   remember();
 
   function url(lang) {
-    var h = homes[1]; // ふだんは おすすめだけの入口。あそびのいりぐち から来たときだけ そこへ
+    var h = homes[all ? 2 : 1]; // ふだんは おすすめだけの入口（テスト用の いりぐちを開いた端末では そこ）。ほかの入口から来たときは そこへ
     try { var s = sessionStorage.getItem(KEY); if (s && homes.indexOf(s) >= 0) h = s; } catch (e) {}
     return h + (lang && lang !== 'ja' ? '?lang=' + lang : '');
   }

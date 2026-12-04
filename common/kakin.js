@@ -38,6 +38,8 @@
   // false のときは 値段・買うボタン・おとなの確認を出さず、🔒 は「おためし版は ここまで」だけ。
   // おためしで「買った」記録も 使わない（だれでも 同じ はんいで 遊べる）。アプリ版で 売るときは window.HJ_SALES = true にする。
   var SALES = !!window.HJ_SALES;
+  // ぜんぶ あそべる いりぐち（テスト用のかくしURL）を開いた端末では、どれも ぜんぶ遊べる（hj-allplay）
+  var ALL = false; try { ALL = localStorage.getItem('hj-allplay') === '1'; } catch (e) {}
 
   // 値段は仮。ゲームごとの「ぜんぶ版」は買い切り、ファミリーパスは月ごと。
   var PRICES = { full: 480, pass: 380 };
@@ -140,7 +142,7 @@
     return p;
   }
   function hasPass() { return SALES && !!passState(); }
-  function owns(id) { return SALES && (!!load().owned[id] || hasPass()); }
+  function owns(id) { return ALL || (SALES && (!!load().owned[id] || hasPass())); }
   function full(game) { return owns('full:' + (game || cfg.game)); }
 
   function changed() {
