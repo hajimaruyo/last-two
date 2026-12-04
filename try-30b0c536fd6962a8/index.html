@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>名前から生まれるアイコン</title>
+<meta name="description" content="名前を入れると、その名前だけのアイコンが生まれます。同じ名前なら、いつでも同じアイコン。">
+<link rel="icon" href="app/icon.svg" type="image/svg+xml">
+<link rel="icon" href="app/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="app/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#fff4dc">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{
+  --bg:#fff7e8; --card:#ffffff; --ink:#3b2a20; --muted:#7a6656; --line:#eadcc6;
+  --accent:#f26b33; --accent-ink:#ffffff; --soft:#ffe9d2; --blue:#4a8fd1;
+  --font:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#1f1914; --card:#2b231c; --ink:#f6ece2; --muted:#c2ae9b; --line:#4a3d31;
+  --accent:#ff8a57; --accent-ink:#2b1a10; --soft:#3d2f24; --blue:#78b1e6; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font)}
+body{min-height:100vh;padding:0 16px 48px}
+.wrap{max-width:760px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;padding:16px 0 8px}
+header img{width:44px;height:44px;border-radius:12px;flex:none}
+header h1{font-size:clamp(18px,4.6vw,24px);margin:0;font-weight:900;line-height:1.25;flex:1}
+.lang{display:flex;border:2px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
+.lang button{border:0;background:transparent;color:var(--muted);font:700 13px var(--font);padding:6px 10px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lead{color:var(--muted);margin:2px 0 14px;font-size:14px;line-height:1.6}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px}
+.namebox{display:flex;gap:8px}
+.namebox input{flex:1;min-width:0;font:700 22px var(--font);color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:12px 14px;outline:none}
+.namebox input:focus{border-color:var(--accent)}
+.main{display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:18px;margin-top:16px;align-items:start}
+@media (max-width:600px){.main{grid-template-columns:1fr}}
+.preview{display:grid;place-items:center;background:
+  repeating-conic-gradient(var(--soft) 0 25%,transparent 0 50%) 0 0/20px 20px;border-radius:18px;padding:14px;aspect-ratio:1}
+.preview svg{width:100%;height:100%;max-width:232px;display:block;filter:drop-shadow(0 4px 10px rgba(59,42,32,.15))}
+.opts h3{font-size:13px;margin:0 0 6px;color:var(--muted);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;font:700 14px var(--font);padding:7px 12px;cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:0;border-radius:14px;font:900 15px var(--font);padding:12px 16px;cursor:pointer;min-height:46px;background:var(--soft);color:var(--ink)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.variant{display:flex;align-items:center;gap:6px}
+.variant span{min-width:3.5em;text-align:center;font-weight:900}
+.small{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:900 16px var(--font);width:40px;height:40px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+h2{font-size:18px;margin:26px 0 8px;font-weight:900}
+textarea{width:100%;min-height:96px;font:500 16px/1.6 var(--font);color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 12px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;margin-top:12px}
+.grid button{border:0;background:transparent;color:var(--ink);font:700 12px var(--font);cursor:pointer;padding:4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.grid button:hover{background:var(--soft)}
+.grid svg{width:72px;height:72px}
+.grid .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note{color:var(--muted);font-size:13px;line-height:1.7;margin-top:22px}
+.sizes{display:flex;gap:6px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="app/icon.svg" alt="">
+    <h1 data-t="title">名前から生まれるアイコン</h1>
+    <div class="lang" role="group" aria-label="Language">
+      <button data-lang="ja">日本語</button><button data-lang="en">EN</button>
+    </div>
+  </header>
+  <p class="lead" data-t="lead"></p>
+
+  <section class="card">
+    <div class="namebox">
+      <input id="name" autocomplete="off" maxlength="40" enterkeyhint="done">
+    </div>
+    <div class="main">
+      <div class="preview" id="preview" aria-live="polite"></div>
+      <div class="opts">
+        <h3 data-t="style"></h3>
+        <div class="chips" id="styles"></div>
+        <h3 data-t="shape"></h3>
+        <div class="chips" id="shapes"></div>
+        <h3 data-t="variant"></h3>
+        <div class="row" style="margin-bottom:12px">
+          <div class="variant"><button class="small" id="vprev" aria-label="-">‹</button><span id="vnum"></span><button class="small" id="vnext" aria-label="+">›</button></div>
+          <button class="chip" id="clear" aria-pressed="false" data-t="nobg"></button>
+        </div>
+        <h3 data-t="save"></h3>
+        <div class="sizes chips" id="sizes"></div>
+        <div class="row">
+          <button class="btn primary" id="savePng"></button>
+          <button class="btn" id="saveSvg" data-t="saveSvg"></button>
+          <button class="btn" id="copy" data-t="copy"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <h2 data-t="manyTitle"></h2>
+  <p class="lead" data-t="manyLead"></p>
+  <textarea id="many"></textarea>
+  <div class="grid" id="grid"></div>
+
+  <p class="note" data-t="note"></p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="icons.js"></script>
+<script>
+(function(){
+'use strict';
+var T = {
+  ja:{
+    title:'名前から生まれるアイコン',
+    lead:'名前を入れると、その名前だけのアイコンが生まれます。同じ名前なら、いつでも・どの機器でも同じアイコンです。',
+    ph:'なまえを いれてね', style:'えがら', shape:'かたち', variant:'ほかの案', nobg:'背景なし', save:'保存する大きさ',
+    savePng:'PNG で保存', saveSvg:'SVG で保存', copy:'画像をコピー',
+    manyTitle:'みんなの分を まとめて', manyLead:'1行に1人ずつ名前を書くと、並べて見られます。アイコンを押すと上で保存できます。',
+    note:'名前は この機器の中だけで使い、どこにも送りません。英語の大文字と小文字、前後の空白は区別しません。「ほかの案」の番号を変えると、同じ名前で別のアイコンになります（番号ごとに いつも同じ）。',
+    styles:{creature:'いきもの',flower:'はな',pattern:'もよう',letter:'もじ'},
+    shapes:{circle:'まる',rounded:'かどまる',square:'しかく'},
+    v0:'もと', copied:'コピーしました', copyFail:'この機器ではコピーできません。保存を使ってください',
+    saved:'保存しました', empty:'名前を入れてください',
+    samples:'たろう\nはなこ\nさくら\nけんた\nEmma\nLiam\nみさき\nゆうと'
+  },
+  en:{
+    title:'Icons Born from Names',
+    lead:'Type a name and an icon made only for that name appears. The same name always gives the same icon, on any device.',
+    ph:'Type a name', style:'Style', shape:'Shape', variant:'Other ideas', nobg:'No background', save:'Size to save',
+    savePng:'Save PNG', saveSvg:'Save SVG', copy:'Copy image',
+    manyTitle:'Make icons for everyone', manyLead:'Write one name per line to see them side by side. Tap an icon to save it above.',
+    note:'Names stay on this device and are never sent anywhere. Upper/lower case and extra spaces are ignored. Change the "other ideas" number to get a different icon for the same name (each number is always the same).',
+    styles:{creature:'Creature',flower:'Flower',pattern:'Pattern',letter:'Letter'},
+    shapes:{circle:'Circle',rounded:'Rounded',square:'Square'},
+    v0:'Original', copied:'Copied', copyFail:'Copying is not available here. Please save instead.',
+    saved:'Saved', empty:'Please type a name',
+    samples:'Emma\nLiam\nOlivia\nNoah\nたろう\nはなこ\nSofia\nKai'
+  }
+};
+var KEY='nameicon-v1';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var q=new URLSearchParams(location.search);
+var S=Object.assign({lang:(navigator.language||'').slice(0,2)==='ja'?'ja':'en',name:'',style:'creature',shape:'circle',variant:0,clear:false,size:512,many:null},load());
+if(q.get('lang')==='en'||q.get('lang')==='ja')S.lang=q.get('lang');
+var $=function(id){return document.getElementById(id)};
+var STYLES=['creature','flower','pattern','letter'], SHAPES=['circle','rounded','square'], SIZES=[128,256,512,1024];
+var toastTimer;
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show')},2000)}
+function L(){return T[S.lang]}
+function opts(name){return {name:name,style:S.style,shape:S.shape,variant:S.variant,clear:S.clear}}
+
+function chips(el,list,cur,labels,fn){
+  el.innerHTML='';
+  list.forEach(function(k){
+    var b=document.createElement('button');b.className='chip';b.textContent=labels(k);
+    b.setAttribute('aria-pressed',String(k===cur));b.onclick=function(){fn(k)};el.appendChild(b);
+  });
+}
+function renderAll(){
+  var l=L();
+  document.documentElement.lang=S.lang;document.title=l.title;
+  document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=l[e.dataset.t]});
+  document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.lang===S.lang))});
+  $('name').placeholder=l.ph;$('many').placeholder=l.samples;
+  chips($('styles'),STYLES,S.style,function(k){return l.styles[k]},function(k){S.style=k;update()});
+  chips($('shapes'),SHAPES,S.shape,function(k){return l.shapes[k]},function(k){S.shape=k;update()});
+  chips($('sizes'),SIZES,S.size,function(k){return k+'px'},function(k){S.size=k;update()});
+  $('clear').setAttribute('aria-pressed',String(S.clear));
+  $('vnum').textContent=S.variant?('#'+S.variant):l.v0;
+  $('savePng').textContent=l.savePng+' ('+S.size+')';
+  var nm=NameIcon.clean(S.name)||'';
+  $('preview').innerHTML=NameIcon.svg(opts(nm||'?'));
+  ['savePng','saveSvg','copy'].forEach(function(id){$(id).disabled=!nm});
+  var names=(S.many!=null&&S.many.trim()?S.many:l.samples).split('\n').map(NameIcon.clean).filter(Boolean).slice(0,60);
+  var g=$('grid');g.innerHTML='';
+  names.forEach(function(n){
+    var b=document.createElement('button');
+    b.innerHTML=NameIcon.svg(opts(n));
+    var s=document.createElement('span');s.className='nm';s.textContent=n;b.appendChild(s);
+    b.onclick=function(){S.name=n;$('name').value=n;update();window.scrollTo({top:0,behavior:'smooth'})};
+    g.appendChild(b);
+  });
+}
+function update(){store();renderAll()}
+function fileBase(){
+  var n=NameIcon.clean(S.name).replace(/[\\\/:*?"<>|\s.]+/g,'_').slice(0,30)||'icon';
+  return 'icon-'+n+'-'+S.style+(S.variant?'-'+S.variant:'');
+}
+function download(blob,name){
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+}
+
+document.querySelectorAll('.lang button').forEach(function(b){b.onclick=function(){S.lang=b.dataset.lang;update()}});
+$('name').value=S.name;$('many').value=S.many||'';
+$('name').addEventListener('input',function(){S.name=this.value;update()});
+$('many').addEventListener('input',function(){S.many=this.value;update()});
+$('vprev').onclick=function(){S.variant=Math.max(0,S.variant-1);update()};
+$('vnext').onclick=function(){S.variant=Math.min(99,S.variant+1);update()};
+$('clear').onclick=function(){S.clear=!S.clear;update()};
+$('saveSvg').onclick=function(){
+  var svg=NameIcon.svg(Object.assign(opts(NameIcon.clean(S.name)),{size:S.size}));
+  download(new Blob([svg],{type:'image/svg+xml'}),fileBase()+'.svg');toast(L().saved);
+};
+$('savePng').onclick=function(){
+  NameIcon.png(opts(NameIcon.clean(S.name)),S.size).then(function(b){download(b,fileBase()+'-'+S.size+'.png');toast(L().saved)});
+};
+$('copy').onclick=function(){
+  try{
+    var p=NameIcon.png(opts(NameIcon.clean(S.name)),S.size);
+    navigator.clipboard.write([new ClipboardItem({'image/png':p})]).then(function(){toast(L().copied)},function(){toast(L().copyFail)});
+  }catch(e){toast(L().copyFail)}
+};
+renderAll();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(renderAll);
+})();
+</script>
+</body>
+</html>
