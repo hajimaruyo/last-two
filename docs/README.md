@@ -38,8 +38,8 @@
 
 | ツール | どんな道具 | いまの版 | 使う場所 | 記録 |
 |---|---|---|---|---|
-| もよう・背景メーカー | AI なしで背景・模様を作って保存（将来 Canva・Figma のプラグインに） | v0.1.1（アイコンつき、マージ待ち。まだ売り物の出来ではない） | [かくしURL](https://games.hajimaruyo.com/tools-0d6093cfc0866af8/moyou/) | [moyou.md](moyou.md) |
-| そらタブ | 新しいタブに いまの時刻と天気の空（Chrome 拡張） | v0.1.1（アイコンつき、マージ待ち。まだ売り物の出来ではない） | [かくしURL](https://games.hajimaruyo.com/tools-0d6093cfc0866af8/sora-tab/newtab.html) | [sora-tab.md](sora-tab.md) |
+| もよう・背景メーカー | AI なしで背景・模様を作って保存（将来 Canva・Figma のプラグインに） | v0.2（和柄・質感・SVG保存・自分の色。マージ待ち） | [かくしURL](https://games.hajimaruyo.com/tools-0d6093cfc0866af8/moyou/) | [moyou.md](moyou.md) |
+| そらタブ | 新しいタブに いまの時刻と天気の空（Chrome 拡張） | v0.2（雲が流れる・けしき7つ・四季。マージ待ち） | [かくしURL](https://games.hajimaruyo.com/tools-0d6093cfc0866af8/sora-tab/newtab.html) | [sora-tab.md](sora-tab.md) |
 
 全ゲーム共通の課金のしくみ: [kakin.md](kakin.md)
 

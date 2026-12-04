@@ -13,23 +13,23 @@
   var T = {
     ja: {
       settings: 'せってい', place: '天気の場所', useHere: 'いまの場所を使う', noWeather: '天気を使わない', cityPh: '都市の名前（例: 大阪）', find: 'さがす',
-      scenery: 'けしき', display: '表示', h12: '12時間表示（午前・午後）', showSearch: '検索ボックスを出す', anim: '雨や雪を動かす', language: 'ことば',
+      scenery: 'けしき', display: '表示', h12: '12時間表示（午前・午後）', showSearch: '検索ボックスを出す', anim: '雲・雨・雪を動かす', language: 'ことば',
       privacy: '天気を使うときだけ、場所（緯度・経度。約1kmにまるめたもの）を ノルウェー気象局（MET Norway）に送ります。都市の名前でさがすときは、その名前を OpenStreetMap の地名さがし（Nominatim）に送ります。どちらも はじまるよ の中継サーバーを通すことがあります。それ以外は、この端末の中だけで動きます。天気: Data from MET Norway（CC BY 4.0）／地名: © OpenStreetMap contributors',
       close: 'とじる', search: '検索', noPlace: '場所が決まっていません（天気なし）', notFound: '見つかりませんでした', geoFail: '場所がわかりませんでした。都市の名前でさがしてください',
       morning: 'おはようございます', day: 'こんにちは', evening: 'こんばんは', night: 'おやすみなさい',
       am: '午前', pm: '午後',
       w: { clear: 'はれ', cloudy: 'くもり', rain: 'あめ', snow: 'ゆき', fog: 'きり', storm: 'かみなり' },
-      l: { auto: '日がわり', mountains: 'やま', sea: 'うみ', hills: 'おか', city: 'まち', none: 'そらだけ' }
+      l: { auto: '日がわり', mountains: 'やま', sea: 'うみ', hills: 'おか', city: 'まち', island: '南の島', snowland: '雪国', desert: 'さばく', none: 'そらだけ' }
     },
     en: {
       settings: 'Settings', place: 'Weather location', useHere: 'Use my location', noWeather: 'No weather', cityPh: 'City name (e.g. Paris)', find: 'Search',
-      scenery: 'Scenery', display: 'Display', h12: '12-hour clock', showSearch: 'Show search box', anim: 'Animate rain and snow', language: 'Language',
+      scenery: 'Scenery', display: 'Display', h12: '12-hour clock', showSearch: 'Show search box', anim: 'Animate clouds, rain and snow', language: 'Language',
       privacy: 'Only when weather is on, your location (latitude and longitude, rounded to about 1 km) is sent to MET Norway, the Norwegian Meteorological Institute. A city name you search for is sent to OpenStreetMap Nominatim. Both may pass through a small hajimaruyo relay server. Everything else stays on this device. Weather: Data from MET Norway (CC BY 4.0) / Places: © OpenStreetMap contributors',
       close: 'Close', search: 'Search the web', noPlace: 'No location set (weather off)', notFound: 'No results', geoFail: 'Could not get your location. Please search by city name.',
       morning: 'Good morning', day: 'Good afternoon', evening: 'Good evening', night: 'Good night',
       am: 'AM', pm: 'PM',
       w: { clear: 'Clear', cloudy: 'Cloudy', rain: 'Rain', snow: 'Snow', fog: 'Fog', storm: 'Thunderstorm' },
-      l: { auto: 'Changes daily', mountains: 'Mountains', sea: 'Sea', hills: 'Hills', city: 'City', none: 'Sky only' }
+      l: { auto: 'Changes daily', mountains: 'Mountains', sea: 'Sea', hills: 'Hills', city: 'City', island: 'Tropical island', snowland: 'Snow village', desert: 'Desert', none: 'Sky only' }
     }
   };
   var q = new URLSearchParams(location.search);
@@ -63,7 +63,7 @@
   function landNow() {
     if (q.get('land')) return q.get('land');
     if (cfg.land !== 'auto') return cfg.land;
-    var lands = ['mountains', 'sea', 'hills', 'city'];
+    var lands = ['mountains', 'sea', 'hills', 'city', 'island', 'snowland', 'desert'];
     return lands[daySeed() % lands.length];
   }
   function weatherNow() {
@@ -71,7 +71,7 @@
     return cfg.place && cfg.wx ? cfg.wx.kind : 'clear';
   }
 
-  var sky = $('sky'), fx = $('fx'), lastSky = '';
+  var sky = $('sky'), fx = $('fx'), cl = $('clouds'), landC = $('ground'), lastSky = '';
   function drawSky(force) {
     var dpr = Math.min(2, window.devicePixelRatio || 1);
     var w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
@@ -79,12 +79,24 @@
     var key = [w, h, hour, weatherNow(), landNow()].join('|');
     if (!force && key === lastSky) return;
     lastSky = key;
-    sky.width = w; sky.height = h; fx.width = w; fx.height = h;
-    B.render(sky, { type: 'sky', hour: hour, weather: weatherNow(), land: landNow(), seed: daySeed() });
+    sky.width = w; sky.height = h; fx.width = w; fx.height = h; landC.width = w; landC.height = h;
+    // 空・雲・けしきを 3枚に分けて描き、雲だけ ゆっくり流す（雲は よこに つなぎ目なしで 2まい ならべる）
+    var o = { type: 'sky', hour: hour, weather: weatherNow(), land: landNow(), seed: daySeed(), season: q.get('season') || 'auto', calm: true };
+    o.layer = 'back'; B.render(sky, o);
+    o.layer = 'front'; B.render(landC, o);
+    var one = document.createElement('canvas'); one.width = w; one.height = h;
+    o.layer = 'clouds'; B.render(one, o);
+    cl.width = w * 2; cl.height = h;
+    var cc = cl.getContext('2d'); cc.drawImage(one, 0, 0); cc.drawImage(one, w, 0);
+    setDrift();
     var k = B.skyAt(hour);
     document.body.style.background = k.top;
   }
 
+  function setDrift() {
+    cl.classList.toggle('drift', !!cfg.anim && !q.get('still'));
+    cl.style.setProperty('--drift', Math.round(innerWidth / 1.2) + 's'); // 1秒に 約1.2px
+  }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function drawClock() {
     var d = new Date(), t = L(), hh = d.getHours(), mm = d.getMinutes();
@@ -248,7 +260,7 @@
   $('land').onchange = function (e) { cfg.land = e.target.value; save(); drawSky(true); };
   $('h12').onchange = function (e) { cfg.h12 = e.target.checked; save(); drawClock(); };
   $('showSearch').onchange = function (e) { cfg.showSearch = e.target.checked; save(); texts(); };
-  $('anim').onchange = function (e) { cfg.anim = e.target.checked; save(); startFx(); };
+  $('anim').onchange = function (e) { cfg.anim = e.target.checked; save(); startFx(); setDrift(); };
   $('langSel').onchange = function (e) { cfg.lang = e.target.value; save(); texts(); drawClock(); };
 
   var rs = 0;

@@ -121,6 +121,7 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
       <div class="row"><span data-t="hour">時刻</span><input type="range" id="hour" min="0" max="23.75" step="0.25"><output id="hourOut"></output></div>
       <div class="row"><span data-t="weather">天気</span><select id="weather" style="grid-column: span 2"></select></div>
       <div class="row"><span data-t="land">けしき</span><select id="land" style="grid-column: span 2"></select></div>
+      <div class="row"><span data-t="season">きせつ</span><select id="season" style="grid-column: span 2"></select></div>
     </div>
 
     <div class="sec" id="secAdj">
@@ -164,7 +165,7 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
       note: '保存した画像は、SNS・チラシ・資料・商品など、商用でも自由に使えます。AI を使わずに描いているので、ほかの人の作品をまねた絵が まざる心配もありません。作業は すべてこの端末の中で行われ、どこにも送られません。',
       saved: '保存しました', copied: 'コピーしました。貼りつけて使えます', linkCopied: 'リンクをコピーしました', noCopy: 'この端末では画像のコピーが使えません。保存してください',
       making: 'つくっています…', w: { clear: 'はれ', cloudy: 'くもり', rain: 'あめ', snow: 'ゆき', fog: 'きり', storm: 'あらし' },
-      l: { mountains: 'やま', sea: 'うみ', hills: 'おか', city: 'まち', none: 'そらだけ' },
+      l: { mountains: 'やま', sea: 'うみ', hills: 'おか', city: 'まち', island: '南の島', snowland: '雪国', desert: 'さばく', none: 'そらだけ' }, season: 'きせつ', se: { none: 'なし', spring: 'はる（さくら）', summer: 'なつ（夜は花火）', autumn: 'あき（もみじ）', winter: 'ふゆ（雪の山）' },
       sizes: { insta: 'Instagram 正方形', story: 'ストーリー・リール', xhead: 'X（Twitter）ヘッダー', yt: 'YouTube サムネイル', pc: 'パソコンの壁紙（フルHD）', pc4k: 'パソコンの壁紙（4K）', phone: 'この画面の壁紙', a4: 'A4 印刷（よこ・300dpi）', a4p: 'A4 印刷（たて・300dpi）', slide: 'スライド 16:9', custom: '自分で決める' },
       lang: 'English'
     },
@@ -177,7 +178,7 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
       note: 'Images you save are free to use, including commercially: social posts, flyers, slides, products. They are drawn by code, not AI, so there is no risk of copied artwork slipping in. Everything happens on your device and nothing is uploaded.',
       saved: 'Saved', copied: 'Copied. Paste it anywhere', linkCopied: 'Link copied', noCopy: 'Image copy is not supported here. Please save instead.',
       making: 'Rendering…', w: { clear: 'Clear', cloudy: 'Cloudy', rain: 'Rain', snow: 'Snow', fog: 'Fog', storm: 'Storm' },
-      l: { mountains: 'Mountains', sea: 'Sea', hills: 'Hills', city: 'City', none: 'Sky only' },
+      l: { mountains: 'Mountains', sea: 'Sea', hills: 'Hills', city: 'City', island: 'Tropical island', snowland: 'Snow village', desert: 'Desert', none: 'Sky only' }, season: 'Season', se: { none: 'None', spring: 'Spring (blossoms)', summer: 'Summer (fireworks at night)', autumn: 'Autumn (leaves)', winter: 'Winter (snowy peaks)' },
       sizes: { insta: 'Instagram square', story: 'Story / Reel', xhead: 'X (Twitter) header', yt: 'YouTube thumbnail', pc: 'Desktop wallpaper (Full HD)', pc4k: 'Desktop wallpaper (4K)', phone: 'Wallpaper for this screen', a4: 'A4 print (landscape, 300dpi)', a4p: 'A4 print (portrait, 300dpi)', slide: 'Slide 16:9', custom: 'Custom' },
       lang: '日本語'
     }
@@ -194,7 +195,7 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
   ];
 
   var st = { type: 'waves', pal: 'umi', palette: B.PALETTES[1].c.slice(), seed: 20261112, density: 50, scale: 50, soft: 40, grain: 0, texture: 'none', tile: false, tileView: false,
-    size: 'insta', W: 1080, H: 1080, hour: new Date().getHours() + Math.floor(new Date().getMinutes() / 15) / 4, weather: 'clear', land: 'mountains' };
+    size: 'insta', W: 1080, H: 1080, hour: new Date().getHours() + Math.floor(new Date().getMinutes() / 15) / 4, weather: 'clear', land: 'mountains', season: 'none' };
   var undo = [];
 
   // ---- URL に保存した設定を読む ----
@@ -206,21 +207,21 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
     var p = get('p', ''); if (p) { st.palette = p.split('-').map(function (c) { return '#' + c; }); st.pal = ''; }
     st.seed = +get('s', st.seed); st.density = +get('d', st.density); st.scale = +get('z', st.scale); st.soft = +get('f', st.soft); st.grain = +get('g', st.grain);
     st.tile = get('tl', '0') === '1'; st.texture = get('tx', 'none'); st.size = get('sz', st.size); st.W = +get('W', st.W); st.H = +get('H', st.H);
-    st.hour = +get('hr', st.hour); st.weather = get('wx', st.weather); st.land = get('ld', st.land);
+    st.hour = +get('hr', st.hour); st.weather = get('wx', st.weather); st.land = get('ld', st.land); st.season = get('se', st.season);
   }
   function hashOf() {
     var h = new URLSearchParams();
     h.set('t', st.type); h.set('p', st.palette.map(function (c) { return c.slice(1); }).join('-')); h.set('s', st.seed);
     h.set('d', st.density); h.set('z', st.scale); h.set('f', st.soft); h.set('g', st.grain); h.set('tl', st.tile ? 1 : 0); if (st.texture !== 'none') h.set('tx', st.texture);
     h.set('sz', st.size); h.set('W', st.W); h.set('H', st.H);
-    if (st.type === 'sky') { h.set('hr', st.hour); h.set('wx', st.weather); h.set('ld', st.land); }
+    if (st.type === 'sky') { h.set('hr', st.hour); h.set('wx', st.weather); h.set('ld', st.land); h.set('se', st.season); }
     return h.toString();
   }
   readHash();
 
   function opts(extra) {
     var o = { type: st.type, palette: st.palette, seed: st.seed, density: st.density / 100, scale: st.scale / 100, soft: st.soft / 100,
-      grain: st.grain / 100, texture: st.texture, tile: st.tile, hour: st.hour, weather: st.weather, land: st.land };
+      grain: st.grain / 100, texture: st.texture, tile: st.tile, hour: st.hour, weather: st.weather, land: st.land, season: st.season };
     for (var k in extra) o[k] = extra[k];
     return o;
   }
@@ -248,6 +249,9 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
     var ls = $('land'); ls.innerHTML = '';
     Object.keys(L.l).forEach(function (k) { var op = document.createElement('option'); op.value = k; op.textContent = L.l[k]; ls.appendChild(op); });
     ls.value = st.land;
+    var ss = $('season'); ss.innerHTML = '';
+    Object.keys(L.se).forEach(function (k) { var op = document.createElement('option'); op.value = k; op.textContent = L.se[k]; ss.appendChild(op); });
+    ss.value = st.season;
     buildTypes(); buildPals();
   }
 
@@ -386,6 +390,7 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
   $('hour').onchange = drawThumbs;
   $('weather').onchange = function (e) { st.weather = e.target.value; update(false); drawThumbs(); };
   $('land').onchange = function (e) { st.land = e.target.value; update(false); drawThumbs(); };
+  $('season').onchange = function (e) { st.season = e.target.value; update(false); drawThumbs(); };
   $('size').onchange = function (e) { st.size = e.target.value; update(false); };
   $('cw').onchange = function (e) { st.W = clampN(e.target.value); update(false); };
   $('ch').onchange = function (e) { st.H = clampN(e.target.value); update(false); };

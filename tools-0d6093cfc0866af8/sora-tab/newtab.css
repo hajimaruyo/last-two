@@ -1,9 +1,14 @@
-:root { --ink: #ffffff; --panel: #ffffff; --pink: #24262b; --sub: #6b6f78; --line: #e3dfd6; --accent: #3a6df0; }
-@media (prefers-color-scheme: dark) { :root { --panel: #212329; --pink: #eceef2; --sub: #9aa0ab; --line: #3a3d45; --accent: #7a9bff; } }
+:root { --ink: #ffffff; --panel: #fbf8f2; --pink: #3b2a20; --sub: #7d6b5d; --line: #e3d6c5; --accent: #f26b33; }
+@media (prefers-color-scheme: dark) { :root { --panel: #2a221d; --pink: #f6eee4; --sub: #bba999; --line: #4a3d33; --accent: #ff7d47; } }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #1a2148; font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif; }
 canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
 #fx { pointer-events: none; }
+#cloudWrap { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+#cloudWrap canvas { position: absolute; left: 0; top: 0; width: 200vw; height: 100vh; will-change: transform; }
+#cloudWrap canvas.drift { animation: drift var(--drift, 900s) linear infinite; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { #cloudWrap canvas.drift { animation: none; } }
 #center { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); text-align: center; color: var(--ink); text-shadow: 0 1px 12px rgba(0,0,0,.35); width: min(640px, calc(100vw - 32px)); }
 #center::before { content: ''; position: absolute; inset: -60px -80px; z-index: -1; background: radial-gradient(closest-side, rgba(10,20,40,.28), rgba(10,20,40,0)); pointer-events: none; }
 #greet { font-size: clamp(16px, 2.2vw, 22px); opacity: .92; }
