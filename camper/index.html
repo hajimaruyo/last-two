@@ -2831,7 +2831,7 @@ async function getJSON(url, ms = 8000) {
 }
 // 天気はノルウェー気象局（MET Norway）の予報 Locationforecast 2.0（Data from MET Norway, CC BY 4.0）。
 // WX_RELAY に中継（Cloudflare Worker、tools/wx-relay/worker.js。作り方は docs/weather-relay.md）のアドレスを入れると、そこを通す。空なら直接よぶ（少ない数ならよいと決まりにある）。
-const WX_RELAY = '';
+const WX_RELAY = 'https://hajimaruyo-wx.kudo12711.workers.dev';
 async function fetchWx(ll) {
   const q = `lat=${ll[0].toFixed(2)}&lon=${ll[1].toFixed(2)}`; // 小数2けた（約1km）。同じ場所なら前の答えを使い回せる
   let j = null;

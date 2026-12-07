@@ -115,7 +115,7 @@
 
   // ---- 天気（ノルウェー気象局 MET Norway の予報 Locationforecast 2.0。Data from MET Norway, CC BY 4.0） ----
   // WX_RELAY に中継（Cloudflare Worker、tools/wx-relay/worker.js）のアドレスを入れると、天気も地名さがしもそこを通す。空なら直接よぶ
-  var WX_RELAY = '';
+  var WX_RELAY = 'https://hajimaruyo-wx.kudo12711.workers.dev';
   function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   function viaRelay(path, direct) { return WX_RELAY ? getJSON(WX_RELAY + path).catch(function () { return getJSON(direct); }) : getJSON(direct); }
   // MET の天気の名前（symbol_code、例 partlycloudy_day）→ このタブの6種類
