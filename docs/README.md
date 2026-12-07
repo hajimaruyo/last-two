@@ -36,7 +36,7 @@
 
 | ツール | どんなもの | いまの版 | 使う場所 | 記録 |
 |---|---|---|---|---|
-| 名前から生まれるアイコン | 名前を入れると、その名前だけのアイコン（いきもの・はな・もよう・もじ）。同じ名前ならいつも同じ。PNG・SVG で保存 | v0.1（マージ待ち） | [かくしURL](https://games.hajimaruyo.com/try-30b0c536fd6962a8/) | [name-icon.md](name-icon.md) |
+| 名前から生まれるアイコン | 名前を入れると、その名前だけのアイコン（いきもの・はな・もよう・もじ）。同じ名前ならいつも同じ。PNG・SVG で保存 | v0.1 | [かくしURL](https://games.hajimaruyo.com/try-30b0c536fd6962a8/) | [name-icon.md](name-icon.md) |
 
 全ゲーム共通の課金のしくみ: [kakin.md](kakin.md)
 
