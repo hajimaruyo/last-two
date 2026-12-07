@@ -40,7 +40,7 @@
 |---|---|---|---|---|
 | もよう・背景メーカー | AI なしで背景・模様を作って保存（将来 Canva・Figma のプラグインに） | v0.2（和柄・質感・SVG保存・自分の色。マージ待ち） | [かくしURL](https://games.hajimaruyo.com/tools-0d6093cfc0866af8/moyou/) | [moyou.md](moyou.md) |
 | そらタブ | 新しいタブに いまの時刻と天気の空（Chrome 拡張） | v0.2（雲が流れる・けしき7つ・四季。マージ待ち） | [かくしURL](https://games.hajimaruyo.com/tools-0d6093cfc0866af8/sora-tab/newtab.html) | [sora-tab.md](sora-tab.md) |
-| 名前から生まれるアイコン | 名前を入れると、その名前だけのアイコン（いきもの・はな・もよう・もじ）。同じ名前ならいつも同じ。PNG・SVG で保存 | v0.1（マージ待ち） | [かくしURL](https://games.hajimaruyo.com/try-30b0c536fd6962a8/) | [name-icon.md](name-icon.md) |
+| 名前から生まれるアイコン | 名前を入れると、その名前だけのアイコン（いきもの・はな・もよう・もじ）。同じ名前ならいつも同じ。PNG・SVG で保存 | v0.1 | [かくしURL](https://games.hajimaruyo.com/try-30b0c536fd6962a8/) | [name-icon.md](name-icon.md) |
 
 全ゲーム共通の課金のしくみ: [kakin.md](kakin.md)
 
