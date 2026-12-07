@@ -1,0 +1,116 @@
+# そらタブ お店（Chrome ウェブストア）に出す準備
+
+作成: 2026-12-07 ／ 書いた人: Claude ／ もとの記録: [sora-tab.md](sora-tab.md)
+
+お店に出すときに入れる文と画像を、ここにまとめました。**まだ登録も提出もしていません。** 登録（1回だけ 5ドル）と提出は つくり手がします。そのときは、この下の文をそのまま写してください。
+
+## 置き場所（かくしURL・検索よけつき）
+
+- プライバシーの説明ページ（日本語・英語）: https://games.hajimaruyo.com/tools-0d6093cfc0866af8/sora-tab-store/privacy.html （英語だけで見る: `?lang=en`）
+- 画像: リポジトリの `tools-0d6093cfc0866af8/sora-tab-store/img/`
+  - 画面の画像（1280×800、5枚ずつ）: `screen-ja-1.jpg`〜`screen-ja-5.jpg`、`screen-en-1.jpg`〜`screen-en-5.jpg`
+  - 小さな宣伝画像（440×280、必須）: `promo-small-ja.jpg`・`promo-small-en.jpg`
+  - 大きな宣伝画像（1400×560、なくてもよい）: `promo-marquee-ja.jpg`・`promo-marquee-en.jpg`
+  - お店のアイコン（128×128）: `tools-0d6093cfc0866af8/sora-tab/icons/icon128.png`
+- 出す zip: https://games.hajimaruyo.com/tools-0d6093cfc0866af8/sora-tab.zip
+- 画像の作り直し方は下の「技術メモ」。
+
+## お店のページに入れる文
+
+### 名前と短い説明（zip の中から自動で入る）
+
+| | 日本語 | 英語 |
+|---|---|---|
+| 名前 | そらタブ - いまの空が見える新しいタブ | Sky Tab - live sky new tab |
+| 短い説明（132字まで） | 新しいタブを開くたびに、いまの時刻と天気の空が見えます。空も景色もプログラムが描くので、AIも画像も使いません。 | Every new tab shows the sky as it is now: the time of day and your local weather, drawn by code. No AI, no images, no tracking. |
+
+### くわしい説明（日本語）
+
+```
+新しいタブを開くたびに、いまの時刻と天気に合わせた空と景色が広がります。
+
+朝は朝焼け、昼は青空、夕方は夕焼け、夜は星空。あなたの町が雨なら雨が、雪なら雪が降ります。空も景色も、写真ではなくプログラムがその場で描くので、毎日少しずつちがう空に出会えます。
+
+■ できること
+・大きな時計と日付、あいさつ（12時間表示もえらべます）
+・いまの場所か、都市の名前で天気を表示（はれ・くもり・あめ・ゆき・きり・かみなり）
+・けしきは7つ：やま、うみ、おか、まち、南の島、雪国、さばく（日がわりにもできます）
+・季節のかざり：春はさくら、夏は花火、秋は紅葉、冬は雪
+・雲がゆっくり流れ、雨や雪が降ります（動きは止められます）
+・検索ボックス（ブラウザで設定している検索エンジンを使います）
+・日本語と英語
+
+■ 安心して使えるように
+・アカウント登録はいりません。広告も、利用のようすを調べるしくみもありません。
+・外に送るのは、天気を出すための場所（約1kmにまるめたもの）と、都市をさがすときの名前だけです。天気を使わない設定にもできます。
+・AIも画像ファイルも使っていません。
+
+天気: Data from MET Norway（CC BY 4.0）／地名: © OpenStreetMap contributors
+つくったのは「はじまるよ」です。
+```
+
+### くわしい説明（英語）
+
+```
+Every time you open a new tab, you see the sky as it is right now, matched to the time of day and your local weather.
+
+Sunrise in the morning, blue sky at noon, sunset in the evening, stars at night. If it is raining where you are, it rains in your tab; if it is snowing, it snows. The sky and scenery are drawn live by code rather than photos, so the view is a little different every day.
+
+FEATURES
+- A large clock, the date and a greeting (12- or 24-hour)
+- Weather for your location or any city: clear, cloudy, rain, snow, fog, thunderstorm
+- 7 sceneries: mountains, sea, hills, city, tropical island, snow village, desert (or let it change daily)
+- Seasonal touches: cherry blossoms in spring, fireworks in summer, autumn leaves, winter snow
+- Slowly drifting clouds and falling rain or snow (animation can be turned off)
+- A search box that uses your browser's search engine
+- English and Japanese
+
+PRIVACY FIRST
+- No account, no ads, no analytics.
+- The only things sent out are your location, rounded to about 1 km, to get the weather, and a city name when you search for one. You can turn weather off entirely.
+- No AI and no image files.
+
+Weather: Data from MET Norway (CC BY 4.0) / Places: © OpenStreetMap contributors
+Made by hajimaruyo.
+```
+
+### そのほかの欄
+
+- カテゴリ（おすすめ）: 「仕事効率化（Productivity）」の中の「ツール」。新しいタブの拡張の多くがここ。
+- 言語: 英語を基本（`default_locale` が en）にし、日本語のページも足す。
+- 公式ウェブサイト: 空けておく（入口ページにはのせない決まりのため）。tools.〜 などを作ったら入れる。
+- サポート用のメール: つくり手のお店用アドレス（このリポジトリには書かない）。
+
+## 「プライバシー」の欄に入れる答え
+
+お店の「プライバシーへの取り組み」のページで聞かれることと、そのまま入れる答え（英語の欄なので英語で書く）。
+
+- **単一用途（Single purpose）**: `Replaces the new tab page with a live sky that matches the current time and local weather, with a clock and a search box.`
+- **storage の権限の理由**: `Saves the user's settings (language, scenery, clock format, weather location) and the last weather result on the device.`
+- **search の権限の理由**: `Sends text typed into the new tab's search box to the user's default search engine via chrome.search.`
+- **ホストの権限**: なし（天気の取得は誰でも使える公開の天気・地名サービスへのふつうの通信で、ほかのサイトを読む権限はいらない）。
+- **リモートコード（外のプログラムを読みこんで動かすか）**: いいえ（No）。
+- **集めるデータ**: 「位置情報（Location）」だけにチェック。それ以外（個人を特定する情報、健康、お金、ログイン情報、個人的な連絡、閲覧履歴、利用状況、ウェブサイトの内容）はチェックしない。
+  - 理由: 天気のために、まるめた緯度・経度を外に送るため。検索ボックスの文字は Chrome の検索エンジンに渡すだけで、そらタブは受けとらない。
+- **3つの約束**（売らない／単一用途と関係ないことに使わない／信用の判断や貸付に使わない）: 3つともチェック。
+- **プライバシーポリシーの URL**: https://games.hajimaruyo.com/tools-0d6093cfc0866af8/sora-tab-store/privacy.html
+
+## 出す前に つくり手に確かめてほしいこと
+
+1. **中継サーバーのアドレスに名前が入っている。** そらタブの中の天気の中継先が `hajimaruyo-wx.kudo12711.workers.dev` で、`kudo12711` の部分が お店に出すと だれでも見られる（拡張の中身は公開されるため）。気になるなら、Cloudflare の workers.dev のサブドメインを変えるか、hajimaruyo.com の下のアドレス（例 `wx.hajimaruyo.com`）につなぎ直してから出す。変えたら Claude がそらタブとキャンピングカーの中継先を直す。
+2. **かくしフォルダの名前が お店のページに出る。** プライバシーページの URL はお店のページに表示されるので、`tools-0d6093cfc0866af8` の名前は知られる（同じフォルダに もよう もある）。検索よけは付いたまま。気になるなら、プライバシーページだけ別の かくしフォルダ か、tools.〜 のような正式な場所に移す。
+3. **値段**: 最初は無料で出す（[tools-pricing.md](tools-pricing.md) のおすすめ）。有料パックは あとから。
+4. **開発者登録**（1回 5ドル）と、お店用のメールアドレス。
+
+## これから（お店に出したあと）
+
+- お店の URL をこの記録と [sora-tab.md](sora-tab.md) に書く。
+- Edge のお店（無料で登録できる）にも同じ zip・文・画像で出す。
+
+## 技術メモ
+
+- 画面の画像は Playwright（ブラウザを自動で動かす道具）で `sora-tab/newtab.html` を 1280×800 で撮った。時刻・天気・けしきは URL（`?hour=&weather=&land=&lang=&still=1`）で決め、日付（季節）は時計を止めて決め、場所と気温は設定の保存場所に見本の値を入れた（東京 はれ 12° など）。外への通信は止めて撮った。
+  - ja: 1 春の朝・やま／2 秋の夕方・おか／3 夏の夜・うみ・花火／4 冬・雪国・ゆき／5 くもりの昼・まち と 設定画面
+  - en: 同じ順で、3 は 南の島。英語は12時間表示。
+- 宣伝画像は `sora-tab-store/promo.html?size=small|marquee&lang=ja|en`（`moyou/engine.js` で 秋の夕方・おか を描き、アイコンと名前をのせる）を その大きさで撮った。
+- お店は透明のない画像が必要なので、どれも JPEG（画質90）にした。

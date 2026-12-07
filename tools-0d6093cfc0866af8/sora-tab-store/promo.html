@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>そらタブ 宣伝画像（お店用）</title>
+<!-- お店（Chrome ウェブストア）用の宣伝画像を作るページ。?size=small（440x280）か marquee（1400x560）、?lang=ja|en -->
+<style>
+  html, body { margin: 0; overflow: hidden; font-family: "Hiragino Maru Gothic ProN", "Zen Maru Gothic", system-ui, "Noto Sans JP", sans-serif; }
+  #wrap { position: relative; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #title { position: absolute; left: 0; right: 0; text-align: center; color: #fff; text-shadow: 0 2px 14px rgba(20,30,60,.45); }
+  #title img { display: block; margin: 0 auto; filter: drop-shadow(0 3px 10px rgba(20,30,60,.35)); }
+  #name { font-weight: 700; letter-spacing: .04em; }
+  #sub { opacity: .95; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="back"></canvas><canvas id="clouds"></canvas><canvas id="front"></canvas>
+  <div id="title"><img id="ic" src="../sora-tab/icons/icon512.png" alt=""><div id="name"></div><div id="sub"></div></div>
+</div>
+<script src="../moyou/engine.js"></script>
+<script>
+  var q = new URLSearchParams(location.search);
+  var big = q.get('size') === 'marquee', W = big ? 1400 : 440, H = big ? 560 : 280, en = q.get('lang') === 'en';
+  var wrap = document.getElementById('wrap'); wrap.style.width = W + 'px'; wrap.style.height = H + 'px';
+  var o = { type: 'sky', hour: 17.4, weather: 'clear', land: 'hills', seed: 20261018, season: 'autumn', calm: true };
+  ['back', 'clouds', 'front'].forEach(function (k) { var c = document.getElementById(k); c.width = W * 2; c.height = H * 2; o.layer = k; Backdrop.render(c, o); });
+  var t = document.getElementById('title'), ic = document.getElementById('ic');
+  t.style.top = (big ? 120 : 52) + 'px'; ic.style.width = ic.style.height = (big ? 128 : 64) + 'px';
+  var n = document.getElementById('name'), s = document.getElementById('sub');
+  n.textContent = en ? 'Sky Tab' : 'そらタブ'; n.style.fontSize = (big ? 76 : 38) + 'px'; n.style.marginTop = (big ? 18 : 8) + 'px';
+  s.textContent = en ? 'The sky right now, in every new tab' : '新しいタブに、いまの空';
+  s.style.fontSize = (big ? 30 : 16) + 'px';
+</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>そらタブ プライバシーについて / Sky Tab Privacy Policy</title>
+<link rel="icon" type="image/png" href="../sora-tab/icons/icon32.png">
+<style>
+  :root { --bg: #fbf8f2; --ink: #3b2a20; --sub: #7d6b5d; --line: #e3d6c5; --accent: #f26b33; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #2a221d; --ink: #f6eee4; --sub: #bba999; --line: #4a3d33; --accent: #ff7d47; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.75; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 20px 56px; }
+  header { display: flex; align-items: center; gap: 12px; }
+  header img { width: 48px; height: 48px; }
+  h1 { font-size: 22px; margin: 0; }
+  h2 { font-size: 17px; margin: 28px 0 6px; padding-top: 12px; border-top: 1px solid var(--line); }
+  p, li { font-size: 15px; }
+  ul { padding-left: 1.3em; }
+  .date { color: var(--sub); font-size: 13px; }
+  .langs { margin: 14px 0 0; }
+  .langs a { color: var(--accent); margin-right: 14px; font-weight: 600; }
+  [lang="en"] [data-l="ja"], [lang="ja"] [data-l="en"] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <header><img src="../sora-tab/icons/icon128.png" alt=""><h1><span data-l="ja">そらタブ プライバシーについて</span><span data-l="en">Sky Tab Privacy Policy</span></h1></header>
+  <p class="langs"><a href="?lang=ja">日本語</a><a href="?lang=en">English</a></p>
+  <p class="date"><span data-l="ja">最終更新: 2026年12月7日 ／ 運営: はじまるよ</span><span data-l="en">Last updated: December 7, 2026 / Published by hajimaruyo</span></p>
+
+  <div data-l="ja">
+    <h2>ひとことで</h2>
+    <p>そらタブは、あなたの名前・メールアドレス・アカウントを集めません。広告も、利用のようすを調べるしくみ（アクセス解析）も入っていません。外に送るのは、天気を出すための「場所」と、都市をさがすときの「都市の名前」だけです。</p>
+
+    <h2>この端末の中だけに保存するもの</h2>
+    <p>次の設定を、ブラウザの拡張機能用の保存場所（chrome.storage.local）に保存します。設定そのものを外に送ることはありません（天気の場所だけは、下の「外に送るもの」のとおり天気を調べるときに使います）。拡張機能を消すと、いっしょに消えます。</p>
+    <ul>
+      <li>ことば、けしき、12時間表示、検索ボックスの表示、動きのオン・オフ</li>
+      <li>天気の場所（あなたが決めた名前と、緯度・経度）</li>
+      <li>最後に受けとった天気（天気の種類と気温、受けとった時刻）</li>
+    </ul>
+
+    <h2>外に送るもの（天気を使うときだけ）</h2>
+    <ul>
+      <li><b>場所（緯度・経度）</b>: 天気を調べるために、小数2けた（約1km）にまるめて、ノルウェー気象局（MET Norway）に送ります。30分に1回ほどです。</li>
+      <li><b>都市の名前</b>: 設定で都市をさがしたときだけ、入れた名前を OpenStreetMap の地名さがし（Nominatim）に送ります。</li>
+      <li>どちらも、ふだんは はじまるよ の小さな中継サーバー（Cloudflare Workers の上で動くもの）を通します。中継サーバーにつながらないときは、それぞれのサービスに直接送ります。</li>
+      <li>中継サーバーのプログラムは、だれが たずねたかを記録しません。同じ場所の天気を何度も聞かないよう、まるめた場所ごとの天気の答えだけを、しばらく手元に置きます。</li>
+      <li>インターネットのしくみ上、送り先（中継サーバーを動かす Cloudflare、MET Norway、OpenStreetMap）には、ふつうのウェブサイトと同じように、あなたの IP アドレスなどが届きます。それぞれの扱いは、各社のプライバシーポリシーにしたがいます。</li>
+      <li>「天気を使わない」を選ぶと、何も送りません。</li>
+    </ul>
+
+    <h2>いまの場所を使う</h2>
+    <p>設定の「いまの場所を使う」を押したときだけ、ブラウザに場所をたずねます（ブラウザが許可を聞くことがあります）。わかった緯度・経度は、上の「この端末の中」に保存し、天気を調べるときに上のとおり送ります。</p>
+
+    <h2>検索ボックス</h2>
+    <p>検索ボックスに入れたことばは、Chrome の機能（chrome.search）で、あなたがブラウザに設定している検索エンジンに渡します。そらタブ自身は受けとりも保存もしません。</p>
+
+    <h2>しないこと</h2>
+    <ul>
+      <li>集めた情報を売ったり、広告のために人に渡したりしません。</li>
+      <li>天気を出すこと以外に使いません（Chrome ウェブストアの「利用目的の制限」の決まりを守ります）。</li>
+      <li>外からプログラムを読みこんで動かすことはしません。空と景色は拡張機能の中のプログラムが描きます。</li>
+    </ul>
+
+    <h2>天気と地図のデータ</h2>
+    <p>天気: Data from MET Norway（CC BY 4.0）／ 地名: © OpenStreetMap contributors</p>
+
+    <h2>変更とお問い合わせ</h2>
+    <p>この内容を変えるときは、このページを更新し、上の日付を直します。お問い合わせは、Chrome ウェブストアのそらタブのページにある「サポート」からお願いします。</p>
+  </div>
+
+  <div data-l="en">
+    <h2>In short</h2>
+    <p>Sky Tab does not collect your name, email address or any account. It has no ads and no analytics. The only things it sends out are a location, to show the weather, and a city name, when you search for one.</p>
+
+    <h2>Stored only on your device</h2>
+    <p>The following settings are saved in the browser's extension storage (chrome.storage.local). The settings themselves are never sent anywhere (only the weather location is used to get the weather, as described below). They are removed when you uninstall the extension.</p>
+    <ul>
+      <li>Language, scenery, 12-hour clock, search box on/off, animation on/off</li>
+      <li>Your weather location (the name you picked and its latitude/longitude)</li>
+      <li>The last weather received (type of weather, temperature, time received)</li>
+    </ul>
+
+    <h2>Sent out (only when weather is on)</h2>
+    <ul>
+      <li><b>Location (latitude/longitude)</b>: rounded to two decimals (about 1 km) and sent to MET Norway, the Norwegian Meteorological Institute, about once every 30 minutes to get the weather.</li>
+      <li><b>City name</b>: only when you search for a city in Settings, the text you typed is sent to OpenStreetMap Nominatim.</li>
+      <li>Both normally go through a small hajimaruyo relay server running on Cloudflare Workers. If the relay cannot be reached, they are sent to those services directly.</li>
+      <li>The relay does not record who asked. To avoid asking for the same place again and again, it briefly keeps only the weather answer for each rounded location.</li>
+      <li>As with any website, the services that receive these requests (Cloudflare, which runs the relay, MET Norway and OpenStreetMap) see your IP address and similar connection details. Their own privacy policies apply.</li>
+      <li>If you choose "No weather", nothing is sent.</li>
+    </ul>
+
+    <h2>Use my location</h2>
+    <p>Only when you press "Use my location" in Settings does Sky Tab ask the browser for your location (the browser may ask for your permission). The coordinates are stored on your device as described above and used to get the weather.</p>
+
+    <h2>Search box</h2>
+    <p>Text you type in the search box is handed to the search engine set in your browser, using Chrome's own feature (chrome.search). Sky Tab itself does not receive or store it.</p>
+
+    <h2>What we never do</h2>
+    <ul>
+      <li>We do not sell any data or share it for advertising.</li>
+      <li>Data is used only to show the weather, in line with the Chrome Web Store Limited Use requirements.</li>
+      <li>No remote code is loaded. The sky and scenery are drawn by code inside the extension.</li>
+    </ul>
+
+    <h2>Weather and map data</h2>
+    <p>Weather: Data from MET Norway (CC BY 4.0) / Places: © OpenStreetMap contributors</p>
+
+    <h2>Changes and contact</h2>
+    <p>If this policy changes, this page will be updated along with the date above. For questions, please use the "Support" tab on Sky Tab's Chrome Web Store page.</p>
+  </div>
+</main>
+<script>
+  (function () {
+    var l = new URLSearchParams(location.search).get('lang');
+    if (l !== 'ja' && l !== 'en') l = /^ja/i.test(navigator.language || '') ? 'ja' : 'en';
+    document.documentElement.lang = l;
+    document.title = l === 'ja' ? 'そらタブ プライバシーについて' : 'Sky Tab Privacy Policy';
+  })();
+</script>
+</body>
+</html>
