@@ -1,7 +1,8 @@
 /*
  * kakin.js — あそびのいりぐち の ゲームで共通に使う「課金」のしくみ（おためし版）
  *
- * いまは「買うふり」です。ボタンを押しても お金は動かず、買ったことは
+ * ブラウザ版（おためし版）では 売る画面を出さない（2026-12-04〜、下の SALES）。
+ * 売る画面を出すときも「買うふり」です。ボタンを押しても お金は動かず、買ったことは
  * この端末の localStorage（キー: asobi-kakin-v1）にだけ記録されます。
  * 同じサイト（games.hajimaruyo.com。2026-11-30 までは kudo12711-boop.github.io/last-two/）の ゲームどうしで共有されるので、
  * ファミリーパスを1回買えば、ほかのゲームでも「ぜんぶ あそべる」になります。
@@ -33,6 +34,13 @@
   var KEY = 'asobi-kakin-v1';
   var PASS_DAYS = 30;
 
+  // 売る画面を出すか（2026-12-04 つくり手の決定: ブラウザ版＝おためし版では 出さない）。
+  // false のときは 値段・買うボタン・おとなの確認を出さず、🔒 は「おためし版は ここまで」だけ。
+  // おためしで「買った」記録も 使わない（だれでも 同じ はんいで 遊べる）。アプリ版で 売るときは window.HJ_SALES = true にする。
+  var SALES = !!window.HJ_SALES;
+  // ぜんぶ あそべる いりぐち（テスト用のかくしURL）を開いた端末では、どれも ぜんぶ遊べる（hj-allplay）
+  var ALL = false; try { ALL = localStorage.getItem('hj-allplay') === '1'; } catch (e) {}
+
   // 値段は仮。ゲームごとの「ぜんぶ版」は買い切り、ファミリーパスは月ごと。
   var PRICES = { full: 480, pass: 380 };
 
@@ -46,7 +54,7 @@
       gateQ: (a, b) => '確認のため、こたえを えらんでください。\n' + a + ' × ' + b + ' = ?',
       gateNg: 'ちがうようです。もういちど どうぞ。',
       shopTitle: '🔓 もっと あそぶ',
-      trial: 'いまは おためし版です。ボタンを押しても お金は かかりません（本物の支払いは、アプリにするときに入ります）。',
+      trial: 'おためし版です。ボタンを押しても お金は かかりません。',
       freeHead: 'むりょうで あそべるもの',
       fullHead: 'ぜんぶ版で ふえるもの',
       fullName: (n) => '「' + n + '」ぜんぶ版',
@@ -80,7 +88,7 @@
       gateQ: (a, b) => 'To continue, please choose the answer.\n' + a + ' × ' + b + ' = ?',
       gateNg: "That's not right. Please try again.",
       shopTitle: '🔓 Play more',
-      trial: 'This is a trial version. Buttons do not charge any money (real payments will come with the app version).',
+      trial: 'This is a trial version. Buttons do not charge any money.',
       freeHead: 'Free to play',
       fullHead: 'Added in the full version',
       fullName: (n) => n + ' — Full version',
@@ -133,8 +141,8 @@
     }
     return p;
   }
-  function hasPass() { return !!passState(); }
-  function owns(id) { return !!load().owned[id] || hasPass(); }
+  function hasPass() { return SALES && !!passState(); }
+  function owns(id) { return ALL || (SALES && (!!load().owned[id] || hasPass())); }
   function full(game) { return owns('full:' + (game || cfg.game)); }
 
   function changed() {
@@ -194,8 +202,19 @@
   }
   function fmtDate(ms) { var d = new Date(ms); return lang() === 'ja' ? (d.getMonth() + 1) + '/' + d.getDate() : d.toLocaleDateString('en', { month: 'short', day: 'numeric' }); }
 
+  /* ---------- おためし版（SALES が false）: 🔒 や「おうちのかた」を押したとき ---------- */
+  function trialText() { var x = window.TRIAL && window.TRIAL.text; return (x && (x[lang()] || x.ja)) || { title: lang() === 'ja' ? 'おためし版は ここまで' : 'That\'s all in the trial', sub: lang() === 'ja' ? 'おためし版です。お金は かかりません。広告も ありません。' : 'This is a trial version. It\'s free, with no ads.' }; }
+  function trialBox() {
+    var x = trialText(), box = overlay(); box.classList.add('kk-kid');
+    box.appendChild(h('div', 'kk-big', '🔒'));
+    box.appendChild(h('h2', null, x.title));
+    box.appendChild(h('p', null, x.sub));
+    box.appendChild(btn(T().back, '', closeAll));
+  }
+
   /* ---------- 子どもが 🔒 をさわったとき ---------- */
   function ask(after) {
+    if (!SALES) { trialBox(); return; }
     var t = T(), box = overlay(); box.classList.add('kk-kid');
     box.appendChild(h('div', 'kk-big', '🔒'));
     box.appendChild(h('h2', null, t.lockTitle));
@@ -223,7 +242,7 @@
   }
 
   /* ---------- お店 ---------- */
-  function open(after) { gate(function () { shop(after); }); }
+  function open(after) { if (!SALES) { trialBox(); return; } gate(function () { shop(after); }); }
 
   function shop(after) {
     var t = T(), box = overlay(), s = load(), p = passState();
@@ -285,7 +304,7 @@
 
   function parentButton(cls) {
     var b = h('button', cls || 'kk-parent'); b.type = 'button';
-    function upd() { b.textContent = full() ? T().fullOk : T().unlockBtn; }
+    function upd() { b.textContent = !SALES ? '👪 ' + T().parentBtn : full() ? T().fullOk : T().unlockBtn; }
     upd(); b.onclick = function (e) { e.stopPropagation(); open(); };
     window.addEventListener('kakin-change', upd); b._kkUpdate = upd;
     injectCss(); return b;
@@ -297,7 +316,8 @@
   window.Kakin = {
     setup: function (o) { for (var k in o) cfg[k] = o[k]; injectCss(); return window.Kakin; },
     full: full, owns: owns, hasPass: hasPass,
-    ask: ask, open: open, shop: shop, close: closeAll, parentButton: parentButton,
+    ask: ask, open: open, shop: function (a) { if (!SALES) { trialBox(); return; } shop(a); }, close: closeAll, parentButton: parentButton,
+    get sales() { return SALES; },
     prices: PRICES,
     get provider() { return provider; }, set provider(p) { provider = p; },
   };

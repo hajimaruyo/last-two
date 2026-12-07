@@ -37,7 +37,9 @@ function fileList(app) {
   const cueFiles = (usesCue ? ['common/cue.js'] : []).concat(svgs.filter(f => f.startsWith('cue_plush') ? usesPlush : usesCue).map(f => 'common/cue/' + f));
   // そろえた絵（common/emoji.js と Twemoji の絵）は、それを読むゲームだけに足す
   const emoFiles = src.includes('common/emoji.js') ? ['common/emoji.js'].concat(fs.readdirSync(path.join(ROOT, 'common/twemoji')).filter(f => f.endsWith('.svg')).sort().map(f => 'common/twemoji/' + f)) : [];
-  const commonRel = ['common/kakin.js', 'common/app.js'].concat(cueFiles, emoFiles);
+  // 🏠 もどるボタン（common/home.js）は、それを読むゲームだけに足す
+  const homeFiles = (src.includes('common/home.js') ? ['common/home.js'] : []).concat(src.includes('common/trial.js') ? ['common/trial.js'] : []);
+  const commonRel = ['common/kakin.js', 'common/app.js'].concat(cueFiles, emoFiles, homeFiles);
   const common = commonRel.map(c => up + c);
   const h = crypto.createHash('sha1');
   for (const f of files) h.update(f + '\0').update(fs.readFileSync(path.join(dir, f)));

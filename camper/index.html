@@ -213,9 +213,9 @@ body.full #toasts{top:auto;bottom:calc(70px + env(safe-area-inset-bottom))}
 .stats{display:flex;gap:6px;justify-content:space-between;font-size:12px;color:var(--ink2)}
 .stats b{display:block;color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
 .stats>div{flex:1;text-align:center}
-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
 .evc{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}.evc.fest{background:#fff8ee}.evc.nat{background:#f1f8f0}.eve{font-size:30px;line-height:1}.evc>div>b{display:block;font-size:15px}.evc>div>small{display:block;color:var(--ink2);font-size:12px}.evc p{margin:4px 0;font-size:13px;line-height:1.55}.evv{font-weight:700}.evv.v3{color:#2c7a3f}.evv.v2{color:#2f6fa0}.evv.v1{color:#9a6a1a}.evv.v0{color:#8a7f74}
-nav button{border:0;background:var(--wood2);color:#fff7ea;border-radius:16px;padding:9px 4px 8px;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 3px 0 #4b3423}
+nav button{border:0;background:var(--wood2);color:#fff7ea;border-radius:16px;padding:9px 2px 8px;font-size:12px;white-space:nowrap;letter-spacing:-.04em;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 3px 0 #4b3423}
 nav button span{font-size:22px;line-height:1}
 nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #4b3423}
 /* 横向き（iPad・スマホ横）では、パネルを右側に */
@@ -358,11 +358,14 @@ body.lite #win>button,body.tv #win>button{background:rgba(0,0,0,.5)}
       <button id="b-ev"><span>🗓</span>イベント</button>
       <button id="b-photo"><span>📷</span>絵はがき</button>
       <button id="b-set"><span>⚙️</span>設定</button>
+      <button id="b-home"><span>🏠</span>ゲーム</button>
     </nav>
   </section>
 </div>
 <div id="modal" class="modal" hidden><div id="sheet"></div></div>
 <script src="../common/kakin.js"></script>
+<script src="../common/home.js"></script>
+<script src="../common/trial.js"></script>
 <script>
 // ルートのデータ。各区間(leg)は「止まる町」の並び。町: [名前, 緯度, 経度, 町のまわりの景色, そこまでの道の景色, 'r'=道/'s'=船, 海域, 名所]
 const LEGS = {
@@ -2534,7 +2537,7 @@ if (EN) { // 英語のときは、表示だけに使うデータを英語に置�
   q('#b-gaze').textContent = '🖼 Gaze mode'; q('#b-gaze').setAttribute('aria-label', 'Gaze mode');
   q('#b-snd').setAttribute('aria-label', 'Sound'); q('#b-info').setAttribute('aria-label', 'Info display'); q('#fsmap').setAttribute('aria-label', 'Open map');
   q('.stats').innerHTML = '<div>Distance<b id="total">0 km</b></div><div>Around the world<b id="lap">Lap 1</b></div><div>Speed<b id="spd"></b></div>';
-  [['#b-map', '🗺', 'Map'], ['#b-rec', '📖', 'Log'], ['#b-ev', '🗓', 'Events'], ['#b-photo', '📷', 'Postcard'], ['#b-set', '⚙️', 'Settings']].forEach(([id, e, t]) => { q(id).innerHTML = `<span>${e}</span>${t}`; });
+  [['#b-map', '🗺', 'Map'], ['#b-rec', '📖', 'Log'], ['#b-ev', '🗓', 'Events'], ['#b-photo', '📷', 'Postcard'], ['#b-set', '⚙️', 'Settings'], ['#b-home', '🏠', 'Games']].forEach(([id, e, t]) => { q(id).innerHTML = `<span>${e}</span>${t}`; });
 }
 /* ===== 小道具 ===== */
 const $ = s => document.querySelector(s);
@@ -2666,11 +2669,15 @@ function autoPick(lap, i) {
 }
 // 追加ルート（いまはお試し版なので、買っても本物のお金はかかりません）
 const PRICE = 480, BUNDLE = 980;
+// おためし版（common/trial.js）: 世界一周は TRIC.laps 周まで。追加ルートは 出さない（買う画面・値段も 出さない）
+const TRIC = window.TRIAL && TRIAL.on ? TRIAL.camper : null;
+const trialMsg = () => { const x = TRIAL.text[EN ? 'en' : 'ja']; modal(`<h2>🔒 ${x.title}</h2><p>${x.sub}</p><p class="note">${J(`おためし版は、世界一周 ${TRIC.laps}周までです。窓の景色や ひろいもの、記録は そのまま 楽しめます。`, `The trial goes around the world ${TRIC.laps === 1 ? 'once' : TRIC.laps + ' times'}. You can still enjoy the view, the beachcombing and your travel log.`)}</p><button class="big ghost" data-close>${J('とじる', 'Close')}</button>`); };
 // ファミリーパス（../common/kakin.js、あそびのいりぐち共通）を持っていれば、追加ルートもぜんぶ選べる
-function owns(id) { return !LEG[id].paid || OWNED.includes(id) || QS.has('allroutes') || !!(window.Kakin && Kakin.hasPass()); }
+function owns(id) { if (TRIC && !TRIC.extraRoutes) return !LEG[id].paid; return !LEG[id].paid || OWNED.includes(id) || QS.has('allroutes') || !!(window.Kakin && (Kakin.hasPass() || Kakin.owns('camper:routes'))); } // owns は テスト用の いりぐち（hj-allplay）でも true
 const PAID = () => Object.keys(LEG).filter(id => LEG[id].paid);
 function buyRoutes(ids) { OWNED = [...new Set([...OWNED, ...ids])]; try { localStorage.setItem('camper-owned', JSON.stringify(OWNED)); } catch (e) { } }
 function showShop(focus, back) {
+  if (TRIC && !TRIC.extraRoutes) { trialMsg(); return; }
   const ids = PAID(), left = ids.filter(id => !owns(id));
   modal(`<h2>🛒 ${J('追加ルート', 'Extra routes')}</h2><p class="note">${J('いつもの道に、新しい分かれ道が増えます。買ったルートは、分かれ道で選べるようになります。', 'New branches are added to your journey. Routes you buy can be chosen at the forks in the road.')}</p>
    ${ids.map(id => { const Lg = LEG[id], has = owns(id); return `<div class="shop ${focus === id ? 'focus' : ''}"><div class="oi">${Lg.icon}</div><b>${Lg.name}</b><p>${Lg.desc}</p>
@@ -2696,6 +2703,7 @@ function showShop(focus, back) {
 function nextStopKm(after) { let k = null; walkStops((stop, km) => { if (km > after + 1e-6) { k = km; return false; } }, 400); return k; }
 function advance(toKm) {
   const from = st.km; const passed = [], forks = [];
+  if (TRIC && st.trialDone && (st.laps || 0) >= TRIC.laps) return { passed, forks }; // おためし版: 走りきった
   if (st.stopMode && st.stopMode !== 'none' && !st.parked) {
     const k = nextStopKm(from);
     if (k != null && k <= toKm) { toKm = k; st.parkPending = true; }
@@ -2715,6 +2723,8 @@ function advance(toKm) {
       if (k > from && k <= toKm) passed.push({ name: s.b.name, sea: s.mode === 's', km: k, lap: L.lap });
     }
   });
+  // おためし版: 決めた周回を 走りきったら 出発地で 止まる
+  if (TRIC) { let laps = st.laps || 0; const home = st.startName || '東京'; for (let k = 0; k < passed.length; k++) if (passed[k].name === home && ++laps >= TRIC.laps) { toKm = passed[k].km; passed.length = k + 1; st.parkPending = true; st.trialDone = true; break; } }
   for (const p of passed) { st.stamps[p.name] = (st.stamps[p.name] || 0) + 1; if (p.name === (st.startName || '東京')) st.laps = (st.laps || 0) + 1; }
   st.km = toKm;
   if (st.parkPending) {
@@ -4119,7 +4129,7 @@ async function showFork() {
     const ch = st.choices[f.key];
     return EN ? `<h2>🔀 The fork at ${tr(FORK_AT[f.i])}</h2><p>You'll reach the fork in <b>${fmt(f.start - st.km)} km</b> (about ${durText((f.start - st.km) / st.speed)}). Which way will you go?<br><small>If you don't choose before arriving, the driver will decide. You can change your mind as often as you like until then.</small></p>` + body() : `<h2>🔀 ${FORK_AT[f.i]}の分かれ道</h2><p>あと <b>${fmt(f.start - st.km)}km</b>（約${durText((f.start - st.km) / st.speed)}）で分かれ道に着きます。どっちの道を行く？<br><small>決めないまま着いたら、運転手のおまかせになります。着くまでは何度でも変えられます。</small></p>` + body();
     function body() { return `
-    <div class="opts">${f.options.map(id => { const Lg = LEG[id]; const w = forkWx[id]; const lk = !owns(id); return `<button class="opt ${ch === id ? 'on' : ''} ${lk ? 'locked' : ''}" ${lk ? `data-buy="${id}"` : `data-leg="${id}"`}>
+    <div class="opts">${f.options.filter(id => !TRIC || TRIC.extraRoutes || !LEG[id].paid).map(id => { const Lg = LEG[id]; const w = forkWx[id]; const lk = !owns(id); return `<button class="opt ${ch === id ? 'on' : ''} ${lk ? 'locked' : ''}" ${lk ? `data-buy="${id}"` : `data-leg="${id}"`}>
       ${lk ? `<div class="tag lock">🔒 ${J('追加ルート', 'Extra route')} ¥${PRICE}</div>` : Lg.paid ? `<div class="tag soft">⭐ ${J('追加ルート', 'Extra route')}</div>` : ''}
       <div class="oi">${Lg.icon}</div><b>${Lg.name}</b><p>${Lg.desc}</p>
       <div class="meta">${J(`約${fmt(Lg.len)}km・約${durText(Lg.len / st.speed)}`, `About ${fmt(Lg.len)} km · about ${durText(Lg.len / st.speed)}`)}</div>
@@ -4301,7 +4311,7 @@ function settingsEn(cur) {
   <h3>Notifications</h3><div class="frames"><button data-notify="on" class="${NOTIFY ? 'on' : ''}">🔔 On</button><button data-notify="off" class="${NOTIFY ? '' : 'on'}">🔕 Off</button></div><p class="note">While this page stays open and you are using other tabs or apps, you'll get a notification when a sight is coming up, when the van parks in a town, and just before a fork in the road. Nothing arrives while the page or browser is closed. On iPhone this works only after adding the page to your Home Screen.</p>
   <h3>Van speed</h3>${speedButtons()}<p class="note">Changing speed doesn't change the distance you've already driven.</p>
   <h3>About the weather</h3><p class="note">Weather and temperature come live from Open-Meteo (a free weather service). If it can't connect, "(est.)" is shown and a likely weather for the season and place is used.</p>
-  <h3>Extra routes</h3><p class="note">${PAID().filter(owns).length ? 'Your routes: ' + PAID().filter(owns).map(id => LEG[id].icon + ' ' + LEG[id].name).join(', ') : `There are ${PAID().length}: ${PAID().map(id => LEG[id].name).join(', ')}.`}</p><button class="big" id="b-shop">🛒 See extra routes</button>
+  ${TRIC && !TRIC.extraRoutes ? '' : `<h3>Extra routes</h3><p class="note">${PAID().filter(owns).length ? 'Your routes: ' + PAID().filter(owns).map(id => LEG[id].icon + ' ' + LEG[id].name).join(', ') : `There are ${PAID().length}: ${PAID().map(id => LEG[id].name).join(', ')}.`}</p><button class="big" id="b-shop">🛒 See extra routes</button>`}
   <h3>Transfer your trip</h3><p class="note">Save your trip as a "transfer code" in case you change phones or your data is lost. ${st.backupAt ? `Last saved: ${durText((Date.now() - st.backupAt) / 36e5)} ago` : 'Not saved yet.'}</p><button class="big" id="b-backup">💾 Make or use a transfer code</button>
   <h3>Start over</h3><p class="note">To choose a different starting point, reset your trip. Your field guide and records will also be erased.</p><button class="big ghost danger" id="reset">Reset trip</button>
   <button class="big ghost" data-close>Close</button>`;
@@ -4318,7 +4328,7 @@ function showSettings() {
   <h3>お知らせ（通知）</h3><div class="frames"><button data-notify="on" class="${NOTIFY ? 'on' : ''}">🔔 知らせる</button><button data-notify="off" class="${NOTIFY ? '' : 'on'}">🔕 知らせない</button></div><p class="note">このページを開いたまま、ほかのタブやアプリを見ているときに、名所が近づいたとき・町で停車したとき・分かれ道の手前で、お知らせを出します。ページやブラウザを閉じているあいだは届きません。iPhoneは、ホーム画面に追加したときだけ使えます。</p>
   <h3>キャンピングカーの速さ</h3>${speedButtons()}<p class="note">速さを変えても、ここまで進んだ距離はそのままです。</p>
   <h3>天気について</h3><p class="note">天気と気温は Open-Meteo（無料の天気サービス）から、その場所のいまの値を取ってきています。つながらないときは「（予想）」と表示して、季節と場所からそれらしい天気にします。</p>
-  <h3>追加ルート</h3><p class="note">${PAID().filter(owns).length ? '持っているルート：' + PAID().filter(owns).map(id => LEG[id].icon + ' ' + LEG[id].name).join('、') : `${PAID().map(id => LEG[id].name).join('、')}の${PAID().length}つがあります。`}</p><button class="big" id="b-shop">🛒 追加ルートを見る</button>
+  ${TRIC && !TRIC.extraRoutes ? '' : `<h3>追加ルート</h3><p class="note">${PAID().filter(owns).length ? '持っているルート：' + PAID().filter(owns).map(id => LEG[id].icon + ' ' + LEG[id].name).join('、') : `${PAID().map(id => LEG[id].name).join('、')}の${PAID().length}つがあります。`}</p><button class="big" id="b-shop">🛒 追加ルートを見る</button>`}
   <h3>旅の引き継ぎ</h3><p class="note">機種変更やデータが消えたときのために、旅を「引き継ぎコード」で保存できます。${st.backupAt ? `前回の保存：${durText((Date.now() - st.backupAt) / 36e5)}前` : 'まだ一度も保存していません。'}</p><button class="big" id="b-backup">💾 引き継ぎコードを作る・使う</button>
   <h3>はじめから</h3><p class="note">出発地を選びなおしたいときは、旅をリセットしてください。図鑑や記録も消えます。</p><button class="big ghost danger" id="reset">旅をリセットする</button>
   <button class="big ghost" data-close>とじる</button>`);
@@ -4327,7 +4337,7 @@ function showSettings() {
   document.querySelectorAll('[data-const-on]').forEach(b => b.onclick = () => { CONSTON = b.dataset.constOn === 'on'; try { localStorage.setItem('camper-const', b.dataset.constOn); } catch (e) { } document.querySelectorAll('[data-const-on]').forEach(x => x.classList.toggle('on', x === b)); });
   document.querySelectorAll('[data-poles]').forEach(b => b.onclick = () => { POLES = b.dataset.poles === 'on'; try { localStorage.setItem('camper-poles', b.dataset.poles); } catch (e) { } document.querySelectorAll('[data-poles]').forEach(x => x.classList.toggle('on', x === b)); });
   document.querySelectorAll('[data-frame]').forEach(b => b.onclick = () => { setFrame(b.dataset.frame); document.querySelectorAll('[data-frame]').forEach(x => x.classList.toggle('on', x === b)); });
-  $('#b-backup').onclick = showBackup; $('#b-shop').onclick = () => showShop(null, showSettings);
+  $('#b-backup').onclick = showBackup; if ($('#b-shop')) $('#b-shop').onclick = () => showShop(null, showSettings);
   document.querySelectorAll('[data-notify]').forEach(b => b.onclick = async () => { const ok = await setNotify(b.dataset.notify === 'on'); document.querySelectorAll('[data-notify]').forEach(x => x.classList.toggle('on', (x.dataset.notify === 'on') === NOTIFY)); });
   document.querySelectorAll('[data-snd]').forEach(b => b.onclick = () => { setSound(b.dataset.snd === 'on'); document.querySelectorAll('[data-snd]').forEach(x => x.classList.toggle('on', x === b)); });
   $('#s-vol').oninput = e => { SVOL = +e.target.value; try { localStorage.setItem('camper-vol', SVOL); } catch (er) { } if (!SOUND) setSound(true); auVolume(); };
@@ -5071,7 +5081,7 @@ function tick() {
 }
 // 停車中は、着いた町の手前（来た道の終わり）を現在地にする
 const curPos = () => posAt(st.parked ? Math.max(0, st.km - 0.05) : st.km);
-function depart() { if (!st.parked) return; if (st.act) finishAct(true); const n = st.parked; st.parked = null; st.stay = null; st.t = Date.now(); save(); toast(J(`🚐 ${n}を出発！`, `🚐 Leaving ${tr(n)}!`)); updateHud(); }
+function depart() { if (!st.parked) return; if (TRIC && st.trialDone && (st.laps || 0) >= TRIC.laps) { setTimeout(trialMsg, 60); return; } if (st.act) finishAct(true); const n = st.parked; st.parked = null; st.stay = null; st.t = Date.now(); save(); toast(J(`🚐 ${n}を出発！`, `🚐 Leaving ${tr(n)}!`)); updateHud(); }
 // 町で停車したときの案内。観光への入口をはっきり出す
 function arrived() {
   const n = st.parked; if (!n || st.preview || document.body.classList.contains('gaze')) return;
@@ -5145,7 +5155,7 @@ cv.addEventListener('click', e => {
 document.addEventListener('visibilitychange', () => { if (!st) return; if (document.hidden) { tick(); save(); mirrorSave(true); } else back(); });
 window.addEventListener('pagehide', () => { if (st) { tick(); save(); mirrorSave(true); } });
 window.addEventListener('resize', resize);
-$('#b-map').onclick = () => showMap(+(lsGet('camper-mapz') || 0)); $('#b-rec').onclick = () => showRecord(); $('#b-set').onclick = showSettings; $('#b-ev').onclick = () => showEvents(); $('#b-photo').onclick = postcard; $('#fork').onclick = showFork;
+$('#b-map').onclick = () => showMap(+(lsGet('camper-mapz') || 0)); $('#b-rec').onclick = () => showRecord(); $('#b-set').onclick = showSettings; $('#b-ev').onclick = () => showEvents(); $('#b-photo').onclick = postcard; $('#b-home').onclick = () => window.Home ? Home.go(EN ? 'en' : 'ja') : (location.href = '../games/'); $('#fork').onclick = showFork;
 // 全画面：景色だけを画面いっぱいに。さわらないでいるとボタンや文字が消える
 let wakeLock = null, calmT = 0;
 let FSI = (() => { try { return localStorage.getItem('camper-fsinfo') || 'full'; } catch (e) { return 'full'; } })();
