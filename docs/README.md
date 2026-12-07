@@ -126,6 +126,7 @@
 51. **2026-12-04** つくり手「調べてください」→ キャンピングカーを有料にするときの天気サービスを7つ比べた（無料の範囲・商用の可否・値段・表示の決まり）。おすすめは MET Norway を中継サーバーごしに、次が Open-Meteo の有料プラン（決定ではない）。 → [weather-api.md](weather-api.md)
 52. **2026-12-04** つくり手「ではノルウェーの方に切り替えましょう」→ キャンピングカーの天気を ノルウェー気象局（MET Norway）に切りかえ（そらタブも同じ形に）。中継サーバー（Cloudflare Worker）のコードと、つくり手向けの作り方。 → [camper.md](camper.md)・[weather-relay.md](weather-relay.md)
 53. **2026-12-07** つくり手が天気の中継サーバー（Cloudflare）を作った → キャンピングカーとそらタブをそこにつなぎかえ。 → [weather-relay.md](weather-relay.md)
+54. **2026-12-07** （「実用ツール」プロジェクトで）つくり手「そらタブをお店に出す準備」→ Chrome ウェブストアの説明文（日本語・英語）、画面の画像と宣伝画像、プライバシーの説明ページ（かくしURL）、プライバシー欄の答えを用意。登録・提出はまだ。 → [sora-tab-store.md](sora-tab-store.md)
 
 ## お金の方針（2026-10-23 決定）
 
@@ -154,7 +155,7 @@
 - **リポジトリ** `hajimaruyo/last-two`（2026-11-30 に GitHub のユーザー名を kudo12711-boop から hajimaruyo に変えた）（Public）。`main` ブランチがそのまま GitHub Pages（https://games.hajimaruyo.com/）になります。
   - `/index.html` … ラスト・ツー
   - `/machigai/`、`/todofuken/`、`/camper/`、`/meiro/`、`/tentsunagi/`、`/fukuwarai/`、`/kezuri/`、`/nukenuke-ring/`、`/kakurenbo/`、`/oukoku/`、`/ikimono/`… それぞれ別のゲーム。ほかのゲームには影響しません。
-  - `/tools-0d6093cfc0866af8/`（かくしフォルダ）… 実用ツール もよう・背景メーカー（`moyou/`）と そらタブ（`sora-tab/`、Chrome 拡張、zip は `sora-tab.zip`）。描く部品 `moyou/engine.js` を2つで共有。アイコンは `tools/tool-icons/make_icons.cjs`
+  - `/tools-0d6093cfc0866af8/`（かくしフォルダ）… 実用ツール もよう・背景メーカー（`moyou/`）と そらタブ（`sora-tab/`、Chrome 拡張、zip は `sora-tab.zip`）。描く部品 `moyou/engine.js` を2つで共有。アイコンは `tools/tool-icons/make_icons.cjs`。そらタブのお店用（プライバシーページ・画像）は `sora-tab-store/`
   - `/games/` … 入口ページ（ゲームを公開したらここにもカードを足す）
   - `/common/kakin.js` … 全ゲーム共通の課金のしくみ（新しいゲームにも入れる。[kakin.md](kakin.md)）
   - `/common/app.js`・`/sw.js` … オフライン、（`/common/hikkoshi.js` … 記録の引っ越しは 2026-11-30 に外した）、`tools/make_app.cjs` … 名札・アイコン・ファイル一覧を作る（新しいゲームは `tools/apps.json` に足して実行。[app-plan.md](app-plan.md)） ※ 記録の引っ越し（`common/hikkoshi.js`）は 2026-11-30 に外した（つくり手の決定で、記録は引っ越さない）。
