@@ -1,6 +1,6 @@
 # そらタブ（英語名 Sky Tab・仮）
 
-最終更新: 2026-12-04 ／ いまの版: v0.2（雲を描き直して流す・けしきと季節を増やす・時計のまわりをあける。2026-12-04、PR #192 マージ待ち。かくしURL）
+最終更新: 2026-12-07 ／ いまの版: v0.2（雲を描き直して流す・けしきと季節を増やす・時計のまわりをあける。2026-12-04、PR #192 で本番に入った。天気は 2026-12-07 から中継サーバーごし。かくしURL）
 
 ## ひとことで
 
@@ -8,9 +8,9 @@
 
 ## 使う場所
 
-- お試しページ（マージ後、かくしURL）: https://games.hajimaruyo.com/tools-0d6093cfc0866af8/sora-tab/newtab.html
+- お試しページ（かくしURL）: https://games.hajimaruyo.com/tools-0d6093cfc0866af8/sora-tab/newtab.html
   - 時刻や天気を変えて見る: `?hour=18.5&weather=rain&land=sea&lang=en`（weather は clear / cloudy / rain / snow / fog / storm、land は mountains / sea / hills / city / none）
-- 拡張機能の zip（マージ後）: https://games.hajimaruyo.com/tools-0d6093cfc0866af8/sora-tab.zip（コピーは `/mnt/project-files/sora-tab/sora-tab.zip`）
+- 拡張機能の zip: https://games.hajimaruyo.com/tools-0d6093cfc0866af8/sora-tab.zip（コピーは `/mnt/project-files/sora-tab/sora-tab.zip`）
 - ファイル: リポジトリの `tools-0d6093cfc0866af8/sora-tab/`
 
 ## 自分のパソコンの Chrome に入れる方法（お店に出す前のお試し）
@@ -54,6 +54,7 @@
 
 - 基本は無料。有料のテーマ追加（買い切り）の候補: けしきの追加（さばく・雪国・南の島・田んぼ・宇宙）、季節の飾り（さくら・花火・紅葉）、生きもの（いきもの ずかんの子が景色にいる）。
 - Chrome ウェブストアに出すには、つくり手の開発者登録（1回だけ 5ドル）が必要。Edge のお店は無料。
+- 値段と売る場所のおすすめ（決定ではない）: [tools-pricing.md](tools-pricing.md)（本体は無料＋けしき・季節のパック 買い切り 各 250円／$1.99。支払いは ExtensionPay）
 
 ## つくり手の声と対応
 
