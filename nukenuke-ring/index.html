@@ -182,6 +182,7 @@ h1 small{display:block;font-family:var(--body);font-size:.75rem;color:var(--mute
 <!-- /app -->
 <script src="../common/home.js"></script>
 <script src="../common/trial.js"></script>
+<script src="../common/count.js" data-game="nukenuke"></script>
 </head>
 <body>
 <div class="wrap">
@@ -541,7 +542,7 @@ async function move(h,i){
   if(busy||over()||!canTap(G.s,G.lock,h,i))return;
   busy=true;hintMove=null;
   G.hist.push({s:G.s.map(a=>a.slice()),moves:G.moves,score:G.score,maxc:G.maxc,chains:G.chains.slice()});
-  G.moves++;
+  G.moves++;if(G.moves===1)window.Count&&Count.ev("start"); // 数え係（common/count.js）: その面の1手目
   let card=G.s[h][i],from=h,idx=i,chain=0,melted=0,anchored=false;meter(0);
   const firstTo=target(card,h);
   render();
@@ -596,6 +597,7 @@ async function move(h,i){
   if(G.tut!=null&&!cleared(G.s)&&hintMove)tutSay(TUT[G.tut].steps[G.step][2]);
 }
 function win(){
+  window.Count&&Count.ev("finish"); // 数え係: 面をクリア
   const got=[true,G.maxc>=G.mc,!G.hints],n=got.filter(Boolean).length,k=G.idx;
   stars[k]=Math.max(stars[k]||0,n);store.set("stars",stars);if(k==="vip"){W.lastVip=today();saveW();}
   if(k==="daily"&&W.lastDaily!==today()){W.streak=W.lastDaily===today(-1)?W.streak+1:1;W.lastDaily=today();saveW();}

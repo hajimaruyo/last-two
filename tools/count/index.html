@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>数え係のコード（コピー用）</title>
+<style>body{font-family:sans-serif;margin:14px;color:#333;line-height:1.6}button{font-size:20px;padding:14px 22px;border-radius:12px;border:0;background:#e8743b;color:#fff;width:100%}pre{font-size:11px;background:#f5f2ea;padding:8px;max-height:40vh;overflow:auto;white-space:pre-wrap;word-break:break-all}#ok{color:#2a8a3a;font-weight:bold;min-height:1.6em}</style></head>
+<body>
+<h1 style="font-size:20px">数え係のコード（コピー用）</h1>
+<p>下のボタンを押すと、Cloudflare に貼るコードがぜんぶコピーされます。手順は docs/count.md。</p>
+<button id="b">コードをコピー</button>
+<p id="ok"></p>
+<pre id="c">読みこみ中…</pre>
+<script>
+var code = '';
+fetch('worker.js', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) { code = t; document.getElementById('c').textContent = t; });
+document.getElementById('b').onclick = function () {
+  var ok = document.getElementById('ok');
+  function done() { ok.textContent = '✅ コピーしました（' + code.split('\n').length + '行）。Cloudflare の画面に貼りつけてください。'; }
+  if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, fallback); else fallback();
+  function fallback() { var t = document.createElement('textarea'); t.value = code; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); }
+};
+</script>
+</body></html>

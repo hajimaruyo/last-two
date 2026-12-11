@@ -196,6 +196,7 @@ input[type=file]{display:none}
 </div></div>
 
 <script src="../common/trial.js"></script>
+<script src="../common/count.js" data-game="machigai"></script>
 <script src="../common/kakin.js"></script>
 <script src="../common/cue.js"></script>
 <script src="../common/home.js"></script>
@@ -1034,6 +1035,7 @@ for (const id of ['#filePhoto', '#fileCam']) $(id).onchange = async e => {
 function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
 
 async function newRound(avoid) {
+  window.Count && Count.ev('start'); // 数え係（common/count.js）
   $('#game').classList.toggle('photo', !!src.base);
   if (src.base) {
     $('#busy').classList.add('on');
@@ -1160,6 +1162,7 @@ setInterval(() => {
 /* ---------- おいわい ---------- */
 const REWARDS = ['🐻', '🐰', '🐼', '🦁', '🐯', '🐨', '🐸', '🐵', '🐧', '🐤', '🦊', '🐶', '🐱', '🐹', '🦄', '🐳', '🐙', '🦕', '🐢', '🦒', '🐘', '🦔', '🐝', '🐬'];
 function win() {
+  window.Count && Count.ev('finish'); // 数え係: ぜんぶ見つけた
   const book = store.get('machigai-book', []);
   const r = pick(REWARDS); book.push(r); store.set('machigai-book', book);
   $('#reward').textContent = r;

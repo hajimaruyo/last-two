@@ -366,6 +366,7 @@ body.lite #win>button,body.tv #win>button{background:rgba(0,0,0,.5)}
 <script src="../common/kakin.js"></script>
 <script src="../common/home.js"></script>
 <script src="../common/trial.js"></script>
+<script src="../common/count.js" data-game="camper"></script>
 <script>
 // ルートのデータ。各区間(leg)は「止まる町」の並び。町: [名前, 緯度, 経度, 町のまわりの景色, そこまでの道の景色, 'r'=道/'s'=船, 海域, 名所]
 const LEGS = {
@@ -2727,7 +2728,7 @@ function advance(toKm) {
   });
   // おためし版: 決めた周回を 走りきったら 出発地で 止まる
   if (TRIC) { let laps = st.laps || 0; const home = st.startName || '東京'; for (let k = 0; k < passed.length; k++) if (passed[k].name === home && ++laps >= TRIC.laps) { toKm = passed[k].km; passed.length = k + 1; st.parkPending = true; st.trialDone = true; break; } }
-  for (const p of passed) { st.stamps[p.name] = (st.stamps[p.name] || 0) + 1; if (p.name === (st.startName || '東京')) st.laps = (st.laps || 0) + 1; }
+  for (const p of passed) { st.stamps[p.name] = (st.stamps[p.name] || 0) + 1; if (p.name === (st.startName || '東京')) { st.laps = (st.laps || 0) + 1; window.Count && Count.ev('finish'); } } // 数え係: 世界一周した
   st.km = toKm;
   if (st.parkPending) {
     st.parkPending = false; const p = passed[passed.length - 1];
@@ -4142,7 +4143,7 @@ function showIntro() {
   document.querySelectorAll('[data-from]').forEach(b => b.onclick = () => { from = b.dataset.from; updFrom(); }); updFrom();
   const upd = () => { document.querySelectorAll('[data-speed]').forEach(b => b.classList.toggle('on', +b.dataset.speed === pick)); $('#lapnote').textContent = J(`世界一周 約${fmt(roughLap())}km。この速さだと約${Math.round(roughLap() / pick / 24)}日で一周します。`, `Around the world is about ${fmt(roughLap())} km. At this speed it takes about ${Math.round(roughLap() / pick / 24)} days.`); };
   document.querySelectorAll('[data-speed]').forEach(b => b.onclick = () => { pick = +b.dataset.speed; upd(); }); upd();
-  $('#go').onclick = () => { S.lmSeen = {}; st = newState(pick, from); save(); closeModal(); startTrip(); toast(J(`🚐 ${from}を出発！ 世界一周の旅がはじまりました`, `🚐 Leaving ${tr(from)}! Your trip around the world has begun`)); };
+  $('#go').onclick = () => { S.lmSeen = {}; st = newState(pick, from); save(); closeModal(); startTrip(); window.Count && Count.ev('start'); toast(J(`🚐 ${from}を出発！ 世界一周の旅がはじまりました`, `🚐 Leaving ${tr(from)}! Your trip around the world has begun`)); };
 }
 function showWelcome(hours, km, res, sights) {
   const towns = res.passed.map(p => `<span class="chip">${p.sea ? '⚓' : '📍'} ${tr(p.name)}</span>`).join('');
