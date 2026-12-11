@@ -1,6 +1,6 @@
 # ぬけぬけリング
 
-最終更新: 2026-12-04 ／ いまの版: v0.7（英語対応、2026-11-11 公開）
+最終更新: 2026-12-11
 
 ## ひとことで
 
@@ -69,6 +69,8 @@
 ---
 
 ## 技術メモ
+
+- 2026-12-11 数え係（`common/count.js`）を入れた。開いた・遊び始めた・最後まで遊んだ回数を数える。何を数えるかと作り方は [count.md](count.md)。
 
 - 1ファイルの HTML。ステージのデータは HTML の中に埋め込み。直接編集して同じパスで Artifact を再公開します。
 - 公開ページ `nukenuke-ring/index.html` は、`/mnt/project-files/nukenuke-ring/nukenuke-ring.html` の先頭に `<!doctype html>`・`<head>`（文字コード、画面の幅、セーフエリアの余白）をかぶせただけのものです。直したら両方をそろえます（Artifact 用の `claude:viewport-fit-sides` の行は公開ページでは外しています）。v0.7（英語対応）からは公開ページの `nukenuke-ring/index.html` がもとで、Claude のページ（Artifact）は v0.6 のままです。

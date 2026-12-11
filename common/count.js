@@ -1,0 +1,38 @@
+/*
+ * count.js — 遊ばれた回数を「数え係」（tools/count/worker.js）へ送る（2026-12-11）
+ *
+ * 送るのは「どのゲームで・何が起きたか（open 開いた／start 遊び始めた／finish 最後まで遊んだ）・来た元の印」だけ。
+ * 名前・Cookie・端末を見分ける番号は送らない。答えも待たない（遊びのじゃまをしない）。
+ *
+ * 使い方: <script src="../common/count.js" data-game="machigai"></script>
+ *   読みこむと 1回「open」を送る。ゲームの中で Count.ev('start') / Count.ev('finish') を呼ぶ。
+ *
+ * 来た元の印: 入口などを https://games.hajimaruyo.com/play/?from=x のように開くと、
+ *   そのタブのあいだは「x」をいっしょに送る（SNS ごとの数を分けるため）。英数字20字まで。
+ *
+ * 送らないとき: COUNT_URL が空・games.hajimaruyo.com 以外（手元のテストなど）・
+ *   ぜんぶ あそべる いりぐち（テスト用。hj-allplay）を開いた端末（つくり手が遊んだ分を数えないため）。
+ */
+(function () {
+  var COUNT_URL = ''; // 数え係のアドレス（例 https://hajimaruyo-count.〇〇〇.workers.dev）。空なら何も送らない
+  var me = document.currentScript;
+  var game = (me && me.getAttribute('data-game')) || '';
+  var on = !!COUNT_URL && location.hostname === 'games.hajimaruyo.com';
+  try { if (localStorage.getItem('hj-allplay') === '1') on = false; } catch (e) {}
+  var src = '';
+  try {
+    var f = new URLSearchParams(location.search).get('from');
+    if (f && /^[a-z0-9_-]{1,20}$/i.test(f)) sessionStorage.setItem('hj-from', f.toLowerCase());
+    src = sessionStorage.getItem('hj-from') || '';
+  } catch (e) {}
+  var sent = {};
+  function ev(name, once) {
+    if (!on || !game) return;
+    if (once) { if (sent[name]) return; sent[name] = 1; }
+    try {
+      fetch(COUNT_URL.replace(/\/$/, '') + '/c', { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: game + '|' + name + '|' + src });
+    } catch (e) {}
+  }
+  window.Count = { ev: ev };
+  ev('open', true);
+})();

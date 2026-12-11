@@ -1,6 +1,6 @@
 # まちがいさがし（幼児向け）
 
-最終更新: 2026-12-04 ／ いまの版: v0.8（公開済み）
+最終更新: 2026-12-11
 
 ## ひとことで
 
@@ -71,6 +71,8 @@
 つくり手の「キューを入れる作業を いま始めてよい」で、あいさつの小鳥「キュー」の「やったね！」を入れた。出るのは まちがいを ぜんぶ見つけて シールを もらったとき。画面の左下に 2〜3秒、声なし、タップで消える。入口ページの いちばん下の「キュー（あいさつの小鳥）を出す」を外すと出ない。しくみは [games.md](games.md) の技術メモ（`common/cue.js`）。
 
 ## 技術メモ
+
+- 2026-12-11 数え係（`common/count.js`）を入れた。開いた・遊び始めた・最後まで遊んだ回数を数える。何を数えるかと作り方は [count.md](count.md)。
 
 - リポジトリ `machigai/index.html`（1ファイル）＋ `machigai/voice/<声>/<場面><番号>.mp3`。声は jf_alpha（標準）・jf_gongitsune・jf_nezumi・jf_tebukuro。場面は ok0–5・miss0–3・hint0–1・clear0–2・start0–1。読み込みに `?v=2` をつけてキャッシュを避けている。
 - 保存: シール帳 localStorage `machigai-book`、声の設定 `machigai-voice3`（`ai:jf_alpha` / `dev` / `off`）、録音は IndexedDB `machigai`（キー `場面:時刻`）。

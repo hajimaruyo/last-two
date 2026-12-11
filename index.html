@@ -12,6 +12,7 @@
 <!-- /app -->
 <script src="common/home.js"></script>
 <script src="common/trial.js"></script>
+<script src="common/count.js" data-game="lasttwo"></script>
 </head>
 <body>
 <title>ラスト・ツー</title>
@@ -830,6 +831,7 @@ function checkEnd(){
   return true;
 }
 function finish(win){
+  window.Count && Count.ev("finish"); // 数え係: 勝ち負けが決まった
   const g = gen; S.phase = "over"; stopTimer(); S.sel = -1; S.youStick = S.cpuStick = null;
   const secs = Math.round((performance.now() - S.t0) / 1000);
   if (win){ score.you++; score.streak++; } else { score.cpu++; score.streak = 0; }
@@ -870,6 +872,7 @@ function finish(win){
 
 // --- start ---
 function startGame(){
+  window.Count && Count.ev("start"); // 数え係（common/count.js）
   gen++; const g = gen; stopScan();
   if (guardDone){ clearTimeout(guardTimer); guardDone = null; }
   $("overlayHost").innerHTML = ""; $("lastPair").innerHTML = "";

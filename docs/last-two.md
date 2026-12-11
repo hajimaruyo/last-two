@@ -1,6 +1,6 @@
 # ラスト・ツー
 
-最終更新: 2026-12-04 ／ いまの版: v1.4（英語対応、2026-11-11 公開）
+最終更新: 2026-12-11
 
 ## ひとことで
 
@@ -73,6 +73,8 @@
 ---
 
 ## 技術メモ
+
+- 2026-12-11 数え係（`common/count.js`）を入れた。開いた・遊び始めた・最後まで遊んだ回数を数える。何を数えるかと作り方は [count.md](count.md)。
 
 - リポジトリ `hajimaruyo/last-two`（2026-11-30 に GitHub のユーザー名を kudo12711-boop から hajimaruyo に変えた） の一番上の `index.html` が公開ページ（GitHub Pages、`main` ブランチ）。もとは `/mnt/project-files/last-two/last-two.html`（Artifact 用の中身だけ）。`index.html` は、その前に `<!doctype html>…<body>`（viewport、safe-area の余白、`[hidden]{display:none!important}`）を足し、後ろに `</body></html>` を付けたもの。更新するときは last-two.html を直してから index.html を作り直します。
 - 表情の読み取りは MediaPipe 系の顔ランドマーク（ブラウザ内で動き、映像はどこにも送らない）。キャラは SVG。
