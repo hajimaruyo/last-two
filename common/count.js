@@ -14,7 +14,7 @@
  *   ぜんぶ あそべる いりぐち（テスト用。hj-allplay）を開いた端末（つくり手が遊んだ分を数えないため）。
  */
 (function () {
-  var COUNT_URL = ''; // 数え係のアドレス（例 https://hajimaruyo-count.〇〇〇.workers.dev）。空なら何も送らない
+  var COUNT_URL = 'https://hajimaruyo-count.kudo12711.workers.dev'; // 数え係のアドレス（2026-12-12 つくり手が作った）。空にすると何も送らない
   var me = document.currentScript;
   var game = (me && me.getAttribute('data-game')) || '';
   var on = !!COUNT_URL && location.hostname === 'games.hajimaruyo.com';
