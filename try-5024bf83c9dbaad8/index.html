@@ -87,6 +87,9 @@ body.adult .cb.want{animation:none;outline:3px solid var(--accent)}
 .diary li{padding:8px 4px;border-bottom:1px dashed var(--line);display:flex;gap:10px;align-items:center}
 .diary b{min-width:3.4em;color:var(--muted)}
 .gift svg{width:160px;height:160px}
+/* こども／シニアの えらびは 出さない（入口で きまる） */
+#sAgeH,#aKid,#aAdult,#sAgeH+.two{display:none!important}
+.prow:has(#pAgeSeg){display:none!important}
 </style>
 <!-- app -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -172,7 +175,10 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const NS='http://www.w3.org/2000/svg';
 
 // ================= 保存 =================
-const KEY='osewa-v1';
+// 2026-12-13 つくり手の決定：こども用と シニア用は 入口を わける（中で 選ばない）。シニア用は ?ed=otona（かくしURL）。記録・課金も べつ
+const OTONA=new URLSearchParams(location.search).get('ed')==='otona';
+if(OTONA)document.documentElement.classList.add('otona');
+const KEY=OTONA?'osewao-v1':'osewa-v1';
 const DEF={lang:null,age:null,big:0,voice:'ai:1',snd:1,pet:null,needs:{food:70,clean:80,play:60,sleep:90,walk:60},last:Date.now(),sleeping:0,
   cares:0,got:[],log:[],day:''};
 const S=Object.assign({},DEF,(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}})());
@@ -180,6 +186,8 @@ const qs=new URLSearchParams(location.search);
 if(qs.get('lang')==='en'||qs.get('lang')==='ja')S.lang=qs.get('lang');
 if(!S.lang)S.lang=(navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+S.age=OTONA?'adult':'kid';if(OTONA&&!S.bigSet)S.big=1;
+try{document.getElementById('pAgeSeg').closest('.prow').style.display='none'}catch(e){}
 const adult=()=>S.age==='adult';
 const slow=()=>adult()?1.35:1;   // おとな: 動きを ゆっくり
 
@@ -772,9 +780,10 @@ $('pVoiceTest').onclick=()=>{audio();hush();say('hello')};
 $('pNewBtn').onclick=()=>{$('parent').hidden=true;showSetup()};
 
 // ================= 課金（おためし版） =================
+if(OTONA){TEXT.ja.adult.logo='大人の わんにゃん おせわ';TEXT.en.adult.logo='Pet Care for Adults';document.title='大人の わんにゃん おせわ'}
 function setupKakin(){if(!window.Kakin||!Kakin.setup)return;
-  Kakin.setup({game:'osewa',lang:()=>S.lang,onChange:()=>{if(!$('setup').hidden)renderSetup();if(!$('parent').hidden)openParent()},
-    name:{ja:'わんにゃん おせわ',en:'Puppy & Kitty Care'},free:{ja:TEXT.ja.kid.kkFree,en:TEXT.en.kid.kkFree},full:{ja:TEXT.ja.kid.kkFull,en:TEXT.en.kid.kkFull}});
+  Kakin.setup({game:OTONA?'osewa-otona':'osewa',lang:()=>S.lang,onChange:()=>{if(!$('setup').hidden)renderSetup();if(!$('parent').hidden)openParent()},
+    name:OTONA?{ja:'大人の わんにゃん おせわ',en:'Pet Care for Adults'}:{ja:'わんにゃん おせわ',en:'Puppy & Kitty Care'},free:{ja:TEXT.ja.kid.kkFree,en:TEXT.en.kid.kkFree},full:{ja:TEXT.ja.kid.kkFull,en:TEXT.en.kid.kkFull}});
   $('kkSlot').innerHTML='';$('kkSlot').appendChild(Kakin.parentButton())}
 if(window.Kakin&&Kakin.setup)setupKakin();else window.Kakin={full:()=>false,ask:()=>{},open:()=>{}};
 
