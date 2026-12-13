@@ -172,6 +172,34 @@ h1 small{display:block;font-family:var(--body);font-size:.75rem;color:var(--mute
 @media (prefers-reduced-motion:reduce){.board.deal .card,.board.shake,.row.pulse,.banner{animation:none}.banner{opacity:0}}
 .world h3 button{all:unset;cursor:pointer;flex:1;display:flex;justify-content:space-between;gap:8px}
 .world h3 button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+/* 大人のぬけぬけリング（2026-12-13、シニア向け。?ed=otona）: 明るい木の卓と和紙の色、大きな札と文字、ゆれ・ふるえ・紙ふぶきなし */
+html.otona{--bg:#efe8da; --felt:#fffaf0; --rail:#c9b9a0; --ink:#2b2622; --muted:#6b6258;
+  --paper:#ffffff; --paperInk:#2b2622; --glow:#b4533a; --pair:#2f8f5b; --baba:#c2545e; --danger:#b4533a;
+  --s0:#c0392b; --s1:#a8740a; --s2:#2e8b57; --s3:#2f6fb0; --s4:#7b4fb0; --lockbg:#e7ddca;
+  --display:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif; color-scheme:light}
+html.otona body{background-image:none;font-size:18px}
+html.otona .wrap{max-width:640px}
+html.otona h1{font-weight:700;font-size:2rem}
+html.otona h1 small{font-size:.85rem}
+html.otona button{padding:9px 14px;border-width:2px}
+html.otona button.primary{color:#fff}
+html.otona .hbtns button{padding:9px 12px}
+html.otona .card{width:54px;height:74px;font-size:1.9rem;font-weight:700;border:2px solid #d8cdb9;box-shadow:0 2px 0 rgb(0 0 0 / .12)}
+html.otona .card.baba{border-color:var(--baba)}
+html.otona .card .head{font-size:.7rem;color:#fff}
+html.otona .row{min-height:100px;grid-template-columns:46px minmax(0,1fr)}
+html.otona .cards{min-height:76px;gap:8px}
+html.otona .seat{font-size:.8rem}
+html.otona .goals{font-size:.9rem}
+html.otona .moves small,html.otona .note{font-size:.9rem}
+html.otona .msg{font-size:1.05rem;color:var(--ink)}
+html.otona .list button{font-size:1.2rem;padding:10px 0}
+html.otona .list button small{font-size:.75rem}
+html.otona .world h3{font-size:1rem}
+html.otona .overlay{background:rgb(60 50 40 / .45)}
+html.otona .board.deal .card,html.otona .board.shake,html.otona .row.pulse{animation:none}
+html.otona .card:not(:disabled):hover{transform:none}
+@media (max-width:420px){html.otona .card{width:46px;height:64px;font-size:1.6rem}html.otona .row{grid-template-columns:38px minmax(0,1fr)}}
 </style>
 
 <!-- app -->
@@ -239,12 +267,17 @@ const LANG=(()=>{try{const q=new URLSearchParams(location.search).get("lang");if
   const gl=localStorage.getItem("games-lang");if(gl==="ja"||gl==="en")return gl;}catch(e){}
   return /^ja/i.test((navigator.languages&&navigator.languages[0])||navigator.language||"ja")?"ja":"en";})();
 const E=LANG==="en";
+// 大人のぬけぬけリング（2026-12-13、シニア向け）: ?ed=otona で ひらく。記録は べつ（nkr3o_）、動きは ひかえめ
+const OTONA=new URLSearchParams(location.search).get("ed")==="otona";
+if(OTONA){document.documentElement.classList.add("otona");const m=document.createElement("meta");m.name="robots";m.content="noindex,nofollow";document.head.appendChild(m);document.title=E?"Nukenuke Ring for grown-ups":"大人のぬけぬけリング";}
 const EN={
   "あか":"Red","きいろ":"Yellow","みどり":"Green","あお":"Blue","むらさき":"Purple","ババ":"Joker","こおり":"ice","もどり":"back","いかり":"anchor",
   "きほん":"Basics","カギ":"Lock","カギとこおり":"Lock & Ice","もどりといかり":"Back & Anchor","大きな輪":"Big Ring","たつじん":"Master",
   "今日":"Today","特別":"Special","れんしゅう":"Practice",
 };
-const J=t=>E&&EN[t]!=null?EN[t]:t;
+// おとな版は 色の名前を 漢字に
+const OJ={"あか":"赤","きいろ":"黄","みどり":"緑","あお":"青","むらさき":"紫"};
+const J=t=>E&&EN[t]!=null?EN[t]:(OTONA&&!E&&OJ[t])||t;
 const WORLDS_EN=[
   {name:"Basics"},
   {name:"Joker",rule:"The <b>Joker</b> never pairs. You can clear with it left over, but at the front of a hand it stops the chain.",
@@ -393,8 +426,9 @@ function dailyLevel(){
 }
 
 // ---------- storage ----------
-const store={get(k,d){try{const v=localStorage.getItem("nkr3_"+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
-  set(k,v){try{localStorage.setItem("nkr3_"+k,JSON.stringify(v));}catch(e){}}};
+const SP=k=>OTONA&&k!=="lang"?"nkr3o_":"nkr3_";
+const store={get(k,d){try{const v=localStorage.getItem(SP(k)+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem(SP(k)+k,JSON.stringify(v));}catch(e){}}};
 let stars=store.get("stars",{}),seenIntro=store.get("intro",{});
 
 // ---------- sound ----------
@@ -435,7 +469,7 @@ function startBgm(){stopBgm();if(!bgmOn)return;let step=0;
     step++;};
   tick();bgmTimer=setInterval(tick,700);}
 function stopBgm(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}}
-function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}}
+function buzz(ms){if(OTONA)return;try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}}
 const SCALE=[523,587,659,784,880,1047,1175,1319,1568,1760];
 
 // ---------- stage ids: "s0".."s99", "t0".., "daily" ----------
@@ -513,7 +547,7 @@ function render(){
   renderWallet();
 }
 const over=()=>cleared(G.s)||G.moves>=G.lim;
-const reduced=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+const reduced=()=>OTONA||matchMedia("(prefers-reduced-motion:reduce)").matches;
 const wait=ms=>new Promise(r=>setTimeout(r,reduced()?Math.min(ms,60):ms));
 function cardEl(h,i){return document.querySelector(`.card[data-h="${h}"][data-i="${i}"]`);}
 function pop(text,el,size){
@@ -708,8 +742,10 @@ if(E){document.documentElement.lang="en";document.title="Nukenuke Ring";
       <li>A green dot marks a card that will pair if passed. Instead of clearing right away, line up the front cards first for a big chain.</li>
       <li>Later worlds add the <b>Joker</b>, <b>locked hands</b>, <b>ice cards</b>, <b>back cards</b> and <b>anchor cards</b>.</li>`;}
 $("lang").textContent=E?"日本語":"English";
+if(OTONA)$("h1").innerHTML=E?"Nukenuke Ring<small>A calm card-matching puzzle for grown-ups</small>":"大人のぬけぬけリング<small>ひとり遊びの 札合わせパズル。時間の制限はありません</small>";
 // 🏠 来た入口へもどる（common/home.js）
 if(window.Home){$("home").onclick=()=>Home.go(E?"en":"ja");if(E){$("home").ariaLabel=$("home").title="More games";}}else $("home").hidden=true;
+if(OTONA)$("home").hidden=true; // おとな版は 子ども向けの入口へ もどらない
 $("lang").onclick=()=>{store.set("lang",E?"ja":"en");const u=new URL(location.href);u.searchParams.delete("lang");location.href=u.toString();};
 $("ov").onclick=e=>{if(e.target===$("ov")&&$("pClose"))closePanel();};
 const sb=$("sound");const syncSound=()=>{sb.textContent=E?(soundOn?"Sound on":"Sound off"):soundOn?"音 オン":"音 オフ";sb.setAttribute("aria-pressed",soundOn);};
