@@ -49,6 +49,12 @@ svg.pic{display:block;width:100%;height:auto}
 .card small{font-weight:500;color:var(--muted);font-size:.78em;line-height:1.35}
 .card.on{outline:4px solid var(--accent)}
 .card .em{font-size:2.2em;line-height:1.1}
+.howto{word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;text-align:center;font-weight:700;line-height:1.7;margin:14px auto 4px;max-width:30em;color:var(--ink)}
+.howto b{color:var(--hi)}
+.demo .dl{font-size:.8em;font-weight:900;text-align:center;margin-top:2px}
+.demo .dl b{color:var(--hi)}
+#home .demo .mini{width:min(24vw,120px);padding:6px}
+body.adult #home .demo .mini{width:min(24vw,130px)}
 .stats{text-align:center;color:var(--muted);font-weight:700;margin-top:14px;line-height:1.6}
 /* しりとり */
 #chainBar{display:flex;align-items:center;gap:2px;overflow-x:auto;padding:2px 10px 6px;min-height:58px;scrollbar-width:none}
@@ -91,6 +97,13 @@ body.hideLb .wc .lb{visibility:hidden}
 body.hideLb .wc.no .lb,body.hideLb .wc.ok .lb{visibility:visible}
 @media (max-height:700px){#cur{width:min(30vw,19vh,190px)}.bub{width:min(18vw,12vh,104px);font-size:min(11vw,7vh,62px)}body.adult .wc svg{max-width:min(30vw,12vh,180px)}.mini{width:44px}body.adult .mini{width:46px}#chainBar{min-height:50px}}
 #choices{overflow:auto}
+/* 2026-12-13 v0.3: たての 長い スマホでは、こどもの 札を 2れつ（3まいめは まんなか）にして 大きく */
+@media (max-aspect-ratio:7/10) and (min-height:720px){
+  body:not(.adult) #choices{grid-template-columns:repeat(2,1fr);align-content:center}
+  body:not(.adult) .wc svg{max-width:min(36vw,19vh,200px)}
+  body:not(.adult) .wc:nth-child(3):last-child{grid-column:1/-1;justify-self:center;width:calc(50% - 6px)}
+  #cur{width:min(40vw,22vh,190px)}
+}
 #dots{display:flex;gap:6px;justify-content:center;padding-bottom:4px}
 #dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
 #dots i.on{background:var(--leaf)}
@@ -107,7 +120,10 @@ body.hideLb .wc.no .lb,body.hideLb .wc.ok .lb{visibility:visible}
 body.adult #finList .mini{width:72px}
 #finList .mini .lb{font-size:.72em;font-weight:700;text-align:center}
 #finList .mini.reading{outline:4px solid var(--sky)}
-.prow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);text-align:left}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:6px 8px;padding:8px 0;border-bottom:1px solid var(--line);text-align:left;flex-wrap:wrap}
+.prow>span{white-space:nowrap;font-weight:700}
+.prow>.seg,.prow>select{margin-left:auto}
+#voiceSel{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:4px 8px}
 .seg{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .seg button{border:0;border-radius:999px;padding:6px 12px;background:var(--card);font-weight:700;min-height:40px}
 .seg button.on{background:var(--sun)}
@@ -129,6 +145,7 @@ body.adult #finList .mini{width:72px}
   <div class="top"><div class="grow"></div><button class="rb" id="hLang">English</button><button class="rb ic" id="hSet" aria-label="settings">⚙️</button></div>
   <h1 id="hLogo"></h1>
   <div class="demo" id="demo"></div>
+  <p class="howto" id="howto"></p>
   <h2 id="hAgeH"></h2>
   <div class="two"><button class="card" id="aKid"></button><button class="card" id="aAdult"></button></div>
   <div class="row"><button class="btn" id="hGo"></button></div>
@@ -215,6 +232,7 @@ const roundLen=()=>S.len||(adult()?8:5);
 const TEXT={
 ja:{kid:{logo:'えで しりとり',ageH:'だれが あそぶ？',kid:'こども',kidS:'えと こえで あそぶ',adult:'おとな（シニア）',adultS:'大きな文字・ゆっくり・札が 4まい',go:'はじめる',
   title:'しりとり',prompt:k=>`<span class="k">${k}</span> から はじまるのは どれ？`,hint:'💡 ヒント',
+  howto:'まえの ことばの <b>さいごの おと</b>で はじまる えを えらんで、つなげよう。',
   stats:(t,g,n)=>`つないだ ことば ${t}こ ・ あつめた ことば ${g} / ${n}`,
   small:(a,b)=>`ちいさい「${a}」は「${b}」`,
   goal:'ゴール！',nend:'「ん」が ついて おしまい！',finP:n=>`${n}こ つながったよ`,again:'もう いっかい',home:'おわる',
@@ -222,22 +240,31 @@ ja:{kid:{logo:'えで しりとり',ageH:'だれが あそぶ？',kid:'こども
   sHide:'札の なまえ',show:'だす',hide:'かくす（むずかしめ）',sVoice:'こえ',sSnd:'おと',on:'あり',off:'なし',sTest:'こえの ためし',close:'とじる',
   voices:['AIのこえ 1','AIのこえ 2','AIのこえ 3','AIのこえ 4','たんまつの こえ','こえ なし'],
   rule:'しりとりの きまり：まえの ことばの さいごの 音から はじまる ことばを えらびます。小さい字（ゃ・ゅ・ょ）で おわるときは 大きい字に します（ちょうちょ →「よ」）。゛（にごる音）は そのまま つなぎます（いちご →「ご」）。「ん」で おわる ことばは さいごの 1まいで 出てきて、そこで おしまいに なります（まけでは ありません）。英語では、さいごの 文字で つなぎます（apple → egg）。',
-  note:'こどもは 札が 3まい（つながるのは 1まい）、札の なまえも 声で 読みます。2回 まちがえると 正しい札が ひかります。おとな（シニア）にすると 札が 4まいに なり、つながる札が 2まい まじることも あります。文字が 大きく、ことばが ふつうの大人の言い方に なり、急かす ことは ありません。時間の 制限は ありません。声：VOICEVOX:冥鳴ひまり、VOICEVOX:四国めたん、VOICEVOX:ずんだもん、VOICEVOX:雨晴はう（日本語、AIのこえ 1〜4）、Kokoro-82M（英語、Apache-2.0）。',
+  note:'札は 3まい（つながるのは 1まい）で、札の なまえも 声で 読みます。2回 まちがえるか、しばらく まよっていると 正しい札が ひかります。時間の 制限は ありません。上の 大きな 札を さわると、その ことばを もう一度 読みます。声：VOICEVOX:冥鳴ひまり、VOICEVOX:四国めたん、VOICEVOX:ずんだもん、VOICEVOX:雨晴はう（日本語、AIのこえ 1〜4）、Kokoro-82M（英語、Apache-2.0）。',
   kkFree:'どうぶつ・たべもの の ことば 53こ',kkFull:'もの・のりもの・しぜん の ことば 33こ（ぜんぶで 86こ）'},
  adult:{logo:'えで しりとり',title:'しりとり',prompt:k=>`<span class="k">${k}</span> で始まる言葉は？`,hint:'ヒント',
+  howto:'前の言葉の<b>最後の音</b>で始まる言葉を、絵の札から選びます。<br>時間の制限はありません。ゆっくりどうぞ。',
+  sT:'設定',sLang:'言葉',sLen:'しりとりの長さ',l5:'短い',l8:'普通',l12:'長い',sBig:'文字の大きさ',normal:'普通',bigger:'大きめ',
+  sHide:'札の名前',show:'出す',hide:'隠す（難しめ）',sVoice:'声',sSnd:'音',on:'あり',off:'なし',sTest:'声の確認',close:'閉じる',
+  voices:['AIの声 1','AIの声 2','AIの声 3','AIの声 4','端末の声','声なし'],
+  rule:'しりとりの決まり：前の言葉の最後の音で始まる言葉を選びます。小さい字（ゃ・ゅ・ょ）で終わるときは大きい字にします（ちょうちょ →「よ」）。濁る音はそのままつなぎます（いちご →「ご」）。「ん」で終わる言葉は最後の1枚で出てきて、そこでおしまいになります（負けではありません）。',
+  note:'札は4枚で、つながる札が2枚まじることもあります。「ヒント」で正しい札が光ります。時間の制限や、声でせかすことはありません。上の大きな札をさわると、その言葉を読み上げます。声：VOICEVOX:冥鳴ひまり、VOICEVOX:四国めたん、VOICEVOX:ずんだもん、VOICEVOX:雨晴はう（日本語、AIの声 1〜4）、Kokoro-82M（英語、Apache-2.0）。',
   stats:(t,g,n)=>`これまでにつないだ言葉 ${t} ・ 集めた言葉 ${g} / ${n}`,small:(a,b)=>`小さい「${a}」は「${b}」に`,
   goal:'ゴール',nend:'「ん」が付いて、おしまい',finP:n=>`${n}語つながりました`,again:'もう一度',home:'終わる'}},
 en:{kid:{logo:'Picture Word Chain',ageH:'Who is playing?',kid:'Kids',kidS:'Pictures and voice',adult:'Seniors',adultS:'Large text, calm pace, 4 cards',go:'Start',
   title:'Word Chain',prompt:k=>`Which one starts with <span class="k">${k}</span>?`,hint:'💡 Hint',
+  howto:'Pick the picture whose word starts with the <b>last letter</b> of the word before.',
   stats:(t,g,n)=>`Words linked: ${t} · Words found: ${g} / ${n}`,small:()=>'',
   goal:'Goal!',nend:'Goal!',finP:n=>`${n} words linked`,again:'Play again',home:'Finish',
   sT:'For parents',sLang:'Language',sAge:'Player',sLen:'Chain length',l5:'Short',l8:'Normal',l12:'Long',sBig:'Text size',normal:'Normal',bigger:'Large',
   sHide:'Card names',show:'Show',hide:'Hide (harder)',sVoice:'Voice',sSnd:'Sound',on:'On',off:'Off',sTest:'Test voice',close:'Close',
   voices:['AI voice 1','AI voice 2','AI voice 3','AI voice 4','Device voice','No voice'],
   rule:'How it works: pick the word that starts with the last letter of the previous word (apple → egg). In Japanese, the chain uses the last sound (shiritori), and a word ending in "n" (ん) closes the chain.',
-  note:'Kids get 3 cards (one fits) and the card names are read aloud; after two misses the right card glows. Seniors get 4 cards, sometimes with two that fit, large text and no time pressure. Voices: VOICEVOX:冥鳴ひまり, VOICEVOX:四国めたん, VOICEVOX:ずんだもん, VOICEVOX:雨晴はう (Japanese); Kokoro-82M (English, Apache-2.0).',
+  note:'3 cards (one fits); the card names are read aloud, and after two misses the right card glows. No time limit. Tap the big card at the top to hear its word again. Voices: VOICEVOX:冥鳴ひまり, VOICEVOX:四国めたん, VOICEVOX:ずんだもん, VOICEVOX:雨晴はう (Japanese); Kokoro-82M (English, Apache-2.0).',
   kkFree:'53 animal and food words',kkFull:'33 more words: things, vehicles and nature (86 in all)'},
- adult:{prompt:k=>`Which word begins with <span class="k">${k}</span>?`,hint:'Hint',finP:n=>`${n} words linked`}}
+ adult:{prompt:k=>`Which word begins with <span class="k">${k}</span>?`,hint:'Hint',finP:n=>`${n} words linked`,sT:'Settings',
+  howto:'Choose the picture whose word begins with the <b>last letter</b> of the previous word.<br>There is no time limit. Take your time.',
+  note:'4 cards, sometimes with two that fit. "Hint" makes the right card glow. No time limit and no voice prompts to hurry you. Tap the big card at the top to hear its word. Voices: VOICEVOX:冥鳴ひまり, VOICEVOX:四国めたん, VOICEVOX:ずんだもん, VOICEVOX:雨晴はう (Japanese); Kokoro-82M (English, Apache-2.0).'}}
 };
 const tx=k=>{const L=TEXT[S.lang];return (adult()&&L.adult[k]!==undefined)?L.adult[k]:L.kid[k]};
 const kt=k=>TEXT[S.lang].kid[k];
@@ -367,7 +394,7 @@ async function finish(n){G.busy=true;idle(false);const links=G.chain.length-1;
   $('fT').textContent=n?tx('nend'):tx('goal');$('fP').textContent=tx('finP')(links);
   const fl=$('finList');fl.innerHTML='';G.chain.forEach((w,i)=>{if(i)fl.insertAdjacentHTML('beforeend','<span class="ar">→</span>');fl.insertAdjacentHTML('beforeend',`<div class="mini${isN(w)?' n':''}" data-i="${i}">${pic(w)}<div class="lb">${wordText(w)}</div></div>`)});
   $('fAgain').textContent=tx('again');$('fHome').textContent=tx('home');$('finale').hidden=false;sfx.goal();
-  if(Math.floor(S.got.length/20)>Math.floor(before/20)&&window.Cue&&Cue.yatta)Cue.yatta({lang:S.lang});
+  if(!OTONA&&Math.floor(S.got.length/20)>Math.floor(before/20)&&window.Cue&&Cue.yatta)Cue.yatta({lang:S.lang});
   const tk=G.token;if(!n)await say('goal');await say('readall');
   for(let i=0;i<G.chain.length;i++){if(tk!==G.token||$('finale').hidden)return;const m=fl.querySelector(`.mini[data-i="${i}"]`);m&&m.classList.add('reading');await say('w_'+G.chain[i].id);m&&m.classList.remove('reading')}
   if(tk===G.token&&!$('finale').hidden)say('again')}
@@ -378,7 +405,8 @@ $('fHome').onclick=()=>{sfx.tap();G.token++;showHome()};
 function applyBody(){document.body.classList.toggle('adult',adult());document.body.classList.toggle('big',!!S.big);document.body.classList.toggle('hideLb',!!S.hide);document.documentElement.lang=S.lang}
 function renderHome(){applyBody();const T=TEXT[S.lang].kid;$('hLogo').textContent=tx('logo');$('hAgeH').textContent=T.ageH;$('hGo').textContent=tx('go');$('hLang').textContent=ja()?'English':'日本語';
   const demo=ja()?['ringo','gorira','rappa']:['apple','egg','goat'];const ids=ja()?demo:['ringo','tamago','gorira'];
-  $('demo').innerHTML=ids.map((id,i)=>(i?'<span class="ar">→</span>':'')+`<div class="mini">${pic(byId[id])}</div>`).join('');
+  $('demo').innerHTML=ids.map((id,i)=>(i?'<span class="ar">→</span>':'')+`<div class="mini">${pic(byId[id])}<div class="dl">${label(byId[id],i<ids.length-1?'last':'')}</div></div>`).join('');
+  $('howto').innerHTML=tx('howto');
   $('aKid').innerHTML=`<span class="em">🧒</span>${T.kid}<small>${T.kidS}</small>`;$('aAdult').innerHTML=`<span class="em">🧓</span>${T.adult}<small>${T.adultS}</small>`;
   $('aKid').classList.toggle('on',S.age==='kid');$('aAdult').classList.toggle('on',S.age==='adult');
   $('stats').textContent=S.rounds?tx('stats')(S.total,S.got.length,W.length):''}
@@ -387,12 +415,13 @@ $('aKid').onclick=()=>{audio();setAge('kid')};$('aAdult').onclick=()=>{audio();s
 $('hGo').onclick=()=>{audio();if(!S.age){S.age='kid';save()}sfx.tap();start()};
 $('hLang').onclick=()=>{S.lang=ja()?'en':'ja';save();setupKakin();renderHome()};
 $('hSet').onclick=()=>{audio();sfx.tap();openParent()};
+$('setBtn').onclick=()=>{audio();sfx.tap();idle(false);openParent()};
 function showHome(){hush();idle(false);G.token++;$('play').hidden=true;$('finale').hidden=true;$('home').hidden=false;renderHome();if(!S.age)say('choose')}
 $('homeBtn').onclick=()=>{sfx.tap();showHome()};
 $('cur').onclick=()=>{audio();const w=G.chain[G.chain.length-1];if(w)say('w_'+w.id)};
 
 // ================= おうちのかた =================
-function openParent(){const T=TEXT[S.lang].kid;
+function openParent(){const T=new Proxy({},{get:(o,k)=>tx(k)});
   ['sT','sLang','sAge','sLen','sBig','sHide','sVoice','sSnd','sTest'].forEach(k=>$(k).textContent=T[k]);
   $('sClose').textContent=T.close;$('sRule').textContent=T.rule;$('sNote').textContent=T.note;
   const on=(sel,f)=>document.querySelectorAll(sel).forEach(f);
@@ -404,10 +433,10 @@ function openParent(){const T=TEXT[S.lang].kid;
   on('#sndSeg button',b=>{b.textContent=T[b.dataset.s==='1'?'on':'off'];b.classList.toggle('on',+b.dataset.s===S.snd)});
   const vs=$('voiceSel');vs.innerHTML='';const vals=['ai:1','ai:2','ai:3','ai:4','tts','off'];
   T.voices.forEach((n,i)=>{const o=document.createElement('option');o.value=vals[i];o.textContent=n;if(vals[i]===S.voice)o.selected=true;vs.appendChild(o)});
-  const cs=$('cueSlot');cs.innerHTML='';if(window.Cue&&Cue.toggle)cs.appendChild(Cue.toggle({lang:S.lang}));
+  const cs=$('cueSlot');cs.innerHTML='';if(!OTONA&&window.Cue&&Cue.toggle)cs.appendChild(Cue.toggle({lang:S.lang}));
   $('parent').hidden=false}
 let needRestart=false;
-$('sClose').onclick=()=>{$('parent').hidden=true;applyBody();if(!$('home').hidden)renderHome();else if(needRestart&&!$('play').hidden)start();needRestart=false};
+$('sClose').onclick=()=>{$('parent').hidden=true;applyBody();if(!$('home').hidden)renderHome();else if(needRestart&&!$('play').hidden)start();else if(!$('play').hidden&&!G.busy)idle(true);needRestart=false};
 document.querySelectorAll('#sLangSeg button').forEach(b=>b.onclick=()=>{if(S.lang!==b.dataset.l){S.lang=b.dataset.l;save();setupKakin();needRestart=true}openParent()});
 document.querySelectorAll('#sAgeSeg button').forEach(b=>b.onclick=()=>{if(S.age!==b.dataset.a){S.age=b.dataset.a;if(!S.bigSet)S.big=S.age==='adult'?1:0;save();applyBody();needRestart=true}openParent()});
 document.querySelectorAll('#sLenSeg button').forEach(b=>b.onclick=()=>{S.len=+b.dataset.n;save();openParent()});
@@ -429,7 +458,7 @@ if(window.Kakin&&Kakin.setup)setupKakin();else window.Kakin={full:()=>false,ask:
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();idle(false)}});
 let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<350&&e.target.closest('.wc,.card,#cur'))e.preventDefault();lastT=n},{passive:false});
 document.addEventListener('pointerdown',function once(){audio();document.removeEventListener('pointerdown',once)});
-showHome();if(window.Cue&&Cue.hello)Cue.hello({lang:S.lang});
+showHome();if(!OTONA&&window.Cue&&Cue.hello)Cue.hello({lang:S.lang});
 window.__shiri={S,G,start,dealStep,newRound,feasible,pool,endOf,startOf};
 })();
 </script>

@@ -50,10 +50,13 @@ html.otona .btn{min-height:66px}
 .eat.on{outline:4px solid var(--accent)}
 #dishes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 html.otona #dishes{grid-template-columns:repeat(2,1fr)}
+@media (min-width:760px){html.otona #dishes{grid-template-columns:repeat(3,1fr)}}
 .dish{border:0;background:var(--card);border-radius:20px;padding:6px 6px 10px;box-shadow:0 3px 0 var(--line);font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
 .dish canvas{width:100%;height:auto}
 .dish .nm{font-weight:900;font-size:1em;line-height:1.25}
-.dish .tv{font-weight:500;color:var(--muted);font-size:.72em;line-height:1.45;text-align:left;padding:2px 4px 0}
+.dish .tv{font-weight:500;color:var(--muted);font-size:.72em;}
+html.otona .dish .tv{font-size:.8em;color:var(--ink)}
+.dish .tv{line-height:1.45;text-align:left;padding:2px 4px 0}
 .dish .cnt{position:absolute;top:6px;right:8px;background:var(--sun);color:#5a3a10;border-radius:999px;font-size:.72em;font-weight:900;padding:1px 8px}
 html.otona .dish .cnt{background:#e9dcc6;color:#5a4630}
 .dish .lock{position:absolute;top:6px;left:8px;font-size:1.1em}
@@ -65,7 +68,10 @@ html.otona .dish .cnt{background:#e9dcc6;color:#5a4630}
 #stage{flex:1;min-height:0;position:relative}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #prompt{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;width:min(94%,640px);background:rgba(255,255,255,.92);border-radius:18px;padding:8px 14px;text-align:center;font-weight:900;font-size:1.05em;box-shadow:0 3px 0 var(--line);pointer-events:none;line-height:1.4}
-html.otona #prompt{font-size:1em;font-weight:700;background:rgba(255,253,248,.95)}
+html.otona #prompt{font-size:1em;font-weight:700;background:rgba(255,253,248,.95);word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+/* 2026-12-13 v0.2: シニアの 案内は 2行に なることが あるので、道具の ボタンと「ごちそうさま」を その上に */
+html.otona #tools{bottom:108px}
+html.otona #gochiBtn{bottom:108px}
 #bites{font-weight:900;color:var(--muted);white-space:nowrap}
 #tools{position:absolute;inset:auto 0 70px 0;display:flex;gap:16px;justify-content:center}
 .tool{border:0;background:var(--card);border-radius:24px;box-shadow:0 4px 0 var(--line);padding:10px 18px 8px;display:flex;flex-direction:column;align-items:center;font-weight:900;min-width:130px}
@@ -543,7 +549,7 @@ function anim(dur,fn){return new Promise(res=>{G.anim={t:0,dur,fn,done:res}})}
 // --- ながれ ---
 async function startDish(d){hush();G.tok++;const tok=G.tok;G.d=d;G.bites=biteCount();G.bite=0;G.arcs=makeArcs(d,Date.now()&0xffff,d.nw>8?34:56);G.tops=d.tops.slice();
   G.steam=[];G.pops=[];G.heat=d.hot?1:0;G.fuuN=0;G.fuuNeed=adult()?2:3;G.toolSel=null;G.missTool=0;G.phase='idle';G.anim=null;G.L=1;G.nest=0;G.mouthSt={mouth:'smile'};
-  $('home').hidden=true;$('play').hidden=false;$('finale').hidden=true;$('gochiBtn').hidden=true;$('tools').hidden=true;
+  $('home').hidden=true;$('play').hidden=false;$('finale').hidden=true;$('gochiBtn').hidden=true;$('tools').hidden=true;setPrompt('');
   $('pTitle').textContent=dishName(d);LY=layout();fit();if(!rafOn){rafOn=true;lastT=0;requestAnimationFrame(loop)}
   window.Count&&Count.ev('start');
   for(let i=0;i<20;i++)step(.1);// ゆげを 先に 出しておく
