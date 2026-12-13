@@ -363,6 +363,14 @@ body.lite #win>button,body.tv #win>button{background:rgba(0,0,0,.5)}
   </section>
 </div>
 <div id="modal" class="modal" hidden><div id="sheet"></div></div>
+<style>
+/* 文字の大きさ（2026-12-13、シニア向けに）: 設定の「文字の大きさ」。車窓（#win）は そのままで、まわりの文字とボタンだけ 大きくする */
+html.txt1 header,html.txt1 #panel,html.txt1 #sheet{zoom:1.2}
+html.txt2 header,html.txt2 #panel,html.txt2 #sheet{zoom:1.4}
+html.txt1 nav,html.txt2 nav{grid-template-columns:repeat(3,1fr)}
+html.txt1 nav button,html.txt2 nav button{font-size:13px;padding:10px 2px}
+html.otona #b-home{display:none}
+</style>
 <script src="../common/kakin.js"></script>
 <script src="../common/home.js"></script>
 <script src="../common/trial.js"></script>
@@ -7240,6 +7248,24 @@ setInterval(() => {
   tvSH.hidden = !show;
 }, 1500);
 
+// ----- 文字の大きさ（2026-12-13、シニア向け）。?ed=otona（大人のキャンピングカー、かくしURL）では はじめから「大きい」 -----
+const OTONA = QS.get('ed') === 'otona';
+if (OTONA) { document.documentElement.classList.add('otona'); const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex,nofollow'; document.head.appendChild(m); }
+let TXT = lsGet('camper-text') || (OTONA ? '1' : '0');
+const applyTxt = () => { const c = document.documentElement.classList; c.toggle('txt1', TXT === '1'); c.toggle('txt2', TXT === '2'); };
+applyTxt();
+{
+  const _ss = showSettings;
+  showSettings = function () {
+    _ss();
+    const lang = $('#sheet .frames'); if (!lang) return;
+    const box = document.createElement('div');
+    box.innerHTML = `<h3>${J('文字の大きさ', 'Text size')}</h3><div class="frames">${[['0', J('ふつう', 'Normal')], ['1', J('大きい', 'Large')], ['2', J('とても大きい', 'Extra large')]].map(([k, n]) => `<button data-txt="${k}" class="${TXT === k ? 'on' : ''}">${n}</button>`).join('')}</div><p class="note">${J('景色のまわりの文字とボタンを大きくします。', 'Makes the text and buttons around the window bigger.')}</p>`;
+    box.querySelectorAll('[data-txt]').forEach(b => b.onclick = () => { TXT = b.dataset.txt; try { localStorage.setItem('camper-text', TXT); } catch (e) { } applyTxt(); box.querySelectorAll('[data-txt]').forEach(x => x.classList.toggle('on', x === b)); });
+    lang.after(box);
+  };
+  $('#b-set').onclick = showSettings;
+}
 </script>
 </body>
 </html>

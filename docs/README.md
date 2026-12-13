@@ -19,6 +19,7 @@
 | 都道府県パズル | 都道府県（47）と アメリカの州（50）の形をはめる。地図とことば（日本語・English）を えらべる、こどもステージつき | v0.7 | [公開ページ](https://games.hajimaruyo.com/todofuken/)（アメリカは [?map=us](https://games.hajimaruyo.com/todofuken/?map=us)） | [todofuken.md](todofuken.md)・[usa-states.md](usa-states.md) |
 | アメリカ 州パズル | 都道府県パズルの英語・アメリカ版。50州の形をはめる（こどもステージ15こ・シールずかん） | v0.1 | [かくしURL](https://games.hajimaruyo.com/try-a985755ea1ec1719/) | [usa-states.md](usa-states.md) |
 | キャンピングカー世界一周 | 放置型の車窓の旅 | テレビ（Fire TV）向けの画面（11/15）まで | [公開ページ](https://games.hajimaruyo.com/camper/) | [camper.md](camper.md) |
+| 大人のキャンピングカー世界一周 | 同じ旅を 大きな文字で（設定の「文字の大きさ」をはじめから「大きい」に） | 12/13 | [かくしURL](https://games.hajimaruyo.com/try-1526de6e9a0796f2/) | [camper.md](camper.md)・[otona.md](otona.md) |
 | ゆびで めいろ | 幼児向け、指でなぞる迷路（キャラごとの けしき） | v0.6 | [公開ページ](https://games.hajimaruyo.com/meiro/) | [meiro.md](meiro.md) |
 | てんつなぎ | 幼児向け、番号順に点をつないで絵を完成（35まい、点は最大60こ） | v0.5 | [公開ページ](https://games.hajimaruyo.com/tentsunagi/) | [tentsunagi.md](tentsunagi.md) |
 | 大人の点つなぎ | 高齢の方向けの点つなぎ（大きな文字・落ちついた絵と声・急かさない・絵の ひとこと。18まい） | v0.6 | [かくしURL](https://games.hajimaruyo.com/try-d02861c3813cfc79/) | [tentsunagi.md](tentsunagi.md)・[otona.md](otona.md) |
