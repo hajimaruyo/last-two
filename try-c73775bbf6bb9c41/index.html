@@ -147,6 +147,31 @@ select,.panel input{font:inherit;font-size:1rem;padding:8px 10px;border-radius:1
   .silh{font-size:5.8rem}
   .mode{min-height:130px}
 }
+/* 大人の文字あそび（?ed=otona、シニア向け）：おちついた色・明朝の題・大きい字。動きは ひかえめ */
+html.otona{--bg:#f3efe6;--card:#fffdf8;--ink:#2b2622;--muted:#6b5f54;--sky:#e9dfcc;--accent:#b4533a;--leaf:#5f7d4e;--sun:#c99a3b;--line:#ddd0bb;--plum:#7a5c8a;color-scheme:light}
+html.otona body{font-size:18px}
+html.otona .logo{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-weight:700;font-size:2.2rem;letter-spacing:.1em}
+html.otona .logo span{animation:none;color:inherit!important}
+html.otona #courses,html.otona #sets,html.otona .m1,html.otona .m2{display:none!important}
+html.otona .m3{background:#5f7d4e}html.otona .m4{background:#8a4b3c}
+html.otona .mode{min-height:170px;font-size:1.45rem;box-shadow:0 4px 0 rgba(60,40,20,.18)}
+html.otona .mode small{font-size:1rem}
+html.otona .rb,html.otona .btn{font-size:1.15rem}
+html.otona .ask{font-size:1.35rem}
+html.otona .ohint{font-size:1.3rem;font-weight:700;text-align:center;color:var(--muted)}
+html.otona .silh{font-size:8rem}
+html.otona .silh.show{transform:scale(1.08)}
+html.otona .tile{width:104px;height:104px;font-size:3.2rem}
+html.otona .slot{width:80px;height:80px}
+html.otona .slot.now{animation:none;box-shadow:0 0 0 5px rgba(180,83,58,.25)}
+html.otona .yomi{font-size:1.5rem;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+html.otona .kcard .l{font-size:1.5rem}
+html.otona .kcard .e{font-size:2.6rem}
+html.otona .cheer{color:var(--accent);font-size:2rem}
+html.otona .zani button{width:76px;height:76px}
+html.otona .zani button small{position:absolute;bottom:2px;left:0;right:0;font-size:.62rem;font-weight:700}
+html.otona .panel p{font-size:1rem}
+@media (max-width:520px){html.otona .tile{width:84px;height:84px;font-size:2.7rem}html.otona .slot{width:62px;height:62px}html.otona .silh{font-size:6.5rem}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <!-- app -->
@@ -238,6 +263,9 @@ select,.panel input{font:inherit;font-size:1rem;padding:8px 10px;border-radius:1
 'use strict';
 const $=id=>document.getElementById(id);
 const rnd=n=>Math.floor(Math.random()*n);
+// 大人の文字あそび（シニア向け）は 同じプログラムを ?ed=otona で ひらく。きろく・声・課金は べつ
+const OTONA=new URLSearchParams(location.search).get('ed')==='otona';
+if(OTONA){document.documentElement.classList.add('otona');const m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m)}
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -326,6 +354,28 @@ const FUDA={
     ['M','🌙','M is for moon.'],['N','👃','N is for nose.'],['O','🐙','O is for octopus.'],['P','🐷','P is for pig.'],['Q','👑','Q is for queen.'],['R','🌈','R is for rainbow.'],
     ['S','☀️','S is for sun.'],['T','🐢','T is for turtle.'],['U','☂️','U is for umbrella.'],['V','🎻','V is for violin.'],['W','🐋','W is for whale.'],['Y','🪀','Y is for yo-yo.']],
 };
+// ---- 大人の文字あそび：ことば作り の ことば と、ことわざ かるた
+// [id, ひらがな, 絵, ひとこと, 漢字]。さいしょの 6語は むりょう
+const O_WORDS=[['sakura','さくら','🌸','春に 咲く 花','桜'],['mikan','みかん','🍊','冬は こたつで','蜜柑'],['ocha','おちゃ','🍵','ほっと ひと息','お茶'],
+  ['dango','だんご','🍡','花より だんご','団子'],['tsuki','つき','🌕','秋の お月見','月'],['kasa','かさ','☂️','雨の 日の おともに','傘'],
+  ['momiji','もみじ','🍁','秋の 山を 染める','紅葉'],['fujisan','ふじさん','🗻','日本一の 山','富士山'],['furin','ふうりん','🎐','夏の 涼しい 音','風鈴'],
+  ['koinobori','こいのぼり','🎏','五月の 空を 泳ぐ','鯉のぼり'],['suika','すいか','🍉','夏の 縁側で','西瓜'],['onigiri','おにぎり','🍙','お弁当の 定番','お握り'],
+  ['sushi','すし','🍣','お祝いの ごちそう','寿司'],['tenpura','てんぷら','🍤','揚げたてが いちばん','天ぷら'],['oden','おでん','🍢','寒い 日に うれしい','おでん'],
+  ['hanabi','はなび','🎆','夏の 夜空に','花火'],['yukidaruma','ゆきだるま','⛄','雪の 日の あそび','雪だるま'],['tanuki','たぬき','🦝','里山の 動物','狸'],
+  ['kame','かめ','🐢','鶴は 千年、亀は 万年','亀'],['kuri','くり','🌰','秋の 味覚','栗'],['budou','ぶどう','🍇','秋の 実り','葡萄'],
+  ['tamago','たまご','🥚','朝ごはんの 卵焼き','卵'],['kimono','きもの','👘','晴れの 日の 装い','着物'],['densha','でんしゃ','🚃','旅の はじまり','電車'],
+  ['megane','めがね','👓','手元を 見る ときに','眼鏡'],['shinbun','しんぶん','📰','朝の 楽しみ','新聞'],['tegami','てがみ','✉️','遠くの 家族へ','手紙'],
+  ['himawari','ひまわり','🌻','夏の 太陽の 花','向日葵'],['niji','にじ','🌈','雨上がりの 空に','虹'],['kabocha','かぼちゃ','🎃','冬至に 食べる','南瓜'],
+  ['tokei','とけい','🕰️','時を 刻む','時計'],['hikouki','ひこうき','✈️','空の 旅','飛行機']];
+// ことわざ（昔から 伝わる ことば）。[頭の字, 絵, 読み札]
+const O_FUDA=[['あ','🌧️','雨降って 地固まる'],['い','🚶','急がば 回れ'],['う','🐴','馬の耳に 念仏'],['え','🦐','海老で 鯛を釣る'],['お','👹','鬼に 金棒'],
+  ['か','👂','壁に耳あり 障子に目あり'],['き','👀','聞いて極楽 見て地獄'],['く','👄','口は 災いの元'],['け','🩹','怪我の 功名'],['こ','🦯','転ばぬ先の 杖'],
+  ['さ','🐵','猿も 木から落ちる'],['し','🙏','知らぬが 仏'],['す','🎨','好きこそ 物の上手なれ'],['た','🧳','旅は道連れ 世は情け'],['ち','⛰️','塵も積もれば 山となる'],
+  ['つ','🌕','月と すっぽん'],['と','🦝','取らぬ狸の 皮算用'],['な','🐝','泣きっ面に 蜂'],['に','💧','二階から 目薬'],['ぬ','🔨','糠に 釘'],
+  ['ね','🐱','猫に 小判'],['の','💪','暖簾に 腕押し'],['は','🍡','花より 団子'],['ほ','😌','仏の顔も 三度まで'],['ま','🌱','蒔かぬ種は 生えぬ'],
+  ['み','📅','三日坊主'],['め','👁️','目は 口ほどに 物を言う'],['も','🍘','餅は 餅屋'],['や','🔥','焼け石に 水'],['ゆ','⚠️','油断 大敵'],['わ','😊','笑う門には 福来る']];
+const O_KANJI={};
+if(OTONA){ANIMALS.ja=O_WORDS.map(([id,w,e,h,k])=>{O_KANJI[id]=k;return [id,w,e,h]});FUDA.ja=O_FUDA}
 // ---- voice lines: key -> text. ja も en も、AI の声は voice/<声>/<key>.mp3（作り方は docs/hiragana.md）
 //@@LINES-BEGIN
 const LINES={
@@ -352,6 +402,13 @@ for(const L of ['ja','en']){
   FUDA[L].forEach((f,i)=>LINES[L]['y'+i]=f[2]);
 }
 //@@LINES-END
+// 大人の文字あそびの 声（ファイルは voice/<声>/o_<key>.mp3。文字の 声（k・d・j）と「それは」は 子ども版と 共通）
+const O_LINES={hello:'ことばの あそびを、はじめましょう。',who:'絵を 見て、ことばを 作りましょう。ひらがなを、一文字ずつ えらんでください。',who2:'つぎの ことばです。',
+  ready:'では、読みます。',took0:'お見事です。',took1:'お早いですね。',robo_took:'ロボが 取りました。',par_took:'お相手が 取りました。',
+  kid_win:'あなたの 勝ちです。',par_win:'お相手の 勝ちです。',robo_win:'ロボの 勝ちです。',draw:'引き分けです。',again:'もう一度、どうぞ。'};
+if(OTONA){LINES.ja=Object.assign({},O_LINES);
+  for(const [id,w,,h] of ANIMALS.ja)LINES.ja['an_'+id]=w+'。'+h+'。';
+  FUDA.ja.forEach((f,i)=>LINES.ja['y'+i]=f[2])}
 
 // ================= UI text =================
 const TEXT={
@@ -401,6 +458,16 @@ const TEXT={
     kkFull:['Lowercase letters (abc)','Call the Animals (27 animals)','My Name (6 family words)','Card Grab (vs. the robot)']},
 };
 
+if(OTONA)TEXT.ja=Object.assign({},TEXT.ja,{title:'大人の文字あそび',logo:'大人の文字あそび',m3:'ことば作り',m3s:'絵を見て 文字を選ぶ',m4:'ことわざ かるた',m4s:'聞いて 札を取る',
+  zukan:'📖 できた ことば',parent:'⚙️ 設定',back:'← もどる',animalsN:n=>'📖 '+n+'語',come:w=>w,askWho:'',zAnimals:'できた ことば',
+  askN:n=>`${n}文字目は どれでしょう`,hintBtn:'🔊 ひとつ 教えて',
+  pProg:'これまでの きろく',progWords:(n,N)=>`できた ことば ${n} / ${N} 語`,progHard:'まちがえやすい 文字',
+  progNote:'きろくは この端末に だけ あります。時間の 制限は ありません。ゆっくり お楽しみください。',
+  oya:'👪 ご家族と',robo:'🤖 ロボと',kid:'🙂 わたし',opp:'👪 お相手',oppR:'🤖 ロボ',kidGot:'🙂 わたしが 取った',parGot:'👪 お相手が 取った',
+  win:{kid:'あなたの 勝ちです',par:'お相手の 勝ちです',robo:'ロボの 勝ちです',draw:'引き分けです'},
+  how:'たのしく 文字あそび。「ことば作り」は、絵と ひとことを 手がかりに、その ことばを ひらがなで 一文字ずつ えらんで 作ります。わからない ときは 🔊 で つぎの 文字を 声で 教えます。「ことわざ かるた」は、ことわざの 読み札を 聞いて、頭の 文字の 札を さがします。ご家族と 取りあうことも、ロボを 相手に することも できます。時間の 制限は ありません。',
+  pReset:'きろくを けす',pResetBtn:'できた ことばの きろくを けす',
+  kkFree:['ことば作り（6語）','ことわざ かるた（ご家族と）'],kkFull:['ことば作り（32語）','ことわざ かるた（ロボと 対戦）']});
 TEXT.abcja=Object.assign({},TEXT.ja,{title:'ABC あそび',logo:'ABCあそび',
   m1s:'えいごの おとで タッチ',m2:'なまえの ABC',m2s:'ローマじの なまえ',m3s:'えいごの ことば',m4s:'A is for apple！',
   zCount:(a,b)=>`おぼえた ABC ${a} / ${b}`,zLetters:'アルファベット（3かい あたると ⭐⭐⭐）',
@@ -417,7 +484,7 @@ const COURSES={
   abcen:{ui:'en',scr:'en',game:'abc'},   // 英語圏の子ども（すべて英語）
 };
 // ================= store =================
-const KEY='hiragana-v1';
+const KEY=OTONA?'hiraganao-v1':'hiragana-v1';
 let S={course:null,voice:'ai:1',snd:true,name:{},got:{},zukan:{},unlock:{},set:{},unl:{},miss:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){S=Object.assign(S,s);
   // v0.1 の きろく（ja / en）を コースへ うつす
@@ -427,7 +494,7 @@ for(const c in COURSES){S.name[c]=S.name[c]||'';S.got[c]=S.got[c]||{};S.zukan[c]
   const L=COURSES[c].scr;S.unl[c]=S.unl[c]||{};S.unl[c][SETS[L][0].id]=S.unl[c][SETS[L][0].id]||S.unlock[c];  // v0.3 までの unlock は さいしょの なかま
   if(!SETS[L].some(st=>st.id===S.set[c]))S.set[c]=SETS[L][0].id}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function pickCourse(){const q=new URLSearchParams(location.search);const c=q.get('course');if(COURSES[c])return c;
+function pickCourse(){if(OTONA)return 'hira';const q=new URLSearchParams(location.search);const c=q.get('course');if(COURSES[c])return c;
   if(q.get('lang')==='en')return 'abcen';if(q.get('lang')==='ja')return 'hira';
   if(S.course&&COURSES[S.course])return S.course;
   try{const g=localStorage.getItem('games-lang');if(g==='en')return 'abcen';if(g==='ja')return 'hira'}catch(e){}
@@ -440,7 +507,7 @@ const T=()=>TEXT[COURSE==='abcja'?'abcja':UI];
 const setFree=st=>st===SETS[SCR][0];
 const setOpen=st=>setFree(st)||Kakin.full();
 const SC=()=>{let st=SETS[SCR].find(x=>x.id===S.set[COURSE])||SETS[SCR][0];if(!setOpen(st))st=SETS[SCR][0];return Object.assign({},SCRIPT[SCR],st)};
-const mean=id=>COURSE==='abcja'&&JA_MEAN[id]?'（'+JA_MEAN[id]+'）':'';
+const mean=id=>OTONA?(O_KANJI[id]&&O_KANJI[id]!==ANIMALS.ja.find(a=>a[0]===id)?.[1]?'（'+O_KANJI[id]+'）':''):COURSE==='abcja'&&JA_MEAN[id]?'（'+JA_MEAN[id]+'）':'';
 
 // ================= sound =================
 let ac=null;
@@ -454,7 +521,7 @@ const AI_VOICES={ja:['vv_himari','vv_metan','vv_zunda','vv_hau'],en:['af_heart',
 const keyLang=k=>/^(k\d+|a\d+|d\d+|j\d+|an_|f_|y\d+)/.test(k)?SCR:UI;
 const aiId=L=>AI_VOICES[L][(+S.voice.slice(3)||1)-1]||AI_VOICES[L][0];
 const buf={};
-function load(k){const a=audio();const id=aiId(keyLang(k))+'/'+k;if(!a)return Promise.resolve(null);
+function load(k){const a=audio();const id=aiId(keyLang(k))+'/'+(OTONA&&!/^([kadj]\d+|sore)$/.test(k)?'o_':'')+k;if(!a)return Promise.resolve(null);
   if(!buf[id])buf[id]=fetch(`voice/${id}.mp3?v=1`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>a.decodeAudioData(b,res,rej))).catch(()=>null);
   return buf[id]}
 function prep(keys){if(S.voice.startsWith('ai:'))keys.forEach(load)}
@@ -495,7 +562,7 @@ function missLetter(ch){const m=S.miss[COURSE];m[ch]=(m[ch]||0)+1;save()}
 function sparks(x,y,parent){for(let i=0;i<8;i++){const s=document.createElement('div');s.className='spark';s.textContent=['✨','⭐','💧'][i%3];
   const a=i/8*Math.PI*2;s.style.left=x+'px';s.style.top=y+'px';s.style.setProperty('--dx',Math.cos(a)*70+'px');s.style.setProperty('--dy',Math.sin(a)*70+'px');parent.appendChild(s);setTimeout(()=>s.remove(),850)}}
 // a right answer for a letter; 3 = learned
-function gotLetter(ch){const g=S.got[COURSE];const was=g[ch]||0;g[ch]=was+1;save();
+function gotLetter(ch){const g=S.got[COURSE];const was=g[ch]||0;g[ch]=was+1;save();if(OTONA)return false;
   // 3回で その文字を おぼえた（ずかんに ⭐3つ）ときだけ、キュー（あいさつの小鳥）の「やったね」
   if(was<3&&g[ch]>=3){toast(T().learnedT(ch));if(window.Cue)Cue.yatta({lang:LANG});return true}return false}
 const learnedCount=()=>SC().letters.filter(k=>(S.got[COURSE][k]||0)>=3).length;
@@ -526,7 +593,7 @@ $('btnAgain').onclick=()=>{audio();if(!speaking()&&again)again()};
 let again=null;
 
 function startMode(m){run++;hush();stopLoop();stopHand();mode=m;again=null;show('play');$('extra').innerHTML='';$('stage').innerHTML='';
-  prep(['dore','sore','ok0','ok1','ok2','ok3','learned']);
+  if(!OTONA)prep(['dore','sore','ok0','ok1','ok2','ok3','learned']);
   ({shabon:startShabon,namae:startNamae,doubutsu:startAnimal,karuta:startKaruta})[m]()}
 
 // ================= ① しゃぼんだま =================
@@ -621,25 +688,32 @@ function startAnimal(){const list=ANIMALS[SCR];const st=SC();
   // まだ ずかんに いない どうぶつを さきに
   const z=S.zukan[COURSE];const fresh=open.filter(i=>!z.includes(list[i][0])),seen=open.filter(i=>z.includes(list[i][0]));
   S3.order=[...shuffle(fresh),...shuffle(seen)];S3.ai=0;
-  $('stage').innerHTML=`<div class="center"><div class="silh dark" id="silh"></div><div class="slots" id="slots"></div><div class="ask" id="ask"></div><div class="tiles" id="tiles"></div></div>`;
-  $('extra').innerHTML=`<button class="rb" id="skip">⏭</button>`;$('skip').onclick=()=>{if(S3.lock&&speaking())return;run++;hush();S3.ai++;animal3(run)};
+  $('stage').innerHTML=`<div class="center"><div class="silh dark" id="silh"></div>${OTONA?'<div class="ohint" id="ohint"></div>':''}<div class="slots" id="slots"></div><div class="ask" id="ask"></div><div class="tiles" id="tiles"></div></div>`;
+  $('extra').innerHTML=`<button class="rb" id="skip">⏭</button>`;S3.first=true;$('skip').onclick=()=>{if(S3.lock&&speaking())return;run++;hush();S3.ai++;animal3(run)};
   prep(['who']);animal3(run)}
 function curAnimal(){return ANIMALS[SCR][S3.order[S3.ai%S3.order.length]]}
-async function animal3(r){if(r!==run)return;const [id,w,e]=curAnimal();S3.ci=0;S3.lock=true;
+async function animal3(r){if(r!==run)return;const [id,w,e,h]=curAnimal();S3.ci=0;S3.lock=true;S3.miss=0;
   $('score').textContent=T().animalsN(S.zukan[COURSE].length);
-  const sl=$('silh');sl.textContent=e;sl.className='silh dark';
+  const sl=$('silh');sl.textContent=e;sl.className=OTONA?'silh':'silh dark';if(OTONA)$('ohint').textContent='「'+h+'」';
   const u=tok(SC().form(w));
   $('slots').innerHTML=u.map(c=>`<div class="slot${two(c)}"></div>`).join('');$('tiles').innerHTML='';$('ask').textContent=T().askWho;
   prep(['an_'+id,...u.map(letterKey)]);
+  if(OTONA){const f=S3.first;S3.first=false;await say(f?'who':'who2');return step3(r)}
   await say('who');step3(r)}
 const aWord=()=>tok(SC().form(curAnimal()[1]));
 function step3(r){if(r!==run)return;const w=aWord();const k=w[S3.ci];
   [...$('slots').children].forEach((el,i)=>{el.className='slot'+two(w[i])+(i<S3.ci?' done':i===S3.ci?' now':'');el.textContent=i<S3.ci?w[i]:''});
+  if(OTONA){// 大人版：文字は 声で 言わない（絵と ひとことから 思い出す）。🔊 か 2回 まちがえると 声で 教える
+    $('ask').textContent=T().askN(S3.ci+1);S3.miss=0;
+    tileButtons($('tiles'),shuffle([k,...distractors(k,3,SC().letters)]),(b,o)=>tap3(b,o,k));
+    S3.lock=false;again=()=>say(letterKey(k));return}
   $('ask').innerHTML=T().ask(k);
   tileButtons($('tiles'),shuffle([k,...distractors(k,2,pool())]),(b,o)=>tap3(b,o,k));
   S3.lock=false;again=()=>say(...askKeys(k));say(...askKeys(k))}
 async function tap3(b,o,k){audio();if(S3.lock)return;const r=run;
-  if(o!==k){sfx.ng();shake(b);missLetter(k);if(!speaking())say('sore',letterKey(o),...askKeys(k));return}
+  if(o!==k){sfx.ng();shake(b);missLetter(k);
+    if(OTONA){S3.miss=(S3.miss||0)+1;if(S3.miss>=2&&!speaking())say(letterKey(k));return}
+    if(!speaking())say('sore',letterKey(o),...askKeys(k));return}
   S3.lock=true;sfx.pop();const learned=gotLetter(k);S3.ci++;
   const [id,word0,e]=curAnimal();const w=aWord(),word=w.join('');
   const el=$('slots').children[S3.ci-1];if(el){el.className='slot done'+two(k);el.textContent=k}
@@ -649,7 +723,7 @@ async function tap3(b,o,k){audio();if(S3.lock)return;const r=run;
   // そろった！ → 1もじずつ よんで、どうぶつが でてくる
   $('ask').textContent='';
   await say(...w.map(letterKey));if(r!==run)return;
-  $('silh').className='silh show';sfx.ok();cheer(T().come(word+mean(id)));
+  $('silh').className='silh show';sfx.ok();cheer(T().come(word+mean(id)));if(OTONA)$('ohint').textContent=word+mean(id);
   if(!S.zukan[COURSE].includes(id)){S.zukan[COURSE].push(id);save();$('score').textContent=T().animalsN(S.zukan[COURSE].length)}
   await say('an_'+id,...(learned?['learned']:[]));await wait(900);if(r!==run)return;
   S3.ai++;animal3(r)}
@@ -713,23 +787,25 @@ function openZukan(){run++;hush();show('zukan');const t=T();const st=SC();
     return `<h2 style="margin:10px 2px 2px">${t.setName[x.id]}${open?'':' 🔒'}</h2><div class="zgrid" style="grid-template-columns:repeat(${cols},minmax(0,1fr));padding:4px 0">`+
     cells.map(c=>{if(c===' ')return '<div class="zk blank"></div>';const n=Math.min(3,S.got[COURSE][c]||0);
       return `<button class="zk${two(c)}${n>=3?' got':''}" data-k="${c}">${c}<small>${'⭐'.repeat(n)}</small></button>`}).join('')+'</div>'}).join('');
-  $('zLetters').style.display='block';
+  $('zLetters').style.display=OTONA?'none':'block';if(OTONA){document.querySelector('[data-t="zLetters"]').hidden=true;$('zCount').textContent=t.progWords(S.zukan[COURSE].length,ANIMALS.ja.length)}
   $('zLetters').onclick=e=>{const b=e.target.closest('.zk');if(!b||!b.dataset.k)return;audio();if(!setOpen(setOf(b.dataset.k))){Kakin.ask();return}if(!speaking()){const k=letterKey(b.dataset.k);prep([k]);say(k)}};
   const z=S.zukan[COURSE];
-  $('zAnimals').innerHTML=ANIMALS[SCR].map((a,i)=>{const got=z.includes(a[0]);return `<button class="${got?'':'dark'}" data-i="${i}" aria-label="${got?a[1]:'?'}"><span>${a[2]}</span>${animalOpen(i)?'':'<span class="lock">🔒</span>'}</button>`}).join('');
+  $('zAnimals').innerHTML=ANIMALS[SCR].map((a,i)=>{const got=z.includes(a[0]);return `<button class="${got?'':'dark'}" data-i="${i}" aria-label="${got?a[1]:'?'}"><span>${a[2]}</span>${OTONA&&got?'<small>'+a[1]+'</small>':''}${animalOpen(i)?'':'<span class="lock">🔒</span>'}</button>`}).join('');
   $('zAnimals').onclick=e=>{const b=e.target.closest('button');if(!b)return;audio();const i=+b.dataset.i;if(!animalOpen(i)){Kakin.ask();return}
     const a=ANIMALS[SCR][i];if(z.includes(a[0])&&!speaking()){prep(['an_'+a[0]]);say('an_'+a[0])}}}
 $('btnZukan').onclick=()=>{audio();sfx.tap();openZukan()};
 
 // ================= おうちのかた =================
 let resetArm=false;
-function openParent(){run++;hush();show('parent');renderHome();const t=T();
+function openParent(){run++;hush();show('parent');renderHome();const t=T();if(OTONA)$('pNameIn').closest('.panel').hidden=true;
   $('pNameIn').value=S.name[COURSE]||'';
   $('pVoice').innerHTML=[1,2,3,4].map(n=>`<option value="ai:${n}">${t.aiVoice(n)}</option>`).join('')+`<option value="dev">${t.devVoice}</option><option value="off">${t.noVoice}</option>`;
   $('pVoice').value=S.voice;$('pHowText').textContent=t.how;$('pResetMsg').textContent='';resetArm=false;
   renderProg();renderRec()}
 // すすみぐあい（おうちのかた）
 function renderProg(){const t=T(),g=S.got[COURSE],m=S.miss[COURSE];
+  if(OTONA){const hard=Object.keys(m).filter(k=>m[k]>=2).sort((a,b)=>m[b]-m[a]).slice(0,10);
+    $('pProg').innerHTML=`<p><b>${t.progWords(S.zukan[COURSE].length,ANIMALS.ja.length)}</b></p><p><b>${t.progHard}</b></p>`+(hard.length?`<div class="chips">${hard.map(k=>`<span>${k}<em>${t.missN(m[k])}</em></span>`).join('')}</div>`:`<p>${t.progNone}</p>`)+`<p>${t.progNote}</p>`;return}
   const bars=SETS[SCR].map(st=>{const n=st.letters.filter(k=>(g[k]||0)>=3).length,N=st.letters.length;
     return `<div class="pbar"><span class="nm">${t.setName[st.id]}</span><span class="bar"><i style="width:${Math.round(n/N*100)}%"></i></span><span class="n">${t.progN(n,N)}</span></div>`}).join('');
   const all=SETS[SCR].flatMap(st=>st.letters);
@@ -773,13 +849,14 @@ $('pReset').onclick=()=>{if(!resetArm){resetArm=true;$('pResetMsg').textContent=
 
 // ================= 課金（おためし版） =================
 // ひらがな と ABC は べつの「ぜんぶ版」（ABC は にほんご／English の 2コース で 共通）。ファミリーパスなら ぜんぶ。
-function setupKakin(){if(!window.Kakin||!Kakin.setup)return;const g=COURSES[COURSE].game;
+function setupKakin(){if(!window.Kakin||!Kakin.setup)return;const g=OTONA?'hiragana-otona':COURSES[COURSE].game;
   Kakin.setup({game:g,lang:()=>UI,onChange:()=>{if(!$('parent').hidden)openParent();else if(!$('home').hidden)renderHome()},
-    name:g==='abc'?{ja:'ABC あそび',en:'ABC Play'}:{ja:'ひらがな あそび',en:'Hiragana Play'},
+    name:OTONA?{ja:'大人の文字あそび',en:'Word Play for Adults'}:g==='abc'?{ja:'ABC あそび',en:'ABC Play'}:{ja:'ひらがな あそび',en:'Hiragana Play'},
     free:{ja:(g==='abc'?TEXT.abcja:TEXT.ja).kkFree,en:TEXT.en.kkFree},full:{ja:(g==='abc'?TEXT.abcja:TEXT.ja).kkFull,en:TEXT.en.kkFull}});
   $('kkSlot').innerHTML='';$('kkSlot').appendChild(Kakin.parentButton())}
 if(window.Kakin)setupKakin();else window.Kakin={full:()=>false,ask:()=>{},open:()=>{}};
 
+if(OTONA)document.querySelector('.m3 .ic').textContent='✏️';
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
 renderHome();
 })();

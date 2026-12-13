@@ -25,6 +25,7 @@
 | 大人の同じ？違う？ | お手本と同じ絵・違う絵・違う動きを選ぶ。湯のみ・一輪挿し・お団子の絵、急かさない | v0.6 | [かくしURL](https://games.hajimaruyo.com/try-1395a75e5416d3b0/) | [onaji.md](onaji.md)・[otona.md](otona.md) |
 | 大人の削って何かな | 削って当てる遊びを 和の物・季節・食べ物・乗り物の絵と、ご家族の写真で | v0.9 | [かくしURL](https://games.hajimaruyo.com/try-e4daa9050c05eb9e/) | [kezuri.md](kezuri.md)・[otona.md](otona.md) |
 | 大人のあみだくじ | 橋をかけて駒を同じ字の札へ・どこに着くか当てる・みんなで くじ引き（お茶菓子・お当番） | v0.6 | [かくしURL](https://games.hajimaruyo.com/try-a568643c61fe0b87/) | [amida.md](amida.md)・[otona.md](otona.md) |
+| 大人の文字あそび | ひらがな あそび の 頭の体操になる 部分だけ：絵から ことばを 作る・ことわざ かるた（ご家族か ロボと）。急かさない | v0.5 | [かくしURL](https://games.hajimaruyo.com/try-ca299132d6e117ba/) | [hiragana.md](hiragana.md)・[otona.md](otona.md) |
 | 大人のキャンピングカー世界一周 | 同じ旅を 大きな文字で（設定の「文字の大きさ」をはじめから「大きい」に） | 12/13 | [かくしURL](https://games.hajimaruyo.com/try-1526de6e9a0796f2/) | [camper.md](camper.md)・[otona.md](otona.md) |
 | ゆびで めいろ | 幼児向け、指でなぞる迷路（キャラごとの けしき） | v0.6 | [公開ページ](https://games.hajimaruyo.com/meiro/) | [meiro.md](meiro.md) |
 | てんつなぎ | 幼児向け、番号順に点をつないで絵を完成（35まい、点は最大60こ） | v0.5 | [公開ページ](https://games.hajimaruyo.com/tentsunagi/) | [tentsunagi.md](tentsunagi.md) |
