@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" id="vp">
 <meta name="robots" content="noindex,nofollow">
 <title>ころころ ゆきだま</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
   --accent:#ff8d70; --leaf:#5cc79c; --sun:#ffd25e; --sky:#74b6f0; --plum:#a690f0; color-scheme:dark}}
 [hidden]{display:none!important}
 *{box-sizing:border-box}
-html,body{height:100%}
+html,body{height:100%;touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;
   padding:env(safe-area-inset-top,0px) max(14px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(14px,env(safe-area-inset-left,0px));
   -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;overflow:hidden}
@@ -81,6 +81,8 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 .zc{border:2px solid var(--line);background:var(--card);border-radius:18px;padding:6px 4px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 .zc canvas{width:96px;height:118px}
 .zc .zn{font-size:.95rem;font-weight:900;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zc.on{border-color:var(--leaf);box-shadow:0 0 0 3px var(--leaf) inset;position:relative}
+.zc.on::after{content:'✓';position:absolute;top:4px;right:8px;background:var(--leaf);color:#fff;border-radius:50%;width:24px;height:24px;font-weight:900;line-height:24px;text-align:center}
 .zc small{font-size:.75rem;color:var(--muted);font-weight:700}
 .zempty{text-align:center;color:var(--muted);font-weight:700;padding:30px 10px;line-height:1.8}
 /* parent */
@@ -135,6 +137,12 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
   <input class="ninp" id="nInp" maxlength="12" autocomplete="off">
   <div class="row"><button class="chip" id="nRand"></button></div>
   <div class="row"><button class="btn sub" id="nCancel"></button><button class="btn go" id="nOk"></button></div>
+</div></div>
+<div class="ov" id="danceOv" hidden><div class="sheet">
+  <h2 id="dsTitle"></h2>
+  <div class="zgrid" id="dsGrid" style="max-height:52vh"></div>
+  <div class="row"><button class="chip" id="dsAuto"></button></div>
+  <div class="row"><button class="btn sub" id="dsCancel"></button><button class="btn night" id="dsOk"></button></div>
 </div></div>
 <div class="ov" id="parent" hidden><div class="sheet">
   <h2 id="pTitle"></h2>
@@ -229,7 +237,7 @@ ja:{
   toNight:'🌙 よるの ダンス',redeco:'🎨 きせかえ',saved:'きせかえ できたよ！',home:'🏠 メニュー',toZukan:'📖 ずかん',again:'⛄ もう1つ',make:'⛄ つくる',
   zTitle:'ゆきだるま ずかん',zEmpty:'まだ ゆきだるまが いないよ。<br>つくってみよう！',
   no:n=>n+'ごう',viewAsk:'タッチすると てを ふるよ',del:'🗑 けす',delSure:'もういちど おすと けします',
-  danceT:'よるの ダンス',danceAsk:'ゆきだるまを タッチしてみてね',sample:'（おてほん。つくると ここに ならぶよ）',musicOn:'🎵 おんがく',musicOff:'🔇 おんがく',nextSong:n=>'🎶 きょく '+n+'/3',photo:'📷 しゃしん',
+  danceT:'よるの ダンス',danceAsk:'ゆきだるまを タッチしてみてね',sample:'（おてほん。つくると ここに ならぶよ）',musicOn:'🎵 おんがく',musicOff:'🔇 おんがく',nextSong:n=>'🎶 きょく '+n+'/3',photo:'📷 しゃしん',dRedeco:n=>'🎨 '+n+' を きせかえ',dPick:'きせかえる ゆきだるまを タッチしてね',dChoose:'👯 おどる こ',dsTitle:m=>'おどる ゆきだるまを えらんでね（'+m+'にん まで）',dsAuto:'🎲 おまかせ（あたらしい じゅん）',dsOk:'🌙 おどる！',dsFull:m=>m+'にん まで だよ',
   tabs:{eyes:'👀 め',nose:'🥕 はな',mouth:'👄 くち',cheek:'🌸 ほっぺ',hat:'🎩 ぼうし',scarf:'🧣 マフラー',arms:'🌿 うで',btn:'⚫ ボタン',col:'🎨 いろ'},
   pTitle:'おうちのかたへ',pLang:'ことば',pVoice:'こえ',sndOn:'🔊 おと あり',sndOff:'🔇 おと なし',vTest:'こえを きく',
   voices:['AIの こえ 1','AIの こえ 2','AIの こえ 3','AIの こえ 4','この 端末の こえ','こえ なし'],
@@ -254,7 +262,7 @@ en:{
   toNight:'🌙 Night dance',redeco:'🎨 Dress up',saved:'All dressed up!',home:'🏠 Menu',toZukan:'📖 Book',again:'⛄ Make another',make:'⛄ Make one',
   zTitle:'Snowman book',zEmpty:'No snowmen yet.<br>Let\'s make one!',
   no:n=>'No. '+n,viewAsk:'Tap it to wave hello',del:'🗑 Delete',delSure:'Press again to delete',
-  danceT:'Night dance',danceAsk:'Tap a snowman!',sample:'(Samples. Your snowmen will dance here)',musicOn:'🎵 Music',musicOff:'🔇 Music',nextSong:n=>'🎶 Song '+n+'/3',photo:'📷 Photo',
+  danceT:'Night dance',danceAsk:'Tap a snowman!',sample:'(Samples. Your snowmen will dance here)',musicOn:'🎵 Music',musicOff:'🔇 Music',nextSong:n=>'🎶 Song '+n+'/3',photo:'📷 Photo',dRedeco:n=>'🎨 Dress up '+n,dPick:'Tap the snowman you want to dress up',dChoose:'👯 Dancers',dsTitle:m=>'Pick the snowmen who dance (up to '+m+')',dsAuto:'🎲 Pick for me (newest)',dsOk:'🌙 Dance!',dsFull:m=>'Up to '+m+' can dance',
   tabs:{eyes:'👀 Eyes',nose:'🥕 Nose',mouth:'👄 Mouth',cheek:'🌸 Cheeks',hat:'🎩 Hat',scarf:'🧣 Scarf',arms:'🌿 Arms',btn:'⚫ Buttons',col:'🎨 Color'},
   pTitle:'For grown-ups',pLang:'Language',pVoice:'Voice',sndOn:'🔊 Sound on',sndOff:'🔇 Sound off',vTest:'Test voice',
   voices:['AI voice 1','AI voice 2','AI voice 3','AI voice 4','Device voice','No voice'],
@@ -539,7 +547,12 @@ function frame(t){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(t-(las
 
 // ================= screens =================
 let run=0;
-function show(id){for(const s of ['home','zukan','play'])$(s).hidden=s!==id;if(id==='play'){resize();if(!raf){lastT=0;raf=requestAnimationFrame(frame)}}else{cancelAnimationFrame(raf);raf=0}
+// v0.8: がめんが おおきく ならないように（2かい タップ・ピンチ）。もし おおきく なっていたら がめんを かえるたびに もとに もどす
+function unzoom(){const v=window.visualViewport;if(!v||v.scale<=1.01)return;const m=$('vp');const c=m.content;m.content=c.replace('maximum-scale=1','maximum-scale=1.01');setTimeout(()=>{m.content=c},60)}
+['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!(window.visualViewport&&visualViewport.scale>1.01))e.preventDefault()},{passive:false});
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{const z=visualViewport.scale>1.01;const c=$('cv');if(c)c.style.touchAction=z?'pinch-zoom':''});
+function show(id){unzoom();for(const s of ['home','zukan','play'])$(s).hidden=s!==id;if(id==='play'){resize();if(!raf){lastT=0;raf=requestAnimationFrame(frame)}}else{cancelAnimationFrame(raf);raf=0}
   if(mode!=='dance')musicStop()}
 function cheer(text){const c=document.createElement('div');c.className='cheer';c.textContent=text;$('wrap').appendChild(c);setTimeout(()=>c.remove(),1500)}
 function ctl(...btns){const c=$('ctl');c.innerHTML='';for(const[b,cls,fn,dis]of btns){const e=document.createElement('button');e.className='btn '+(cls||'');e.textContent=b;e.onclick=()=>{audio();fn(e)};if(dis)e.disabled=true;c.appendChild(e)}}
@@ -555,7 +568,7 @@ $('go2').onclick=()=>{audio();sfx.tap();openZukan(true)};
 $('go3').onclick=()=>{audio();sfx.tap();startDance()};
 $('hLang').onclick=()=>{audio();setLang(LANG==='ja'?'en':'ja');setupKakin();renderHome()};
 $('hParent').onclick=()=>{audio();openParent()};
-$('plBack').onclick=()=>{audio();if(mode==='view'||(mode==='deco'&&D.editId)){openZukan(false);return}if(mode==='dance'&&danceFrom==='zukan'){openZukan(false);return}renderHome()};
+$('plBack').onclick=()=>{audio();if(mode==='deco'&&D.editId&&D.fromDance){const r=S.men.find(x=>x.id===D.editId);D.editId=null;D.fromDance=false;startDance(r);return}if(mode==='view'||(mode==='deco'&&D.editId)){openZukan(false);return}if(mode==='dance'&&danceFrom==='zukan'){openZukan(false);return}renderHome()};
 $('zBack').onclick=()=>{audio();renderHome()};
 // falling flakes on the home screen
 for(let i=0;i<14;i++){const f=document.createElement('div');f.className='flake';f.textContent=i%3?'•':'❄';f.style.left=(Math.random()*100)+'vw';f.style.animationDuration=(7+Math.random()*8)+'s';f.style.animationDelay=(-Math.random()*12)+'s';f.style.fontSize=(10+Math.random()*12)+'px';$('home').appendChild(f)}
@@ -766,21 +779,40 @@ function openZukan(voice){mode='zukan';run++;hush();musicStop();show('zukan');co
   if(voice)say('zukan')}
 const fmtD=ms=>{const d=new Date(ms);return LANG==='ja'?(d.getMonth()+1)+'/'+d.getDate():d.toLocaleDateString('en',{month:'short',day:'numeric'})};
 function openView(m){run++;hush();mode='view';const t=T();MAN=JSON.parse(JSON.stringify(m));MAN.lb=lumps();MAN.lh=lumps();playScreen(m.name||t.no(m.no),t.no(m.no));flakes(26);ask(t.viewAsk);say('view');
-  let arm=false;ctl([t.del,'sub',(e)=>{if(!arm){arm=true;e.textContent=t.delSure;return}S.men=S.men.filter(x=>x.id!==m.id);save();sfx.poof();openZukan(false)}],[t.rename,'sub',()=>nameSheet(m.id)],[t.photo,'sub',()=>photoSave(S.men.find(x=>x.id===m.id)||m)],[t.redeco,'go',()=>{run++;hush();D.editId=m.id;startDeco()}],[t.toNight,'night',()=>{danceFrom='zukan';startDance(m,true)}])}
+  let arm=false;ctl([t.del,'sub',(e)=>{if(!arm){arm=true;e.textContent=t.delSure;return}S.men=S.men.filter(x=>x.id!==m.id);save();sfx.poof();openZukan(false)}],[t.rename,'sub',()=>nameSheet(m.id)],[t.photo,'sub',()=>photoSave(S.men.find(x=>x.id===m.id)||m)],[t.redeco,'go',()=>{run++;hush();D.editId=m.id;D.fromDance=false;startDeco()}],[t.toNight,'night',()=>{danceFrom='zukan';startDance(m,true)}])}
 
 // ================= 5) night dance =================
-let DN=[],danceFrom='home',STARS=[];
+let DN=[],danceFrom='home',STARS=[],danceSel=null,dancePick=false;const DMAX=8;
+function danceChosen(){if(!Array.isArray(S.dancers))return null;const l=S.dancers.map(id=>S.men.find(x=>x.id===id)).filter(Boolean);return l.length?l:null}
+// v0.8: おどる こを えらぶ（ずかんと おなじ カード。タッチで ✓、8にん まで）
+function danceChoose(){const t=T();const ov=$('danceOv');ov.hidden=false;$('dsTitle').textContent=t.dsTitle(DMAX);$('dsAuto').textContent=t.dsAuto;$('dsCancel').textContent=t.nCancel;$('dsOk').textContent=t.dsOk;
+  const ch=danceChosen();let sel=new Set(ch?ch.map(m=>m.id):DN.filter(d=>ownMan(d.m)).map(d=>d.m.id));
+  const gd=$('dsGrid');gd.innerHTML='';const okBtn=()=>{$('dsOk').disabled=!sel.size};
+  [...S.men].reverse().forEach(m=>{const b=document.createElement('button');b.className='zc'+(sel.has(m.id)?' on':'');const c=document.createElement('canvas');c.width=192;c.height=236;b.appendChild(c);const nm=document.createElement('b');nm.className='zn';nm.textContent=m.name||t.no(m.no);b.appendChild(nm);
+    b.onclick=()=>{audio();if(sel.has(m.id)){sel.delete(m.id);b.classList.remove('on')}else{if(sel.size>=DMAX){$('dsTitle').textContent=t.dsFull(DMAX);sfx.tap();return}sel.add(m.id);b.classList.add('on')}sfx.tap();$('dsTitle').textContent=t.dsTitle(DMAX);okBtn()};gd.appendChild(b);thumbMan(c,m)});okBtn();
+  $('dsCancel').onclick=()=>{ov.hidden=true};
+  $('dsAuto').onclick=()=>{ov.hidden=true;S.dancers=null;save();sfx.pop();startDance(null,danceFrom==='zukan')};
+  $('dsOk').onclick=()=>{if(!sel.size)return;ov.hidden=true;S.dancers=S.men.filter(m=>sel.has(m.id)).map(m=>m.id);save();sfx.pop();startDance(null,danceFrom==='zukan')}}
+const ownMan=m=>m&&m.id!=null?S.men.find(x=>x.id===m.id):null;
+// re-decorate one of your own snowmen straight from the dance; back/finish returns to the dance
+// v0.8: ダンスから じかに きせかえ（「もどる」と「できた」の あと ダンスへ もどれる）
+function danceRedeco(m){const r=ownMan(m);if(!r)return;run++;hush();musicStop();MAN=JSON.parse(JSON.stringify(r));MAN.lb=lumps();MAN.lh=lumps();D.editId=r.id;D.fromDance=true;sfx.tap();startDeco()}
 const SAMPLES=[{rb:.95,rh:.66,col:'w',parts:[{k:'eyes',v:'e1',x:.36,y:-.15},{k:'nose',v:'n1',x:0,y:.1},{k:'mouth',v:'m2',x:0,y:.43},{k:'hat',v:'h1',x:0,y:-.82},{k:'scarf',v:'s1',x:0,y:-.93},{k:'arms',v:'a1',x:.92,y:-.28},{k:'btn',v:'b1',x:0,y:-.45},{k:'btn',v:'b1',x:0,y:0}]},
   {rb:.8,rh:.6,col:'w',parts:[{k:'eyes',v:'e2',x:.36,y:-.12},{k:'nose',v:'n2',x:0,y:.12},{k:'mouth',v:'m1',x:0,y:.43},{k:'cheek',v:'c1',x:.58,y:.27},{k:'hat',v:'h2',x:0,y:-.82},{k:'arms',v:'a2',x:.92,y:-.28},{k:'scarf',v:'s2',x:0,y:-.93}]}];
-function startDance(focus,fromZ){run++;hush();mode='dance';if(!fromZ)danceFrom='home';const t=T();playScreen(t.danceT);
+function startDance(focus,fromZ){run++;hush();mode='dance';if(!fromZ)danceFrom='home';D.fromDance=false;dancePick=false;danceSel=ownMan(focus)?focus.id:null;const t=T();playScreen(t.danceT);
   let list=S.men.length?[...S.men]:SAMPLES.map(m=>Object.assign({},m));let sample=!S.men.length;
-  if(focus){list=list.filter(m=>m.id!==focus.id);list.unshift(focus)}else list.reverse();list=list.slice(0,8);
+  // v0.8: えらんだ こ だけ おどる（S.dancers。けした こは とばす。だれも のこって いなければ おまかせ）
+  const chosen=danceChosen();if(chosen)list=[...chosen];
+  if(focus){list=list.filter(m=>m.id!==focus.id);list.unshift(focus)}else list.reverse();list=list.slice(0,DMAX);
   // put the focused one in the middle of the front row
   const n=list.length,back=n>4?Math.floor(n/2):0;const front=list.slice(0,n-back),backRow=list.slice(n-back);const mid=Math.floor(front.length/2);if(front.length>1){const f=front.shift();front.splice(mid,0,f)}
   DN=[];backRow.forEach((m,i)=>DN.push({m:Object.assign({lb:lumps(),lh:lumps()},m),row:0,i,n:backRow.length,seed:Math.random()*8,tap:-9}));front.forEach((m,i)=>DN.push({m:Object.assign({lb:lumps(),lh:lumps()},m),row:1,i,n:front.length,seed:Math.random()*8,tap:-9}));
   STARS=[];for(let i=0;i<70;i++)STARS.push({x:Math.random(),y:Math.random()*.6,r:Math.random()*1.4+.4,p:Math.random()*TAU});flakes(40);
   ask(t.danceAsk+(sample?' '+t.sample:''));beat0=performance.now();musicStart();danceCtl();say('night')}
-function danceCtl(){const t=T();ctl([t.home,'go',renderHome],[t.make,'sub',startRoll],[S.music?t.musicOn:t.musicOff,'sub',()=>{S.music=!S.music;save();if(S.music)musicStart();else musicStop();danceCtl()}],
+function danceCtl(){const t=T();const sel=danceSel!=null?S.men.find(x=>x.id===danceSel):null;
+  const rd=S.men.length?[[sel?t.dRedeco(sel.name||t.no(sel.no)):t.redeco,'go',()=>{if(sel){danceRedeco(sel);return}dancePick=true;sfx.tap();ask(t.dPick)}]]:[];
+  const pk=S.men.length>1?[[t.dChoose,'sub',danceChoose]]:[];
+  ctl([t.home,'go',renderHome],...rd,...pk,[t.make,'sub',startRoll],[S.music?t.musicOn:t.musicOff,'sub',()=>{S.music=!S.music;save();if(S.music)musicStart();else musicStop();danceCtl()}],
   ...(S.music?[[t.nextSong(M.tune+1),'sub',()=>{setTune(M.tune+1);if(M.on){musicStop();setTimeout(()=>{musicStart();beat0=performance.now()},120)}danceCtl()}]]:[]))}
 function danceLayout(d){const gy0=H*.93;const rowH=d.row?H*.62:H*.42;const gy=d.row?gy0:H*.74;const slot=W/d.n;const U=Math.min(fitU(d.m,slot*.95,rowH),fitU({rb:1,rh:.7},W*.3,rowH));return{x:slot*(d.i+.5)+(d.row?0:slot*.0),gy,U}}
 const MOVES=['bounce','sway','wave','hop','spin','bob'];
@@ -808,7 +840,9 @@ function danceDraw(dt,t){const now=t/1000;const g=cx.createLinearGradient(0,0,0,
     if(d.m.name){const fs=Math.max(11,Math.min(16,L.U*.2));cx.font=`900 ${fs}px ${getComputedStyle(document.body).fontFamily}`;cx.textAlign='center';cx.textBaseline='top';cx.fillStyle='rgba(20,30,70,.55)';const tw=cx.measureText(d.m.name).width+12;rr(L.x-tw/2,L.gy+3,tw,fs+6,8);cx.fill();cx.fillStyle='#fff';cx.fillText(d.m.name,L.x,L.gy+6)}}
   flakeDraw(dt,'rgba(255,255,255,.85)')}
 function danceTap(px,py){const b=beats();for(let k=DN.length-1;k>=0;k--){const d=DN[k];const L=danceLayout(d);const g=geom(d.m,L.x,L.gy,L.U);const top=g.hy-g.rh*1.6;
-  if(px>L.x-g.rb*1.1&&px<L.x+g.rb*1.1&&py>top&&py<L.gy+6){if(b-d.tap<1.6)return;d.tap=b;sfx.boing();sparkle(L.x,g.hy-g.rh,12);sayIdle(pick(['tap0','tap1','tap2','tap3']));return}}}
+  if(px>L.x-g.rb*1.1&&px<L.x+g.rb*1.1&&py>top&&py<L.gy+6){if(dancePick&&ownMan(d.m)){dancePick=false;danceRedeco(d.m);return}
+    if(ownMan(d.m)&&danceSel!==d.m.id){danceSel=d.m.id;danceCtl()}
+    if(b-d.tap<1.6)return;d.tap=b;sfx.boing();sparkle(L.x,g.hy-g.rh,12);sayIdle(pick(['tap0','tap1','tap2','tap3']));return}}}
 
 // ================= palette thumbnails =================
 function thumb(c,k,v){const x=c.getContext('2d');const w=c.width,h=c.height;x.clearRect(0,0,w,h);
