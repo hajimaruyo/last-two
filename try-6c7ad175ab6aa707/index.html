@@ -229,7 +229,7 @@ ja:{
   toNight:'🌙 よるの ダンス',redeco:'🎨 きせかえ',saved:'きせかえ できたよ！',home:'🏠 メニュー',toZukan:'📖 ずかん',again:'⛄ もう1つ',make:'⛄ つくる',
   zTitle:'ゆきだるま ずかん',zEmpty:'まだ ゆきだるまが いないよ。<br>つくってみよう！',
   no:n=>n+'ごう',viewAsk:'タッチすると てを ふるよ',del:'🗑 けす',delSure:'もういちど おすと けします',
-  danceT:'よるの ダンス',danceAsk:'ゆきだるまを タッチしてみてね',sample:'（おてほん。つくると ここに ならぶよ）',musicOn:'🎵 おんがく',musicOff:'🔇 おんがく',nextSong:n=>'🎶 きょく '+n+'/3',photo:'📷 しゃしん',
+  danceT:'よるの ダンス',danceAsk:'ゆきだるまを タッチしてみてね',sample:'（おてほん。つくると ここに ならぶよ）',musicOn:'🎵 おんがく',musicOff:'🔇 おんがく',nextSong:n=>'🎶 きょく '+n+'/3',photo:'📷 しゃしん',dRedeco:n=>'🎨 '+n+' を きせかえ',dPick:'きせかえる ゆきだるまを タッチしてね',
   tabs:{eyes:'👀 め',nose:'🥕 はな',mouth:'👄 くち',cheek:'🌸 ほっぺ',hat:'🎩 ぼうし',scarf:'🧣 マフラー',arms:'🌿 うで',btn:'⚫ ボタン',col:'🎨 いろ'},
   pTitle:'おうちのかたへ',pLang:'ことば',pVoice:'こえ',sndOn:'🔊 おと あり',sndOff:'🔇 おと なし',vTest:'こえを きく',
   voices:['AIの こえ 1','AIの こえ 2','AIの こえ 3','AIの こえ 4','この 端末の こえ','こえ なし'],
@@ -254,7 +254,7 @@ en:{
   toNight:'🌙 Night dance',redeco:'🎨 Dress up',saved:'All dressed up!',home:'🏠 Menu',toZukan:'📖 Book',again:'⛄ Make another',make:'⛄ Make one',
   zTitle:'Snowman book',zEmpty:'No snowmen yet.<br>Let\'s make one!',
   no:n=>'No. '+n,viewAsk:'Tap it to wave hello',del:'🗑 Delete',delSure:'Press again to delete',
-  danceT:'Night dance',danceAsk:'Tap a snowman!',sample:'(Samples. Your snowmen will dance here)',musicOn:'🎵 Music',musicOff:'🔇 Music',nextSong:n=>'🎶 Song '+n+'/3',photo:'📷 Photo',
+  danceT:'Night dance',danceAsk:'Tap a snowman!',sample:'(Samples. Your snowmen will dance here)',musicOn:'🎵 Music',musicOff:'🔇 Music',nextSong:n=>'🎶 Song '+n+'/3',photo:'📷 Photo',dRedeco:n=>'🎨 Dress up '+n,dPick:'Tap the snowman you want to dress up',
   tabs:{eyes:'👀 Eyes',nose:'🥕 Nose',mouth:'👄 Mouth',cheek:'🌸 Cheeks',hat:'🎩 Hat',scarf:'🧣 Scarf',arms:'🌿 Arms',btn:'⚫ Buttons',col:'🎨 Color'},
   pTitle:'For grown-ups',pLang:'Language',pVoice:'Voice',sndOn:'🔊 Sound on',sndOff:'🔇 Sound off',vTest:'Test voice',
   voices:['AI voice 1','AI voice 2','AI voice 3','AI voice 4','Device voice','No voice'],
@@ -555,7 +555,7 @@ $('go2').onclick=()=>{audio();sfx.tap();openZukan(true)};
 $('go3').onclick=()=>{audio();sfx.tap();startDance()};
 $('hLang').onclick=()=>{audio();setLang(LANG==='ja'?'en':'ja');setupKakin();renderHome()};
 $('hParent').onclick=()=>{audio();openParent()};
-$('plBack').onclick=()=>{audio();if(mode==='view'||(mode==='deco'&&D.editId)){openZukan(false);return}if(mode==='dance'&&danceFrom==='zukan'){openZukan(false);return}renderHome()};
+$('plBack').onclick=()=>{audio();if(mode==='deco'&&D.editId&&D.fromDance){const r=S.men.find(x=>x.id===D.editId);D.editId=null;D.fromDance=false;startDance(r);return}if(mode==='view'||(mode==='deco'&&D.editId)){openZukan(false);return}if(mode==='dance'&&danceFrom==='zukan'){openZukan(false);return}renderHome()};
 $('zBack').onclick=()=>{audio();renderHome()};
 // falling flakes on the home screen
 for(let i=0;i<14;i++){const f=document.createElement('div');f.className='flake';f.textContent=i%3?'•':'❄';f.style.left=(Math.random()*100)+'vw';f.style.animationDuration=(7+Math.random()*8)+'s';f.style.animationDelay=(-Math.random()*12)+'s';f.style.fontSize=(10+Math.random()*12)+'px';$('home').appendChild(f)}
@@ -766,13 +766,17 @@ function openZukan(voice){mode='zukan';run++;hush();musicStop();show('zukan');co
   if(voice)say('zukan')}
 const fmtD=ms=>{const d=new Date(ms);return LANG==='ja'?(d.getMonth()+1)+'/'+d.getDate():d.toLocaleDateString('en',{month:'short',day:'numeric'})};
 function openView(m){run++;hush();mode='view';const t=T();MAN=JSON.parse(JSON.stringify(m));MAN.lb=lumps();MAN.lh=lumps();playScreen(m.name||t.no(m.no),t.no(m.no));flakes(26);ask(t.viewAsk);say('view');
-  let arm=false;ctl([t.del,'sub',(e)=>{if(!arm){arm=true;e.textContent=t.delSure;return}S.men=S.men.filter(x=>x.id!==m.id);save();sfx.poof();openZukan(false)}],[t.rename,'sub',()=>nameSheet(m.id)],[t.photo,'sub',()=>photoSave(S.men.find(x=>x.id===m.id)||m)],[t.redeco,'go',()=>{run++;hush();D.editId=m.id;startDeco()}],[t.toNight,'night',()=>{danceFrom='zukan';startDance(m,true)}])}
+  let arm=false;ctl([t.del,'sub',(e)=>{if(!arm){arm=true;e.textContent=t.delSure;return}S.men=S.men.filter(x=>x.id!==m.id);save();sfx.poof();openZukan(false)}],[t.rename,'sub',()=>nameSheet(m.id)],[t.photo,'sub',()=>photoSave(S.men.find(x=>x.id===m.id)||m)],[t.redeco,'go',()=>{run++;hush();D.editId=m.id;D.fromDance=false;startDeco()}],[t.toNight,'night',()=>{danceFrom='zukan';startDance(m,true)}])}
 
 // ================= 5) night dance =================
-let DN=[],danceFrom='home',STARS=[];
+let DN=[],danceFrom='home',STARS=[],danceSel=null,dancePick=false;
+const ownMan=m=>m&&m.id!=null?S.men.find(x=>x.id===m.id):null;
+// re-decorate one of your own snowmen straight from the dance; back/finish returns to the dance
+// v0.8: ダンスから じかに きせかえ（「もどる」と「できた」の あと ダンスへ もどれる）
+function danceRedeco(m){const r=ownMan(m);if(!r)return;run++;hush();musicStop();MAN=JSON.parse(JSON.stringify(r));MAN.lb=lumps();MAN.lh=lumps();D.editId=r.id;D.fromDance=true;sfx.tap();startDeco()}
 const SAMPLES=[{rb:.95,rh:.66,col:'w',parts:[{k:'eyes',v:'e1',x:.36,y:-.15},{k:'nose',v:'n1',x:0,y:.1},{k:'mouth',v:'m2',x:0,y:.43},{k:'hat',v:'h1',x:0,y:-.82},{k:'scarf',v:'s1',x:0,y:-.93},{k:'arms',v:'a1',x:.92,y:-.28},{k:'btn',v:'b1',x:0,y:-.45},{k:'btn',v:'b1',x:0,y:0}]},
   {rb:.8,rh:.6,col:'w',parts:[{k:'eyes',v:'e2',x:.36,y:-.12},{k:'nose',v:'n2',x:0,y:.12},{k:'mouth',v:'m1',x:0,y:.43},{k:'cheek',v:'c1',x:.58,y:.27},{k:'hat',v:'h2',x:0,y:-.82},{k:'arms',v:'a2',x:.92,y:-.28},{k:'scarf',v:'s2',x:0,y:-.93}]}];
-function startDance(focus,fromZ){run++;hush();mode='dance';if(!fromZ)danceFrom='home';const t=T();playScreen(t.danceT);
+function startDance(focus,fromZ){run++;hush();mode='dance';if(!fromZ)danceFrom='home';D.fromDance=false;dancePick=false;danceSel=ownMan(focus)?focus.id:null;const t=T();playScreen(t.danceT);
   let list=S.men.length?[...S.men]:SAMPLES.map(m=>Object.assign({},m));let sample=!S.men.length;
   if(focus){list=list.filter(m=>m.id!==focus.id);list.unshift(focus)}else list.reverse();list=list.slice(0,8);
   // put the focused one in the middle of the front row
@@ -780,7 +784,9 @@ function startDance(focus,fromZ){run++;hush();mode='dance';if(!fromZ)danceFrom='
   DN=[];backRow.forEach((m,i)=>DN.push({m:Object.assign({lb:lumps(),lh:lumps()},m),row:0,i,n:backRow.length,seed:Math.random()*8,tap:-9}));front.forEach((m,i)=>DN.push({m:Object.assign({lb:lumps(),lh:lumps()},m),row:1,i,n:front.length,seed:Math.random()*8,tap:-9}));
   STARS=[];for(let i=0;i<70;i++)STARS.push({x:Math.random(),y:Math.random()*.6,r:Math.random()*1.4+.4,p:Math.random()*TAU});flakes(40);
   ask(t.danceAsk+(sample?' '+t.sample:''));beat0=performance.now();musicStart();danceCtl();say('night')}
-function danceCtl(){const t=T();ctl([t.home,'go',renderHome],[t.make,'sub',startRoll],[S.music?t.musicOn:t.musicOff,'sub',()=>{S.music=!S.music;save();if(S.music)musicStart();else musicStop();danceCtl()}],
+function danceCtl(){const t=T();const sel=danceSel!=null?S.men.find(x=>x.id===danceSel):null;
+  const rd=S.men.length?[[sel?t.dRedeco(sel.name||t.no(sel.no)):t.redeco,'go',()=>{if(sel){danceRedeco(sel);return}dancePick=true;sfx.tap();ask(t.dPick)}]]:[];
+  ctl([t.home,'go',renderHome],...rd,[t.make,'sub',startRoll],[S.music?t.musicOn:t.musicOff,'sub',()=>{S.music=!S.music;save();if(S.music)musicStart();else musicStop();danceCtl()}],
   ...(S.music?[[t.nextSong(M.tune+1),'sub',()=>{setTune(M.tune+1);if(M.on){musicStop();setTimeout(()=>{musicStart();beat0=performance.now()},120)}danceCtl()}]]:[]))}
 function danceLayout(d){const gy0=H*.93;const rowH=d.row?H*.62:H*.42;const gy=d.row?gy0:H*.74;const slot=W/d.n;const U=Math.min(fitU(d.m,slot*.95,rowH),fitU({rb:1,rh:.7},W*.3,rowH));return{x:slot*(d.i+.5)+(d.row?0:slot*.0),gy,U}}
 const MOVES=['bounce','sway','wave','hop','spin','bob'];
@@ -808,7 +814,9 @@ function danceDraw(dt,t){const now=t/1000;const g=cx.createLinearGradient(0,0,0,
     if(d.m.name){const fs=Math.max(11,Math.min(16,L.U*.2));cx.font=`900 ${fs}px ${getComputedStyle(document.body).fontFamily}`;cx.textAlign='center';cx.textBaseline='top';cx.fillStyle='rgba(20,30,70,.55)';const tw=cx.measureText(d.m.name).width+12;rr(L.x-tw/2,L.gy+3,tw,fs+6,8);cx.fill();cx.fillStyle='#fff';cx.fillText(d.m.name,L.x,L.gy+6)}}
   flakeDraw(dt,'rgba(255,255,255,.85)')}
 function danceTap(px,py){const b=beats();for(let k=DN.length-1;k>=0;k--){const d=DN[k];const L=danceLayout(d);const g=geom(d.m,L.x,L.gy,L.U);const top=g.hy-g.rh*1.6;
-  if(px>L.x-g.rb*1.1&&px<L.x+g.rb*1.1&&py>top&&py<L.gy+6){if(b-d.tap<1.6)return;d.tap=b;sfx.boing();sparkle(L.x,g.hy-g.rh,12);sayIdle(pick(['tap0','tap1','tap2','tap3']));return}}}
+  if(px>L.x-g.rb*1.1&&px<L.x+g.rb*1.1&&py>top&&py<L.gy+6){if(dancePick&&ownMan(d.m)){dancePick=false;danceRedeco(d.m);return}
+    if(ownMan(d.m)&&danceSel!==d.m.id){danceSel=d.m.id;danceCtl()}
+    if(b-d.tap<1.6)return;d.tap=b;sfx.boing();sparkle(L.x,g.hy-g.rh,12);sayIdle(pick(['tap0','tap1','tap2','tap3']));return}}}
 
 // ================= palette thumbnails =================
 function thumb(c,k,v){const x=c.getContext('2d');const w=c.width,h=c.height;x.clearRect(0,0,w,h);
