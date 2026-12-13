@@ -89,3 +89,9 @@
 - テスト用: `?test=1` で `window.__yuki` が使える。
 - 声: 日本語は VOICEVOX（台本 `/mnt/project-files/voice-ja/build_lines.py` の `G['yukidama']`、作るのは `make_voicevox.py yukidama <リポジトリ>/try-6c7ad175ab6aa707/voice`）。英語は Kokoro（`/mnt/project-files/yukidama/tools/make_voice.py`、台本は index.html の `//@@LINES-BEGIN`〜`END` を node で JSON にしたもの `lines.json`）。[voice-ja.md](voice-ja.md)
 - アプリの準備: `tools/apps.json` に 追加済み。ファイルを変えたら `node tools/make_app.cjs --no-icons` で `app-files.json` を作りなおす。
+
+## ピンチ拡大どめ（2026-12-13、全ゲーム共通）
+
+- つくり手「ピンチをして画面を拡大すると、縮められなくなるなど いろんな不具合が起こる。全部のゲームで 確かめて直してほしい」→ 共通の しくみ `common/nozoom.js` を入れた（くわしくは [README.md](README.md) の「全ゲーム共通：ピンチ拡大どめ」）。
+- ゲームの画面では ピンチと 2回タップで 拡大しない。もし拡大されていたら、どこでも 2本指で 縮められ、指を はなすと 元の大きさに もどる。
+- 前に このゲームだけに 入れていた 拡大どめ（v0.8）は、共通の しくみに おきかえた。ころがす画面は、最初に置いた指だけで 動く（data-onefinger）。

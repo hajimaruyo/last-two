@@ -89,3 +89,8 @@ LINE でつながっている人に試してもらうため、「かくしURL」
 - 声を 足したときは `/mnt/project-files/voice-ja/build_lines.py`（`H` の d・j・an_ の行）→ `python make_voicevox.py hiragana <repo>/try-c73775bbf6bb9c41/voice d0,d1,...`（`VV_SKIP_NEWER=0`）。
 - 日本語の声（2026-11-23〜）: VOICEVOX。台本は `/mnt/project-files/voice-ja/build_lines.py`（`H`）、作るのは `make_voicevox.py hiragana`。フォルダは `voice/vv_himari|vv_metan|vv_zunda|vv_hau/`（前の Kokoro の jf_* は消した）。この前の make_voice.py（Kokoro）は 英語の声にだけ使う。[voice-ja.md](voice-ja.md)
 - 大人の文字あそび（v0.5）: `?ed=otona` で `OTONA`。`html.otona` の CSS で しゃぼんだま・なまえ・コース・なかまを かくす。コースは いつも hira。記録 `hiraganao-v1`、課金 id `hiragana-otona`。`ANIMALS.ja` を `O_WORDS`（[id, ひらがな, 絵, ひとこと, 漢字]）に、`FUDA.ja` を `O_FUDA`（ことわざ）に おきかえる。案内の 声は `O_LINES`、ファイルは `voice/<声>/o_<key>.mp3`（文字の声 k・d・j と sore は 子ども版と 共通）。台本 `/mnt/project-files/voice-ja/lines/hiragana-otona.json`（読みを 直した ところ: 勝ち→かち、急がば→いそがば、仏→ほとけ、地→じ、門→かど）、`VV_SPEED=0.9 VV_INTON=1.0 make_voicevox.py hiragana-otona <repo>/try-c73775bbf6bb9c41/voice`。入口は `try-ca299132d6e117ba/index.html`（`../try-c73775bbf6bb9c41/?ed=otona` へ とぶ）。
+
+## ピンチ拡大どめ（2026-12-13、全ゲーム共通）
+
+- つくり手「ピンチをして画面を拡大すると、縮められなくなるなど いろんな不具合が起こる。全部のゲームで 確かめて直してほしい」→ 共通の しくみ `common/nozoom.js` を入れた（くわしくは [README.md](README.md) の「全ゲーム共通：ピンチ拡大どめ」）。
+- ゲームの画面では ピンチと 2回タップで 拡大しない。もし拡大されていたら、どこでも 2本指で 縮められ、指を はなすと 元の大きさに もどる。

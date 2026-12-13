@@ -106,3 +106,8 @@
 - 日本語の声（2026-11-23〜）: VOICEVOX。台本は `/mnt/project-files/voice-ja/build_lines.py`、作るのは `make_voicevox.py`。フォルダは `voice/vv_himari|vv_metan|vv_zunda|vv_hau/`（AIのこえ 1〜4。前の Kokoro の jf_* は消した）。きまり・クレジット・作り方は [voice-ja.md](voice-ja.md)。
 
 - 大人の点つなぎ（2026-12-13）: `?ed=otona` で `OTONA` が true。`<html class="otona">`（CSS の `.otona …` が見た目）、`OTEXT` を `TEXT` に上書き（say・pics・cry は 中身ごとに）。絵は `PICS_ALL` のうち `otona: true` と、`OTONA_PICS` の じゅんで えらぶ（子ども版は `otona` の絵を はずす）。保存キーは `skey()` で `tentsu-` → `tentsuo-`（`tentsu-lang` は共通）。声のキーは `vkey()` で、ことばの声だけ `o_<key>.mp3`（数 `n*`・かな `k*`・ABC `a*` は 共通）。録音も `o_<key>`。台本は `/mnt/project-files/voice-ja/lines/tentsunagi-otona.json`、作り方は `VV_SKIP_NEWER=0 VV_SPEED=0.9 VV_INTON=1.0 python make_voicevox.py tentsunagi-otona <repo>/tentsunagi/voice`（富士山の「山」が「ざん」と読まれたので 台本では「やま」と ひらがな）。線と点の色は `COL`、大きさは `DOT_K`。かくしURL は `try-d02861c3813cfc79/index.html`（`?ed=otona` へ とばすだけ。消すときは フォルダを消す）。
+
+## ピンチ拡大どめ（2026-12-13、全ゲーム共通）
+
+- つくり手「ピンチをして画面を拡大すると、縮められなくなるなど いろんな不具合が起こる。全部のゲームで 確かめて直してほしい」→ 共通の しくみ `common/nozoom.js` を入れた（くわしくは [README.md](README.md) の「全ゲーム共通：ピンチ拡大どめ」）。
+- ゲームの画面では ピンチと 2回タップで 拡大しない。もし拡大されていたら、どこでも 2本指で 縮められ、指を はなすと 元の大きさに もどる。

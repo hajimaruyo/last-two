@@ -90,3 +90,8 @@
 - 動作確認（2026-11-23）: 6テーマ×★3段階×3つの遊び で 各300問を作り、「正解が1つだけ」「候補の数が正しい」ことを確認。スマホ縦（390×780）とタブレット横（1024×700）の画面で、正解・まちがい・シール画面を確認。
 
 - 日本語の声（2026-11-23〜）: VOICEVOX。台本は `/mnt/project-files/voice-ja/build_lines.py`、作るのは `make_voicevox.py onaji`。フォルダは `voice/vv_himari|vv_metan|vv_zunda|vv_hau/`（AIのこえ 1〜4。前の Kokoro の jf_* は消した）。英語の声は `/mnt/project-files/onaji/tools/make_voice.py`（Kokoro）のまま。[voice-ja.md](voice-ja.md)
+
+## ピンチ拡大どめ（2026-12-13、全ゲーム共通）
+
+- つくり手「ピンチをして画面を拡大すると、縮められなくなるなど いろんな不具合が起こる。全部のゲームで 確かめて直してほしい」→ 共通の しくみ `common/nozoom.js` を入れた（くわしくは [README.md](README.md) の「全ゲーム共通：ピンチ拡大どめ」）。
+- ゲームの画面では ピンチと 2回タップで 拡大しない。もし拡大されていたら、どこでも 2本指で 縮められ、指を はなすと 元の大きさに もどる。

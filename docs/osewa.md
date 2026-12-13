@@ -59,3 +59,9 @@
 - 場面: `MODE.room / food / bath / play / sleep / walk`（enter / down / move / up / tick）。
 - 声の セリフは index.html の `//@@LINES-BEGIN〜END`。日本語は `/mnt/project-files/voice-ja/build_lines.py` の `G['osewa']`（同じ 文）→ `make_voicevox.py osewa <フォルダ>/voice`。英語は Kokoro（シニア用 `a_` は 速さ 0.85、こども用 0.92）。
 - `?lang=en` で 英語。テスト用に `window.__osewa`。
+
+## ピンチ拡大どめ（2026-12-13、全ゲーム共通）
+
+- つくり手「ピンチをして画面を拡大すると、縮められなくなるなど いろんな不具合が起こる。全部のゲームで 確かめて直してほしい」→ 共通の しくみ `common/nozoom.js` を入れた（くわしくは [README.md](README.md) の「全ゲーム共通：ピンチ拡大どめ」）。
+- ゲームの画面では ピンチと 2回タップで 拡大しない。もし拡大されていたら、どこでも 2本指で 縮められ、指を はなすと 元の大きさに もどる。
+- おせわの 画面は、最初に置いた指だけで 動く（data-onefinger）。

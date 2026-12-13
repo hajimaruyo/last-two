@@ -93,3 +93,9 @@ Claude が5つの案（けずって当てる、砂をほって宝さがし、く
 - 日本語の声（2026-11-23〜）: VOICEVOX。台本は `/mnt/project-files/voice-ja/build_lines.py`、作るのは `make_voicevox.py`。フォルダは `voice/vv_himari|vv_metan|vv_zunda|vv_hau/`（AIのこえ 1〜4。前の Kokoro の jf_* は消した）。きまり・クレジット・作り方は [voice-ja.md](voice-ja.md)。
 - そろった絵（v0.7、v0.8 で やめた）: `../common/emoji.js` と `../common/twemoji/`。ほかの ゲーム（かくれんぼ）は まだ 使っている。
 - 描いた絵（v0.8、2026-12-04）: `kezuri/art/<id>.svg`（70こ、viewBox 0 0 100 100）。作るのは `python3 kezuri/tools/make_art.py`（絵は この ファイルの 中に 形で 書いてある。直したら 実行して 作りなおす）。絵柄の きまり: ふちせん `#3B2A20` 太さ 3、べたぬり、ほっぺ `#F7A1A8`、目は こげちゃの まる＋白い ひかり（キュー `common/cue/` に そろえた）。ゲームの 中では `art(id)` で 読みこみ、キャンバスには `artDraw(c, id, x, y, size)`、ボタンには `artUrl(id)`、テーマの ボタンは `CATS[c].art` の 絵（`catIcon(c)`）。読みこみ前は 何も 描かない（毎フレーム 描きなおすので すぐ 出る）。絵を 変えたら `artUrl` の `?v=` を 上げ、`node tools/make_app.cjs --no-icons` で app-files.json を 作りなおす。
+
+## ピンチ拡大どめ（2026-12-13、全ゲーム共通）
+
+- つくり手「ピンチをして画面を拡大すると、縮められなくなるなど いろんな不具合が起こる。全部のゲームで 確かめて直してほしい」→ 共通の しくみ `common/nozoom.js` を入れた（くわしくは [README.md](README.md) の「全ゲーム共通：ピンチ拡大どめ」）。
+- ゲームの画面では ピンチと 2回タップで 拡大しない。もし拡大されていたら、どこでも 2本指で 縮められ、指を はなすと 元の大きさに もどる。
+- 何本の指でも けずれるのは そのまま（2本目の指も 使える）。
