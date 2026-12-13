@@ -101,7 +101,23 @@ var GAMES = [
   {id:"nukenuke",   url:"../nukenuke-ring/", icon:"⭕", color:"#e2d6ff", group:"all"},
   {id:"todofuken",  url:"../todofuken/",     icon:"🗾", color:"#c9eef0", group:"kids"},
   {id:"camper",     url:"../camper/",        icon:"🚐", color:"#f3dcc2", group:"all"},
-  {id:"ikimono",    url:"../ikimono/",       icon:"🥚", color:"#ffe6f0", group:"kids"}
+  {id:"ikimono",    url:"../ikimono/",       icon:"🥚", color:"#ffe6f0", group:"kids"},
+  {id:"osewa",      url:"../try-5024bf83c9dbaad8/", icon:"🐶", color:"#ffe8d6", group:"kids", hidden:true},
+  {id:"shiritori",  url:"../try-3f50e790807fd70a/", icon:"🍎", color:"#ffe0e0", group:"kids", hidden:true},
+  // シニア用（大人版、2026-12-13）。どれも かくしURL（中身は 子ども用と同じプログラムを ?ed=otona で）
+  {id:"o_tentsunagi", url:"../try-d02861c3813cfc79/", icon:"✏️", color:"#e8e1d3", group:"otona", hidden:true},
+  {id:"o_machigai",   url:"../try-3e810a42d60b5758/", icon:"🔍", color:"#e8e1d3", group:"otona", hidden:true},
+  {id:"o_todofuken",  url:"../try-7d002db5a76366e2/", icon:"🗾", color:"#e8e1d3", group:"otona", hidden:true},
+  {id:"o_camper",     url:"../try-1526de6e9a0796f2/", icon:"🚐", color:"#e8e1d3", group:"otona", hidden:true},
+  {id:"o_nukenuke",   url:"../try-2718d59781e177ac/", icon:"⭕", color:"#e8e1d3", group:"otona", hidden:true},
+  {id:"o_fukuwarai",  url:"../try-9628ef16259b7ef6/", icon:"🎎", color:"#e8e1d3", group:"otona", hidden:true},
+  {id:"o_meiro",      url:"../try-f9d2ec8db2baaf2c/", icon:"⛩️", color:"#e8e1d3", group:"otona", hidden:true},
+  {id:"o_onaji",      url:"../try-1395a75e5416d3b0/", icon:"🍵", color:"#e8e1d3", group:"otona", hidden:true},
+  {id:"o_kezuri",     url:"../try-e4daa9050c05eb9e/", icon:"🎐", color:"#e8e1d3", group:"otona", hidden:true},
+  {id:"o_amida",      url:"../try-a568643c61fe0b87/", icon:"🎴", color:"#e8e1d3", group:"otona", hidden:true},
+  {id:"o_hiragana",   url:"../try-ca299132d6e117ba/", icon:"📜", color:"#e8e1d3", group:"otona", hidden:true},
+  {id:"o_shiritori",  url:"../try-d9dcbca228a4a777/", icon:"🔗", color:"#e8e1d3", group:"otona", hidden:true},
+  {id:"o_osewa",      url:"../try-a2f2a26bc1ecb569/", icon:"🐈", color:"#e8e1d3", group:"otona", hidden:true}
 ];
 
 var TEXT = {
@@ -111,7 +127,7 @@ var TEXT = {
     footer:"© hajimaruyo",
     pass:"テスト用の いりぐちです（だれにも おしえないでね）。ここを ひらいた スマホや パソコンでは、どのゲームも 🔒 なしで ぜんぶ あそべます。ふつうの おためし版に もどすときは、下の ボタンを おしてください。", allOff:"ふつうの おためし版に もどす",
     passBtn:"👪 ファミリーパスを見る", passOn:"👪 ファミリーパス 利用中", trial:"🧪 ためし版",
-    groups:{kids:["子ども向け","2〜8さいくらい"], all:["みんなで・ひとりで","子どもから おとなまで"], otona:["シニア向け","大きな文字・ゆっくり"]},
+    groups:{kids:["子ども向け","2〜8さいくらい"], all:["みんなで・ひとりで","子どもから おとなまで"], otona:["シニア向け（大人版）","大きな文字・ゆっくり・急かさない"]},
     games:{
       machigai:  {name:"まちがいさがし", desc:"2まいの絵の ちがうところを さがそう。おうちの写真でも遊べます。", chips:["2〜5さい","ひとり"]},
       meiro:     {name:"ゆびで めいろ", desc:"キャラクターを 指でなぞって ゴールまで つれていこう。", chips:["2〜5さい","ひとり"]},
@@ -131,7 +147,22 @@ var TEXT = {
       nukenuke:  {name:"ぬけぬけリング", desc:"ペアがそろうと 次々に抜けていく 連鎖パズル。", chips:["8さい〜","ひとり","パズル"]},
       todofuken: {name:"都道府県パズル", desc:"47都道府県の形を 日本地図に はめよう。3〜5まいの こどもステージと シールずかんつき。", chips:["4さい〜","ひとり","おぼえる"]},
       camper:    {name:"キャンピングカー世界一周", desc:"閉じているあいだも 車が走る。次に開くと 世界のどこかの 今の景色。", chips:["みんな","ほうっておく"]},
-      ikimono:   {name:"ふしぎな いきもの ずかん", desc:"くさむらで ふしぎな いきものに であって なかよしに。2ひきから うまれる こどもは 世界に1ぴきだけ。", chips:["4さい〜","ひとり","あつめる"]}
+      ikimono:   {name:"ふしぎな いきもの ずかん", desc:"くさむらで ふしぎな いきものに であって なかよしに。2ひきから うまれる こどもは 世界に1ぴきだけ。", chips:["4さい〜","ひとり","あつめる"]},
+      osewa:     {name:"わんにゃん おせわ", desc:"こいぬ・こねこに ごはん・おふろ・あそび・ねんね・おさんぽ。", chips:["3さい〜","ひとり"]},
+      shiritori: {name:"えで しりとり", desc:"絵の 札を えらんで しりとりを つなごう。「ん」で おしまい！", chips:["3さい〜","ひとり"]},
+      o_tentsunagi:{name:"大人の点つなぎ", desc:"落ちついた絵と声の点つなぎ。絵ごとに ひとこと。", chips:["シニア","ひとり"]},
+      o_machigai:{name:"大人のまちがいさがし", desc:"和室・日本庭園・食卓の絵で 5・7・10か所。", chips:["シニア","ひとり"]},
+      o_todofuken:{name:"大人の都道府県パズル", desc:"時間を出さない都道府県パズル。旅の思い出帳つき。", chips:["シニア","ひとり"]},
+      o_camper:  {name:"大人のキャンピングカー世界一周", desc:"同じ旅を 大きな文字で。", chips:["シニア","ほうっておく"]},
+      o_nukenuke:{name:"大人のぬけぬけリング", desc:"明るい色・大きな札・漢字の色名の連鎖パズル。", chips:["シニア","パズル"]},
+      o_fukuwarai:{name:"大人のふくわらい", desc:"お正月の ふくわらい。お孫さんの写真の顔でも。", chips:["シニア","みんなで"]},
+      o_meiro:   {name:"大人のめいろ", desc:"参道・温泉・富士山などへ 指で道をなぞる迷路。", chips:["シニア","ひとり"]},
+      o_onaji:   {name:"大人の同じ？違う？", desc:"湯のみ・一輪挿し・お団子の絵で 見くらべ。", chips:["シニア","ひとり"]},
+      o_kezuri:  {name:"大人の削って何かな", desc:"和の物・季節・食べ物の絵や 家族の写真を 削って当てる。", chips:["シニア","ひとり"]},
+      o_amida:   {name:"大人のあみだくじ", desc:"橋をかけて駒を札へ。お茶菓子・お当番の くじ引きも。", chips:["シニア","ひとり・みんなで"]},
+      o_hiragana:{name:"大人の文字あそび", desc:"絵から ことばを作る・ことわざ かるた。", chips:["シニア","ひとり・みんなで"]},
+      o_shiritori:{name:"大人のしりとり", desc:"札4まい、名前は 読まずに 自分で考える しりとり。", chips:["シニア","ひとり"]},
+      o_osewa:   {name:"大人の わんにゃん おせわ", desc:"犬か猫と 暮らす お世話。大人の言葉で ゆっくり。", chips:["シニア","ひとり"]}
     }
   },
   en:{
@@ -140,7 +171,7 @@ var TEXT = {
     footer:"© hajimaruyo · Some games are still in Japanese only.",
     pass:"This is a test corner (please keep it private). On this phone or computer, every game is fully unlocked. To go back to the normal trial, press the button below.", allOff:"Back to the normal trial",
     passBtn:"👪 See the Family Pass", passOn:"👪 Family Pass active", trial:"🧪 Trial",
-    groups:{kids:["For kids","about ages 2–8"], all:["For everyone","kids to grown-ups"], otona:["For seniors","large text, calm pace"]},
+    groups:{kids:["For kids","about ages 2–8"], all:["For everyone","kids to grown-ups"], otona:["For seniors","large text, calm pace (mostly Japanese)"]},
     games:{
       machigai:  {name:"Spot the Difference", desc:"Find what's different between two pictures. Works with your own photos too.", chips:["Ages 2–5","1 player"]},
       meiro:     {name:"Finger Maze", desc:"Trace the character with your finger and lead it to the goal.", chips:["Ages 2–5","1 player"]},
@@ -160,7 +191,22 @@ var TEXT = {
       nukenuke:  {name:"Nuke-Nuke Ring", desc:"A chain puzzle where matching pairs pop out one after another.", chips:["Ages 8+","1 player","Puzzle"]},
       todofuken: {name:"Japan Map Puzzle", desc:"Fit all 47 prefectures onto the map of Japan. Short kids' stages and a sticker book included.", chips:["Ages 4+","1 player","Learning"]},
       camper:    {name:"Camper Van World Trip", desc:"Your camper keeps driving while you're away. Come back to a live view from somewhere in the world.", chips:["All ages","Idle"]},
-      ikimono:   {name:"Curious Critters", desc:"Meet curious critters in the bushes and make friends. Every baby born from two of them is one of a kind.", chips:["Ages 4+","1 player","Collect"]}
+      ikimono:   {name:"Curious Critters", desc:"Meet curious critters in the bushes and make friends. Every baby born from two of them is one of a kind.", chips:["Ages 4+","1 player","Collect"]},
+      osewa:     {name:"Puppy & Kitty Care", desc:"Feed, bathe, play with, walk and tuck in your puppy or kitty.", chips:["Ages 3+","1 player"]},
+      shiritori: {name:"Picture Word Chain", desc:"Pick picture cards to keep the word chain going.", chips:["Ages 3+","1 player"]},
+      o_tentsunagi:{name:"Dot to Dot for Adults", desc:"Calm pictures and voices.", chips:["Seniors"]},
+      o_machigai:{name:"Spot the Difference for Adults", desc:"Japanese rooms, gardens and tables.", chips:["Seniors"]},
+      o_todofuken:{name:"Map Puzzle for Adults", desc:"No timer, with a travel memory book.", chips:["Seniors"]},
+      o_camper:  {name:"Camper Trip for Adults", desc:"The same trip in large text.", chips:["Seniors"]},
+      o_nukenuke:{name:"Nuke-Nuke Ring for Adults", desc:"Bright colors and large cards.", chips:["Seniors"]},
+      o_fukuwarai:{name:"Fukuwarai for Adults", desc:"Works with grandchildren's photos.", chips:["Seniors"]},
+      o_meiro:   {name:"Maze for Adults", desc:"Trace the way to shrines, hot springs and Mt. Fuji.", chips:["Seniors"]},
+      o_onaji:   {name:"Same or Different for Adults", desc:"Teacups, vases and dango.", chips:["Seniors"]},
+      o_kezuri:  {name:"Scratch & Guess for Adults", desc:"Japanese things, seasons and family photos.", chips:["Seniors"]},
+      o_amida:   {name:"Amidakuji for Adults", desc:"Bring pieces to their cards, or draw lots.", chips:["Seniors"]},
+      o_hiragana:{name:"Word Play for Adults", desc:"Build words from pictures; proverb cards. Japanese only.", chips:["Seniors"]},
+      o_shiritori:{name:"Word Chain for Adults", desc:"Four cards, names not read aloud.", chips:["Seniors"]},
+      o_osewa:   {name:"Pet Care for Adults", desc:"Gentle words and a calm pace.", chips:["Seniors"]}
     }
   }
 };
