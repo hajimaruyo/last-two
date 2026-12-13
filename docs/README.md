@@ -22,6 +22,8 @@
 | ゆびで めいろ | 幼児向け、指でなぞる迷路（キャラごとの けしき） | v0.6 | [公開ページ](https://games.hajimaruyo.com/meiro/) | [meiro.md](meiro.md) |
 | てんつなぎ | 幼児向け、番号順に点をつないで絵を完成（35まい、点は最大60こ） | v0.5 | [公開ページ](https://games.hajimaruyo.com/tentsunagi/) | [tentsunagi.md](tentsunagi.md) |
 | 大人の点つなぎ | 高齢の方向けの点つなぎ（大きな文字・落ちついた絵と声・急かさない・絵の ひとこと。18まい） | v0.6 | [かくしURL](https://games.hajimaruyo.com/try-d02861c3813cfc79/) | [tentsunagi.md](tentsunagi.md)・[otona.md](otona.md) |
+| 大人のまちがいさがし | 高齢の方向けの まちがいさがし（和室・日本庭園・食卓、5・7・10か所、急かさない） | v1.0 | [かくしURL](https://games.hajimaruyo.com/try-3e810a42d60b5758/) | [machigai.md](machigai.md)・[otona.md](otona.md) |
+| 大人の都道府県パズル | 高齢の方向けの都道府県（アメリカの州も）パズル。時間を出さない、旅の思い出帳 | v0.8 | [かくしURL](https://games.hajimaruyo.com/try-7d002db5a76366e2/) | [todofuken.md](todofuken.md)・[otona.md](otona.md) |
 | ふくわらい | 幼児向け、写真の顔でも遊べる福笑い（目かくしモードつき、まぜこぜ顔） | v0.6 | [公開ページ](https://games.hajimaruyo.com/fukuwarai/) | [fukuwarai.md](fukuwarai.md) |
 | もういいかい？ かくれんぼ | 幼児向け、さがす・おうちの写真・自分がかくれる の3つの遊び | v0.6 | [公開ページ](https://games.hajimaruyo.com/kakurenbo/) | [kakurenbo.md](kakurenbo.md) |
 | ちいさな おうこく | プリンセス・王子・騎士・侍になって村のおねがいをかなえる、3つのステージ、着せかえと肖像画つき | v0.7 | [公開ページ](https://games.hajimaruyo.com/oukoku/) | [oukoku.md](oukoku.md) |
