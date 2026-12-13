@@ -33,6 +33,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .rb{border:0;background:var(--card);border-radius:999px;padding:8px 14px;font-weight:700;box-shadow:0 2px 0 var(--line);min-height:44px}
 .rb.ic{width:48px;padding:0;font-size:1.25em}
 body.adult .rb.ic{width:56px;min-height:56px}
+@media (max-width:400px){body.adult #play .rb.ic{width:50px;min-height:50px}#play .top{gap:6px;padding:8px 6px}#play .title{flex:none;min-width:0}}
 .title{font-weight:900;font-size:1.15em;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stage{flex:1;min-height:0;position:relative}
 #scene{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
@@ -40,6 +41,7 @@ body.adult .rb.ic{width:56px;min-height:56px}
 .cb{flex:1;max-width:120px;min-height:var(--btn);border:0;border-radius:20px;background:var(--card);box-shadow:0 3px 0 var(--line);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;font-weight:700;font-size:.8em;position:relative}
 .cb .e{font-size:1.9em;line-height:1}
+.cb>span:not(.e){white-space:nowrap}
 .cb .m{width:70%;height:6px;border-radius:9px;background:#eee3d6;overflow:hidden}
 .cb .m i{display:block;height:100%;background:var(--leaf);border-radius:9px;transition:width .6s}
 .cb .m i.low{background:var(--accent)}
@@ -49,10 +51,13 @@ body.adult .cb.want{animation:none;outline:3px solid var(--accent)}
 .cb.on{background:var(--sun)}
 .cb:disabled{opacity:.45}
 .msg{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;top:10px;background:rgba(255,255,255,.92);border-radius:16px;padding:8px 16px;
-  font-weight:700;max-width:92%;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08);pointer-events:none;line-height:1.4}
+  font-weight:700;max-width:92%;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08);pointer-events:none;line-height:1.4;text-wrap:balance}
+body.adult .msg{word-break:keep-all;overflow-wrap:anywhere}
 /* はじめの画面 */
-#setup{overflow:auto;padding:14px 14px 24px;gap:12px}
-#setup h1{text-align:center;font-size:clamp(28px,8vw,40px);font-weight:900;margin:10px 0 2px;color:var(--accent)}
+#setup{overflow:auto;padding:14px 14px 0;gap:12px}
+/* 2026-12-13 v0.3: 「はじめる」は 画面の下に いつも 見える（小さい画面・大きい文字でも さがさない） */
+#setup>.row:last-child{position:sticky;bottom:0;margin-top:auto;padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(0,0,0,0),var(--bg) 35%)}
+#setup h1{text-align:center;text-wrap:balance;font-size:clamp(24px,7.4vw,40px);font-weight:900;margin:10px 0 2px;color:var(--accent)}
 #setup h2{font-size:1.05em;margin:14px 0 6px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .card{border:0;background:var(--card);border-radius:20px;padding:12px 8px;box-shadow:0 3px 0 var(--line);font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -73,7 +78,10 @@ body.adult .cb.want{animation:none;outline:3px solid var(--accent)}
 .ovl{position:fixed;inset:0;background:rgba(40,30,20,.4);display:flex;align-items:center;justify-content:center;z-index:40;padding:14px}
 .sheet{background:var(--bg);border-radius:22px;padding:16px;max-width:520px;width:100%;max-height:92vh;overflow:auto;text-align:center}
 .sheet h2{margin:4px 0 10px}
-.prow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);text-align:left}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:6px 8px;padding:8px 0;border-bottom:1px solid var(--line);text-align:left;flex-wrap:wrap}
+.prow>span{white-space:nowrap;font-weight:700}
+.prow>.seg,.prow>select,.prow>.rb{margin-left:auto}
+#voiceSel{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:4px 8px}
 .seg{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .seg button{border:0;border-radius:999px;padding:6px 12px;background:var(--card);font-weight:700;min-height:40px}
 .seg button.on{background:var(--sun)}
@@ -206,16 +214,19 @@ ja:{kid:{logo:'わんにゃん おせわ',ageH:'だれが あそぶ？',kid:'こ
   pT:'おうちのかたへ',pLang:'ことば',pAge:'あそぶ人',pBig:'もじの おおきさ',normal:'ふつう',bigger:'おおきめ',pVoice:'こえ',pSnd:'おと',on:'あり',off:'なし',pTest:'こえの ためし',
   pNew:'ペットを えらびなおす',newBtn:'えらぶ',
   voices:['AIのこえ 1','AIのこえ 2','AIのこえ 3','AIのこえ 4','たんまつの こえ','こえ なし'],
-  pNote:'ごはん・おふろ・あそぶ・ねんね・おさんぽ の5つの お世話を します。時間が たつと「おなかすいた」などを 知らせますが、放っておいても 病気になったり いなくなったりは しません。お世話を つづけると かざりの プレゼントが もらえます。「あそぶ人」を おとな（シニア）にすると、お年寄り向けに 文字が大きく、言葉が ふつうの大人の言い方に なり、動きも ゆっくりに なります。声：VOICEVOX:冥鳴ひまり、VOICEVOX:四国めたん、VOICEVOX:ずんだもん、VOICEVOX:雨晴はう（日本語、AIのこえ 1〜4）、Kokoro-82M（英語、Apache-2.0）。',
+  pNote:'ごはん・おふろ・あそぶ・ねんね・おさんぽ の5つの お世話を します。時間が たつと「おなかすいた」などを 知らせますが、放っておいても 病気になったり いなくなったりは しません。お世話を つづけると かざりの プレゼントが もらえます。時間の 制限は ありません。声：VOICEVOX:冥鳴ひまり、VOICEVOX:四国めたん、VOICEVOX:ずんだもん、VOICEVOX:雨晴はう（日本語、AIのこえ 1〜4）、Kokoro-82M（英語、Apache-2.0）。',
   kkFree:'こいぬ・こねこ（けの いろ 2しゅるいずつ）、お世話 5つ ぜんぶ、かざり 3つ',kkFull:'けの いろ（あと 3しゅるいずつ）、かざり（あと 5つ）'},
  adult:{logo:'わんにゃん おせわ',kindH:'どちらと暮らしますか',coatH:'毛の色',nameH:'名前',go:'はじめる',
-  food:'ごはん',bath:'お風呂',play:'遊ぶ',sleep:'寝かせる',walk:'散歩',back:'戻る',
-  m_food:'食べ物を口元まで運んでください（タップでもあげられます）',m_bath1:'スポンジでこすって洗いましょう',m_bath2:'シャワーで泡を流しましょう',m_bath3:'タオルで拭いてあげましょう',
-  m_play:'画面に触れると、そこへおもちゃを投げます',m_sleep:'体をそっとトントンしてください',m_sleeping:'ぐっすり眠っています',m_walk:'気になるものに触れてみましょう',
+  dog:'子犬',cat:'子猫',food:'ごはん',bath:'お風呂',play:'遊ぶ',sleep:'おやすみ',walk:'散歩',back:'戻る',
+  m_food:'食べ物を口元まで運んでください（タップでもあげられます）',m_bath1:'スポンジでこすって、洗いましょう',m_bath2:'シャワーで、泡を流しましょう',m_bath3:'タオルで、拭いてあげましょう',
+  m_play:'画面に触れると、そこへおもちゃを投げます',m_sleep:'体をそっと、トントンしてください',m_sleeping:'ぐっすり眠っています',m_walk:'気になるものに、触れてみましょう',
   want_food:'お腹が空いたようです',want_clean:'少し汚れています',want_play:'遊んでほしそうです',want_sleep:'眠そうです',want_walk:'散歩に行きたそうです',
   clT:'おしゃれ',clCoat:'毛の色',none:'なし',close:'閉じる',wear:'つける',
   dT:'今日のお世話の記録',dSum:n=>`これまでのお世話：${n}回`,dNone:'今日はまだありません',
-  gT:'プレゼント',gP:n=>`「${n}」をもらいました`}},
+  gT:'プレゼント',gP:n=>`「${n}」をもらいました`,
+  pT:'設定',pLang:'言葉',pBig:'文字の大きさ',normal:'普通',bigger:'大きめ',pVoice:'声',pSnd:'音',pTest:'声の確認',pNew:'ペットを選び直す',newBtn:'選ぶ',
+  voices:['AIの声 1','AIの声 2','AIの声 3','AIの声 4','端末の声','声なし'],
+  pNote:'ごはん・お風呂・遊ぶ・寝かせる・散歩の5つのお世話をします。時間がたつと「お腹が空いたようです」などとお知らせしますが、しばらく放っておいても、病気になったり、いなくなったりすることはありません。お世話を続けると、飾りのプレゼントがもらえます。時間の制限や、声でせかすことはありません。声：VOICEVOX:冥鳴ひまり、VOICEVOX:四国めたん、VOICEVOX:ずんだもん、VOICEVOX:雨晴はう（日本語、AIの声 1〜4）、Kokoro-82M（英語、Apache-2.0）。'}},
 en:{kid:{logo:'Puppy & Kitty Care',ageH:'Who is playing?',kid:'Kids',kidS:'Simple words, cheerful voice',adultS:'For seniors: large text, calm pace',adult:'Seniors',
   kindH:'Who will live with you?',dog:'Puppy',cat:'Kitty',coatH:'Fur color',nameH:'Name',go:'Start',
   food:'Food',bath:'Bath',play:'Play',sleep:'Sleep',walk:'Walk',back:'Back',
@@ -229,11 +240,12 @@ en:{kid:{logo:'Puppy & Kitty Care',ageH:'Who is playing?',kid:'Kids',kidS:'Simpl
   pT:'For parents',pLang:'Language',pAge:'Player',pBig:'Text size',normal:'Normal',bigger:'Large',pVoice:'Voice',pSnd:'Sound',on:'On',off:'Off',pTest:'Test voice',
   pNew:'Choose a new pet',newBtn:'Choose',
   voices:['AI voice 1','AI voice 2','AI voice 3','AI voice 4','Device voice','No voice'],
-  pNote:'Five kinds of care: food, bath, play, sleep and walk. Over time the pet says it is hungry or sleepy, but it never gets sick or goes away if left alone. Keep caring to get accessories as presents. Set "Player" to Seniors for larger text, plain adult wording and a calmer pace. Voices: VOICEVOX:冥鳴ひまり, VOICEVOX:四国めたん, VOICEVOX:ずんだもん, VOICEVOX:雨晴はう (Japanese); Kokoro-82M (English, Apache-2.0).',
+  pNote:'Five kinds of care: food, bath, play, sleep and walk. Over time the pet says it is hungry or sleepy, but it never gets sick or goes away if left alone. Keep caring to get accessories as presents. No time limits. Voices: VOICEVOX:冥鳴ひまり, VOICEVOX:四国めたん, VOICEVOX:ずんだもん, VOICEVOX:雨晴はう (Japanese); Kokoro-82M (English, Apache-2.0).',
   kkFree:'Puppy and Kitty (2 fur colors each), all 5 kinds of care, 3 accessories',kkFull:'3 more fur colors each, 5 more accessories'},
  adult:{kindH:'Which pet would you like?',m_food:'Bring the food to the mouth (or just tap it).',m_play:'Touch the screen to toss the toy there.',m_sleep:'Gently pat the pet.',
   m_sleeping:'Sleeping soundly',m_walk:'Touch anything that catches your eye.',want_food:'Seems hungry',want_clean:'A little dirty',want_play:'Wants to play',want_sleep:'Looks sleepy',want_walk:'Wants a walk',
-  dT:"Today's care log",dSum:n=>`Care so far: ${n} times`}}
+  dT:"Today's care log",dSum:n=>`Care so far: ${n} times`,pT:'Settings',
+  pNote:'Five kinds of care: food, bath, play, sleep and walk. Over time the pet lets you know it is hungry or sleepy, but it never gets sick or goes away if left alone. Keep caring to receive accessories. No time limits and no voice prompts to hurry you. Voices: VOICEVOX:冥鳴ひまり, VOICEVOX:四国めたん, VOICEVOX:ずんだもん, VOICEVOX:雨晴はう (Japanese); Kokoro-82M (English, Apache-2.0).'}}
 };
 const tx=k=>{const L=TEXT[S.lang];const v=(adult()&&L.adult[k]!==undefined)?L.adult[k]:L.kid[k];return v};
 
@@ -605,7 +617,7 @@ MODE.bath={
   else if(bathStep===3){if(rubT>30){rubT=0;sfx.rub()}drops=drops.filter(dr=>{if(Math.hypot(dr.x-p.x,dr.y-p.y)<44){dr.g.remove();return false}return true});
    if(!drops.length){bathStep=4;finishBath()}}}};
 function addBubble(x,y){const g=el('g',{},L.fx);const r=7+rnd(9);g.innerHTML=`<circle r="${r}" fill="rgba(255,255,255,.85)" stroke="#bfe3f5" stroke-width="2"/><circle cx="${-r*.35}" cy="${-r*.35}" r="${r*.25}" fill="#fff"/>`;g.setAttribute('transform',`translate(${x} ${y})`);bubbles.push({x,y,g})}
-async function finishBath(){setTool();G.shake=1;sfx.boing();await wait(700);sparkles(10);setEx('happy','open',1600);sfx.ok();S.needs.clean=100;save();say('b_done');logCare('bath');window.Cue&&Cue.yatta({lang:S.lang});await wait(2400);go('room')}
+async function finishBath(){setTool();G.shake=1;sfx.boing();await wait(700);sparkles(10);setEx('happy','open',1600);sfx.ok();S.needs.clean=100;save();say('b_done');logCare('bath');await wait(2400);go('room')}
 function setTool(){$('toolBar').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i+1===bathStep))}
 
 // --- あそぶ ---
@@ -696,7 +708,7 @@ let giftAcc=null;
 function checkGift(){const a=ACCS.find(a=>!S.got.includes(a.id)&&S.cares>=a.at&&(a.free||Kakin.full()));if(!a)return;
   S.got.push(a.id);save();giftAcc=a;$('gT').textContent=tx('gT');$('gP').textContent=tx('gP')(accName(a));
   $('gPic').innerHTML=`<svg viewBox="-10 -20 220 240" width="160">${petInner(Object.assign({},S.pet,{acc:a.id}),'g'+rnd(1e6),{ex:'happy',mouth:'open'})}</svg>`;
-  $('gWear').textContent=tx('wear');$('gClose').textContent=tx('close');$('giftOvl').hidden=false;sfx.gift();say('gift');window.Cue&&Cue.yatta({lang:S.lang})}
+  $('gWear').textContent=tx('wear');$('gClose').textContent=tx('close');$('giftOvl').hidden=false;sfx.gift();say('gift');!OTONA&&window.Cue&&Cue.yatta({lang:S.lang})}
 $('gWear').onclick=()=>{S.pet.acc=giftAcc.id;save();$('giftOvl').hidden=true;go(G.mode==='room'?'room':G.mode)};
 $('gClose').onclick=()=>{$('giftOvl').hidden=true};
 
@@ -758,16 +770,16 @@ function applyBody(){document.body.classList.toggle('adult',adult());document.bo
 function showPlay(){applyBody();$('setup').hidden=true;$('play').hidden=false;$('petName').textContent=S.pet.name;decay();go('room')}
 
 // ================= おうちのかた =================
-function openParent(){const t=k=>tx(k);$('pT').textContent=TEXT[S.lang].kid.pT;
-  ['pLang','pAge','pBig','pVoice','pSnd','pTest','pNew'].forEach(k=>$(k).textContent=TEXT[S.lang].kid[k]);
-  $('pNewBtn').textContent=TEXT[S.lang].kid.newBtn;$('pClose').textContent=t('close');$('pNote').textContent=TEXT[S.lang].kid.pNote;
+function openParent(){const t=k=>tx(k);$('pT').textContent=tx('pT');
+  ['pLang','pAge','pBig','pVoice','pSnd','pTest','pNew'].forEach(k=>$(k).textContent=tx(k));
+  $('pNewBtn').textContent=tx('newBtn');$('pClose').textContent=t('close');$('pNote').textContent=tx('pNote');
   document.querySelectorAll('#pLangSeg button').forEach(b=>b.classList.toggle('on',b.dataset.l===S.lang));
   document.querySelectorAll('#pAgeSeg button').forEach(b=>{b.textContent=TEXT[S.lang].kid[b.dataset.a];b.classList.toggle('on',b.dataset.a===S.age)});
-  document.querySelectorAll('#pBigSeg button').forEach(b=>{b.textContent=TEXT[S.lang].kid[b.dataset.b==='1'?'bigger':'normal'];b.classList.toggle('on',+b.dataset.b===+S.big)});
-  document.querySelectorAll('#sndSeg button').forEach(b=>{b.textContent=TEXT[S.lang].kid[b.dataset.s==='1'?'on':'off'];b.classList.toggle('on',+b.dataset.s===S.snd)});
+  document.querySelectorAll('#pBigSeg button').forEach(b=>{b.textContent=tx(b.dataset.b==='1'?'bigger':'normal');b.classList.toggle('on',+b.dataset.b===+S.big)});
+  document.querySelectorAll('#sndSeg button').forEach(b=>{b.textContent=tx(b.dataset.s==='1'?'on':'off');b.classList.toggle('on',+b.dataset.s===S.snd)});
   const vs=$('voiceSel');vs.innerHTML='';const vals=['ai:1','ai:2','ai:3','ai:4','tts','off'];
-  TEXT[S.lang].kid.voices.forEach((n,i)=>{const o=document.createElement('option');o.value=vals[i];o.textContent=n;if(vals[i]===S.voice)o.selected=true;vs.appendChild(o)});
-  const cs=$('cueSlot');cs.innerHTML='';if(window.Cue&&Cue.toggle)cs.appendChild(Cue.toggle({lang:S.lang}));
+  tx('voices').forEach((n,i)=>{const o=document.createElement('option');o.value=vals[i];o.textContent=n;if(vals[i]===S.voice)o.selected=true;vs.appendChild(o)});
+  const cs=$('cueSlot');cs.innerHTML='';if(!OTONA&&window.Cue&&Cue.toggle)cs.appendChild(Cue.toggle({lang:S.lang}));
   $('parent').hidden=false}
 $('parentBtn').onclick=()=>{audio();sfx.tap();openParent()};
 $('pClose').onclick=()=>{$('parent').hidden=true;applyBody();if(!$('play').hidden){$('petName').textContent=S.pet.name;go(G.mode==='room'?'room':'room')}};
@@ -792,7 +804,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();lul
 setInterval(()=>{if(S.pet&&!$('play').hidden&&G.mode==='room'){decay();renderBar();tellWant()}},30000);
 let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<350&&e.target.closest('#scene,.cb,.card,.chip'))e.preventDefault();lastT=n},{passive:false});
 document.addEventListener('pointerdown',function once(){audio();document.removeEventListener('pointerdown',once)});
-if(S.pet&&S.age){showPlay();if(window.Cue)Cue.hello({lang:S.lang});say('hello');if(isNight()&&!S.sleeping)say('night')}
+if(S.pet&&S.age){showPlay();if(!OTONA&&window.Cue)Cue.hello({lang:S.lang});say('hello');if(isNight()&&!S.sleeping)say('night')}
 else showSetup();
 requestAnimationFrame(frame);
 window.__osewa={S,G,go,MODE,decay,checkGift};
