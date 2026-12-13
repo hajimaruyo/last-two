@@ -19,9 +19,14 @@
 | 都道府県パズル | 都道府県（47）と アメリカの州（50）の形をはめる。地図とことば（日本語・English）を えらべる、こどもステージつき | v0.7 | [公開ページ](https://games.hajimaruyo.com/todofuken/)（アメリカは [?map=us](https://games.hajimaruyo.com/todofuken/?map=us)） | [todofuken.md](todofuken.md)・[usa-states.md](usa-states.md) |
 | アメリカ 州パズル | 都道府県パズルの英語・アメリカ版。50州の形をはめる（こどもステージ15こ・シールずかん） | v0.1 | [かくしURL](https://games.hajimaruyo.com/try-a985755ea1ec1719/) | [usa-states.md](usa-states.md) |
 | キャンピングカー世界一周 | 放置型の車窓の旅 | テレビ（Fire TV）向けの画面（11/15）まで | [公開ページ](https://games.hajimaruyo.com/camper/) | [camper.md](camper.md) |
+| 大人のぬけぬけリング | 同じ問題を 明るい色・大きな札・漢字の色名で。ゆれ・ふるえ・紙ふぶきなし | 12/13 | [かくしURL](https://games.hajimaruyo.com/try-2718d59781e177ac/) | [nukenuke-ring.md](nukenuke-ring.md)・[otona.md](otona.md) |
+| 大人のふくわらい | お正月の ふくわらいを 落ちついた ことばと声で。お孫さんの写真の顔でも遊べる | v0.7 | [かくしURL](https://games.hajimaruyo.com/try-9628ef16259b7ef6/) | [fukuwarai.md](fukuwarai.md)・[otona.md](otona.md) |
+| 大人のキャンピングカー世界一周 | 同じ旅を 大きな文字で（設定の「文字の大きさ」をはじめから「大きい」に） | 12/13 | [かくしURL](https://games.hajimaruyo.com/try-1526de6e9a0796f2/) | [camper.md](camper.md)・[otona.md](otona.md) |
 | ゆびで めいろ | 幼児向け、指でなぞる迷路（キャラごとの けしき） | v0.6 | [公開ページ](https://games.hajimaruyo.com/meiro/) | [meiro.md](meiro.md) |
 | てんつなぎ | 幼児向け、番号順に点をつないで絵を完成（35まい、点は最大60こ） | v0.5 | [公開ページ](https://games.hajimaruyo.com/tentsunagi/) | [tentsunagi.md](tentsunagi.md) |
-| 大人の点つなぎ | 高齢の方向けの点つなぎ（大きな文字・落ちついた絵と声・急かさない・絵の ひとこと。18まい） | v0.6 | [かくしURL](https://games.hajimaruyo.com/try-d02861c3813cfc79/) | [tentsunagi.md](tentsunagi.md)・[otona.md](otona.md) |
+| 大人の点つなぎ | 高齢の方向けの点つなぎ（大きな文字・落ちついた絵と声・急かさない・絵の ひとこと。18まい） | v0.6（マージ済み） | [かくしURL](https://games.hajimaruyo.com/try-d02861c3813cfc79/) | [tentsunagi.md](tentsunagi.md)・[otona.md](otona.md) |
+| 大人のまちがいさがし | 高齢の方向けの まちがいさがし（和室・日本庭園・食卓、5・7・10か所、急かさない） | v1.0 | [かくしURL](https://games.hajimaruyo.com/try-3e810a42d60b5758/) | [machigai.md](machigai.md)・[otona.md](otona.md) |
+| 大人の都道府県パズル | 高齢の方向けの都道府県（アメリカの州も）パズル。時間を出さない、旅の思い出帳 | v0.8 | [かくしURL](https://games.hajimaruyo.com/try-7d002db5a76366e2/) | [todofuken.md](todofuken.md)・[otona.md](otona.md) |
 | ふくわらい | 幼児向け、写真の顔でも遊べる福笑い（目かくしモードつき、まぜこぜ顔） | v0.6 | [公開ページ](https://games.hajimaruyo.com/fukuwarai/) | [fukuwarai.md](fukuwarai.md) |
 | もういいかい？ かくれんぼ | 幼児向け、さがす・おうちの写真・自分がかくれる の3つの遊び | v0.6 | [公開ページ](https://games.hajimaruyo.com/kakurenbo/) | [kakurenbo.md](kakurenbo.md) |
 | ちいさな おうこく | プリンセス・王子・騎士・侍になって村のおねがいをかなえる、3つのステージ、着せかえと肖像画つき | v0.7 | [公開ページ](https://games.hajimaruyo.com/oukoku/) | [oukoku.md](oukoku.md) |
@@ -136,6 +141,7 @@
 58. **2026-12-13** つくり手「お世話系のゲームを作りたい」→ 相手と お世話の案を出し、まず こいぬ・こねこ ＋ お世話5つ に しぼった。遊ぶのは 子どもと お年寄り（シニア）。→ 「わんにゃん おせわ」v0.1 を かくしURLで。 → [osewa.md](osewa.md)
 59. **2026-12-13** つくり手「声や絵を使った子ども向けまたはシニア向けの、しりとり遊びのゲームを考えて」→ 4案（絵カード／声で答える／家族で／輪のパズル）から つくり手が 絵カードを えらび、「えで しりとり」v0.1 を かくしURLで。 → [shiritori.md](shiritori.md)
 60. **2026-12-13** つくり手「雪だるまでダンスをしているところから、戻って、雪だるまの着せ替えができるようにできますか？」→ ころころ ゆきだま v0.8：よるの ダンスに「🎨 きせかえ」ボタン。おどっている 雪だるまを タッチして じかに きせかえ、終わったら ダンスへ もどれる。つづけて「ダンスをさせる雪だるまを選べるようにしてください」→ 「👯 おどる こ」で 8人まで えらべる（おぼえておく）。さらに、ころがす画面で 拡大して もどせない 不具合を 直した（拡大しないように）。 → [yukidama.md](yukidama.md)
+61. **2026-12-13** つくり手「各ゲームで大人版ができるかどうかの判断と…それを進めてください。大人版というのは、シニアということを意味しています」→ 大人の点つなぎのマージを確かめ、大人のまちがいさがし・都道府県パズル・キャンピングカー世界一周・ぬけぬけリング・ふくわらい を かくしURLで作った（PR #208）。作らないゲームと理由も記録。 → [otona.md](otona.md)
 
 ## お金の方針（2026-10-23 決定）
 

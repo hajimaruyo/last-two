@@ -154,6 +154,28 @@ h1 ruby rt{font-size:.32em;font-weight:700;letter-spacing:.1em;color:var(--ink-s
 .zc.no{background:rgba(255,250,240,.5)}
 .zc.no .zk{color:var(--ink-soft)}
 @media (prefers-reduced-motion:reduce){.pop,.blink,.card.wobble,.cbox,.stk span{animation:none}}
+
+/* ---------- 大人の都道府県パズル（?ed=otona。2026-12-13、シニア向け）: こどもステージなし、大きな文字、時間・星なし、旅の思い出帳 ---------- */
+.otona #kidsSec,.otona #stages,.otona #tm,.otona #cStars,.otona #cBest{display:none!important}
+.otona{--accent:#b4533a}
+.otona h1{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-weight:700}
+.otona .lead{font-size:18px;color:var(--ink);line-height:1.6}
+.otona .chip{font-size:18px;padding:10px 16px}
+.otona .stat{font-size:18px}
+.otona .sec{font-size:23px}.otona .sec small{font-size:15px}
+.otona .modes{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.otona .mode .mn{font-size:22px}.otona .mode .mk{font-size:14px}.otona .mode .mr{font-size:15px}
+.otona .tg{font-size:17px;padding:10px 16px}
+.otona .tip{font-size:15px}
+.otona .zbtn{font-size:19px;padding:14px 24px}
+.otona .cbox h2{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+.otona .cbox .t{font-size:19px}
+.otona .btn{font-size:19px;padding:15px 20px}
+.otona #bubble .nm{font-size:22px}.otona #bubble .mb{font-size:16px}
+.otona .card .nm{font-size:15px}.otona .card .nm.long{font-size:12.5px}.otona .card .kn{font-size:12px}
+.otona .zc{min-height:116px;position:relative}.otona .zc .zk{font-size:15px}.otona .zc .zn{font-size:12px}
+.otona .zc .went{position:absolute;top:4px;right:6px;font-size:18px}
+.otona .zc.on{background:#fff3d6;box-shadow:inset 0 0 0 3px var(--accent)}
 </style>
 <!-- app -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -243,6 +265,14 @@ const US_SHAPES = [{"fips":"01","name":"Alabama","d":"M641.6,384L641.5,383.7L666
 
 /* ---------- 日本のデータ ---------- */
 // [なまえ, よみ, めいぶつの絵, めいぶつ, English name, English specialty]
+// 大人の都道府県パズル（2026-12-13、シニア向け）: ?ed=otona で ひらく。同じ プログラムで、ことば・声・大きさ・記録を かえる
+const OTONA = new URLSearchParams(location.search).get("ed")==="otona";
+if(OTONA){
+  document.documentElement.classList.add("otona");
+  const m=document.createElement("meta"); m.name="robots"; m.content="noindex,nofollow"; document.head.appendChild(m);
+}
+// おとな版の 記録は べつ（todofuken-best → todofukeno-best など）。ことば・ちずの えらびは 共通
+const skey = k => OTONA && /^(todofuken|usastates)-/.test(k) && !/-(lang|map)$/.test(k) ? k.replace("-","o-") : k;
 const JP_INFO = [
  ["北海道","ほっかいどう","🐄","ぎゅうにゅう","Hokkaido","milk"],["青森県","あおもりけん","🍎","りんご","Aomori","apples"],["岩手県","いわてけん","🥢","わんこそば","Iwate","wanko soba noodles"],
  ["宮城県","みやぎけん","🎋","たなばた","Miyagi","the Tanabata festival"],["秋田県","あきたけん","🐕","あきたいぬ","Akita","Akita dogs"],["山形県","やまがたけん","🍒","さくらんぼ","Yamagata","cherries"],
@@ -389,10 +419,37 @@ const T = {
    allTitle:"All 50 states!",tryAll:"Try all 50",zTip:"Put a state on the map to get its sticker. Tap a sticker to hear it.",clearAll:"All fifty states! Amazing!"}},
 };
 
+// おとな版の ことば（T に 上書き。v・jp・us は 中身ごとに）
+const OT = {
+ ja:{back:"← 戻る",backAgain:"もう一度押すと戻ります",lead:"形を指で動かして、地図の正しい場所にはめてください。時間の制限はありません。",
+  zukan:"✈ 旅の思い出帳",regSub:"地図をさわっても はじまります",border:"境界線",names:"名前",voice:"声",sound:"音",
+  tip1:"境界線・名前を消すと むずかしくなります。スマホでは 地方ごとが遊びやすいです。",pieces:n=>`${n}枚`,notYet:"まだ遊んでいません",again:"もう一度",otherReg:"ほかの地方",done:"完成です",
+  time:(t,e)=>`まちがい ${e}回`,cleared:"完成済み",
+  v:{here:"ここです",close:"おしいです",glow:"光っているところです",hintS:"は、光っているところです",p:["正解です","お見事です","ぴったりです","その通りです","よくできました"],clear:"完成しました",nost:""},
+  jp:{title:"大人の都道府県パズル",map:"🗾 日本",regSec:"地方・全国",allTitle:"日本地図 完成",clearAll:"日本地図が、完成しました。お見事です。",
+   parent:"無料では 北海道・東北 と 関東 が遊べます。全部版（買い切り）で、ほかの地方・全国 と アメリカの地図も遊べます。広告は出しません。",
+   zTip:"行ったことのある都道府県を さわると ✈ の しるしが つきます（もう一度さわると消えます）。名前と名物も読み上げます。"},
+  us:{title:"大人のアメリカ州パズル",map:"🇺🇸 アメリカ",regSec:"地方・50州",allTitle:"50州 完成",clearAll:"アメリカの50州が、完成しました。",
+   parent:"無料では 西海岸・山の州 が遊べます。全部版（買い切り）で、ほかの地方・50州 と 日本の地図も遊べます。広告は出しません。",
+   zTip:"行ったことのある州を さわると ✈ の しるしが つきます（もう一度さわると消えます）。"}},
+ en:{lead:"Drag each piece onto the right place on the map. There is no time limit.",zukan:"✈ Travel memories",done:"Complete",time:(t,e)=>`Mistakes: ${e}`,
+  v:{here:"It goes here.",close:"Very close.",glow:"Try the glowing spot.",hintS:"goes in the glowing spot.",p:["Correct.","Well done.","A perfect fit.","That is right.","Nicely done."],clear:"Complete."},
+  jp:{title:"Calm Japan Map Puzzle",allTitle:"Japan complete",clearAll:"The map of Japan is complete. Well done.",
+   parent:"Free: Hokkaido & Tohoku and Kanto. The full version (one-time purchase) unlocks the other regions, all 47 and the USA map. No ads.",
+   zTip:"Tap the prefectures you have visited to mark them with ✈ (tap again to remove)."},
+  us:{title:"Calm USA Map Puzzle",allTitle:"All 50 states",clearAll:"All fifty states are complete. Well done.",
+   parent:"Free: the West and the Mountains. The full version (one-time purchase) unlocks the other regions, all 50 and the Japan map. No ads.",
+   zTip:"Tap the states you have visited to mark them with ✈ (tap again to remove)."}}
+};
+if(OTONA) for(const l in OT) for(const k in OT[l]) T[l][k] = (k==="v"||k==="jp"||k==="us") ? Object.assign(T[l][k],OT[l][k]) : OT[l][k];
+// おとな版の 声（ことばの声だけ o_<key>.mp3。県の名前・名物の声は 共通）
+const O_KEYS = ["hintS","clearAll","clear","here","close","glow","p0","p1","p2","p3","p4"];
+const vkey = k => OTONA && O_KEYS.includes(k) ? "o_"+k : k;
+
 /* ---------- 設定と記録 ---------- */
 const store = {
-  get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
-  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} },
+  get(k,d){ k=skey(k); try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+  set(k,v){ k=skey(k); try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} },
   raw(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 };
 const qs = new URLSearchParams(location.search);
@@ -414,8 +471,10 @@ const L = () => T[LANG];
 const LM = () => T[LANG][MAPK];
 const I = id => M.info(id,LANG);
 const P = id => SH[id-1];
-const nameOf = m => LANG==="ja"?m.ja:m.en;
-const kanaOf = m => LANG==="ja"?m.jk:m.ek;
+const O_NAME = {"ぜんこく":"全国","50しゅう ぜんぶ":"50州 全部"};
+const nameOf = m => LANG==="ja"?(OTONA&&O_NAME[m.ja]||m.ja):m.en;
+// おとな版は ふりがなの 小見出しを 出さない（漢字の 名前だけ）
+const kanaOf = m => OTONA ? "" : LANG==="ja"?m.jk:m.ek;
 const findMode = k => M.modes.find(m=>m.k===k)||M.kids.find(m=>m.k===k);
 const NS = "http://www.w3.org/2000/svg";
 const $ = s => document.querySelector(s);
@@ -490,7 +549,7 @@ const vtext = k => { const v=L().v;
   return v[k]||""; };
 const aiBuf={};
 function aiLoad(k){
-  const id=AI_VOICES[(opt.ai||1)-1]+"/"+k;
+  const id=AI_VOICES[(opt.ai||1)-1]+"/"+vkey(k);
   if(aiBuf[id]) return aiBuf[id];
   return aiBuf[id]=fetch("voice/"+id+".mp3").then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); })
     .then(b=>new Promise((res,rej)=>{ unlockAudio(); ac.decodeAudioData(b,res,rej); })).catch(()=>null);
@@ -525,8 +584,13 @@ function offOf(id){ return M.offset(id, G&&G.mode); }
 
 /* 課金（../common/kakin.js、いまは おためし）。ぜんぶ版は 日本と アメリカの 両方。
    アメリカ版を べつに 公開していた とき（2026-11-26）の「ぜんぶ版」（full:usastates）も みとめる */
-const modeOpen=k=>M.free.includes(k)||Kakin.full()||Kakin.full("usastates");
-Kakin.setup({
+const modeOpen=k=>M.free.includes(k)||Kakin.full()||(!OTONA&&Kakin.full("usastates"));
+Kakin.setup(OTONA ? {
+  game:"todofuken-otona", lang:()=>LANG, onChange:()=>{ if(!$("#home").hidden) renderHome(); },
+  name:{ja:"大人の都道府県パズル",en:"Calm Japan & USA Map Puzzle"},
+  free:{ja:["日本: 北海道・東北、関東","アメリカ: 西海岸、山の州","旅の思い出帳"],en:["Japan: Hokkaido & Tohoku, Kanto","USA: West, Mountains","Travel memories"]},
+  full:{ja:["日本: ほかの地方、全国（47まい）","アメリカ: ほかの地方、50州 全部"],en:["Japan: other regions, all 47","USA: other regions, all 50"]},
+} : {
   game:"todofuken", lang:()=>LANG, onChange:()=>{ if(!$("#home").hidden) renderHome(); },
   name:{ja:"都道府県パズル",en:"Japan & USA Map Puzzle"},
   free:{ja:["日本: こどもステージ 1〜4、北海道・東北、関東","アメリカ: こどもステージ 1〜5、西海岸、山の州","シールずかん"],
@@ -765,7 +829,7 @@ function finish(){
   $("#cStars").innerHTML="★".repeat(st)+"<i>"+"★".repeat(3-st)+"</i>";
   $("#cTime").textContent=L().time(fmt(G.sec),e);
   $("#cBest").textContent=newBest&&prev.t?L().newBest:"";
-  $("#clear").hidden=false; sClear(); say(k==="all"?"clearAll":"clear"); confetti();
+  $("#clear").hidden=false; sClear(); say(k==="all"?"clearAll":"clear"); if(!OTONA) confetti();
   // キュー（あいさつの小鳥）の「やったね」は、はじめてのクリア・じこベスト・ぜんぶ かんせい のときだけ
   if((newBest||k==="all")&&window.Cue) Cue.yatta({lang:LANG});
 }
@@ -808,7 +872,7 @@ function confetti(){
 function applyTexts(){
   const t=L();
   document.documentElement.lang=LANG;
-  document.title=LANG==="ja"?(MAPK==="jp"?"都道府県パズル":"アメリカ 州パズル"):(MAPK==="jp"?"Japan Prefecture Puzzle":"USA States Puzzle");
+  document.title=OTONA?LM().title:LANG==="ja"?(MAPK==="jp"?"都道府県パズル":"アメリカ 州パズル"):(MAPK==="jp"?"Japan Prefecture Puzzle":"USA States Puzzle");
   $("#m-jp").textContent=t.jp.map; $("#m-us").textContent=t.us.map; $("#langBtn").textContent=t.langBtn;
   $("#m-jp").setAttribute("aria-pressed",MAPK==="jp"); $("#m-us").setAttribute("aria-pressed",MAPK==="us");
   $("#h1").innerHTML=LM().title; $("#lead").textContent=t.lead;
@@ -837,7 +901,7 @@ function renderHome(){
   for(const m of M.modes){
     const r=best[m.k], btn=document.createElement("button");
     btn.className="mode"+(m.k==="all"?" big":"")+(modeOpen(m.k)?"":" kk-lock");
-    btn.innerHTML=`${m.k==="all"?"":`<span class="sw" style="background:${m.color}"></span>`}<span class="mn">${nameOf(m)}</span><span class="mk">${kanaOf(m)}${L().sep}${L().pieces(m.ids.length)}</span><span class="mr">${r?`⏱ ${fmt(r.t)}　${"★".repeat(r.st)}`:L().notYet}</span>`;
+    btn.innerHTML=`${m.k==="all"?"":`<span class="sw" style="background:${m.color}"></span>`}<span class="mn">${nameOf(m)}</span><span class="mk">${OTONA?"":kanaOf(m)+L().sep}${L().pieces(m.ids.length)}</span><span class="mr">${r?(OTONA?"✓ "+L().cleared:`⏱ ${fmt(r.t)}　${"★".repeat(r.st)}`):L().notYet}</span>`;
     btn.onclick=()=>{ unlockAudio(); startGame(m.k); };
     box.appendChild(btn);
   }
@@ -848,10 +912,25 @@ function renderHome(){
     btn.onclick=()=>{ unlockAudio(); startGame(m.k); };
     sb.appendChild(btn);
   }
-  $("#zOpen").textContent=`${L().zukan}　${stickers.size}/${M.n}`;
+  $("#zOpen").textContent=OTONA?`${L().zukan}　${went().size}/${M.n}`:`${L().zukan}　${stickers.size}/${M.n}`;
   $("#kkSlot").replaceChildren(Kakin.parentButton());
 }
+// おとな版: 旅の思い出帳（行ったことのある県に ✈。地図ごとに 保存）
+const went = () => new Set(store.get(M.store+"-went",[]));
+function openTrips(){
+  const g=$("#zGrid"); g.innerHTML=""; const w=went();
+  $("#zCnt").textContent=`${w.size}/${M.n}`;
+  for(let id=1;id<=M.n;id++){
+    const inf=I(id), b=document.createElement("button");
+    b.className="zc"+(w.has(id)?" on":"");
+    b.innerHTML=`<span class="ze">${inf.em}</span><span class="zk">${inf.nm}</span><span class="zn">${inf.mb}</span>${w.has(id)?'<span class="went">✈</span>':""}`;
+    b.onclick=()=>{ unlockAudio(); const s=went(); s.has(id)?s.delete(id):s.add(id); store.set(M.store+"-went",[...s]); if(s.has(id)) say(["n"+id,"f"+id],"swap"); openTrips(); };
+    g.appendChild(b);
+  }
+  $("#home").hidden=true; $("#zukan").hidden=false;
+}
 function openZukan(){
+  if(OTONA) return openTrips();
   const g=$("#zGrid"); g.innerHTML="";
   $("#zCnt").textContent=`${stickers.size}/${M.n}`;
   for(let id=1;id<=M.n;id++){

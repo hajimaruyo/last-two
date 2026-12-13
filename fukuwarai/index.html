@@ -121,6 +121,19 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .opt{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
 .opt button{padding:7px 12px;border-radius:14px;background:var(--soft);font-size:14px;font-weight:700}
 .opt button.sel{background:var(--accent);color:#fff}
+/* 大人のふくわらい（2026-12-13、シニア向け。?ed=otona）: 落ちついた色、明朝の題、大きな文字とボタン、はねる動きなし */
+html.otona{--bg:#f3efe6;--ink:#2b2622;--card:#fffdf8;--accent:#b4533a;--accent2:#c99a3b;--soft:#efe5d3;--ok:#2f8f5b;--shadow:0 3px 0 rgba(80,60,40,.14)}
+html.otona #home h1{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-weight:700;letter-spacing:.04em}
+html.otona #home h1 span{animation:none}
+html.otona #home h1 span:nth-child(2n){color:inherit}
+html.otona .sub{font-size:18px;opacity:.85}
+html.otona .seg{width:min(520px,100%)}
+html.otona .seg button{font-size:21px;padding:14px 8px}
+html.otona .seg button small{font-size:15px}
+html.otona .lbl{font-size:19px;width:min(520px,100%)}
+html.otona #faces{width:min(520px,100%);gap:12px}
+html.otona .fc{font-size:17px}
+html.otona .fc.add{border-color:#d8c6a8;background:#fffaf0}
 </style>
 <!-- app -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -227,9 +240,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 <script>
 'use strict';
 /* ---------- ほぞん ---------- */
+// 大人のふくわらい（2026-12-13、シニア向け）: ?ed=otona で ひらく。記録・写真の顔・アルバムは べつ（fukuo-）
+const OTONA = new URLSearchParams(location.search).get('ed') === 'otona';
+if (OTONA) { document.documentElement.classList.add('otona'); const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex,nofollow'; document.head.appendChild(m); }
+const skey = k => OTONA && /^fuku-/.test(k) && k !== 'fuku-lang' ? k.replace('fuku-', 'fukuo-') : k;
 const store = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  get(k, d) { k = skey(k); try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { k = skey(k); try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 };
 const $ = s => document.querySelector(s);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -298,6 +315,50 @@ const LINES = {
   good: { ja: ['そっくり！じょうず！', 'すごーい！ぴったりだね！'], en: ['Just like it! Great job!', 'Wow! Spot on!'] },
   photo: { ja: ['かおが、できたよ！'], en: ['Your face is ready!'] }
 };
+// おとな版の ことば・声（T・LINES に 上書き）。声の ファイルは o_<場面><番号>.mp3（日本語だけ。英語は 共通）
+const OT = {
+  ja: {
+    title: '大人のふくわらい', sub: '顔の部品を置いて、おもしろい顔を作りましょう',
+    easy: '見ながら', easyS: '部品が見えます', blind: '目かくし', blindS: '置き終わるまで見えません',
+    choose: 'どの顔で遊びますか', addPhoto: '写真で作る（お孫さんの顔も）', album: 'アルバム', help: '遊び方・設定',
+    look: 'よく見てください', blindOn: '目かくし中', seno: 'せーの', match: 'そっくり度',
+    save: 'アルバムへ', saved: '入れました', again: 'もう一度', other: 'ほかの顔', answer: '答え',
+    take: 'カメラで撮る', pickPhoto: '写真を選ぶ', cancel: 'やめる', close: '閉じる', download: '保存', del: '消す',
+    photoNote: '正面を向いた顔の写真がおすすめです。お孫さんやご家族の写真でも遊べます。写真はこの機械の中だけで使い、どこにも送りません。',
+    editTitle: '部品の位置', detecting: '顔を探しています…',
+    found: '丸が まゆ・目・鼻・口に合っているか確かめてください。丸は指で動かせます（右下の●で大きさを変えられます）。',
+    notFound: '顔が見つかりませんでした。丸を指で まゆ・目・鼻・口に合わせてください。',
+    make: 'これで作る', photoName: '写真', albumEmpty: 'まだありません。顔ができたら「アルバムへ」で入れてください。',
+    brow: 'まゆ', eye: '目', nose: '鼻', mouth: '口',
+    delFace: 'この顔を消しますか？', delPic: 'この写真を消しますか？', full: 'いっぱいになったので、古いものを消しました',
+    hVoice: '声', hDev: '端末の声', hOff: 'なし', hSound: '音', hOn: 'あり',
+    moveHint: '部品は指で動かして直せます',
+    hSnap: 'ぴたっとくっつく（見ながら）', snapStrong: '強い', snapWeak: '弱い', snapOff: 'なし',
+    hAbout: '遊び方',
+    hAboutT: '<b>見ながら</b>: 部品を顔の上に置くと、近ければ「ぴたっ」とくっつきます。<br><b>目かくし</b>: はじめに顔をよく見てから、目かくしをします。置いた部品は見えません。全部置いたら「せーの」で、できた顔をみんなで見ます。<br>できた顔の部品は、指で動かして直せます。時間の制限はありません。',
+    hPhoto: '写真のこと',
+    hPhotoT: '顔の位置を見つける仕組みも含めて、すべてこの機械の中で動きます。写真はインターネットに送りません。作った顔とアルバムは、この機械のブラウザの中だけに残ります。',
+    hClear: '写真の顔とアルバムを全部消す', hClearQ: '写真で作った顔とアルバムを全部消しますか？', hClose: '閉じる',
+    faceNames: { okame: 'おかめ', hyottoko: 'ひょっとこ', oni: '鬼', neko: '猫', inu: '犬', kuma: '熊', usagi: 'うさぎ', panda: 'パンダ', kaeru: '蛙', lion: 'ライオン', buta: '豚', robo: 'ロボット', obake: 'おばけ' }
+  },
+  en: { title: 'FUKUWARAI', sub: 'Place the face parts and make a funny face', help: 'How to play & settings', easyS: 'Parts stay visible', blindS: 'Parts stay hidden until the end', addPhoto: 'Make from a photo (grandchildren too)' }
+};
+const O_LINES = {
+  look: ['よく、見てください。', 'どんな顔か、覚えてくださいね。'],
+  blind: ['では、目かくしを、します。'],
+  pick: ['どこに、置きましょうか。', '次は、どれに、しますか。'],
+  put: ['はい。', 'ここですね。', 'いいですね。'],
+  snap: ['ぴたりと、合いました。', 'ぴったりです。'],
+  ready: ['全部、置けました。せーので、見てみましょう。'],
+  seno: ['せーの。'],
+  funny: ['おもしろい顔に、なりましたね。', 'ふふふ。楽しい顔ですね。', 'これは、どなたでしょう。'],
+  good: ['そっくりです。お見事です。', 'ぴったりですね。すばらしい。'],
+  photo: ['顔が、できました。']
+};
+if (OTONA) { for (const l in OT) Object.assign(T[l], OT[l]); for (const c in O_LINES) if (LINES[c]) LINES[c].ja = O_LINES[c]; }
+// おとな版で 出す 絵の顔（子どもっぽすぎる ロボット・おばけ・ぶた は 出さない）
+const OTONA_FACES = ['okame', 'hyottoko', 'oni', 'neko', 'inu', 'kuma', 'usagi', 'panda', 'kaeru', 'lion'];
+const VP = () => OTONA && lang === 'ja' ? 'o_' : '';
 let lang = store.get('fuku-lang', null);
 const qs = new URLSearchParams(location.search).get('lang');
 if (qs === 'en' || qs === 'ja') lang = qs;
@@ -359,7 +420,7 @@ function aiLoad(id) {
     const k = `${id}/${cat}${i}`;
     if (aiBuf[k]) continue;
     aiBuf[k] = 'loading';
-    fetch(`voice/${k}.mp3?v=1`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    fetch(`voice/${id}/${VP()}${cat}${i}.mp3?v=1`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
       .then(b => new Promise((res, rej) => a.decodeAudioData(b, res, rej)))
       .then(buf => { aiBuf[k] = buf; }).catch(() => { aiBuf[k] = 'none'; });
   }
@@ -801,9 +862,14 @@ async function ensurePhotoFaces() {
   }
 }
 /* ---------- 課金（../common/kakin.js、いまは おためし） ---------- */
-const FREE_FACES = ['okame', 'neko'], FREE_PHOTO_FACES = 1;
+const FREE_FACES = OTONA ? ['okame', 'hyottoko'] : ['okame', 'neko'], FREE_PHOTO_FACES = 1;
 const faceOpen = id => FREE_FACES.includes(id) || Kakin.full();
-Kakin.setup({
+Kakin.setup(OTONA ? {
+  game: 'fukuwarai-otona', lang: () => lang, onChange: () => { renderHome(); if ($('#help').classList.contains('on')) renderHelp(); },
+  name: { ja: '大人のふくわらい', en: 'Fukuwarai for grown-ups' },
+  free: { ja: ['顔: おかめ・ひょっとこ', '写真の顔 1つ', '見ながら・目かくし の両方', 'アルバム'], en: ['Faces: Okame and Hyottoko', '1 photo face', 'Both modes', 'Album'] },
+  full: { ja: ['顔: 鬼・猫・犬・熊 など 8つ', '写真の顔 8つまで'], en: ['8 more faces', 'Up to 8 photo faces'] },
+} : {
   game: 'fukuwarai', lang: () => lang, onChange: () => { renderHome(); if ($('#help').classList.contains('on')) renderHelp(); },
   name: { ja: 'ふくわらい', en: 'Funny Face' },
   free: { ja: ['かお: おかめ・ねこ', 'しゃしんの かお 1つ', 'かんたん・めかくし の りょうほう', 'アルバム'], en: ['Faces: Okame and Kitty', '1 photo face', 'Easy and Blindfold modes', 'Album'] },
@@ -1026,7 +1092,7 @@ function finish() {
   $('#score').innerHTML = `<span class="st">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span><br>${t('match')} ${sc}%<br><small style="font-size:12px;font-weight:400;opacity:.7">${t('moveHint')}</small>`;
   $('#tray').classList.add('hidden'); $('#panel').classList.add('on');
   requestAnimationFrame(layout);
-  if (good) { sfx.good(); setTimeout(() => speak('good'), 300); confetti(); if (stars === 3) window.Cue&&Cue.yatta(); }
+  if (good) { sfx.good(); setTimeout(() => speak('good'), 300); if (!OTONA) confetti(); if (stars === 3) window.Cue&&Cue.yatta(); }
   else { sfx.funny(); setTimeout(() => speak('funny'), 250); bigSay(lang === 'ja' ? 'わはは！' : 'Ha ha!'); }
 }
 
@@ -1355,6 +1421,7 @@ document.addEventListener('pointerdown', function unlock() {
 }, { once: false });
 
 makeDrawn();
+if (OTONA) { for (let i = FACES.length - 1; i >= 0; i--) if (!OTONA_FACES.includes(FACES[i].id)) FACES.splice(i, 1); FACES.sort((a, b) => OTONA_FACES.indexOf(a.id) - OTONA_FACES.indexOf(b.id)); }
 $('#sndBtn').textContent = soundOn ? '🔊' : '🔇';
 renderHome();
 </script>
