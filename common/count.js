@@ -17,6 +17,8 @@
   var COUNT_URL = 'https://hajimaruyo-count.kudo12711.workers.dev'; // 数え係のアドレス（2026-12-12 つくり手が作った）。空にすると何も送らない
   var me = document.currentScript;
   var game = (me && me.getAttribute('data-game')) || '';
+  // シニア版（?ed=otona、2026-12-13〜）は べつに数える（machigai-otona など）
+  try { if (game && new URLSearchParams(location.search).get('ed') === 'otona') game += '-otona'; } catch (e) {}
   var on = !!COUNT_URL && location.hostname === 'games.hajimaruyo.com';
   try { if (localStorage.getItem('hj-allplay') === '1') on = false; } catch (e) {}
   var src = '';
