@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>ちゅるちゅる いただきます</title>
+<!-- かくしURL（2026-12-13）。こども用は ここ、シニア用（大人の めん処）は try-4b0443049f7eb5a2/（ここを ?ed=otona で ひらく）。消すときは 2つの フォルダを 消すだけ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+/* 画面: はじめ（home）→ たべる（play）→ ごちそうさま（finale）。こども／シニアで 色・文字・ことばが かわる（html.otona） */
+:root{
+  --bg:#fff4e4; --card:#ffffff; --ink:#3a2f28; --muted:#7d6e62; --line:#f0dcc2;
+  --accent:#ff7a45; --leaf:#4cb782; --sun:#ffc94a; --hi:#ff5d73;
+  --font:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;
+  --fs:16px; color-scheme:light;
+}
+html.otona{--bg:#f4efe6; --card:#fffdf8; --ink:#2b2622; --muted:#6a5f55; --line:#e2d6c4; --accent:#a4552f; --hi:#a4552f; --fs:20px}
+html.otona.big{--fs:23px}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:var(--fs);
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;touch-action:manipulation}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.screen{max-width:820px;margin:0 auto;height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:8px;padding:8px 10px}
+.grow{flex:1}
+.rb{border:0;background:var(--card);border-radius:999px;padding:8px 14px;font-weight:700;box-shadow:0 2px 0 var(--line);min-height:44px}
+.rb.ic{width:48px;padding:0;font-size:1.25em}
+html.otona .rb{min-height:56px}
+html.otona .rb.ic{width:56px}
+.title{font-weight:900;font-size:1.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{border:0;border-radius:18px;background:var(--accent);color:#fff;font-weight:900;padding:14px 24px;font-size:1.15em;box-shadow:0 3px 0 rgba(0,0,0,.15);min-height:58px}
+.btn.sub{background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+html.otona .btn{min-height:66px}
+.row{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+/* はじめ */
+#home{overflow:auto;padding:0 12px 24px}
+#home h1{text-align:center;font-size:clamp(24px,6.6vw,42px);font-weight:900;margin:4px 0 2px;color:var(--accent);letter-spacing:.03em;line-height:1.15}
+#hSub{text-align:center;color:var(--muted);font-weight:700;margin:0 0 8px}
+#home h2{font-size:1em;margin:12px 4px 6px}
+#eaters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.eat{border:0;background:var(--card);border-radius:18px;padding:6px 4px 4px;box-shadow:0 3px 0 var(--line);font-weight:700;display:flex;flex-direction:column;align-items:center}
+.eat canvas{width:min(22vw,96px);height:auto}
+.eat.on{outline:4px solid var(--accent)}
+#dishes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+html.otona #dishes{grid-template-columns:repeat(2,1fr)}
+.dish{border:0;background:var(--card);border-radius:20px;padding:6px 6px 10px;box-shadow:0 3px 0 var(--line);font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.dish canvas{width:100%;height:auto}
+.dish .nm{font-weight:900;font-size:1em;line-height:1.25}
+.dish .tv{font-weight:500;color:var(--muted);font-size:.72em;line-height:1.45;text-align:left;padding:2px 4px 0}
+.dish .cnt{position:absolute;top:6px;right:8px;background:var(--sun);color:#5a3a10;border-radius:999px;font-size:.72em;font-weight:900;padding:1px 8px}
+html.otona .dish .cnt{background:#e9dcc6;color:#5a4630}
+.dish .lock{position:absolute;top:6px;left:8px;font-size:1.1em}
+.dish.locked canvas{opacity:.55}
+.stats{text-align:center;color:var(--muted);font-weight:700;margin-top:14px;line-height:1.6}
+/* たべる */
+#play{max-width:none}
+#play .top{max-width:820px;width:100%;margin:0 auto}
+#stage{flex:1;min-height:0;position:relative}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#prompt{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;width:min(94%,640px);background:rgba(255,255,255,.92);border-radius:18px;padding:8px 14px;text-align:center;font-weight:900;font-size:1.05em;box-shadow:0 3px 0 var(--line);pointer-events:none;line-height:1.4}
+html.otona #prompt{font-size:1em;font-weight:700;background:rgba(255,253,248,.95)}
+#bites{font-weight:900;color:var(--muted);white-space:nowrap}
+#tools{position:absolute;inset:auto 0 70px 0;display:flex;gap:16px;justify-content:center}
+.tool{border:0;background:var(--card);border-radius:24px;box-shadow:0 4px 0 var(--line);padding:10px 18px 8px;display:flex;flex-direction:column;align-items:center;font-weight:900;min-width:130px}
+.tool svg{width:84px;height:84px}
+html.otona .tool{min-width:150px}
+.tool.no{animation:shake .45s}
+html.otona .tool.no{animation:none;opacity:.5}
+.tool.glow{animation:glow 1s ease-in-out infinite}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes glow{0%,100%{box-shadow:0 4px 0 var(--line),0 0 0 0 rgba(255,201,74,0)}50%{box-shadow:0 4px 0 var(--line),0 0 0 10px rgba(255,201,74,.85)}}
+#gochiBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:72px;font-size:1.3em;padding:16px 34px}
+body:not(.calm) #gochiBtn{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}}
+/* 重ねる画面 */
+.ovl{position:fixed;inset:0;background:rgba(40,30,20,.4);display:flex;align-items:center;justify-content:center;z-index:40;padding:14px}
+.sheet{background:var(--bg);border-radius:22px;padding:16px;max-width:560px;width:100%;max-height:92vh;overflow:auto;text-align:center}
+.sheet h2{margin:4px 0 10px}
+#fPic{width:min(70vw,300px);height:auto}
+#fTv{font-size:.85em;color:var(--muted);line-height:1.6;text-align:left;margin:6px 4px 0}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);text-align:left}
+.seg{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.seg button{border:0;border-radius:999px;padding:6px 12px;background:var(--card);font-weight:700;min-height:40px}
+.seg button.on{background:var(--sun)}
+html.otona .seg button.on{background:#e2c9a0}
+.note{font-size:.8em;color:var(--muted);line-height:1.55;text-align:left;margin:10px 0 0}
+</style>
+<!-- app -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="app/icon-192.png">
+<link rel="apple-touch-icon" href="app/icon-192.png">
+<script src="../common/app.js" defer></script>
+<!-- /app -->
+</head>
+<body>
+<!-- はじめ -->
+<div id="home" class="screen" hidden>
+  <div class="top"><button class="rb ic" id="hHome" aria-label="home">🏠</button><div class="grow"></div><button class="rb" id="hLang">English</button><button class="rb ic" id="hSet" aria-label="settings">⚙️</button></div>
+  <h1 id="hLogo"></h1>
+  <p id="hSub"></p>
+  <h2 id="hWho"></h2>
+  <div id="eaters"></div>
+  <h2 id="hMenu"></h2>
+  <div id="dishes"></div>
+  <div class="stats" id="stats"></div>
+</div>
+
+<!-- たべる -->
+<div id="play" class="screen" hidden>
+  <div class="top">
+    <button class="rb ic" id="backBtn" aria-label="menu">🏠</button>
+    <div class="title" id="pTitle"></div>
+    <div class="grow"></div>
+    <div id="bites"></div>
+    <button class="rb ic" id="setBtn" aria-label="settings">⚙️</button>
+  </div>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="tools" hidden>
+      <button class="tool" id="tHashi"></button>
+      <button class="tool" id="tFork"></button>
+    </div>
+    <button class="btn" id="gochiBtn" hidden></button>
+    <div id="prompt"></div>
+  </div>
+</div>
+
+<div class="ovl" id="finale" hidden><div class="sheet">
+  <h2 id="fT"></h2>
+  <canvas id="fPic" width="400" height="300"></canvas>
+  <p id="fP" style="margin:4px 0 0;font-weight:700"></p>
+  <p id="fTv"></p>
+  <div class="row"><button class="btn" id="fAgain"></button><button class="btn sub" id="fHome"></button></div>
+</div></div>
+
+<div class="ovl" id="parent" hidden><div class="sheet">
+  <h2 id="sT"></h2>
+  <div class="prow"><span id="sLang"></span><div class="seg" id="sLangSeg"><button data-l="ja">日本語</button><button data-l="en">English</button></div></div>
+  <div class="prow"><span id="sLen"></span><div class="seg" id="sLenSeg"><button data-n="s"></button><button data-n="m"></button><button data-n="l"></button></div></div>
+  <div class="prow" id="sBigRow"><span id="sBig"></span><div class="seg" id="sBigSeg"><button data-b="0"></button><button data-b="1"></button></div></div>
+  <div class="prow"><span id="sVoice"></span><select id="voiceSel"></select></div>
+  <div class="prow"><span id="sSnd"></span><div class="seg" id="sndSeg"><button data-s="1"></button><button data-s="0"></button></div></div>
+  <div class="prow"><span id="sTest"></span><button class="rb" id="sVoiceTest">▶</button></div>
+  <div id="cueSlot" style="margin-top:8px;text-align:left"></div>
+  <div id="kkSlot" style="margin-top:12px"></div>
+  <p class="note" id="sNote"></p>
+  <div class="row"><button class="btn sub" id="sClose"></button></div>
+</div></div>
+
+<script src="../common/trial.js"></script>
+<script src="../common/kakin.js"></script>
+<script src="../common/cue.js"></script>
+<script src="../common/home.js"></script>
+<script src="../common/count.js" data-game="churu"></script>
+<script src="lines.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const LINES=window.CHURU_LINES;
+
+// ================= 保存 =================
+// こども用と シニア用は 入口を わける（2026-12-13 の きまり）。シニア用は ?ed=otona（かくしURL try-4b0443049f7eb5a2/ から くる）。記録・課金も べつ
+const OTONA=new URLSearchParams(location.search).get('ed')==='otona';
+if(OTONA)document.documentElement.classList.add('otona');
+if(OTONA)document.body.classList.add('calm');
+const KEY=OTONA?'churuo-v1':'churu-v1';
+const DEF={lang:null,eater:'cat',len:'m',big:1,voice:'ai:1',snd:1,eaten:{},bowls:0};
+const S=Object.assign({},DEF,(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}})());
+const qs=new URLSearchParams(location.search);
+if(qs.get('lang')==='en'||qs.get('lang')==='ja')S.lang=qs.get('lang');
+if(!S.lang)S.lang=(navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const adult=()=>OTONA;
+const ja=()=>S.lang==='ja';
+const biteCount=()=>({s:adult()?3:2,m:adult()?4:3,l:adult()?6:5})[S.len]||3;
+
+// ================= めんの しゅるい =================
+// tool: hashi（おはし）/ fork。bowl: don（どんぶり）/ plate（おさら）/ zaru（ざる、つめたい）
+const DISHES=[
+ {id:'udon', tool:'hashi',hot:1,bowl:'don',  soup:'#e2b06a',noodle:'#fbf4e2',edge:'#d9c6a0',nw:11,wavy:0,  tops:['age','negi','kama'],free:1},
+ {id:'spa',  tool:'fork', hot:1,bowl:'plate',soup:null,     noodle:'#f3cf6b',edge:'#d8a83c',nw:4.5,wavy:0, tops:['meat','ball','parsley'],free:1},
+ {id:'ramen',tool:'hashi',hot:1,bowl:'don',  soup:'#c98d4e',noodle:'#f2d26a',edge:'#cfa83e',nw:5,wavy:1,   tops:['chashu','naruto','nori','egg']},
+ {id:'soba', tool:'hashi',hot:1,bowl:'don',  soup:'#86532e',noodle:'#a48c6c',edge:'#7a6448',nw:4.5,wavy:0, tops:['ebi','negi']},
+ {id:'zaru', tool:'hashi',hot:0,bowl:'zaru', soup:null,     noodle:'#a48c6c',edge:'#7a6448',nw:4.5,wavy:0, tops:['nori2']},
+ {id:'napo', tool:'fork', hot:1,bowl:'plate',soup:null,     noodle:'#f0a65a',edge:'#cf7a33',nw:5,wavy:0,   tops:['sausage','pepper','onion']}
+];
+const byId={};DISHES.forEach(d=>byId[d.id]=d);
+const open=d=>d.free||Kakin.full();
+
+// ================= ことば（画面） =================
+const TEXT={
+ja:{kid:{logo:'ちゅるちゅる いただきます',sub:'めんを すすって たべよう',who:'だれが たべる？',menu:'なにを たべる？',
+  names:{udon:'きつねうどん',spa:'スパゲッティ',ramen:'ラーメン',soba:'えびてんそば',zaru:'ざるそば',napo:'ナポリタン'},
+  eaters:{cat:'ねこ',bear:'くま',rabbit:'うさぎ'},
+  stats:(b,k,n)=>`たべた かず ${b}はい ・ たべた めん ${k} / ${n}`,cnt:n=>`${n}`,
+  fuu:'ゆげを タッチして ふーふー',tool:'おはし？ フォーク？',hashi:'おはし',fork:'フォーク',grab:'どんぶりを タッチして めんを つかもう',
+  twirl:'おさらの うえで ゆびを くるくる',dip:'つゆに つけよう（タッチ）',slurp:'ゆびで うえに なぞって ちゅるちゅる！',
+  topping:'のこった ぐを タッチして たべよう',done:'ぜんぶ たべたね！',gochiBtn:'ごちそうさま',
+  bites:(i,n)=>`${i} / ${n}くち`,
+  finT:'ごちそうさまでした！',finP:(nm,c)=>`${nm}を たべたよ（${c}かいめ）`,again:'もう いっぱい',home:'ほかのを たべる',
+  sT:'おうちのかたへ',sLang:'ことば',sLen:'ひとくちの かず',ls:'すくなめ',lm:'ふつう',ll:'おおめ',sBig:'もじの おおきさ',normal:'ふつう',bigger:'おおきめ',
+  sVoice:'こえ',sSnd:'おと',on:'あり',off:'なし',sTest:'こえの ためし',close:'とじる',
+  voices:['AIのこえ 1','AIのこえ 2','AIのこえ 3','AIのこえ 4','たんまつの こえ','こえ なし'],
+  note:'あつい めんは ゆげを タッチして ふーふー、おはしか フォークを えらんで、めんを つかむ（フォークは くるくる まく）、ゆびで うえに なぞって すすります。ゆびを おしたままでも ゆっくり すすれます。時間の 制限は ありません。うどん・そば・ラーメンは おはし、スパゲッティは フォークが おすすめに なっています（ほかを えらぶと、やさしく 教えます）。声：VOICEVOX:冥鳴ひまり、VOICEVOX:四国めたん、VOICEVOX:ずんだもん、VOICEVOX:雨晴はう（日本語、AIのこえ 1〜4）、Kokoro-82M（英語、Apache-2.0）。',
+  kkFree:'きつねうどん・スパゲッティ',kkFull:'ラーメン・えびてんそば・ざるそば・ナポリタン（ぜんぶで 6しゅるい）',
+  pop:{slurp:['ちゅる','ちゅるちゅる','ちゅるん'],chew:'もぐもぐ',fuu:'ふー',yum:'おいしい！'}},
+ adult:{logo:'大人の めん処',sub:'お好きな一杯を、ゆっくりどうぞ',menu:'お品書き',
+  names:{udon:'きつねうどん',spa:'ミートソース',ramen:'醤油ラーメン',soba:'天ぷらそば',zaru:'ざるそば',napo:'ナポリタン'},
+  tv:{udon:'甘く煮た油揚げをのせた うどん。大阪では「けつね」と呼ぶ人もいます。',
+      spa:'スパゲッティは、イタリアの言葉で「細いひも」という意味です。',
+      ramen:'昔は「支那そば」「中華そば」とも呼ばれました。なると巻きの うずまきが 目じるしです。',
+      soba:'年越しそばには、細く長く、という願いが こめられていると 言われます。',
+      zaru:'つゆは そばの先に 少しだけ。食べ終えたら、そば湯で つゆを割って 飲むのも 楽しみです。',
+      napo:'ナポリタンは 日本で生まれた スパゲッティ。横浜の ホテルが 始まりとも 言われます。'},
+  stats:(b,k,n)=>`これまでに ${b}杯 ・ 味わった麺 ${k} / ${n}`,
+  fuu:'湯気に触れて、ふうふうと冷ましましょう',tool:'お箸とフォーク、どちらにしますか',hashi:'お箸',fork:'フォーク',grab:'どんぶりに触れて、麺をつかみましょう',
+  twirl:'お皿の上で、指をくるくる回して巻きます',dip:'つゆに付けましょう（どこかに触れる）',slurp:'指を上へなぞると、すすれます（押したままでも）',
+  topping:'残った具に触れて、いただきましょう',done:'きれいに召し上がりました',gochiBtn:'ごちそうさま',
+  bites:(i,n)=>`${i} / ${n}`,
+  finT:'ごちそうさまでした',finP:(nm,c)=>`${nm}（${c}杯目）`,again:'もう一杯',home:'お品書きへ',
+  sT:'設定',sLen:'一杯の量（何口で食べ終えるか）',ls:'少なめ',lm:'ふつう',ll:'多め',
+  note:'熱い麺は 湯気に触れて冷まし、お箸かフォークを選んで、麺をつかみ（フォークは くるくる巻く）、指を上へなぞって すすります。指を押したままでも ゆっくり すすれます。時間の制限や せかす声は ありません。声：VOICEVOX:冥鳴ひまり、VOICEVOX:四国めたん、VOICEVOX:ずんだもん、VOICEVOX:雨晴はう（日本語、AIのこえ 1〜4）、Kokoro-82M（英語、Apache-2.0）。',
+  kkFree:'きつねうどん・ミートソース',kkFull:'醤油ラーメン・天ぷらそば・ざるそば・ナポリタン（全6品）',
+  pop:{slurp:['ずずっ','ずずず'],chew:'',fuu:'ふう',yum:''}}},
+en:{kid:{logo:'Slurp Slurp Noodles',sub:'Slurp up your noodles!',who:'Who is eating?',menu:'What will you eat?',
+  names:{udon:'Kitsune Udon',spa:'Spaghetti',ramen:'Ramen',soba:'Tempura Soba',zaru:'Zaru Soba',napo:'Napolitan'},
+  eaters:{cat:'Kitty',bear:'Bear',rabbit:'Bunny'},
+  stats:(b,k,n)=>`Bowls eaten: ${b} · Dishes tried: ${k} / ${n}`,cnt:n=>`${n}`,
+  fuu:'Tap the steam to blow on it',tool:'Chopsticks or a fork?',hashi:'Chopsticks',fork:'Fork',grab:'Tap the bowl to pick up noodles',
+  twirl:'Draw circles on the plate',dip:'Dip in the sauce (tap)',slurp:'Slide your finger up to slurp!',
+  topping:'Tap the toppings to eat them',done:'All gone!',gochiBtn:'Thank you!',
+  bites:(i,n)=>`${i} / ${n}`,
+  finT:'Thank you for the meal!',finP:(nm,c)=>`You ate ${nm} (${c} times)`,again:'One more bowl',home:'Something else',
+  sT:'For parents',sLang:'Language',sLen:'Bites per bowl',ls:'Fewer',lm:'Normal',ll:'More',sBig:'Text size',normal:'Normal',bigger:'Large',
+  sVoice:'Voice',sSnd:'Sound',on:'On',off:'Off',sTest:'Test voice',close:'Close',
+  voices:['AI voice 1','AI voice 2','AI voice 3','AI voice 4','Device voice','No voice'],
+  note:'Blow on hot noodles by tapping the steam, choose chopsticks or a fork, pick up the noodles (twirl with the fork), then slide a finger upward to slurp. Holding a finger down also slurps slowly. There is no time limit. Udon, soba and ramen suggest chopsticks; spaghetti suggests a fork. Voices: VOICEVOX:冥鳴ひまり, VOICEVOX:四国めたん, VOICEVOX:ずんだもん, VOICEVOX:雨晴はう (Japanese); Kokoro-82M (English, Apache-2.0).',
+  kkFree:'Kitsune Udon and Spaghetti',kkFull:'Ramen, Tempura Soba, Zaru Soba and Napolitan (6 dishes in all)',
+  pop:{slurp:['slurp','sluuurp','slurp!'],chew:'munch',fuu:'whoo',yum:'Yum!'}},
+ adult:{logo:'Noodle House',sub:'Take your time and enjoy a bowl',menu:'Menu',
+  names:{udon:'Kitsune Udon',spa:'Meat Sauce Spaghetti',ramen:'Soy Sauce Ramen',soba:'Tempura Soba',zaru:'Zaru Soba',napo:'Napolitan'},
+  tv:{udon:'Udon topped with sweet simmered fried tofu, said to be a favourite of foxes in Japanese folklore.',
+      spa:'Spaghetti comes from the Italian word for "little strings".',
+      ramen:'The pink-and-white swirl on top is a slice of fish cake called naruto.',
+      soba:'In Japan, soba is eaten on New Year\'s Eve, with a wish for a long life.',
+      zaru:'Cold soba is dipped in sauce, just a little at the tip.',
+      napo:'Napolitan is a spaghetti dish born in Japan, often said to have started at a hotel in Yokohama.'},
+  stats:(b,k,n)=>`Bowls so far: ${b} · Dishes tried: ${k} / ${n}`,
+  fuu:'Touch the steam to cool it down',grab:'Touch the bowl to pick up the noodles',twirl:'Draw slow circles on the plate',
+  dip:'Dip in the sauce (touch anywhere)',slurp:'Slide your finger upward to slurp (or hold it down)',topping:'Touch the toppings to enjoy them',done:'You have finished every bite',
+  finT:'Thank you for the meal',finP:(nm,c)=>`${nm} (bowl ${c})`,again:'Another bowl',home:'Back to the menu',sT:'Settings',sLen:'Bites per bowl',
+  note:'Cool hot noodles by touching the steam, choose chopsticks or a fork, pick up the noodles (twirl with the fork), then slide a finger upward to slurp. Holding a finger down also slurps slowly. There is no time limit and no hurrying. Voices: VOICEVOX (Japanese); Kokoro-82M (English, Apache-2.0).',
+  kkFree:'Kitsune Udon and Meat Sauce Spaghetti',kkFull:'Ramen, Tempura Soba, Zaru Soba and Napolitan (6 dishes in all)',
+  pop:{slurp:['slurp','slurrp'],chew:'',fuu:'whoo',yum:''}}}
+};
+const tx=k=>{const L=TEXT[S.lang];return (adult()&&L.adult[k]!==undefined)?L.adult[k]:L.kid[k]};
+const dishName=d=>tx('names')[d.id];
+
+// ================= おと・こえ =================
+let AC=null,NOISE=null;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
+function noiseBuf(a){if(!NOISE){NOISE=a.createBuffer(1,a.sampleRate*1,a.sampleRate);const d=NOISE.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return NOISE}
+function tone(f,d=.12,type='sine',when=0,vol=.12,f2){if(!S.snd)return;const a=audio();if(!a)return;try{const o=a.createOscillator(),g=a.createGain();o.type=type;const t=a.currentTime+when;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d+.03)}catch(e){}}
+function whoosh(d=.45,f=900,vol=.18){if(!S.snd)return;const a=audio();if(!a)return;try{const s=a.createBufferSource();s.buffer=noiseBuf(a);const bp=a.createBiquadFilter();bp.type='lowpass';bp.frequency.value=f;const g=a.createGain();const t=a.currentTime;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(bp);bp.connect(g);g.connect(a.destination);s.start(t);s.stop(t+d+.05)}catch(e){}}
+const V=adult()?.6:1;
+const sfx={tap:()=>tone(660,.06,'triangle',0,.08*V),ok:()=>[523,659,784].forEach((f,i)=>tone(f,.16,'triangle',i*.08,.12*V)),
+  no:()=>tone(330,.16,'sine',0,.06,260),pick:()=>{tone(880,.05,'triangle',0,.08*V);tone(1100,.05,'triangle',.05,.07*V)},
+  chew:()=>{for(let i=0;i<3;i++)tone(adult()?150:190,.07,'triangle',i*.22,.1*V,adult()?120:150)},
+  pop:()=>tone(adult()?300:420,.14,'sine',0,.12*V,adult()?600:1300),
+  gochi:()=>(adult()?[392,494,587]:[523,659,784,1047,1319]).forEach((f,i)=>tone(f,.28,'triangle',i*.11,.11*V)),
+  fuu:()=>whoosh(.5,adult()?700:1100,.16*V)};
+// すする 音：ノイズを 帯域フィルターに 通して、強さを 速さに あわせる（ちゅるちゅる＝ こまかく ゆれる）
+const slurpSnd={src:null,g:null,f:null,
+  start(){if(!S.snd||this.src)return;const a=audio();if(!a)return;try{const s=a.createBufferSource();s.buffer=noiseBuf(a);s.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.Q.value=adult()?1.2:2.2;f.frequency.value=adult()?900:1800;const g=a.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(a.destination);s.start();this.src=s;this.g=g;this.f=f}catch(e){}},
+  set(power,t){if(!this.src)return;const a=audio();const flutter=adult()?.75+.25*Math.sin(t*14):.55+.45*Math.sin(t*42);
+    this.g.gain.setTargetAtTime(clamp(power,0,1)*(adult()?.22:.3)*flutter,a.currentTime,.02);
+    this.f.frequency.setTargetAtTime((adult()?700:1500)+power*(adult()?600:1800)+Math.sin(t*9)*300,a.currentTime,.03)},
+  stop(){if(!this.src)return;const a=audio();try{this.g.gain.setTargetAtTime(0,a.currentTime,.03);const s=this.src;setTimeout(()=>{try{s.stop()}catch(e){}},200)}catch(e){}this.src=null}};
+
+// 声は「順番待ち」。前の声を止めずに、最後まで読んでから次を読む（ほかのゲームと同じ）。止めるのは 画面を閉じたときだけ。
+const AI_VOICES={ja:['vv_himari','vv_metan','vv_zunda','vv_hau'],en:['af_heart','af_bella','bf_emma','am_michael']};
+const aiId=()=>AI_VOICES[S.lang][(+S.voice.slice(3)||1)-1]||AI_VOICES[S.lang][0];
+const buf={};
+function load(k){const a=audio();const id=aiId()+'/'+k;if(!a)return Promise.resolve(null);
+  if(!buf[id])buf[id]=fetch(`voice/${id}.mp3?v=1`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>a.decodeAudioData(b,res,rej))).catch(()=>null);
+  return buf[id]}
+const devV={};function pickV(){try{const v=speechSynthesis.getVoices();for(const want of ['ja','en'])devV[want]=v.find(x=>x.lang.toLowerCase().startsWith(want)&&/Kyoko|O-ren|Samantha|Google/i.test(x.name))||v.find(x=>x.lang.toLowerCase().startsWith(want))||null}catch(e){}}
+try{pickV();speechSynthesis.onvoiceschanged=pickV}catch(e){}
+function ttsPlay(text,L){return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text.replace(/ /g,''));u.lang=L==='ja'?'ja-JP':'en-US';if(devV[L])u.voice=devV[L];u.rate=adult()?.9:.95;u.pitch=adult()?1:1.1;
+  let done=false;const fin=()=>{if(!done){done=true;res()}};u.onend=fin;u.onerror=fin;setTimeout(fin,800+text.length*230);speechSynthesis.speak(u)}catch(e){res()}})}
+let curSrc=null,gen=0;
+async function playOne(k,g){
+  if(!S.snd||S.voice==='off'){await wait(150);return}
+  if(S.voice.startsWith('ai:')){const b=await load(k);if(g!==gen)return;if(b){const a=audio();await new Promise(res=>{try{const s=a.createBufferSource();s.buffer=b;s.connect(a.destination);curSrc=s;let done=false;const fin=()=>{if(!done){done=true;curSrc=null;res()}};s.onended=fin;setTimeout(fin,b.duration*1000+400);s.start()}catch(e){res()}});return}}
+  if(g!==gen)return;await ttsPlay(LINES[S.lang][k]||'',S.lang);
+}
+let chain=Promise.resolve();
+const vk=k=>adult()&&LINES[S.lang]['a_'+k]!==undefined?'a_'+k:k;
+const queued=new Set();
+function say(...keys){keys=keys.filter(Boolean).map(vk).filter(k=>LINES[S.lang][k]!==undefined&&!queued.has(k));if(!keys.length)return chain;keys.forEach(k=>queued.add(k));
+  const g=gen;const p=chain.then(async()=>{for(const k of keys){queued.delete(k);if(g!==gen)break;await playOne(k,g)}});chain=p.catch(()=>{});return p}
+function hush(){gen++;queued.clear();try{curSrc&&curSrc.stop()}catch(e){}curSrc=null;try{speechSynthesis.cancel()}catch(e){}}
+const preload=(...keys)=>{if(S.voice.startsWith('ai:')&&S.snd)keys.map(vk).forEach(k=>load(k))};
+
+// ================= 絵（canvas。絵文字は つかわない） =================
+// 画面は 400×640 の 見えない わくで かき、画面の 大きさに あわせて 拡大する
+const VW=400,VH=640;
+function seeded(seed){let s=seed>>>0||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function ell(c,x,y,rx,ry){c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,Math.PI*2)}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+const OUT='#4a3428';
+
+// どんぶり・おさら の かたち（中の めんが はいる だえん）
+function vessel(d,cx,cy,sc){
+  if(d.bowl==='plate')return {cx,cy,rx:160*sc,ry:62*sc,irx:104*sc,iry:40*sc,icx:cx,icy:cy-2*sc};
+  if(d.bowl==='zaru')return {cx:cx-28*sc,cy,rx:128*sc,ry:56*sc,irx:100*sc,iry:42*sc,icx:cx-28*sc,icy:cy-4*sc,choko:{x:cx+128*sc,y:cy+26*sc}};
+  return {cx,cy,rx:150*sc,ry:54*sc,irx:136*sc,iry:46*sc,icx:cx,icy:cy+4*sc};
+}
+function drawVesselBack(c,d,v,sc){
+  if(d.bowl==='plate'){
+    c.fillStyle='rgba(0,0,0,.10)';ell(c,v.cx,v.cy+10*sc,v.rx,v.ry);c.fill();
+    c.fillStyle=adult()?'#fbf8f1':'#ffffff';ell(c,v.cx,v.cy,v.rx,v.ry);c.fill();c.lineWidth=3*sc;c.strokeStyle=adult()?'#cdbfa9':OUT;c.stroke();
+    c.strokeStyle=adult()?'#8aa0b8':'#7cc0e8';c.lineWidth=3*sc;ell(c,v.cx,v.cy,v.rx-12*sc,v.ry-6*sc);c.stroke();
+    c.fillStyle=adult()?'#f2ede2':'#f6f3ee';ell(c,v.cx,v.cy,v.rx-24*sc,v.ry-12*sc);c.fill();return}
+  if(d.bowl==='zaru'){
+    // ざる（竹の すのこ）と そばちょこ
+    c.fillStyle='rgba(0,0,0,.10)';ell(c,v.cx,v.cy+12*sc,v.rx+6*sc,v.ry+4*sc);c.fill();
+    c.fillStyle=adult()?'#3b2a22':'#6a3f2a';ell(c,v.cx,v.cy+6*sc,v.rx+8*sc,v.ry+6*sc);c.fill();
+    c.fillStyle='#d9b878';ell(c,v.cx,v.cy,v.rx,v.ry);c.fill();
+    c.save();ell(c,v.cx,v.cy,v.rx,v.ry);c.clip();c.strokeStyle='rgba(120,85,40,.45)';c.lineWidth=1.5*sc;
+    for(let x=-v.rx;x<v.rx;x+=7*sc){c.beginPath();c.moveTo(v.cx+x,v.cy-v.ry);c.lineTo(v.cx+x,v.cy+v.ry);c.stroke()}c.restore();
+    c.lineWidth=3*sc;c.strokeStyle=adult()?'#2b1d17':OUT;ell(c,v.cx,v.cy,v.rx,v.ry);c.stroke();return}
+  // どんぶり
+  const col=adult()?'#2f3a52':'#e8573f',rim=adult()?'#c9a35a':'#ffffff';
+  c.fillStyle='rgba(0,0,0,.12)';ell(c,v.cx,v.cy+88*sc,v.rx*.62,16*sc);c.fill();
+  c.fillStyle=col;c.beginPath();c.moveTo(v.cx-v.rx,v.cy);c.bezierCurveTo(v.cx-v.rx,v.cy+70*sc,v.cx-v.rx*.55,v.cy+84*sc,v.cx-v.rx*.45,v.cy+84*sc);
+  c.lineTo(v.cx+v.rx*.45,v.cy+84*sc);c.bezierCurveTo(v.cx+v.rx*.55,v.cy+84*sc,v.cx+v.rx,v.cy+70*sc,v.cx+v.rx,v.cy);c.closePath();c.fill();c.lineWidth=3*sc;c.strokeStyle=OUT;c.stroke();
+  // もよう
+  c.save();c.clip();c.strokeStyle=adult()?'rgba(201,163,90,.8)':'rgba(255,255,255,.85)';c.lineWidth=4*sc;
+  if(adult()){for(let i=-3;i<=3;i++){c.beginPath();c.arc(v.cx+i*44*sc,v.cy+70*sc,18*sc,Math.PI,0);c.stroke()}}
+  else{for(let i=-4;i<=4;i++){c.beginPath();c.moveTo(v.cx+i*34*sc-10*sc,v.cy+42*sc);c.lineTo(v.cx+i*34*sc,v.cy+30*sc);c.lineTo(v.cx+i*34*sc+10*sc,v.cy+42*sc);c.stroke()}}
+  c.restore();
+  c.fillStyle=rim;ell(c,v.cx,v.cy,v.rx,v.ry);c.fill();c.lineWidth=3*sc;c.strokeStyle=OUT;c.stroke();
+  c.fillStyle=d.soup;ell(c,v.icx,v.icy,v.irx,v.iry);c.fill();
+}
+function drawChoko(c,v,sc,level){if(!v.choko)return;const {x,y}=v.choko;
+  c.fillStyle='rgba(0,0,0,.1)';ell(c,x,y+40*sc,40*sc,9*sc);c.fill();
+  c.fillStyle=adult()?'#e9e4da':'#ffffff';c.beginPath();c.moveTo(x-40*sc,y);c.lineTo(x-32*sc,y+40*sc);c.lineTo(x+32*sc,y+40*sc);c.lineTo(x+40*sc,y);c.closePath();c.fill();c.lineWidth=3*sc;c.strokeStyle=OUT;c.stroke();
+  c.strokeStyle='#4f6fa8';c.lineWidth=3*sc;c.beginPath();c.moveTo(x-36*sc,y+18*sc);c.lineTo(x+36*sc,y+18*sc);c.stroke();
+  c.fillStyle='#fff';ell(c,x,y,40*sc,12*sc);c.fill();c.stroke();c.fillStyle='#5a3518';ell(c,x,y+1*sc,33*sc,8*sc);c.fill();
+  c.fillStyle='#7fae4a';for(let i=0;i<5;i++){ell(c,x-14*sc+i*7*sc,y,3*sc,2*sc);c.fill()}}
+// めんの 山（arcs は ゲームの はじめに つくる。amount 0〜1 で のこりを かく）
+function makeArcs(d,seed,n){const r=seeded(seed),A=[];for(let i=0;i<n;i++){const a=r()*Math.PI*2,rad=Math.sqrt(r())*.7;const ang=r()*Math.PI*2,len=.7+r()*.7;
+  A.push({x:Math.cos(a)*rad,y:Math.sin(a)*rad,ang,len,b1:(r()-.5)*1.4,b2:(r()-.5)*1.4,ph:r()*6})}return A}
+function drawPile(c,d,v,sc,arcs,amount){
+  if(amount<=0.001)return;
+  c.save();ell(c,v.icx,v.icy,v.irx,v.iry);c.clip();
+  // 山の かげ（めんが 多いほど こく）
+  c.fillStyle=d.edge;c.globalAlpha=.35*amount;ell(c,v.icx,v.icy,v.irx*.78*Math.sqrt(amount),v.iry*.7*Math.sqrt(amount));c.fill();c.globalAlpha=1;
+  const n=Math.ceil(arcs.length*amount);
+  for(let i=0;i<n;i++){const a=arcs[i];const sh=Math.sqrt(amount);const x=v.icx+a.x*v.irx*sh,y=v.icy+a.y*v.iry*sh,L=a.len*v.irx*.8;
+    const dx=Math.cos(a.ang)*L/2,dy=Math.sin(a.ang)*L/2*.42;const x0=x-dx,y0=y-dy,x1=x+dx,y1=y+dy;
+    const nx=-dy/L*2,ny=dx/L*2;
+    for(let k=0;k<2;k++){c.strokeStyle=k?d.noodle:d.edge;c.lineWidth=(d.nw+(k?0:2.2))*sc;c.lineCap='round';c.beginPath();c.moveTo(x0,y0);
+      if(d.wavy){for(let s2=1;s2<=14;s2++){const t=s2/14;c.lineTo(lerp(x0,x1,t)+nx*Math.sin(t*Math.PI*5+a.ph)*5*sc*L/60,lerp(y0,y1,t)+Math.sin(t*Math.PI*5+a.ph)*4*sc)}}
+      else c.bezierCurveTo(lerp(x0,x1,.33)+a.b1*40*sc,lerp(y0,y1,.33)+a.b1*18*sc,lerp(x0,x1,.66)+a.b2*40*sc,lerp(y0,y1,.66)+a.b2*18*sc,x1,y1);
+      c.stroke()}}
+  c.restore()}
+// ソース（スパゲッティ）・ぐ
+function drawTop(c,d,t,x,y,sc){c.save();c.translate(x,y);c.scale(sc,sc);c.lineWidth=2.5;c.strokeStyle=OUT;
+  const E=(x,y,rx,ry,f)=>{ell(c,x,y,rx,ry);c.fillStyle=f;c.fill();c.stroke()};
+  switch(t){
+  case 'age':c.fillStyle='#d99a3c';rr(c,-38,-24,76,48,12);c.fill();c.stroke();c.strokeStyle='rgba(150,90,20,.6)';c.lineWidth=2;for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(i*14-6,-14);c.lineTo(i*14+6,14);c.stroke()}break;
+  case 'negi':for(let i=0;i<7;i++){const a=i*0.9,r=12+i*4;E(Math.cos(a)*r,Math.sin(a)*r*.6,6,4,'#7cc35a');c.fillStyle='#e9f6d2';ell(c,Math.cos(a)*r,Math.sin(a)*r*.6,2.5,1.6);c.fill()}break;
+  case 'kama':E(0,0,20,13,'#fff');c.strokeStyle='#ef7f9a';c.lineWidth=3;c.beginPath();for(let i=0;i<20;i++){const a=i*.6,r=1+i*.6;c.lineTo(Math.cos(a)*r,Math.sin(a)*r*.65)}c.stroke();break;
+  case 'naruto':E(0,0,24,16,'#fff');c.strokeStyle='#ef6f8e';c.lineWidth=3.5;c.beginPath();for(let i=0;i<26;i++){const a=i*.55,r=1+i*.75;c.lineTo(Math.cos(a)*r,Math.sin(a)*r*.65)}c.stroke();break;
+  case 'chashu':E(0,0,34,22,'#c9875a');E(0,0,25,15,'#ecc39d');c.fillStyle='#c9875a';ell(c,6,2,8,5);c.fill();break;
+  case 'nori':c.fillStyle='#24382a';c.beginPath();c.moveTo(-22,-40);c.lineTo(22,-34);c.lineTo(18,20);c.lineTo(-24,14);c.closePath();c.fill();c.stroke();break;
+  case 'egg':E(0,0,24,17,'#fffdf4');E(0,1,13,9,'#f7b733');break;
+  case 'ebi':c.fillStyle='#f0c25c';c.beginPath();c.moveTo(-50,8);c.quadraticCurveTo(-10,-26,40,-8);c.quadraticCurveTo(46,6,36,14);c.quadraticCurveTo(-8,8,-50,18);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#e2553b';c.beginPath();c.moveTo(36,-6);c.lineTo(58,-18);c.lineTo(54,2);c.lineTo(40,12);c.closePath();c.fill();c.stroke();
+    c.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<8;i++){ell(c,-36+i*9,(i%2?-2:4),3,2);c.fill()}break;
+  case 'nori2':c.fillStyle='#24382a';for(let i=0;i<14;i++){c.fillRect(-40+((i*23)%80),-14+((i*13)%26),3,10)}break;
+  case 'meat':c.fillStyle='#b8432c';c.beginPath();for(let i=0;i<14;i++){const a=i/14*Math.PI*2,r=40+((i*37)%11);c.lineTo(Math.cos(a)*r,Math.sin(a)*r*.55)}c.closePath();c.fill();
+    c.fillStyle='#8f2f1d';for(let i=0;i<9;i++){ell(c,-24+((i*19)%48),-10+((i*11)%20),5,3.5);c.fill()}break;
+  case 'ball':E(-14,0,13,11,'#7a3f26');E(16,4,13,11,'#7a3f26');c.fillStyle='rgba(255,255,255,.35)';ell(c,-18,-4,4,3);c.fill();ell(c,12,0,4,3);c.fill();break;
+  case 'parsley':c.fillStyle='#3f9a3a';for(let i=0;i<6;i++){ell(c,((i*13)%30)-15,((i*7)%14)-7,4,3);c.fill()}break;
+  case 'sausage':for(const [x,y,r] of [[-20,-4,.3],[18,6,-.4]]){c.save();c.translate(x,y);c.rotate(r);rr(c,-15,-7,30,14,7);c.fillStyle='#c4553a';c.fill();c.stroke();c.restore()}break;
+  case 'pepper':c.strokeStyle='#3c9a3c';c.lineWidth=5;for(const [x,y] of [[-24,8],[10,-10],[26,10]]){c.beginPath();c.arc(x,y,9,0,Math.PI*1.5);c.stroke()}break;
+  case 'onion':c.strokeStyle='#f3ead2';c.lineWidth=4;for(const [x,y] of [[-6,12],[20,-6]]){c.beginPath();c.arc(x,y,10,Math.PI*.2,Math.PI*1.1);c.stroke()}break;
+  }
+  c.restore()}
+const TOPPOS={age:[38,-8],negi:[-52,-6],kama:[-10,20],chashu:[-48,-6],naruto:[44,4],nori:[70,-22],egg:[6,20],ebi:[10,-6],nori2:[0,-6],meat:[0,-6],ball:[0,-4],parsley:[18,-16],sausage:[-6,-4],pepper:[4,6],onion:[0,-14]};
+function topPos(v,t,sc){const p=TOPPOS[t]||[0,0];return {x:v.icx+p[0]*sc,y:v.icy+p[1]*sc}}
+// 1つの お皿を かく（めんの のこり amount、のこりの ぐ tops）
+function drawDish(c,d,cx,cy,sc,arcs,amount,tops){const v=vessel(d,cx,cy,sc);
+  drawVesselBack(c,d,v,sc);drawPile(c,d,v,sc,arcs,amount);
+  if(d.bowl==='plate'&&amount>0.05){// ソースは めんの うえ
+  }
+  for(const t of tops){const p=topPos(v,t,sc);drawTop(c,d,t,p.x,p.y,sc)}
+  if(d.bowl==='zaru')drawChoko(c,v,sc);
+  return v}
+
+// どうぶつ（こども用。シニア用は 自分が たべる 目線なので 出さない）
+function drawEater(c,kind,x,y,sc,st){c.save();c.translate(x,y);c.scale(sc,sc);c.lineWidth=3;c.strokeStyle=OUT;
+  const fur={cat:'#f6b56b',bear:'#b9835a',rabbit:'#f7f1ea'}[kind],inner={cat:'#ffd9c2',bear:'#e9c29b',rabbit:'#ffc6d3'}[kind];
+  const E=(x,y,rx,ry,f)=>{ell(c,x,y,rx,ry);c.fillStyle=f;c.fill();c.stroke()};
+  // みみ
+  if(kind==='cat'){for(const s of [-1,1]){c.beginPath();c.moveTo(s*70,-40);c.lineTo(s*62,-112);c.lineTo(s*18,-80);c.closePath();c.fillStyle=fur;c.fill();c.stroke();c.beginPath();c.moveTo(s*60,-52);c.lineTo(s*56,-96);c.lineTo(s*30,-78);c.closePath();c.fillStyle=inner;c.fill()}}
+  if(kind==='bear'){for(const s of [-1,1]){E(s*62,-70,26,26,fur);E(s*62,-70,14,14,inner)}}
+  if(kind==='rabbit'){for(const s of [-1,1]){c.save();c.rotate(s*.18);E(s*32,-118,20,58,fur);E(s*32,-112,10,44,inner);c.restore()}}
+  // かお
+  E(0,0,92,84,fur);
+  if(kind==='cat'){c.strokeStyle='rgba(200,120,50,.6)';c.lineWidth=5;for(const s of [-1,1]){c.beginPath();c.moveTo(s*14,-80);c.lineTo(s*10,-58);c.stroke()}c.strokeStyle=OUT;c.lineWidth=3}
+  E(0,40,48,32,kind==='rabbit'?'#fff':(kind==='bear'?'#e8c7a0':'#fff4ea'));
+  // ほっぺ
+  const puff=st.cheek||0;c.fillStyle='rgba(255,120,140,.45)';ell(c,-60,26,16+puff*12,10+puff*8);c.fill();ell(c,60,26,16+puff*12,10+puff*8);c.fill();
+  // め
+  c.fillStyle=OUT;
+  if(st.eye==='happy'){c.lineWidth=4.5;for(const s of [-1,1]){c.beginPath();c.arc(s*36,-6,11,Math.PI*1.1,Math.PI*1.9);c.stroke()}}
+  else if(st.eye==='close'){c.lineWidth=4.5;for(const s of [-1,1]){c.beginPath();c.arc(s*36,-10,11,Math.PI*.15,Math.PI*.85);c.stroke()}}
+  else{for(const s of [-1,1]){ell(c,s*36,-8,10,13);c.fill();c.fillStyle='#fff';ell(c,s*33,-13,3.5,4.5);c.fill();c.fillStyle=OUT}}
+  // はな
+  c.fillStyle=kind==='bear'?'#4a3428':'#ef8aa0';ell(c,0,22,kind==='bear'?11:8,kind==='bear'?8:6);c.fill();
+  if(kind==='cat'){c.lineWidth=2;c.strokeStyle='rgba(74,52,40,.7)';for(const s of [-1,1])for(const k of [-1,1]){c.beginPath();c.moveTo(s*48,30+k*6);c.lineTo(s*90,24+k*14);c.stroke()}c.strokeStyle=OUT;c.lineWidth=3}
+  // くち
+  c.lineWidth=3.5;const m=st.mouth;
+  if(m==='o'){E(0,52,13+(st.open||0)*5,12+(st.open||0)*5,'#8a2f3a')}
+  else if(m==='blow'){E(0,50,7,7,'#8a2f3a')}
+  else if(m==='chew'){const k=st.chewK||0;E(0,50,16,5+k*7,'#8a2f3a')}
+  else if(m==='open'){c.beginPath();c.moveTo(-22,42);c.quadraticCurveTo(0,80,22,42);c.closePath();c.fillStyle='#8a2f3a';c.fill();c.stroke();c.fillStyle='#ff8fa0';ell(c,0,60,10,6);c.fill()}
+  else{c.beginPath();c.moveTo(-18,44);c.quadraticCurveTo(-9,56,0,46);c.quadraticCurveTo(9,56,18,44);c.stroke()}
+  // ナプキン
+  c.fillStyle='#fff';c.beginPath();c.moveTo(-52,74);c.lineTo(52,74);c.lineTo(0,124);c.closePath();c.fill();c.stroke();
+  c.strokeStyle='#ef8a8a';c.lineWidth=3;c.beginPath();c.moveTo(-34,84);c.lineTo(34,84);c.stroke();
+  c.restore()}
+
+// おはし・フォーク（a = 先の 位置、open = ひらき 0〜1、ang = フォークの まわり）
+function drawHashi(c,tip,open,sc){const hand={x:tip.x+150*sc,y:tip.y-210*sc};
+  for(const s of [-1,1]){const tx=tip.x+s*(2+open*14)*sc,ty=tip.y;const hx=hand.x+s*10*sc,hy=hand.y;
+    c.save();c.lineCap='round';c.strokeStyle=OUT;c.lineWidth=11*sc;c.beginPath();c.moveTo(tx,ty);c.lineTo(hx,hy);c.stroke();
+    c.strokeStyle=adult()?'#6b3a26':'#e0a060';c.lineWidth=7*sc;c.beginPath();c.moveTo(tx,ty);c.lineTo(hx,hy);c.stroke();
+    c.strokeStyle=adult()?'#2b1d17':'#d4553f';c.lineWidth=7*sc;c.beginPath();c.moveTo(lerp(tx,hx,.6),lerp(ty,hy,.6));c.lineTo(hx,hy);c.stroke();c.restore()}}
+function drawFork(c,tip,ang,sc,tilt){c.save();c.translate(tip.x,tip.y);c.rotate(tilt||0);c.scale(sc,sc);c.lineCap='round';
+  const w=Math.abs(Math.cos(ang))*.8+.2;
+  c.strokeStyle=OUT;c.lineWidth=13;c.beginPath();c.moveTo(0,-40);c.lineTo(0,-200);c.stroke();
+  c.strokeStyle=adult()?'#c9ccd2':'#d9dde3';c.lineWidth=8;c.beginPath();c.moveTo(0,-40);c.lineTo(0,-200);c.stroke();
+  c.fillStyle=adult()?'#c9ccd2':'#d9dde3';c.strokeStyle=OUT;c.lineWidth=2.5;rr(c,-16*w-4,-48,32*w+8,16,6);c.fill();c.stroke();
+  for(let i=0;i<4;i++){const x=(-12+i*8)*w;c.strokeStyle=OUT;c.lineWidth=6;c.beginPath();c.moveTo(x,-36);c.lineTo(x,0);c.stroke();c.strokeStyle=adult()?'#c9ccd2':'#e9ecf0';c.lineWidth=3;c.beginPath();c.moveTo(x,-36);c.lineTo(x,-1);c.stroke()}
+  c.restore()}
+// まいた めん（フォークの まわりの かたまり）
+function drawNest(c,d,p,k,sc,spin){if(k<=0)return;const r=(10+k*30)*sc;
+  for(let pass=0;pass<2;pass++){c.strokeStyle=pass?d.noodle:d.edge;c.lineWidth=(d.nw+(pass?0:2.4))*sc;
+    for(let i=0;i<Math.ceil(3+k*6);i++){const rr2=r*(.45+.55*((i*37%10)/10));c.beginPath();c.ellipse(p.x,p.y-6*sc,rr2,rr2*.5,0,spin+i,spin+i+Math.PI*1.4);c.stroke()}}}
+
+// ================= 画面: たべる =================
+const cv=$('cv'),cx2=cv.getContext('2d');let VS=1,VX=0,VY=0,DPR=1;
+function fit(){const r=$('stage').getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(r.width*DPR);cv.height=Math.round(r.height*DPR);
+  VS=Math.min(r.width/VW,r.height/VH);VX=(r.width-VW*VS)/2;VY=(r.height-VH*VS)/2}
+window.addEventListener('resize',()=>{if(!$('play').hidden)fit()});
+const toV=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left-VX)/VS,y:(e.clientY-r.top-VY)/VS}};
+
+const G={d:null,phase:'idle',bite:0,bites:3,arcs:[],tops:[],steam:[],pops:[],heat:0,fuuN:0,fuuNeed:3,
+  tip:{x:0,y:0},open:1,L:1,ang:0,acc:0,lastA:null,nest:0,down:false,lastY:0,moveP:0,t:0,anim:null,mouthSt:{mouth:'smile'},v:null,B:null,busy:false,missTool:0,cheek:0,tok:0};
+function layout(){// 口（M）・どんぶり の 位置
+  const kid=!adult();
+  return {M:kid?{x:200,y:206}:{x:200,y:-40},bowl:{x:200,y:kid?452:420},sc:kid?1:1.12,head:{x:200,y:150}}}
+let LY=layout();
+function setPrompt(s){$('prompt').textContent=s;$('prompt').hidden=!s}
+function setBites(){$('bites').textContent=tx('bites')(Math.min(G.bite+(G.phase==='topping'||G.phase==='done'?0:1),G.bites),G.bites)}
+function addPop(text,x,y,col){G.pops.push({text,x,y,life:1,rot:(Math.random()-.5)*.4,col:col||(adult()?'#7a5a44':['#ff6f61','#ff9f1c','#4cb782','#5aa6e6'][rnd(4)])})}
+function pathPts(M,T,B,wig,t){// M（くち）→T（はし先）→B（どんぶり）の ひも
+  const P=[];const n1=14,n2=18;
+  for(let i=0;i<=n1;i++){const u=i/n1;P.push({x:lerp(M.x,T.x,u)+Math.sin(u*Math.PI)*-18,y:lerp(M.y,T.y,u)})}
+  for(let i=1;i<=n2;i++){const u=i/n2;const cxp=(T.x+B.x)/2+20,cyp=Math.max(T.y,B.y)+30;const x=(1-u)*(1-u)*T.x+2*(1-u)*u*cxp+u*u*B.x,y=(1-u)*(1-u)*T.y+2*(1-u)*u*cyp+u*u*B.y;P.push({x,y})}
+  if(wig)for(let i=0;i<P.length;i++){const u=i/P.length;P[i].x+=Math.sin(u*24+t*30)*wig*3}
+  return P}
+function drawStrands(c,d,M,T,B,L,wig,t,n){if(L<=0)return;const P=pathPts(M,T,B,wig,t);const end=Math.max(1,Math.floor(L*(P.length-1)));
+  for(let pass=0;pass<2;pass++){c.strokeStyle=pass?d.noodle:d.edge;c.lineWidth=(d.nw+(pass?0:2.4))*LY.sc;c.lineCap='round';c.lineJoin='round';
+    for(let s=0;s<n;s++){const off=(s-(n-1)/2)*(d.nw*1.5+2);c.beginPath();for(let i=0;i<=end;i++){const p=P[i];const ox=off*(i/P.length+.3)+(d.wavy?Math.sin(i*1.3+s)*3:0);i?c.lineTo(p.x+ox,p.y):c.moveTo(p.x+ox,p.y)}c.stroke()}}}
+function tipT(){return {x:LY.bowl.x+10,y:adult()?250:300}}// すするときの はし先
+
+function render(){const c=cx2;c.setTransform(DPR,0,0,DPR,0,0);const W=cv.width/DPR,H=cv.height/DPR;
+  // かべ・テーブル（画面 いっぱい）
+  const tableY=VY+(adult()?330:340)*VS;
+  c.fillStyle=adult()?'#efe6d6':'#ffe9c8';c.fillRect(0,0,W,H);
+  if(adult()){c.fillStyle='#7a5434';c.fillRect(0,tableY,W,H-tableY);c.strokeStyle='rgba(60,35,20,.25)';c.lineWidth=2;for(let y=tableY+18;y<H;y+=26){c.beginPath();c.moveTo(0,y);c.bezierCurveTo(W*.3,y+6,W*.6,y-6,W,y+3);c.stroke()}
+    // のれん
+    const nx=VX+60*VS,nw=280*VS;c.fillStyle='#2f3a52';for(let i=0;i<3;i++){c.fillRect(nx+i*nw/3+3,VY+6*VS,nw/3-6,110*VS)}
+    c.fillStyle='#f4efe6';c.font=`700 ${40*VS}px ${getComputedStyle(document.body).fontFamily}`;c.textAlign='center';c.textBaseline='middle';
+    const nt=ja()?'め ん 処':'NOODLES';c.fillText(nt,VX+200*VS,VY+62*VS)}
+  else{c.fillStyle='#fff';c.fillRect(0,tableY,W,H-tableY);c.fillStyle='rgba(255,110,90,.55)';const s=28*VS;for(let y=tableY,j=0;y<H;y+=s,j++)for(let x=(j%2)*s-s;x<W;x+=s*2)c.fillRect(x,y,s,s);
+    c.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<6;i++){ell(c,VX+(40+i*70)*VS,VY+40*VS,16*VS,16*VS);c.fill()}}
+  c.save();c.translate(VX,VY);c.scale(VS,VS);
+  const d=G.d;if(!d){c.restore();return}
+  const kid=!adult();
+  if(kid)drawEater(c,S.eater,LY.head.x,LY.head.y,1,Object.assign({cheek:G.cheek},G.mouthSt));
+  const amount=G.bites?1-G.bite/G.bites:1;
+  const v=drawDish(c,d,LY.bowl.x,LY.bowl.y,LY.sc,G.arcs,amount,G.tops);G.v=v;
+  // ゆげ
+  for(const p of G.steam){c.fillStyle=`rgba(255,255,255,${.5*p.life})`;ell(c,p.x,p.y,p.r,p.r);c.fill()}
+  // めん・どうぐ
+  const ph=G.phase;
+  if(ph==='slurp'||ph==='lift'||ph==='dip'){drawStrands(c,d,LY.M,G.tip,G.B,G.L,G.moveP,G.t,d.tool==='fork'?2:(d.nw>8?2:3))}
+  if(d.tool==='fork'&&G.toolSel==='fork'){if(ph==='twirl'||ph==='lift'||ph==='slurp'||ph==='dip'||ph==='chew'&&G.anim){drawNest(c,d,G.tip,G.nest,LY.sc,G.ang);drawFork(c,G.tip,G.ang,LY.sc*.9,ph==='twirl'?0:-.5)}}
+  else if(G.toolSel&&(ph==='grab'||ph==='lift'||ph==='slurp'||ph==='dip'||ph==='chew'||ph==='twirl'))drawHashi(c,G.tip,G.open,LY.sc*.9);
+  // ことば
+  for(const p of G.pops){c.save();c.globalAlpha=clamp(p.life*1.5,0,1);c.translate(p.x,p.y);c.rotate(p.rot);c.font=`900 ${adult()?26:30}px ${getComputedStyle(document.body).fontFamily}`;c.textAlign='center';c.textBaseline='middle';
+    c.lineWidth=6;c.strokeStyle='#fff';c.strokeText(p.text,0,0);c.fillStyle=p.col;c.fillText(p.text,0,0);c.restore()}
+  c.restore()}
+
+let lastT=0,rafOn=false;
+function loop(ts){if($('play').hidden){rafOn=false;return}const dt=Math.min(.05,(ts-(lastT||ts))/1000);lastT=ts;G.t+=dt;step(dt);render();requestAnimationFrame(loop)}
+function step(dt){const d=G.d;if(!d)return;
+  // ゆげ
+  const v=G.v;if(v&&d.hot&&G.heat>0&&Math.random()<G.heat*dt*14){G.steam.push({x:v.icx+(Math.random()-.5)*v.irx*1.2,y:v.icy-6,vx:(Math.random()-.5)*6,vy:-(18+Math.random()*14),r:8+Math.random()*8,life:1})}
+  for(const p of G.steam){p.x+=p.vx*dt+Math.sin(G.t*2+p.y*.05)*.3;p.y+=p.vy*dt;p.r+=6*dt;p.vx*=.98;p.life-=dt*.45}G.steam=G.steam.filter(p=>p.life>0);
+  for(const p of G.pops){p.y-=22*dt;p.life-=dt*.9}G.pops=G.pops.filter(p=>p.life>0);
+  G.cheek=Math.max(0,G.cheek-dt*.8);
+  if(G.anim){const a=G.anim;a.t+=dt;const k=clamp(a.t/a.dur,0,1);a.fn(ease(k),k);if(k>=1){G.anim=null;a.done&&a.done()}}
+  // すする
+  if(G.phase==='slurp'){let rate=0;if(G.down)rate+=adult()?.16:.22;rate+=G.moveP*(adult()?.9:1.3);G.moveP=Math.max(0,G.moveP-dt*4);
+    if(rate>0){G.L-=rate*dt;slurpSnd.set(Math.min(1,rate*2.2),G.t);G.mouthSt={mouth:'o',open:Math.min(1,rate*3),eye:'close'};
+      G.popT=(G.popT||0)-dt;if(G.popT<=0){const P=tx('pop').slurp;{const side=G.popSide=(G.popSide||1)*-1;addPop(P[rnd(P.length)],LY.M.x+side*(adult()?95:135)+(Math.random()-.5)*20,adult()?150:LY.M.y-40+(Math.random()-.5)*40)};G.popT=adult()?.7:.35}}
+    else{slurpSnd.set(0,G.t);G.mouthSt={mouth:'o',open:.2}}
+    if(G.L<=0){G.L=0;slurpSnd.stop();biteDone()}}
+}
+function anim(dur,fn){return new Promise(res=>{G.anim={t:0,dur,fn,done:res}})}
+
+// --- ながれ ---
+async function startDish(d){hush();G.tok++;const tok=G.tok;G.d=d;G.bites=biteCount();G.bite=0;G.arcs=makeArcs(d,Date.now()&0xffff,d.nw>8?34:56);G.tops=d.tops.slice();
+  G.steam=[];G.pops=[];G.heat=d.hot?1:0;G.fuuN=0;G.fuuNeed=adult()?2:3;G.toolSel=null;G.missTool=0;G.phase='idle';G.anim=null;G.L=1;G.nest=0;G.mouthSt={mouth:'smile'};
+  $('home').hidden=true;$('play').hidden=false;$('finale').hidden=true;$('gochiBtn').hidden=true;$('tools').hidden=true;
+  $('pTitle').textContent=dishName(d);LY=layout();fit();if(!rafOn){rafOn=true;lastT=0;requestAnimationFrame(loop)}
+  window.Count&&Count.ev('start');
+  for(let i=0;i<20;i++)step(.1);// ゆげを 先に 出しておく
+  preload('itadaki','d_'+d.id,'fuu','tool','grab','twirl','slurp');
+  setBites();
+  await say('d_'+d.id,'itadaki');if(tok!==G.tok)return;
+  if(d.hot){G.phase='fuu';setPrompt(tx('fuu'));say('fuu')}else askTool()}
+function fuuTap(p){if(G.phase!=='fuu')return;G.fuuN++;sfx.fuu();addPop(tx('pop').fuu,p.x,p.y-20);G.mouthSt={mouth:'blow'};setTimeout(()=>{if(G.phase==='fuu')G.mouthSt={mouth:'smile'}},500);
+  for(const s of G.steam){s.vx+=(s.x<p.x?-1:1)*(60+Math.random()*40);s.life*=.6}
+  G.heat=Math.max(.25,1-G.fuuN/G.fuuNeed*.75);
+  if(G.fuuN>=G.fuuNeed){G.phase='idle';sfx.ok();say('fuuok');setTimeout(askTool,adult()?900:600)}}
+function askTool(){G.phase='tool';setPrompt(tx('tool'));$('tools').hidden=false;['tHashi','tFork'].forEach(id=>$(id).classList.remove('glow','no'));say('tool')}
+function chooseTool(t,b){if(G.phase!=='tool')return;audio();
+  if(t!==G.d.tool){sfx.no();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');G.missTool++;say(G.d.tool==='hashi'?'tool_hashi':'tool_fork');$(G.d.tool==='hashi'?'tHashi':'tFork').classList.add('glow');return}
+  sfx.ok();G.toolSel=t;$('tools').hidden=true;nextBite()}
+function nextBite(){setBites();G.L=1;G.nest=0;G.ang=0;G.acc=0;G.lastA=null;G.open=1;const v=G.v||vessel(G.d,LY.bowl.x,LY.bowl.y,LY.sc);
+  if(G.toolSel==='fork'){G.tip={x:v.icx,y:v.icy+6};G.phase='twirl';setPrompt(tx('twirl'));if(G.bite===0)say('twirl')}
+  else{G.tip={x:v.icx+40,y:v.icy-120};G.phase='grab';setPrompt(tx('grab'));if(G.bite===0)say('grab')}}
+async function grabAt(p){if(G.phase!=='grab')return;const v=G.v;
+  // どんぶりの 中を タッチ（こどもは まわりも ゆるく）
+  const dx=(p.x-v.icx)/(v.irx+(adult()?10:40)),dy=(p.y-v.icy)/(v.iry+(adult()?30:60));if(dx*dx+dy*dy>1.6)return;
+  G.phase='busy';const tgt={x:clamp(p.x,v.icx-v.irx*.7,v.icx+v.irx*.7),y:clamp(p.y,v.icy-v.iry*.6,v.icy+v.iry*.6)};const from={...G.tip};
+  await anim(.35,k=>{G.tip={x:lerp(from.x,tgt.x,k),y:lerp(from.y,tgt.y,k)}});
+  sfx.pick();await anim(.18,k=>{G.open=1-k});
+  G.B={...tgt};await lift()}
+async function lift(){G.phase='lift';G.L=1;const from={...G.tip},T=tipT();
+  await anim(adult()?.9:.6,k=>{G.tip={x:lerp(from.x,T.x,k),y:lerp(from.y,T.y,k)};G.L=lerp(.55,1,k)});
+  if(G.d.bowl==='zaru'){G.phase='dip';setPrompt(tx('dip'));if(G.bite===0)say('dip');return}
+  startSlurp()}
+async function dipTap(){if(G.phase!=='dip')return;G.phase='busy';const v=G.v,ch=v.choko,from={...G.tip},B0={...G.B};
+  await anim(.45,k=>{G.tip={x:lerp(from.x,ch.x-10,k),y:lerp(from.y,ch.y-30,k)};G.B={x:lerp(B0.x,ch.x,k),y:lerp(B0.y,ch.y+4,k)}});
+  sfx.pick();await wait(200);const f2={...G.tip};const T=tipT();
+  await anim(.45,k=>{G.tip={x:lerp(f2.x,T.x,k),y:lerp(f2.y,T.y,k)}});startSlurp()}
+function startSlurp(){G.phase='slurp';G.moveP=0;G.popT=0;setPrompt(tx('slurp'));slurpSnd.start();
+  if(G.bite===0)say('slurp');else if(G.bite===1&&!adult())say('slurp2');
+  if(!adult()){G.hintT=setTimeout(()=>{if(G.phase==='slurp'&&G.L>.95)say('slurp')},9000)}}
+function twirlMove(p){if(G.phase!=='twirl'||!G.down)return;const a=Math.atan2(p.y-G.tip.y,(p.x-G.tip.x)*.6);
+  if(G.lastA!==null){let da=a-G.lastA;if(da>Math.PI)da-=Math.PI*2;if(da<-Math.PI)da+=Math.PI*2;da=Math.abs(da);if(da<1.2){G.acc+=da;G.ang+=da*2}}
+  G.lastA=a;const need=Math.PI*2*(adult()?2:1.5);G.nest=clamp(G.acc/need,0,1);
+  if(G.acc>(G.lastTick||0)+1.2){G.lastTick=G.acc;tone(500+G.nest*500,.05,'triangle',0,.05*V)}
+  if(G.nest>=1){G.phase='busy';G.lastTick=0;sfx.pick();G.B={x:G.tip.x+30,y:G.tip.y+4};lift()}}
+async function biteDone(){clearTimeout(G.hintT);G.phase='chew';sfx.pop();
+  const tok=G.tok;
+  if(G.toolSel==='fork'){const from={...G.tip};await anim(.35,k=>{G.tip={x:lerp(from.x,LY.M.x,k),y:lerp(from.y,LY.M.y+10,k)};G.nest=1-k})}
+  G.bite++;G.cheek=1;setBites();
+  if(!adult()){addPop(tx('pop').chew,LY.M.x+130,LY.M.y-70,'#ff9f1c');sfx.chew();let n=0;const iv=setInterval(()=>{n++;G.mouthSt={mouth:'chew',chewK:n%2,eye:'happy'};if(n>6){clearInterval(iv);G.mouthSt={mouth:'smile',eye:'happy'}}},160)}
+  else sfx.chew();
+  if(G.bite===1||G.bite===G.bites||rnd(2))say('yum'+rnd(3));
+  if(!adult()&&rnd(3)===0)addPop(tx('pop').yum,LY.M.x-130,LY.M.y-70,'#ff5d73');
+  await wait(adult()?1500:1200);if(tok!==G.tok)return;
+  // つぎの ひとくちへ（もどる はし）
+  if(G.bite<G.bites){if(G.toolSel==='hashi'){const from={...G.tip},v=G.v;await anim(.4,k=>{G.tip={x:lerp(from.x,v.icx+40,k),y:lerp(from.y,v.icy-120,k)};G.open=k})}nextBite();return}
+  if(G.tops.length){G.phase='topping';setPrompt(tx('topping'));say('topping');setBites();return}
+  allDone()}
+async function toppingTap(p){if(G.phase!=='topping')return;const v=G.v;let best=null,bd=1e9;
+  for(const t of G.tops){const q=topPos(v,t,LY.sc);const dd=Math.hypot(q.x-p.x,q.y-p.y);if(dd<bd){bd=dd;best=t}}
+  if(!best||bd>(adult()?90:120))return;G.phase='busy';sfx.pick();
+  const q=topPos(v,best,LY.sc);G.tops=G.tops.filter(x=>x!==best);
+  // ぐが くちへ とぶ
+  const fly={t:best,x:q.x,y:q.y};G.flyTop=fly;
+  await anim(.45,k=>{fly.x=lerp(q.x,LY.M.x,k);fly.y=lerp(q.y,LY.M.y,k)-Math.sin(k*Math.PI)*60});G.flyTop=null;
+  sfx.chew();G.cheek=1;if(!adult()){addPop(tx('pop').chew,LY.M.x+80,LY.M.y-30,'#ff9f1c');G.mouthSt={mouth:'chew',chewK:1,eye:'happy'};setTimeout(()=>G.mouthSt={mouth:'smile',eye:'happy'},700)}
+  await wait(adult()?500:350);
+  if(G.tops.length){G.phase='topping'}else allDone()}
+function allDone(){G.phase='done';G.heat=0;setPrompt(tx('done'));setBites();$('gochiBtn').textContent=tx('gochiBtn');$('gochiBtn').hidden=false;G.mouthSt={mouth:'open',eye:'happy'};say('done')}
+async function gochi(){if(G.phase!=='done')return;audio();G.phase='fin';$('gochiBtn').hidden=true;sfx.gochi();
+  const d=G.d;const first=!S.eaten[d.id];S.eaten[d.id]=(S.eaten[d.id]||0)+1;S.bowls++;save();
+  window.Count&&Count.ev('finish');
+  setPrompt('');hush();say('gochi');
+  if(first&&!adult()&&window.Cue&&Cue.yatta)Cue.yatta({lang:S.lang});
+  await wait(900);
+  // ごちそうさま の 画面
+  const c=$('fPic').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,400,300);
+  const savedTops=d.tops.slice();drawDish(c,d,200,150,.95,makeArcs(d,7,d.nw>8?34:56),1,savedTops);
+  $('fT').textContent=tx('finT');$('fP').textContent=tx('finP')(dishName(d),S.eaten[d.id]);
+  const tv=adult()?(tx('tv')||{})[d.id]:'';$('fTv').textContent=tv||'';$('fTv').hidden=!tv;
+  $('fAgain').textContent=tx('again');$('fHome').textContent=tx('home');$('finale').hidden=false;
+  if(first&&!adult())say('newdish');say('again')}
+$('gochiBtn').onclick=gochi;
+$('tHashi').onclick=e=>chooseTool('hashi',$('tHashi'));$('tFork').onclick=e=>chooseTool('fork',$('tFork'));
+$('fAgain').onclick=()=>{sfx.tap();startDish(G.d)};
+$('fHome').onclick=()=>{sfx.tap();showHome()};
+// 指
+cv.addEventListener('pointerdown',e=>{audio();const p=toV(e);G.down=true;G.lastY=p.y;try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  if(G.phase==='fuu')fuuTap(p);else if(G.phase==='grab')grabAt(p);else if(G.phase==='dip')dipTap();else if(G.phase==='topping')toppingTap(p);
+  else if(G.phase==='twirl'){G.lastA=null;twirlMove(p)}});
+cv.addEventListener('pointermove',e=>{if(!G.down)return;const p=toV(e);
+  if(G.phase==='slurp'){const dy=G.lastY-p.y;if(dy>0)G.moveP=Math.min(1.6,G.moveP+dy/60)}
+  else if(G.phase==='twirl')twirlMove(p);G.lastY=p.y});
+const up=()=>{G.down=false;G.lastA=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+// ぐが とぶ ところも かく
+const _render=render;render=function(){_render();if(G.flyTop){const c=cx2;c.save();c.setTransform(DPR,0,0,DPR,0,0);c.translate(VX,VY);c.scale(VS,VS);drawTop(c,G.d,G.flyTop.t,G.flyTop.x,G.flyTop.y,LY.sc*.8);c.restore()}};
+
+// どうぐの ボタンの 絵
+const HASHI_SVG='<svg viewBox="0 0 84 84"><g stroke="#4a3428" stroke-width="2.5" stroke-linecap="round"><path d="M18 74 L60 8" stroke-width="9"/><path d="M30 76 L70 12" stroke-width="9"/></g><path d="M18 74 L60 8" stroke="#e0a060" stroke-width="5" stroke-linecap="round"/><path d="M30 76 L70 12" stroke="#e0a060" stroke-width="5" stroke-linecap="round"/><path d="M47 28 L60 8 M58 30 L70 12" stroke="#d4553f" stroke-width="5" stroke-linecap="round"/></svg>';
+const FORK_SVG='<svg viewBox="0 0 84 84"><g stroke-linecap="round"><path d="M42 40 L42 80" stroke="#4a3428" stroke-width="10"/><path d="M42 40 L42 80" stroke="#d9dde3" stroke-width="6"/><rect x="26" y="30" width="32" height="12" rx="5" fill="#d9dde3" stroke="#4a3428" stroke-width="2.5"/>'+[30,38,46,54].map(x=>`<path d="M${x} 30 L${x} 6" stroke="#4a3428" stroke-width="6"/><path d="M${x} 30 L${x} 7" stroke="#e9ecf0" stroke-width="3"/>`).join('')+'</g></svg>';
+
+// ================= はじめ =================
+function thumb(d){const c=document.createElement('canvas');c.width=400;c.height=290;const x=c.getContext('2d');drawDish(x,d,200,130,1,makeArcs(d,d.id.length*97+3,d.nw>8?34:56),1,d.tops);return c}
+function eaterThumb(k){const c=document.createElement('canvas');c.width=240;c.height=260;const x=c.getContext('2d');drawEater(x,k,120,150,1,{mouth:'smile'});return c}
+function applyBody(){document.documentElement.lang=S.lang;document.documentElement.classList.toggle('big',!!S.big&&adult())}
+function renderHome(){applyBody();$('hLogo').textContent=tx('logo');$('hSub').textContent=tx('sub');$('hLang').textContent=ja()?'English':'日本語';
+  $('hMenu').textContent=tx('menu');$('hWho').textContent=adult()?'':tx('who');$('hWho').hidden=adult();
+  const ew=$('eaters');ew.innerHTML='';ew.hidden=adult();
+  if(!adult())['cat','bear','rabbit'].forEach(k=>{const b=document.createElement('button');b.className='eat'+(S.eater===k?' on':'');b.appendChild(eaterThumb(k));b.insertAdjacentHTML('beforeend',`<span>${tx('eaters')[k]}</span>`);
+    b.onclick=()=>{audio();sfx.tap();S.eater=k;save();renderHome();say('e_'+k)};ew.appendChild(b)});
+  const dw=$('dishes');dw.innerHTML='';
+  DISHES.forEach(d=>{const b=document.createElement('button');const ok=open(d);b.className='dish'+(ok?'':' locked');b.appendChild(thumb(d));
+    b.insertAdjacentHTML('beforeend',`<span class="nm">${dishName(d)}</span>`+(adult()&&tx('tv')?`<span class="tv">${tx('tv')[d.id]}</span>`:'')+(S.eaten[d.id]?`<span class="cnt">${S.eaten[d.id]}</span>`:'')+(ok?'':'<span class="lock">🔒</span>'));
+    b.onclick=()=>{audio();if(!ok){sfx.tap();Kakin.ask();return}sfx.tap();startDish(d)};dw.appendChild(b)});
+  const k=Object.keys(S.eaten).length;$('stats').textContent=S.bowls?tx('stats')(S.bowls,k,DISHES.length):''}
+$('hLang').onclick=()=>{S.lang=ja()?'en':'ja';save();setupKakin();renderHome()};
+$('hSet').onclick=()=>{audio();sfx.tap();openParent()};
+if(window.Home)$('hHome').onclick=()=>{sfx.tap();Home.go(S.lang)};else $('hHome').hidden=true;
+function showHome(){hush();slurpSnd.stop();G.tok++;G.d=null;G.phase='idle';$('play').hidden=true;$('finale').hidden=true;$('home').hidden=false;renderHome()}
+$('backBtn').onclick=()=>{sfx.tap();showHome()};
+$('setBtn').onclick=()=>{sfx.tap();openParent()};
+
+// ================= おうちのかた／設定 =================
+function openParent(){const T=TEXT[S.lang].kid;const t=k=>tx(k)!==undefined?tx(k):T[k];
+  ['sT','sLang','sLen','sBig','sVoice','sSnd','sTest'].forEach(k=>$(k).textContent=t(k));
+  $('sClose').textContent=T.close;$('sNote').textContent=t('note');$('sBigRow').hidden=!adult();
+  const on=(sel,f)=>document.querySelectorAll(sel).forEach(f);
+  on('#sLangSeg button',b=>b.classList.toggle('on',b.dataset.l===S.lang));
+  on('#sLenSeg button',b=>{b.textContent=t('l'+b.dataset.n);b.classList.toggle('on',b.dataset.n===S.len)});
+  on('#sBigSeg button',b=>{b.textContent=T[b.dataset.b==='1'?'bigger':'normal'];b.classList.toggle('on',+b.dataset.b===+S.big)});
+  on('#sndSeg button',b=>{b.textContent=T[b.dataset.s==='1'?'on':'off'];b.classList.toggle('on',+b.dataset.s===S.snd)});
+  const vs=$('voiceSel');vs.innerHTML='';const vals=['ai:1','ai:2','ai:3','ai:4','tts','off'];
+  T.voices.forEach((n,i)=>{const o=document.createElement('option');o.value=vals[i];o.textContent=n;if(vals[i]===S.voice)o.selected=true;vs.appendChild(o)});
+  const cs=$('cueSlot');cs.innerHTML='';if(!adult()&&window.Cue&&Cue.toggle)cs.appendChild(Cue.toggle({lang:S.lang}));
+  $('parent').hidden=false}
+let needHome=false;
+$('sClose').onclick=()=>{$('parent').hidden=true;applyBody();if(!$('home').hidden||needHome)showHome();needHome=false};
+document.querySelectorAll('#sLangSeg button').forEach(b=>b.onclick=()=>{if(S.lang!==b.dataset.l){S.lang=b.dataset.l;save();setupKakin();needHome=true}openParent()});
+document.querySelectorAll('#sLenSeg button').forEach(b=>b.onclick=()=>{S.len=b.dataset.n;save();openParent()});
+document.querySelectorAll('#sBigSeg button').forEach(b=>b.onclick=()=>{S.big=+b.dataset.b;save();applyBody();openParent()});
+document.querySelectorAll('#sndSeg button').forEach(b=>b.onclick=()=>{S.snd=+b.dataset.s;save();if(!S.snd)slurpSnd.stop();openParent()});
+$('voiceSel').onchange=e=>{S.voice=e.target.value;save()};
+$('sVoiceTest').onclick=()=>{audio();say('hello')};
+
+// ================= 課金（おためし版） =================
+if(OTONA){document.title=TEXT.ja.adult.logo}
+function setupKakin(){if(!window.Kakin||!Kakin.setup)return;
+  Kakin.setup({game:OTONA?'churu-otona':'churu',lang:()=>S.lang,onChange:()=>{if(!$('parent').hidden)openParent();if(!$('home').hidden)renderHome()},
+    name:OTONA?{ja:TEXT.ja.adult.logo,en:TEXT.en.adult.logo}:{ja:TEXT.ja.kid.logo,en:TEXT.en.kid.logo},
+    free:{ja:(OTONA?TEXT.ja.adult:TEXT.ja.kid).kkFree,en:(OTONA?TEXT.en.adult:TEXT.en.kid).kkFree},full:{ja:(OTONA?TEXT.ja.adult:TEXT.ja.kid).kkFull,en:(OTONA?TEXT.en.adult:TEXT.en.kid).kkFull}});
+  $('kkSlot').innerHTML='';$('kkSlot').appendChild(Kakin.parentButton())}
+if(window.Kakin&&Kakin.setup)setupKakin();else window.Kakin={full:()=>false,ask:()=>{},open:()=>{}};
+
+// ================= はじまり =================
+$('tHashi').innerHTML=HASHI_SVG+'<span></span>';$('tFork').innerHTML=FORK_SVG+'<span></span>';
+const _ask=askTool;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();slurpSnd.stop()}else if(G.phase==='slurp')slurpSnd.start()});
+document.addEventListener('pointerdown',function once(){audio();document.removeEventListener('pointerdown',once)});
+// どうぐの なまえ（ことばが かわったときも）
+const toolLabels=()=>{$('tHashi').querySelector('span').textContent=tx('hashi');$('tFork').querySelector('span').textContent=tx('fork')};
+const _rh=renderHome;
+toolLabels();
+showHome();
+if(!adult()&&window.Cue&&Cue.hello)Cue.hello({lang:S.lang});
+document.fonts&&document.fonts.ready.then(()=>{if(!$('home').hidden)renderHome()});
+window.__churu={S,G,DISHES,startDish,showHome,step,render:()=>render()};
+// ことばを かえたら どうぐの なまえも
+const _setupKakin=setupKakin;
+$('hLang').addEventListener('click',toolLabels);document.querySelectorAll('#sLangSeg button').forEach(b=>b.addEventListener('click',toolLabels));
+})();
+</script>
+</body>
+</html>
