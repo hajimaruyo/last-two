@@ -120,6 +120,14 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .seg button.on{background:var(--sun)}
 .note{font-size:.82rem;color:#7a6e62;line-height:1.55;text-align:left;margin:10px 0 0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2e2a26;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;z-index:60;animation:popin .3s both}
+/* 大人の同じ？違う？（2026-12-13、シニア向け。?ed=otona）: 落ちついた色、明朝の題、大きな文字、はねる動きなし */
+html.otona{--bg:#f3efe6;--card:#fffdf8;--ink:#2b2622;--muted:#6b6258;--line:#ddd0bb;--accent:#b4533a;--leaf:#4f7a54;--sun:#c99a3b;color-scheme:light}
+html.otona{--plum:#7d6b98;--sky:#4f7a9a}
+html.otona body{font-size:18px}
+html.otona .logo{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+html.otona .logo span{animation:none}
+html.otona .rb{font-size:1rem;padding:9px 16px}
+html.otona .btn{font-size:1.2rem;padding:13px 24px}
 </style>
 <!-- app -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -190,7 +198,10 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 // ================= 保存 =================
-const KEY='onaji-v1';
+// 大人の同じ？違う？（2026-12-13、シニア向け）: ?ed=otona で ひらく。絵・ことば・声・記録（onajio-v1）・商品は べつ
+const OTONA=new URLSearchParams(location.search).get('ed')==='otona';
+if(OTONA){document.documentElement.classList.add('otona');const m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m)}
+const KEY=OTONA?'onajio-v1':'onaji-v1';
 const S=Object.assign({lang:null,voice:'ai:1',snd:1,theme:'any',lv:1,stickers:[],rounds:0},(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}})());
 const q=new URLSearchParams(location.search).get('lang');
 if(q==='en'||q==='ja')S.lang=q;
@@ -218,6 +229,17 @@ en:{logo:['Same','? ','Different','?'],same:'Find the SAME',sameS:'Same as the p
   pNote:'Level ★: two things differ, 3 choices. ★★: one thing, 4 choices. ★★★: small details, 6 choices. In "Move", the pictures are the same and only the movement differs (jump, spin, sway, speed, direction). After a wrong tap, a red circle shows what is different. Voices: VOICEVOX:冥鳴ひまり, VOICEVOX:四国めたん, VOICEVOX:ずんだもん, VOICEVOX:雨晴はう (Japanese); Kokoro-82M (English, Apache-2.0).',
   kkFree:'Animals and Ice cream pictures (Same / Different / Move, every level)',kkFull:'Vehicles, Houses, Robots, Shapes, Fish, Bugs and Clothes pictures'}
 };
+if(OTONA){Object.assign(TEXT.ja,{logo:['同じ','？ ','違う','？'],same:'同じ絵を探す',sameS:'お手本と同じ絵',diff:'違う絵を探す',diffS:'ひとつだけ違う絵',
+  move:'動きを見る',moveS:'同じ動き？ 違う動き？',theme:'絵の種類',level:'むずかしさ',any:'おまかせ',
+  book:'🍵 集めた品',parent:'遊び方・設定',back:'← 戻る',model:'お手本',
+  doneT:'全部できました',doneP:n=>`集めた品が ${n}こに なりました`,doneFull:'全部そろいました',again:'もう一度',home:'終わる',
+  bookT:'集めた品',close:'閉じる',pT:'遊び方・設定',pLang:'ことば',pVoice:'声',pSnd:'音',on:'あり',off:'なし',pTest:'声のためし',
+  pReset:'記録を消す',reset:'消す',resetSure:'本当に消す',resetDone:'消しました',
+  voices:['AIの声 1','AIの声 2','AIの声 3','AIの声 4','端末の声','声なし'],
+  pNote:'むずかしさ ★ は2か所が違い、3つから選びます。★★ は1か所・4つ、★★★ は小さな違い・6つから。「動き」は絵は同じで、動き方だけが違います。時間の制限はありません。',
+  kkFree:'湯のみ・一輪挿し の絵（同じ／違う／動き、むずかしさ 全部）',kkFull:'お団子・家・かたち の絵'});
+  Object.assign(TEXT.en,{logo:['Same','? ','Different','?'],book:'🍵 Keepsakes',parent:'How to play & settings',pT:'How to play & settings',bookT:'Keepsakes',
+  kkFree:'Teacup and Flower vase pictures (every mode and level)',kkFull:'Dango, House and Shapes pictures'})}
 const T=()=>TEXT[S.lang];
 
 // 声のセリフ（AI の声は tools/make_voice.py で このまま作る。日本語の「は」は わ と書く）
@@ -241,6 +263,16 @@ en:{hello:"Hello! Let's play together!",mSame:"Let's find the same one!",mDiff:"
   done:"All done! Here's a sticker for you."}
 };
 //@@LINES-END
+// おとな版の 声（o_<key>.mp3。日本語だけ）
+const O_LINES={hello:'こんにちは。ゆっくり、楽しみましょう',mSame:'同じ絵を、探しましょう',mDiff:'違う絵を、探しましょう',mMove:'動きを、よく見てください',
+  askSame:'お手本と、同じ絵を、見つけてください',askDiff:'ひとつだけ、違う絵があります。見つけてください',
+  askMvSame:'お手本と、同じ動きを、見つけてください',askMvDiff:'ひとつだけ、動きが違います。見つけてください',
+  ok0:'正解です',ok1:'お見事です',ok2:'よく見つけましたね',ok3:'その通りです',
+  ng0:'おしいです。もう一度、よく見てください',ng1:'よく、見比べてみましょう',same:'これわ、お手本と同じです',
+  dKind:'種類が違います',dColor:'色が違います',dCount:'数が違います',dShape:'形が違います',dPart:'ここが違います',dFace:'顔が違います',
+  dMove:'動きが違います',dSpeed:'速さが違います',dDir:'回る向きが違います',
+  done:'全部できました。お見事です'};
+if(OTONA)Object.assign(LINES.ja,O_LINES);
 
 // ================= おと・こえ =================
 let AC=null;
@@ -253,7 +285,7 @@ const sfx={pop:()=>{tone(880,.08,'triangle');tone(1320,.1,'triangle',.05)},ok:()
 const AI_VOICES={ja:['vv_himari','vv_metan','vv_zunda','vv_hau'],en:['af_heart','af_bella','bf_emma','am_michael']};
 const aiId=()=>AI_VOICES[S.lang][(+S.voice.slice(3)||1)-1]||AI_VOICES[S.lang][0];
 const buf={};
-function load(k){const a=audio();const id=aiId()+'/'+k;if(!a)return Promise.resolve(null);
+function load(k){const a=audio();const id=aiId()+'/'+(OTONA&&S.lang==='ja'?'o_':'')+k;if(!a)return Promise.resolve(null);
   if(!buf[id])buf[id]=fetch(`voice/${id}.mp3?v=1`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>a.decodeAudioData(b,res,rej))).catch(()=>null);
   return buf[id]}
 function prep(keys){if(S.voice.startsWith('ai:'))keys.forEach(load)}
@@ -495,6 +527,66 @@ const THEMES=[
   if(t==='star')s+=`<path d="${starPath(x,y+1,r*1.12)}" ${st}/>`;
   if(t==='heart')s+=`<path d="${heartPath(x,y+1,r)}" ${st}/>`});return s}}
 ];
+// おとな版の 絵（湯のみ・一輪挿し・お団子）。顔は 描かない
+const OC={indigo:'#3d5a8a',green:'#6f8f4e',brown:'#8a5a3c',white:'#efe9dc',red:'#b4533a',pink:'#e9a0b4',yellow:'#e8c24a',purple:'#8b6bb0',crimson:'#c8453b'};
+const O_THEMES=[
+{id:'yunomi',free:true,name:{ja:'湯のみ',en:'Teacups'},
+ params:{
+  col:{vals:['indigo','green','brown','white','red'],lv:[1,2],cat:'Color',at:()=>[50,62,26]},
+  shape:{vals:['tall','wide'],lv:[1,2],cat:'Shape',at:()=>[50,62,30]},
+  pat:{vals:['none','dots','lines','wave'],lv:[2,3],cat:'Part',at:()=>[50,64,18]},
+  steam:{vals:[0,1],lv:[3],cat:'Part',at:p=>[50,p.shape==='tall'?18:28,14]},
+  saucer:{vals:['none','wood'],lv:[2,3],cat:'Part',at:()=>[50,90,24]},
+  rim:{vals:[0,1],lv:[3],cat:'Color',at:p=>[50,p.shape==='tall'?38:50,18]}},
+ draw(p){const c=OC[p.col],d=shade(c,-.3),l=p.col==='white'?'#8a7f70':'#f3ead8';let s='';const T=p.shape==='tall';
+  const top=T?34:46,xl=T?34:26,xr=T?66:74,bl=T?37:32,br=T?63:68;
+  if(p.saucer==='wood')s+=`<ellipse cx="50" cy="89" rx="36" ry="7" fill="#a0703f" stroke="#6e4a28" stroke-width="2"/>`;
+  s+=`<path d="M${xl} ${top} L${xr} ${top} L${br} 85 Q50 90 ${bl} 85Z" fill="${c}" stroke="${d}" stroke-width="2" stroke-linejoin="round"/>`;
+  s+=`<ellipse cx="50" cy="${top}" rx="${(xr-xl)/2}" ry="4.5" fill="#9bb07a" stroke="${d}" stroke-width="2"/>`;
+  if(p.rim)s+=`<path d="M${xl+.6} ${top+5} L${xr-.6} ${top+5}" stroke="${l}" stroke-width="3.5"/>`;
+  const y0=top+12,y1=80;
+  if(p.pat==='dots')for(let y=y0+2;y<y1;y+=11)for(let x=(T?41:35);x<(T?62:68);x+=10)s+=`<circle cx="${x+((y/11|0)%2)*5}" cy="${y}" r="2.4" fill="${l}"/>`;
+  if(p.pat==='lines')for(let y=y0+2;y<y1;y+=9)s+=`<path d="M${xl+4} ${y} L${xr-4} ${y}" stroke="${l}" stroke-width="2"/>`;
+  if(p.pat==='wave')for(let y=y0+4;y<y1;y+=12){let d2=`M${xl+5} ${y}`;for(let x=xl+5;x<xr-6;x+=8)d2+=` q2 -4 4 0 q2 4 4 0`;s+=`<path d="${d2}" stroke="${l}" stroke-width="2" fill="none"/>`}
+  if(p.steam)s+=[44,56].map(x=>`<path d="M${x} ${top-6} q-4 -6 0 -12 q4 -6 0 -12" stroke="#b9b0a3" stroke-width="2.6" fill="none" stroke-linecap="round"/>`).join('');
+  return s}},
+{id:'hana',free:true,name:{ja:'一輪挿し',en:'Flower vase'},
+ params:{
+  col:{vals:['crimson','pink','yellow','white','purple'],lv:[1,2],cat:'Color',at:()=>[50,24,20]},
+  pet:{vals:[5,6,8],lv:[2,3],cat:'Count',at:()=>[50,24,20]},
+  leaf:{vals:[1,2],lv:[2,3],cat:'Count',at:()=>[50,48,16]},
+  vase:{vals:['round','tall'],lv:[1,2],cat:'Shape',at:()=>[50,80,20]},
+  vcol:{vals:['indigo','brown','white'],lv:[2,3],cat:'Color',at:()=>[50,82,18]},
+  center:{vals:['yellow','brown'],lv:[3],cat:'Color',at:()=>[50,24,8]}},
+ draw(p){let s='';const c=OC[p.col],v=OC[p.vcol];
+  s+=`<path d="M50 64 L50 30" stroke="#5d7a3f" stroke-width="3"/>`;
+  s+=`<ellipse cx="58" cy="48" rx="8" ry="3.6" fill="#6f8f4e" transform="rotate(-30 58 48)"/>`;
+  if(p.leaf===2)s+=`<ellipse cx="42" cy="54" rx="8" ry="3.6" fill="#6f8f4e" transform="rotate(30 42 54)"/>`;
+  for(let i=0;i<p.pet;i++){const a=-Math.PI/2+i*2*Math.PI/p.pet;s+=`<ellipse cx="${(50+Math.cos(a)*10).toFixed(1)}" cy="${(24+Math.sin(a)*10).toFixed(1)}" rx="7" ry="4.6" fill="${c}" stroke="${shade(c,-.25)}" stroke-width="1.4" transform="rotate(${(a*180/Math.PI).toFixed(0)} ${(50+Math.cos(a)*10).toFixed(1)} ${(24+Math.sin(a)*10).toFixed(1)})"/>`}
+  s+=`<circle cx="50" cy="24" r="4.6" fill="${p.center==='yellow'?'#e8b23a':'#6e4a28'}"/>`;
+  if(p.vase==='round')s+=`<rect x="45" y="60" width="10" height="10" fill="${v}" stroke="${shade(v,-.3)}" stroke-width="2"/><circle cx="50" cy="81" r="16" fill="${v}" stroke="${shade(v,-.3)}" stroke-width="2"/>`;
+  else s+=`<path d="M42 60 L58 60 L63 96 L37 96Z" fill="${v}" stroke="${shade(v,-.3)}" stroke-width="2" stroke-linejoin="round"/>`;
+  return s}},
+{id:'dango',free:false,name:{ja:'お団子',en:'Dango'},
+ params:{
+  style:{vals:['hanami','mitarashi','anko','plain'],lv:[1,2],cat:'Color',at:()=>[50,50,30]},
+  n:{vals:[3,4],lv:[2,3],cat:'Count',at:()=>[50,50,32]},
+  plate:{vals:['none','round','leaf'],lv:[2,3],cat:'Part',at:()=>[50,88,30]},
+  goma:{vals:[0,1],lv:[3],cat:'Part',at:()=>[50,50,16]}},
+ draw(p){let s='';
+  if(p.plate==='round')s+=`<ellipse cx="50" cy="88" rx="38" ry="8" fill="#e9e2d4" stroke="#b9ad94" stroke-width="2"/>`;
+  if(p.plate==='leaf')s+=`<path d="M12 90 Q50 70 88 90 Q50 100 12 90Z" fill="#6f8f4e" stroke="#4d6b35" stroke-width="2"/><path d="M16 90 L84 90" stroke="#4d6b35" stroke-width="1.4"/>`;
+  s+=`<path d="M50 6 L50 94" stroke="#c9a77a" stroke-width="3.4" stroke-linecap="round"/>`;
+  const ys=p.n===3?[28,50,72]:[22,41,60,79],r=p.n===3?11:9.5;
+  ys.forEach((y,i)=>{let col='#f6f1e6';if(p.style==='hanami')col=['#f2a7b8','#f6f1e6','#8fbf6a',' #f2a7b8'.trim()][i%3];
+    s+=`<circle cx="50" cy="${y}" r="${r}" fill="${col}" stroke="#b9ad94" stroke-width="1.6"/>`;
+    if(p.style==='mitarashi')s+=`<path d="M${50-r} ${y} A${r} ${r} 0 0 1 ${50+r} ${y} Q50 ${y+4} ${50-r} ${y}Z" fill="#b9792f" opacity=".85"/>`;
+    if(p.style==='anko')s+=`<path d="M${50-r} ${y+1} A${r} ${r} 0 0 1 ${50+r} ${y+1} Q50 ${y+6} ${50-r} ${y+1}Z" fill="#5a3326"/>`;
+    if(p.goma)[[-4,-3],[3,-5],[1,3],[-3,4]].forEach(([dx,dy])=>{s+=`<ellipse cx="${50+dx}" cy="${y+dy}" rx="1.2" ry=".7" fill="#2b2622"/>`});
+    s+=`<circle cx="${50-r*.4}" cy="${y-r*.45}" r="${r*.22}" fill="#fff" opacity=".5"/>`});
+  return s}}
+];
+if(OTONA){const keep=['house','shape'];const k=THEMES.filter(t=>keep.includes(t.id)).map(t=>Object.assign({},t,{free:false,name:t.id==='house'?{ja:'家',en:'Houses'}:t.name}));THEMES.length=0;THEMES.push(...O_THEMES,...k)}
 const TH=id=>THEMES.find(t=>t.id===id);
 function svgOf(th,p){return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${th.draw(p)}</svg>`}
 function randParams(th){const p={};for(const[k,v]of Object.entries(th.params))p[k]=pick(v.vals);
@@ -606,7 +698,7 @@ function finish(){S.rounds++;let st=null;const left=STICKERS.filter(x=>!S.sticke
   if(left.length){st=pick(left);S.stickers.push(st)}save();
   sfx.fan();$('doneT').textContent=T().doneT;$('doneS').textContent=st||'🏆';$('doneP').textContent=st?T().doneP(S.stickers.length):T().doneFull;
   $('done').hidden=false;say('done');window.Cue&&Cue.yatta();}
-const STICKERS=['🐶','🐱','🐰','🐻','🐼','🐨','🦁','🐯','🐸','🐵','🐧','🐤','🦄','🐳','🐬','🐙','🦋','🐞','🌸','🌻','🍓','🍒','🍉','🍩','🍰','🍭','🚗','🚀','🚂','⛵','🌈','⭐','🌙','☀️','🎈','🎁'];
+const STICKERS=OTONA?['🍵','🍡','🍙','🍘','🍶','🎎','🎏','🎐','🏮','🪭','🎍','🎋','🌸','🍁','🌕','🗻','⛩️','🏯','🪷','🍊','🐟','🦢','🌾','🍄']:['🐶','🐱','🐰','🐻','🐼','🐨','🦁','🐯','🐸','🐵','🐧','🐤','🦄','🐳','🐬','🐙','🦋','🐞','🌸','🌻','🍓','🍒','🍉','🍩','🍰','🍭','🚗','🚀','🚂','⛵','🌈','⭐','🌙','☀️','🎈','🎁'];
 
 function goHome(){hush();run++;G=null;$('play').hidden=true;$('done').hidden=true;$('home').hidden=false;renderHome()}
 
@@ -626,18 +718,21 @@ addEventListener('resize',layout);
 
 // ================= ホーム =================
 function preview(th,p){return svgOf(th,p)}
-function renderHome(){const t=T();document.documentElement.lang=S.lang;document.title=S.lang==='ja'?'おなじ？ ちがう？':'Same or Different?';
+function renderHome(){const t=T();document.documentElement.lang=S.lang;document.title=OTONA?(S.lang==='ja'?'大人の同じ？違う？':'Same or Different? (calm)'):S.lang==='ja'?'おなじ？ ちがう？':'Same or Different?';
   $('langBtn').textContent=S.lang==='ja'?'English':'日本語';
   $('logo').innerHTML=`<span class="a">${t.logo[0]}</span>${t.logo[1]}<span class="b">${t.logo[2]}</span>${t.logo[3]}`;
   $('tSame').innerHTML=`${t.same}<small>${t.sameS}</small>`;$('tDiff').innerHTML=`${t.diff}<small>${t.diffS}</small>`;$('tMove').innerHTML=`${t.move}<small>${t.moveS}</small>`;
+  if(OTONA){const y=TH('yunomi'),c={col:'indigo',shape:'tall',pat:'wave',steam:1,saucer:'wood',rim:0},h=TH('hana'),f={col:'crimson',pet:5,leaf:2,vase:'round',vcol:'white',center:'yellow'};
+    $('pvSame').innerHTML=preview(y,c)+preview(y,c);$('pvDiff').innerHTML=preview(y,c)+preview(y,Object.assign({},c,{col:'green'}));
+    $('pvMove').innerHTML=`<div class="mv mv-sway" style="--d:1.4s;display:flex">${preview(h,f)}</div>`;}else{
   const a=TH('animal'),cat={kind:'cat',fur:'orange',eyes:'open',mouth:'smile',cheek:1,acc:'none'};
   $('pvSame').innerHTML=preview(a,cat)+preview(a,cat);$('pvDiff').innerHTML=preview(a,cat)+preview(a,Object.assign({},cat,{fur:'gray'}));
-  $('pvMove').innerHTML=`<div class="mv mv-jump" style="--d:.9s;display:flex">${preview(a,Object.assign({},cat,{kind:'rabbit',fur:'white'}))}</div>`;
+  $('pvMove').innerHTML=`<div class="mv mv-jump" style="--d:.9s;display:flex">${preview(a,Object.assign({},cat,{kind:'rabbit',fur:'white'}))}</div>`;}
   $('sTheme').textContent=t.theme;$('sLevel').textContent=t.level;
   const ok=Kakin.full();
   const samples={fish:{kind:'round',col:'orange',stripe:2,eyes:'open',tail:'orange',bub:0,weed:0},bug:{kind:'lady',col:'red',dots:2,eyes:'open',ant:'ball',flower:0},clothes:{kind:'shirt',col:'blue',pat:'stripe',mark:'star',btn:0,pocket:0},animal:{kind:'bear',fur:'brown',eyes:'open',mouth:'smile',cheek:0,acc:'none'},ice:{n:2,c1:'pink',c2:'mint',c3:'choco',base:'cone',top:'cherry',spr:0},
     car:{kind:'car',col:'red',win:2,face:'none',top:'none',smoke:0,wheel:'black'},house:{roof:'red',rshape:'tri',wall:'white',win:2,door:'brown',chim:1,sky:'none',flower:0},
-    robot:{col:'blue',head:'square',eyes:2,ant:'ball',arms:'down',btn:2,mouth:'smile'},shape:{s0:'star',k0:'yellow',s1:'circle',k1:'red',s2:'triangle',k2:'blue'}};
+    robot:{col:'blue',head:'square',eyes:2,ant:'ball',arms:'down',btn:2,mouth:'smile'},yunomi:{col:'green',shape:'wide',pat:'dots',steam:1,saucer:'none',rim:0},hana:{col:'pink',pet:6,leaf:1,vase:'tall',vcol:'indigo',center:'yellow'},dango:{style:'hanami',n:3,plate:'none',goma:0},shape:{s0:'star',k0:'yellow',s1:'circle',k1:'red',s2:'triangle',k2:'blue'}};
   $('themes').innerHTML=`<button class="chip${S.theme==='any'?' on':''}" data-t="any">🎲 ${t.any}</button>`+THEMES.map(th=>`<button class="chip${S.theme===th.id?' on':''}${!th.free&&!ok?' kk-lock':''}" data-t="${th.id}">${preview(th,samples[th.id])}${th.name[S.lang]}</button>`).join('');
   $('levels').innerHTML=[1,2,3].map(l=>`<button class="star${S.lv===l?' on':''}" data-l="${l}">${'★'.repeat(l)}</button>`).join('');
   $('bookBtn').textContent=t.book+` ${S.stickers.length}/${STICKERS.length}`;$('parentBtn').textContent=t.parent;$('backBtn').textContent=t.back;
@@ -673,8 +768,8 @@ $('pResetBtn').onclick=()=>{if(!resetArm){resetArm=true;openParent();return}S.st
 
 // ================= 課金（おためし版） =================
 function setupKakin(){if(!window.Kakin||!Kakin.setup)return;
-  Kakin.setup({game:'onaji',lang:()=>S.lang,onChange:()=>{renderHome();if(!$('parent').hidden)openParent()},
-    name:{ja:'おなじ？ ちがう？',en:'Same or Different?'},free:{ja:TEXT.ja.kkFree,en:TEXT.en.kkFree},full:{ja:TEXT.ja.kkFull,en:TEXT.en.kkFull}});
+  Kakin.setup({game:OTONA?'onaji-otona':'onaji',lang:()=>S.lang,onChange:()=>{renderHome();if(!$('parent').hidden)openParent()},
+    name:OTONA?{ja:'大人の同じ？違う？',en:'Same or Different? (calm)'}:{ja:'おなじ？ ちがう？',en:'Same or Different?'},free:{ja:TEXT.ja.kkFree,en:TEXT.en.kkFree},full:{ja:TEXT.ja.kkFull,en:TEXT.en.kkFull}});
   $('kkSlot').innerHTML='';$('kkSlot').appendChild(Kakin.parentButton())}
 if(window.Kakin&&Kakin.setup)setupKakin();else window.Kakin={full:()=>false,ask:()=>{},open:()=>{}};
 

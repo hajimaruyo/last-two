@@ -112,6 +112,9 @@ body.adult #finList .mini{width:72px}
 .seg button{border:0;border-radius:999px;padding:6px 12px;background:var(--card);font-weight:700;min-height:40px}
 .seg button.on{background:var(--sun)}
 .note{font-size:.8em;color:var(--muted);line-height:1.55;text-align:left;margin:10px 0 0}
+/* こども／シニアの えらびは 出さない（入口で きまる） */
+#hAgeH,#aKid,#aAdult,#hAgeH+.two{display:none!important}
+.prow:has(#sAgeSeg){display:none!important}
 </style>
 <!-- app -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -192,13 +195,18 @@ const W=window.SHIRI_WORDS,LINES=window.SHIRI_LINES,R=window.SHIRI_RULE;
 const byId={};W.forEach(w=>byId[w.id]=w);
 
 // ================= 保存 =================
-const KEY='shiritori-v1';
+// 2026-12-13 つくり手の決定：こども用と シニア用は 入口を わける（中で 選ばない）。シニア用は ?ed=otona（かくしURL）。記録・課金も べつ
+const OTONA=new URLSearchParams(location.search).get('ed')==='otona';
+if(OTONA)document.documentElement.classList.add('otona');
+const KEY=OTONA?'shiritorio-v1':'shiritori-v1';
 const DEF={lang:null,age:null,big:0,len:0,hide:0,voice:'ai:1',snd:1,total:0,rounds:0,got:[]};
 const S=Object.assign({},DEF,(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}})());
 const qs=new URLSearchParams(location.search);
 if(qs.get('lang')==='en'||qs.get('lang')==='ja')S.lang=qs.get('lang');
 if(!S.lang)S.lang=(navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+S.age=OTONA?'adult':'kid';if(OTONA&&!S.bigSet)S.big=1;
+try{document.getElementById('sAgeSeg').closest('.prow').style.display='none'}catch(e){}
 const adult=()=>S.age==='adult';
 const ja=()=>S.lang==='ja';
 const roundLen=()=>S.len||(adult()?8:5);
@@ -410,9 +418,10 @@ $('voiceSel').onchange=e=>{S.voice=e.target.value;save()};
 $('sVoiceTest').onclick=()=>{audio();say('hello')};
 
 // ================= 課金（おためし版） =================
+if(OTONA){TEXT.ja.adult.logo='大人のしりとり';TEXT.en.adult.logo='Word Chain for Adults';document.title='大人のしりとり'}
 function setupKakin(){if(!window.Kakin||!Kakin.setup)return;
-  Kakin.setup({game:'shiritori',lang:()=>S.lang,onChange:()=>{if(!$('parent').hidden)openParent();if(!$('home').hidden)renderHome()},
-    name:{ja:'えで しりとり',en:'Picture Word Chain'},free:{ja:TEXT.ja.kid.kkFree,en:TEXT.en.kid.kkFree},full:{ja:TEXT.ja.kid.kkFull,en:TEXT.en.kid.kkFull}});
+  Kakin.setup({game:OTONA?'shiritori-otona':'shiritori',lang:()=>S.lang,onChange:()=>{if(!$('parent').hidden)openParent();if(!$('home').hidden)renderHome()},
+    name:OTONA?{ja:'大人のしりとり',en:'Word Chain for Adults'}:{ja:'えで しりとり',en:'Picture Word Chain'},free:{ja:TEXT.ja.kid.kkFree,en:TEXT.en.kid.kkFree},full:{ja:TEXT.ja.kid.kkFull,en:TEXT.en.kid.kkFull}});
   $('kkSlot').innerHTML='';$('kkSlot').appendChild(Kakin.parentButton())}
 if(window.Kakin&&Kakin.setup)setupKakin();else window.Kakin={full:()=>false,ask:()=>{},open:()=>{}};
 

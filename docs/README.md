@@ -21,6 +21,13 @@
 | キャンピングカー世界一周 | 放置型の車窓の旅 | テレビ（Fire TV）向けの画面（11/15）まで | [公開ページ](https://games.hajimaruyo.com/camper/) | [camper.md](camper.md) |
 | 大人のぬけぬけリング | 同じ問題を 明るい色・大きな札・漢字の色名で。ゆれ・ふるえ・紙ふぶきなし | 12/13 | [かくしURL](https://games.hajimaruyo.com/try-2718d59781e177ac/) | [nukenuke-ring.md](nukenuke-ring.md)・[otona.md](otona.md) |
 | 大人のふくわらい | お正月の ふくわらいを 落ちついた ことばと声で。お孫さんの写真の顔でも遊べる | v0.7 | [かくしURL](https://games.hajimaruyo.com/try-9628ef16259b7ef6/) | [fukuwarai.md](fukuwarai.md)・[otona.md](otona.md) |
+| 大人のめいろ | 指で道をなぞる迷路を 参道・温泉・富士山などの旅の題材で。大きさ4段階、急かさない | v0.7 | [かくしURL](https://games.hajimaruyo.com/try-f9d2ec8db2baaf2c/) | [meiro.md](meiro.md)・[otona.md](otona.md) |
+| 大人の同じ？違う？ | お手本と同じ絵・違う絵・違う動きを選ぶ。湯のみ・一輪挿し・お団子の絵、急かさない | v0.6 | [かくしURL](https://games.hajimaruyo.com/try-1395a75e5416d3b0/) | [onaji.md](onaji.md)・[otona.md](otona.md) |
+| 大人の削って何かな | 削って当てる遊びを 和の物・季節・食べ物・乗り物の絵と、ご家族の写真で | v0.9 | [かくしURL](https://games.hajimaruyo.com/try-e4daa9050c05eb9e/) | [kezuri.md](kezuri.md)・[otona.md](otona.md) |
+| 大人のあみだくじ | 橋をかけて駒を同じ字の札へ・どこに着くか当てる・みんなで くじ引き（お茶菓子・お当番） | v0.6 | [かくしURL](https://games.hajimaruyo.com/try-a568643c61fe0b87/) | [amida.md](amida.md)・[otona.md](otona.md) |
+| 大人の文字あそび | ひらがな あそび の 頭の体操になる 部分だけ：絵から ことばを 作る・ことわざ かるた（ご家族か ロボと）。急かさない | v0.5 | [かくしURL](https://games.hajimaruyo.com/try-ca299132d6e117ba/) | [hiragana.md](hiragana.md)・[otona.md](otona.md) |
+| 大人のしりとり | えで しりとり の シニア用（札4まい、名前は読まない、大きな文字） | v0.2 | [かくしURL](https://games.hajimaruyo.com/try-d9dcbca228a4a777/) | [shiritori.md](shiritori.md)・[otona.md](otona.md) |
+| 大人の わんにゃん おせわ | わんにゃん おせわ の シニア用（大人の言葉・ゆっくり・大きな文字） | v0.2 | [かくしURL](https://games.hajimaruyo.com/try-a2f2a26bc1ecb569/) | [osewa.md](osewa.md)・[otona.md](otona.md) |
 | 大人のキャンピングカー世界一周 | 同じ旅を 大きな文字で（設定の「文字の大きさ」をはじめから「大きい」に） | 12/13 | [かくしURL](https://games.hajimaruyo.com/try-1526de6e9a0796f2/) | [camper.md](camper.md)・[otona.md](otona.md) |
 | ゆびで めいろ | 幼児向け、指でなぞる迷路（キャラごとの けしき） | v0.6 | [公開ページ](https://games.hajimaruyo.com/meiro/) | [meiro.md](meiro.md) |
 | てんつなぎ | 幼児向け、番号順に点をつないで絵を完成（35まい、点は最大60こ） | v0.5 | [公開ページ](https://games.hajimaruyo.com/tentsunagi/) | [tentsunagi.md](tentsunagi.md) |
@@ -142,6 +149,7 @@
 59. **2026-12-13** つくり手「声や絵を使った子ども向けまたはシニア向けの、しりとり遊びのゲームを考えて」→ 4案（絵カード／声で答える／家族で／輪のパズル）から つくり手が 絵カードを えらび、「えで しりとり」v0.1 を かくしURLで。 → [shiritori.md](shiritori.md)
 60. **2026-12-13** つくり手「雪だるまでダンスをしているところから、戻って、雪だるまの着せ替えができるようにできますか？」→ ころころ ゆきだま v0.8：よるの ダンスに「🎨 きせかえ」ボタン。おどっている 雪だるまを タッチして じかに きせかえ、終わったら ダンスへ もどれる。つづけて「ダンスをさせる雪だるまを選べるようにしてください」→ 「👯 おどる こ」で 8人まで えらべる（おぼえておく）。さらに、ころがす画面で 拡大して もどせない 不具合を 直した（拡大しないように）。 → [yukidama.md](yukidama.md)
 61. **2026-12-13** つくり手「各ゲームで大人版ができるかどうかの判断と…それを進めてください。大人版というのは、シニアということを意味しています」→ 大人の点つなぎのマージを確かめ、大人のまちがいさがし・都道府県パズル・キャンピングカー世界一周・ぬけぬけリング・ふくわらい を かくしURLで作った（PR #208）。作らないゲームと理由も記録。 → [otona.md](otona.md)
+62. **2026-12-13** つくり手「次のゲームについてはシニア用を作ってください。指で迷路、同じ違う。削って何かな、動物あみだくじ」「ひらがな遊びは…頭の体操になる…部分についてだけ」→ 大人のめいろ・同じ？違う？・削って何かな・あみだくじ・文字あそび を かくしURLで作った（PR #209）。のこりのゲームも見なおし（作らない理由を記録）、全ゲームの 子ども用／シニア用の一覧を作った。つづけて つくり手「足してください」「そうしてください」→ えで しりとり・わんにゃん おせわ も こども用と シニア用の 入口を わけた（中の えらびを なくした）。 → [otona.md](otona.md)
 
 ## お金の方針（2026-10-23 決定）
 
