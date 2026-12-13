@@ -23,6 +23,7 @@
 | 大人のふくわらい | お正月の ふくわらいを 落ちついた ことばと声で。お孫さんの写真の顔でも遊べる | v0.7 | [かくしURL](https://games.hajimaruyo.com/try-9628ef16259b7ef6/) | [fukuwarai.md](fukuwarai.md)・[otona.md](otona.md) |
 | 大人のめいろ | 指で道をなぞる迷路を 参道・温泉・富士山などの旅の題材で。大きさ4段階、急かさない | v0.7 | [かくしURL](https://games.hajimaruyo.com/try-f9d2ec8db2baaf2c/) | [meiro.md](meiro.md)・[otona.md](otona.md) |
 | 大人の同じ？違う？ | お手本と同じ絵・違う絵・違う動きを選ぶ。湯のみ・一輪挿し・お団子の絵、急かさない | v0.6 | [かくしURL](https://games.hajimaruyo.com/try-1395a75e5416d3b0/) | [onaji.md](onaji.md)・[otona.md](otona.md) |
+| 大人の削って何かな | 削って当てる遊びを 和の物・季節・食べ物・乗り物の絵と、ご家族の写真で | v0.9 | [かくしURL](https://games.hajimaruyo.com/try-e4daa9050c05eb9e/) | [kezuri.md](kezuri.md)・[otona.md](otona.md) |
 | 大人のキャンピングカー世界一周 | 同じ旅を 大きな文字で（設定の「文字の大きさ」をはじめから「大きい」に） | 12/13 | [かくしURL](https://games.hajimaruyo.com/try-1526de6e9a0796f2/) | [camper.md](camper.md)・[otona.md](otona.md) |
 | ゆびで めいろ | 幼児向け、指でなぞる迷路（キャラごとの けしき） | v0.6 | [公開ページ](https://games.hajimaruyo.com/meiro/) | [meiro.md](meiro.md) |
 | てんつなぎ | 幼児向け、番号順に点をつないで絵を完成（35まい、点は最大60こ） | v0.5 | [公開ページ](https://games.hajimaruyo.com/tentsunagi/) | [tentsunagi.md](tentsunagi.md) |

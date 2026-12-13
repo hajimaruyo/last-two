@@ -118,6 +118,13 @@ img.ci{width:1.35em;height:1.35em;vertical-align:-.35em}
 .ph button.rec{background:#ff5a5a;color:#fff;animation:blink .8s infinite}
 .ph button.has{background:#d8f5e3}
 @keyframes blink{50%{opacity:.55}}
+/* 大人の削って何かな？（2026-12-13、シニア向け。?ed=otona）: 落ちついた色、明朝の題、大きな文字、はねる動きなし */
+html.otona{--bg:#f3efe6;--ink:#2b2622;--card:#fffdf8;--accent:#b4533a;--soft:#efe5d3;--line:#ddd0bb;--shadow:0 3px 0 rgba(80,60,40,.14)}
+html.otona #title h1{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-weight:700}
+html.otona #title h1 span{animation:none}
+html.otona #title h1 span:nth-child(2n){color:inherit}
+html.otona #msg{animation:none}
+html.otona body{font-size:18px}
 </style>
 <!-- app -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -200,9 +207,13 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// 大人の削って何かな？（2026-12-13、シニア向け）: ?ed=otona で ひらく。題材・ことば・声・記録（kezurio-）・写真・商品は べつ
+const OTONA = new URLSearchParams(location.search).get('ed') === 'otona';
+if (OTONA) { document.documentElement.classList.add('otona'); const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex,nofollow'; document.head.appendChild(m); }
+const skey = k => OTONA && /^kezuri-/.test(k) && k !== 'kezuri-lang' ? k.replace('kezuri-', 'kezurio-') : k;
 const store = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  get(k, d) { k = skey(k); try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { k = skey(k); try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 };
 const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 
@@ -255,6 +266,27 @@ const TEXT = {
     }
   }
 };
+if (OTONA) {
+  Object.assign(TEXT.ja, {
+    title: '大人の削って何かな', sub: '指で削ると、何かが出てきます。何が隠れているでしょう', start: 'はじめる',
+    cats: '何で遊びますか', lv: 'むずかしさ', fat: '削る太さ（上の「？」で ためせます）', fatName: ['細い', 'ふつう', '太い', 'とても太い'],
+    back: '削ったところが また隠れる', backName: ['隠れない', 'ゆっくり', '速い', 'すぐ'], backSub: ['', 'じっくり', '少し急ぐ', 'あっという間'], book: '図鑑', photos: 'ご家族の写真',
+    photosSub: 'お孫さんやご家族、ペットの写真を隠して遊べます', settings: '⚙️ 設定',
+    scratch: '指で削ってください', next: '次へ ▶', found: n => `図鑑 ${n}`, newMark: '新',
+    bookN: (a, b) => `${a} / ${b} こ 見つけました`, bookSum: (a, b) => `${a} / ${b} こ　（✨は きらきら）`,
+    ph: '📷 ご家族の写真', phNote: '写真を選ぶと「写真」で遊べます。名前を入れて🎙️でご家族の声を録音すると、当たったときにその声で呼びます。写真と声は この機械の中だけに残ります。',
+    phAdd: '写真を選ぶ', phName: '名前', close: '閉じる', phDel: 'この写真を消しますか？',
+    set: '⚙️ 設定', voice: '声', reset: '図鑑を消す', resetNote: '見つけたものの記録を 全部消します。', resetB: '消す', resetQ: '図鑑を全部消しますか？',
+    ai: n => `AIの声 ${n}`, noPhoto: 'まだ写真がありません',
+    catName: { all: '全部', wa: '和の物', kisetsu: '季節', shoku: '食べ物', car: '乗り物', home: '写真' },
+    lvName: ['削るだけ', '2つから', '3つから', '4つから'], lvAge: ['', '', '', ''],
+    say: { start0: '何が、隠れているでしょう。', start1: '指で、ゆっくり、削ってみてください。', q0: '何でしょう。', q1: 'どれだと、思いますか。',
+      ok0: '当たりです。', ok1: '正解です。', ok2: 'よく、わかりましたね。', miss0: '違うようです。', miss1: 'もう少し、削ってみましょう。',
+      new0: '図鑑に、入りました。', shiny0: 'きらきらの、めずらしい札です。', comp0: '全部、そろいました。お見事です。', hint0: 'ここを、削ってみてください。' }
+  });
+  Object.assign(TEXT.en, { title: 'Scratch & Guess', photos: 'Family photos', settings: '⚙️ Settings', newMark: 'New',
+    catName: { all: 'All', wa: 'Japan', kisetsu: 'Seasons', shoku: 'Food', car: 'Vehicles', home: 'Photos' }, lvAge: ['', '', '', ''] });
+}
 function pickLang() {
   const q = new URLSearchParams(location.search).get('lang');
   if (q && TEXT[q]) return q;
@@ -294,6 +326,23 @@ const CATS = {
     ['rainbow', '🌈', 'にじ', 'rainbow'], ['sun', '☀️', 'おひさま', 'sun'], ['moon', '🌙', 'おつきさま', 'moon'], ['snowman', '⛄', 'ゆきだるま', 'snowman'],
     ['tree', '🌳', 'き', 'tree'], ['mushroom', '🍄', 'きのこ', 'mushroom'] ] }
 };
+// おとな版の 題材（顔のある絵は 出さない。和の物・季節は 新しく描いた art/o_*.svg）
+const O_CATS = {
+  wa: { art: 'o_torii', icon: '⛩️', bg: ['#f6ecdc', '#e8d3b0'], items: [
+    ['o_torii', '⛩️', '鳥居', 'torii gate'], ['o_daruma', '🎎', 'だるま', 'daruma'], ['o_furin', '🎐', '風鈴', 'wind chime'], ['o_chochin', '🏮', '提灯', 'paper lantern'],
+    ['o_sensu', '🪭', '扇子', 'folding fan'], ['o_koinobori', '🎏', 'こいのぼり', 'carp streamers'], ['o_kasa', '☂️', '和傘', 'paper umbrella'], ['o_fuji', '🗻', '富士山', 'Mt. Fuji'] ] },
+  kisetsu: { art: 'o_sakura', icon: '🌸', bg: ['#eef4e6', '#cfe2bd'], items: [
+    ['o_sakura', '🌸', '桜', 'cherry blossoms'], ['o_momiji', '🍁', 'もみじ', 'maple leaf'], ['sunflower', '🌻', 'ひまわり', 'sunflower'], ['tulip', '🌷', 'チューリップ', 'tulip'],
+    ['rainbow', '🌈', '虹', 'rainbow'], ['tree', '🌳', '木', 'tree'] ] },
+  shoku: { art: 'o_dango', icon: '🍡', bg: ['#f8ece6', '#ecd0c2'], items: [
+    ['o_dango', '🍡', 'お団子', 'dango'], ['o_yunomi', '🍵', 'お茶', 'green tea'], ['onigiri', '🍙', 'おにぎり', 'rice ball'], ['apple', '🍎', 'りんご', 'apple'],
+    ['peach', '🍑', '桃', 'peach'], ['grapes', '🍇', 'ぶどう', 'grapes'], ['watermelon', '🍉', 'すいか', 'watermelon'], ['strawberry', '🍓', 'いちご', 'strawberry'],
+    ['banana', '🍌', 'バナナ', 'banana'], ['corn', '🌽', 'とうもろこし', 'corn'] ] },
+  car: { art: 'shinkansen', icon: '🚄', bg: ['#e8eef6', '#c6d4e6'], items: [
+    ['shinkansen', '🚄', '新幹線', 'bullet train'], ['train', '🚃', '電車', 'train'], ['bus', '🚌', 'バス', 'bus'], ['plane', '✈️', '飛行機', 'airplane'],
+    ['ship', '🚢', '船', 'ship'], ['bike', '🚲', '自転車', 'bicycle'], ['firetruck', '🚒', '消防車', 'fire truck'], ['tractor', '🚜', 'トラクター', 'tractor'] ] }
+};
+if (OTONA) { for (const k of Object.keys(CATS)) delete CATS[k]; Object.assign(CATS, O_CATS); }
 const ITEMS = []; // { id, e, cat, n:{ja,en} }
 for (const c in CATS) for (const [id, e, ja, en] of CATS[c].items) ITEMS.push({ id, e, cat: c, n: { ja, en } });
 const ITEM_BY = Object.fromEntries(ITEMS.map(i => [i.id, i]));
@@ -441,8 +490,9 @@ function say(key, onend, mode, tag) {
   if (useAI() && !ph) {
     const id = aiId(), a = audio();
     if (a) {
-      aiLoad(id, [key]);
-      const b = aiBuf[`${id}/${key}`];
+      const fk = OTONA && L === 'ja' && !key.startsWith('it_') ? 'o_' + key : key; // おとな版の ことばの 声は o_<key>.mp3
+      aiLoad(id, [fk]);
+      const b = aiBuf[`${id}/${fk}`];
       if (b && typeof b !== 'string') { item.play = vqBuf(a, b); item.max = b.duration + 2; vqAdd(item, mode); return; }
     }
   }
@@ -456,7 +506,7 @@ const PHRASES = Object.keys(TEXT.ja.say);
 /* ---------- おうちの しゃしん（この端末の IndexedDB にだけ保存） ---------- */
 let photos = []; // { id:'p…', name, blob, rec, url, img, recBuf }
 const pdb = {
-  open() { return new Promise((res, rej) => { const r = indexedDB.open('kezuri', 1); r.onupgradeneeded = () => r.result.createObjectStore('photo'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  open() { return new Promise((res, rej) => { const r = indexedDB.open(OTONA ? 'kezuri-otona' : 'kezuri', 1); r.onupgradeneeded = () => r.result.createObjectStore('photo'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
   async run(mode, fn) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('photo', mode), st = t.objectStore('photo'); fn(st); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); },
   put(k, v) { return this.run('readwrite', st => st.put(v, k)); },
   del(k) { return this.run('readwrite', st => st.delete(k)); },
@@ -552,9 +602,14 @@ async function recordFor(p, btn) {
 }
 
 /* ---------- 課金（../common/kakin.js、いまは おためし） ---------- */
-const FREE_CATS = ['ani', 'food']; // むりょうは どうぶつ と たべもの（＋おうちの しゃしん）
+const FREE_CATS = OTONA ? ['wa', 'shoku'] : ['ani', 'food']; // むりょうは どうぶつ と たべもの（＋おうちの しゃしん）
 const catOpen = c => c === 'all' || c === 'home' || FREE_CATS.includes(c) || Kakin.full();
-Kakin.setup({
+Kakin.setup(OTONA ? {
+  game: 'kezuri-otona', lang: () => L, onChange: () => { renderTitle(); renderSettings(); },
+  name: { ja: '大人の削って何かな', en: 'Scratch & Guess (calm)' },
+  free: { ja: ['和の物・食べ物（18こ）', 'ご家族の写真', 'むずかしさ・図鑑 全部'], en: ['Japan and food (18)', 'Family photos', 'All levels and the picture book'] },
+  full: { ja: ['季節・乗り物（14こ）が増えて、全部で32こ'], en: ['Seasons and vehicles (14 more, 32 in all)'] },
+} : {
   game: 'kezuri', lang: () => L, onChange: () => { renderTitle(); renderSettings(); },
   name: { ja: 'けずって なにかな？', en: 'Scratch & Guess' },
   free: { ja: ['どうぶつ・たべもの（30こ）', 'おうちの しゃしん', 'むずかしさ・ずかん・きらきら ぜんぶ'], en: ['Animals and food (30)', 'Family photos', 'All levels, picture book and shiny cards'] },
@@ -598,7 +653,7 @@ function renderTitle() {
   $('#lvs').innerHTML = '';
   LV.forEach((x, i) => {
     const b = document.createElement('button');
-    b.innerHTML = `${'★'.repeat(i + 1)}<small>${t.lvName[i]}・${t.lvAge[i]}</small>`;
+    b.innerHTML = `${'★'.repeat(i + 1)}<small>${t.lvName[i]}${t.lvAge[i] ? "・" + t.lvAge[i] : ""}</small>`;
     if (i === lv) b.className = 'sel';
     b.onclick = () => { lv = i; store.set('kezuri-lv', i); sfx.tap(); renderTitle(); };
     $('#lvs').appendChild(b);
@@ -857,7 +912,7 @@ function reveal(auto) {
   // なかまを ぜんぶ あつめた？
   const catDone = !it.photo && isNew && CATS[it.cat].items.every(([id]) => book[id]);
   sfx.reveal(); if (st.shiny) sfx.shiny();
-  confetti(st.shiny);
+  if (!OTONA) confetti(st.shiny);
   showSay(nameOf(it) + (L === 'ja' ? '！' : '!'));
   const keys = [];
   if (!auto) keys.push('ok' + Math.floor(Math.random() * 3));
@@ -866,7 +921,7 @@ function reveal(auto) {
   if (isNew) keys.push('new0');
   if (catDone) keys.push('comp0');
   setTimeout(() => sayChain(keys), auto ? 200 : 0);
-  if (catDone) setTimeout(() => { sfx.comp(); confetti(true); }, 2200);
+  if (catDone) setTimeout(() => { sfx.comp(); if (!OTONA) confetti(true); }, 2200);
   st.isNew = isNew;
   renderProg();
   setTimeout(() => {
@@ -1022,11 +1077,11 @@ function dscr(a, b) {
 }
 
 /* ---------- ずかん ---------- */
-let bookFrom = 'title', bookTab = 'ani';
+let bookFrom = 'title', bookTab = OTONA ? 'wa' : 'ani';
 function openBook(from) {
   bookFrom = from;
   if (from === 'game' && st) bookTab = st.it.photo ? 'home' : st.it.cat;
-  if (bookTab === 'home' && !photos.length) bookTab = 'ani';
+  if (bookTab === 'home' && !photos.length) bookTab = OTONA ? 'wa' : 'ani';
   show('book'); renderBook();
 }
 function renderBook() {
