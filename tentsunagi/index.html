@@ -127,6 +127,50 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .colors{display:flex;gap:6px}
 .colors button{width:34px;height:34px;padding:0!important;border-radius:50%!important;border:3px solid #fff}
 .colors button.sel{outline:3px solid var(--ink)}
+/* ---------- 大人の点つなぎ（?ed=otona。2026-12-13）: 落ちついた色、大きな文字とボタン ---------- */
+html.otona{--bg:#f3efe6;--ink:#2b2622;--accent:#b4533a;--soft:#e9dfcc;--line:#d9ccb2;--shadow:0 3px 0 rgba(60,40,20,.16)}
+.otona body{font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif}
+.otona #title h1{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-weight:700;letter-spacing:.08em;font-size:clamp(34px,9vw,58px)}
+.otona #title h1 span{animation:none}
+.otona #title h1 span:nth-child(2n){color:inherit}
+.otona .sub{font-size:19px;opacity:.85;line-height:1.6;max-width:28em}
+.otona .big{font-size:24px;padding:18px 22px;width:min(520px,100%)}
+.otona .big.go{font-size:28px}
+.otona .box{width:min(520px,100%);padding:14px 16px}
+.otona .box b{font-size:19px}
+.otona .row button{font-size:19px;min-width:96px;min-height:58px;padding:10px 12px}
+.otona .row button small{font-size:15px}
+.otona .cnt{font-size:19px}
+.otona .cnt button{width:54px;height:54px;font-size:28px}
+.otona #pics{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.otona .foot{font-size:18px;gap:6px 14px}
+.otona .foot button{opacity:.85;padding:10px 6px}
+.otona .note{font-size:16px;opacity:.85}
+.otona .bar{height:74px}
+.otona .round{width:62px;height:62px;font-size:28px}
+.otona #prog{font-size:24px}
+.otona #prog small{font-size:16px}
+.otona #say{-webkit-text-stroke:0;color:var(--ink);text-shadow:0 2px 0 #fff,0 0 12px #fff;font-size:clamp(30px,8vw,52px);font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+.otona #clear .panel{width:min(520px,100%)}
+.otona #clear p{font-size:21px}
+.otona #clearNote{grid-column:1/-1;font-size:18px!important;font-weight:400!important;line-height:1.6;opacity:.9}
+.otona #clear .btns button{font-size:18px;padding:15px 6px}
+.otona #reward{animation:none}
+.otona .modal .panel{font-size:18px;line-height:1.8;width:min(560px,100%)}
+.otona .modal h2{font-size:24px}
+.otona .modal h3{font-size:20px}
+.otona .opt button{font-size:17px;padding:12px 14px}
+.otona .rb{font-size:17px;padding:12px}
+.otona .vrow select{font-size:17px}
+.otona #recGrid.words button{font-size:15px}
+.otona #mkTools button{font-size:17px;padding:12px 16px}
+.otona #mkMsg{font-size:17px}
+.otona #lvl{display:grid;grid-template-columns:1fr 1fr}
+.otona #pics button{background:#efe7d8}
+.otona #pics button.done{background:#f8f3ea}
+.otona #reward canvas{width:64px;height:64px}
+#clearNote{display:none}
+.otona #clearNote{display:block}
 </style>
 <!-- app -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -199,6 +243,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
   <div id="reward">⭐</div>
   <p id="clearName"></p>
   <span style="font-size:14px;opacity:.75" data-t="gotSticker"></span>
+  <p id="clearNote"></p>
   <div class="btns">
     <button id="btnBack" data-t="backBtn"></button>
     <button id="btnAgain" data-t="again"></button>
@@ -246,14 +291,23 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 <script src="../common/cue.js"></script>
 <script>
 'use strict';
+// 大人の点つなぎ（2026-12-13）: ?ed=otona で ひらく。同じ プログラムで、絵・ことば・声・大きさ・色・保存を おとな向けに かえる
+const OTONA = new URLSearchParams(location.search).get('ed') === 'otona';
+if (OTONA) {
+  document.documentElement.classList.add('otona');
+  const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex,nofollow'; document.head.appendChild(m);
+  document.querySelector('meta[name=theme-color]').content = '#f3efe6';
+}
+// おとな版の 記録は べつの キー（tentsu-book → tentsuo-book など）。ことばの えらびは 共通
+const skey = k => OTONA && k.startsWith('tentsu-') && k !== 'tentsu-lang' ? 'tentsuo-' + k.slice(7) : k;
 const $ = s => document.querySelector(s);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
 const store = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  get(k, d) { k = skey(k); try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { k = skey(k); try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 };
 const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 
@@ -327,6 +381,69 @@ const TEXT = {
     kana: false // あいうえお は 日本語のときだけ
   }
 };
+/* ---------- 大人の点つなぎ の ことば（TEXT に 上書きする。say・pics・cry は 中身ごとに 上書き） ----------
+   cry は おとな版では「その絵の ひとこと」（できあがったときに 読みあげ、パネルにも出す） */
+const OTEXT = {
+  ja: {
+    title: '大人の点つなぎ', h1: ['大人の', '点つなぎ'], sub: '番号の順に点を結んで、絵を完成させましょう。時間の制限はありません。', start: 'はじめる',
+    level: '点の数', minus: '減らす', plus: '増やす', counting: '数え方', book: '作品集', bookNote: '「？」の絵も選べます。何ができるかは、お楽しみに。',
+    make: '✏️ 自分で作る', recBtn: '🎙️ ご家族の声を録音', help: '遊び方・設定', sndOn: '🔊 音あり', sndOff: '🔇 音なし', home: '戻る', hint: 'ヒント',
+    makeH: '自分で作る', mkTh: '濃さ', mkInv: '◐ 反転', mkDraw: '✏️ 指で描く', mkPic: '📷 写真・絵から', mkOk: 'これで作る',
+    gotSticker: '作品集に入りました', backBtn: '🏠 戻る', again: '🔁 もう一度', nextPic: '▶️ 次の絵',
+    parents: '遊び方・設定',
+    howto: '・光っている点から次の点へ、指でなぞると線がつながります。点を順番にタップするだけでもかまいません。<br>・時間の制限はありません。途中で手を止めても、急かされることはありません。<br>・全部つなぐと絵に色がつき、その絵についての短いひとことが出ます。できた絵は作品集にたまります。<br>・「点の数」で 15・25・40・60 を選び、−／＋で 10〜60 まで細かく変えられます。点が多いときは、五重塔などの細かい絵が先に出てきます。<br>・「数え方」で 1,2,3／2,4,6（2とび）／あいうえお順／ABC順 を選べます。<br>・「自分で作る」で、お孫さんが描いた絵や写真のりんかくから、オリジナルの点つなぎが作れます。<br>・「ご家族の声を録音」で、ご家族の声で数を読み上げられます。',
+    guideH: '💡 次の点', always: 'いつも光らせる', onHint: '💡のときだけ', touchH: '✋ つなぎ方', easy: 'タップでもよい', trace: 'なぞるだけ',
+    traceNote: '「なぞるだけ」にすると、前の点から指をはなさずになぞったときだけ、線がつながります。',
+    voiceH: '🗣️ 声', test: '▶ 試す', rec2: '🎙️ 声を録音する',
+    aiVoice: n => `AIの声 ${n}`, devVoice: '端末の読み上げ', noVoice: '声なし',
+    myH: '✏️ 自分で作った絵', myNone: 'まだありません。はじめの画面の「✏️ 自分で作る」から作れます。', del: '消す',
+    fullH: '🔓 全部版', fullNote: '無料では 5まいの絵（富士山・桜・折り鶴・急須・鳥居）、数え方「1・2・3」、自分で作る 1まい が使えます。全部版（買い切り）で、絵が18まいに増え、2とび・あいうえお・ABC と、自分で作る 8まい が使えます。広告は出しません。',
+    close: '閉じる', recH: '🎙️ ご家族の声を録音',
+    recIntro: 'お孫さんやご家族が「いち」「に」などを録音すると、AIの声のかわりに、その声で読み上げます。録音はこの端末の中だけに保存され、どこにも送られません。',
+    recHow: 'ますを選んで「● 録音」→ 言い終わったら「■ 止める」（3秒で自動で止まります）。録音すると次のますに進みます。',
+    listen: '▶ 聞く', stop: '■ 止める', redo: '● 録り直す', rec: '● 録音', words: 'ことば',
+    dots: n => `${n}点`, nextIs: '次は', done: 'できあがり', doneOf: name => name, clearCustom: 'できあがりました', clearOf: name => `${name}が できあがりました`,
+    ages: ['15点', '25点', '40点', '60点'], lvNames: ['やさしい', 'ふつう', 'じっくり', 'たっぷり'],
+    mkStart: '指で、ぐるっと形を描いてください（はじめと終わりは自動でつながります）', mkDrawMsg: '指で、ぐるっと形を描いてください', mkBadImg: '画像を読みこめませんでした',
+    mkBigger: 'もう少し大きく描いてください', mkGood: 'よいですね。色を選んで「これで作る」を押してください', mkNoEdge: 'りんかくが見つかりません。「濃さ」や「反転」を試してください', mkSmall: 'りんかくが小さすぎます', mkFound: 'りんかくができました。うまくいかないときは「濃さ」を動かしてください',
+    say: { start0: '一から順番に、ゆっくり、つないでください。', start1: 'では、はじめましょう。', here0: '次の点は、ここです。', here1: '光っている点が、次の点です。', cheer0: '半分まで、来ました。', cheer1: 'その調子です。', last0: 'あと、一つです。', close0: '最後は、最初の点に、戻ってください。', praise0: 'できあがりました。お見事です。', praise1: 'きれいに、できあがりました。', done_custom: '絵が、できあがりました。' },
+    doneSay: name => name + 'が、できあがりました。',
+    pics: { fuji: '富士山', orizuru: '折り鶴', torii: '鳥居', pagoda: '五重塔', kyusu: '急須', sakura: '桜', daruma: 'だるま', lighthouse: '灯台', sensu: '扇子', kingyo: '金魚',
+      yacht: 'ヨット', tulip: 'チューリップ', umbrella: '傘', bfly: '蝶', castle: 'お城', train: '汽車', turtle: '亀', koinobori: 'こいのぼり' },
+    cry: { fuji: '高さ3776メートル。日本でいちばん高い山です。', orizuru: '一枚の四角い紙から折る、折り紙の代表です。', torii: '神社の入口に立つ門です。', pagoda: '五つの屋根を重ねた塔で、お寺に建てられます。',
+      kyusu: 'お茶の葉にお湯を注いで、お茶をいれる道具です。', sakura: '花びらは五枚。先に小さな切れこみがあります。', daruma: '願いをこめて片方の目を、かなったら、もう片方の目を描きます。',
+      lighthouse: '夜は光で、海の船に場所を知らせます。', sensu: '広げた形が末広がりで、縁起がよいとされます。', kingyo: 'もとは、中国のフナから生まれた魚です。',
+      yacht: '風の力で進む、小さな帆の船です。', tulip: '春に咲く、球根の花です。', umbrella: '雨の日にも、日ざしの強い日にも使います。', bfly: '花から花へ飛んで、花粉を運びます。',
+      castle: '高い塔と、厚い石の壁で守られています。', train: '石炭を燃やした、蒸気の力で走ります。', turtle: '長生きで、縁起のよい生き物とされます。', koinobori: '五月五日、子どもの成長を願って飾ります。', custom: 'お見事です。' }
+  },
+  en: {
+    title: 'Calm Dot-to-Dot', h1: ['Calm', 'Dot-to-Dot'], sub: 'Join the numbered dots in order to finish the picture. There is no time limit.', start: 'Start',
+    level: 'Number of dots', minus: 'Fewer', plus: 'More', counting: 'Count with', book: 'Gallery', bookNote: 'You can choose a “?” picture too. What will it be?',
+    make: '✏️ Make your own', recBtn: '🎙️ Record a family voice', help: 'How to play · Settings', home: 'Back', hint: 'Hint',
+    gotSticker: 'Added to your gallery', backBtn: '🏠 Home', again: '🔁 Again', nextPic: '▶️ Next picture',
+    parents: 'How to play · Settings',
+    howto: '• Trace with a finger from the glowing dot to the next one to draw a line. Simply tapping the dots in order also works.<br>• There is no time limit. You can pause at any moment; nothing will rush you.<br>• When all dots are joined, the picture fills with color and a short note about it appears. Finished pictures go into your gallery.<br>• “Number of dots” chooses 15, 25, 40 or 60; fine-tune from 10 to 60 with − / +. With many dots, detailed pictures such as the pagoda come first.<br>• “Count with” chooses 1, 2, 3 / 2, 4, 6 / A, B, C.<br>• “Make your own” turns a grandchild’s drawing or the outline of a photo into a dot-to-dot.<br>• “Record a family voice” lets a family member’s voice read the numbers.',
+    myNone: 'None yet. Make one with “✏️ Make your own” on the first screen.',
+    fullNote: 'Free: 5 pictures (Mount Fuji, cherry blossom, paper crane, teapot, torii gate), counting 1-2-3 and 1 picture of your own. The full version (one-time purchase) gives 18 pictures, counting by 2s and ABC, and up to 8 pictures of your own. No ads.',
+    recH: '🎙️ Record a family voice',
+    recIntro: 'A grandchild or family member can record “one”, “two” and so on, and that voice will be used instead of the AI voice. Recordings are saved only on this device and never sent anywhere.',
+    dots: n => `${n} dots`, done: 'Finished', doneOf: name => name, clearCustom: 'Finished!', clearOf: name => `Finished: ${name}`,
+    ages: ['15 dots', '25 dots', '40 dots', '60 dots'], lvNames: ['Gentle', 'Standard', 'Detailed', 'Plenty'],
+    say: { start0: 'Join the dots in order, starting from one. Take your time.', start1: 'Let’s begin.', here0: 'The next dot is here.', here1: 'The glowing dot is next.', cheer0: 'Halfway there.', cheer1: 'Nicely done.', last0: 'Just one more.', close0: 'Finally, go back to the first dot.', praise0: 'Finished. Beautifully done.', praise1: 'A lovely picture.', done_custom: 'Your picture is finished.' },
+    doneSay: name => `Finished: ${name}.`,
+    pics: { fuji: 'Mount Fuji', orizuru: 'Paper crane', torii: 'Torii gate', pagoda: 'Pagoda', kyusu: 'Teapot', sakura: 'Cherry blossom', daruma: 'Daruma doll', lighthouse: 'Lighthouse', sensu: 'Folding fan', kingyo: 'Goldfish',
+      yacht: 'Sailboat', tulip: 'Tulip', umbrella: 'Umbrella', bfly: 'Butterfly', castle: 'Castle', train: 'Steam train', turtle: 'Turtle', koinobori: 'Carp streamer' },
+    cry: { fuji: 'At 3,776 meters, it is the highest mountain in Japan.', orizuru: 'Folded from a single square of paper, it is the classic origami figure.', torii: 'The gate that stands at the entrance to a Shinto shrine.', pagoda: 'A tower of five roofs, built at Buddhist temples.',
+      kyusu: 'A Japanese teapot for brewing green tea.', sakura: 'Five petals, each with a small notch at the tip.', daruma: 'Paint in one eye when you make a wish, and the other when it comes true.',
+      lighthouse: 'At night, its light shows ships where the coast is.', sensu: 'It widens as it opens, a shape said to bring good fortune.', kingyo: 'Goldfish were first bred from wild carp in China.',
+      yacht: 'A small boat that moves by the power of the wind.', tulip: 'A spring flower that grows from a bulb.', umbrella: 'Useful on rainy days, and on very sunny ones too.', bfly: 'Flying from flower to flower, it carries pollen.',
+      castle: 'Protected by tall towers and thick stone walls.', train: 'It runs on steam from burning coal.', turtle: 'Long-lived, and a symbol of good luck.', koinobori: 'Flown on May 5th to wish children healthy growth.', custom: 'Beautifully done.' }
+  }
+};
+if (OTONA) for (const [l, o] of Object.entries(OTEXT)) {
+  const t = TEXT[l];
+  for (const [k, v] of Object.entries(o)) t[k] = (k === 'say' || k === 'pics' || k === 'cry') ? { ...(t[k] || {}), ...v } : v;
+}
 function pickLang() {
   const q = new URLSearchParams(location.search).get('lang'); if (q && TEXT[q]) return q;
   const s = store.get('tentsu-lang', null); if (s && TEXT[s]) return s;
@@ -417,7 +534,19 @@ const sfx = {
   pumpkin() { tone(392, 0, .5, 'triangle', .1, 260); tone(330, .5, .7, 'triangle', .1, 200); },
   bus() { tone(520, 0, .2, 'square', .08); tone(660, .25, .3, 'square', .08); noise(.7, 1, .1, 200, 500, .8); },
   cake() { [523, 523, 587, 523, 698, 659].forEach((f, i) => tone(f, i * .22, .2, 'triangle', .12)); },
-  elephant() { tone(300, 0, .9, 'sawtooth', .1, 520); tone(150, 0, .9, 'square', .04, 260); }
+  elephant() { tone(300, 0, .9, 'sawtooth', .1, 520); tone(150, 0, .9, 'square', .04, 260); },
+  // 大人の点つなぎ（やわらかい音）
+  calmDone() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .16, 1.2, 'sine', .09)); },
+  fuji() { [392, 523, 659].forEach((f, i) => tone(f, i * .3, 1.6, 'sine', .08)); },
+  orizuru() { noise(0, .25, .12, 3000, 1500, 1); tone(988, .2, .8, 'sine', .07); },
+  torii() { for (let i = 0; i < 6; i++) tone(rnd(2400, 3200), i * .07, .5, 'sine', .05); },
+  pagoda() { tone(110, 0, 3, 'sine', .25, 104); tone(220.5, 0, 2.4, 'sine', .08); tone(331, 0, 1.6, 'sine', .04); },
+  kyusu() { noise(0, 1.2, .1, 1200, 800, 1.5); },
+  sakura() { [587, 659, 880, 988, 1175].forEach((f, i) => tone(f, i * .22, .9, 'triangle', .07)); },
+  daruma() { tone(600, 0, .08, 'square', .06, 300); tone(600, .3, .08, 'square', .06, 300); },
+  lighthouse() { tone(98, 0, 1.6, 'sawtooth', .05); tone(147, 0, 1.6, 'sine', .08); },
+  sensu() { noise(0, .35, .14, 900, 2600, .8); },
+  kingyo() { for (let i = 0; i < 4; i++) tone(rnd(500, 800), i * .18, .1, 'sine', .1, rnd(1100, 1500)); }
 };
 
 /* ---------- こえ ---------- */
@@ -512,10 +641,13 @@ let voiceMode = store.get('tentsu-voice', 'ai:1');
 { const i = ['jf_alpha', 'jf_gongitsune', 'jf_nezumi', 'jf_tebukuro'].indexOf(voiceMode.slice(3)); if (i >= 0) voiceMode = 'ai:' + (i + 1); }
 const aiId = () => AI_VOICES[LANG][(+voiceMode.slice(3) || 1) - 1] || AI_VOICES[LANG][0];
 let lastSpeak = 0, speakToken = 0;
-function voiceText(key) { return TTS_BY[LANG][key] || ''; }
+function voiceText(key) { return TTS_BY[LANG][key.replace(/^o_/, '')] || ''; }
+// おとな版の ことばの 声は o_<key>.mp3（数・かな・ABC の 声は 子ども版と 共通）。録音も o_<key>
+const vkey = k => OTONA && !/^o_/.test(k) && !/^[nka]\d+$/.test(k) ? 'o_' + k : k;
 // key をしゃべる。さいごまで よみおわったら onend
 // force＝たいせつな こえ（まえの こえが おわるまで まつ）/ force なし＝おしゃべり（ほかの こえが なっていなければ）/ mode 'swap'＝かぞえる こえ（まえの かずだけ とめる）
 function say(key, force, onend, mode) {
+  key = vkey(key);
   if (!soundOn || voiceMode === 'off') { if (onend) setTimeout(onend, 300); return; }
   if (!mode) mode = force ? '' : 'idle';
   const now = performance.now();
@@ -537,7 +669,7 @@ function say(key, force, onend, mode) {
 }
 function sayCat(cat, force) { // start → start0 / start1 など（録音があれば そちらを）
   const keys = Object.keys(TTS_BY[LANG]).filter(k => k.replace(/\d+$/, '') === cat);
-  const mine = keys.filter(k => recBuf[k]);
+  const mine = keys.filter(k => recBuf[vkey(k)]);
   if (keys.length) say(pick(mine.length ? mine : keys), force);
 }
 
@@ -567,7 +699,7 @@ function decodeRec(key) {
 function decodeAllRecs() { if (!actx) return; for (const k in recs) if (!recBuf[k] || (recBuf[k].pending && !recBuf[k].busy)) decodeRec(k); }
 vdb.all().then(o => { Object.assign(recs, o); for (const k in recs) recBuf[k] = { pending: true }; decodeAllRecs(); }).catch(() => {});
 document.addEventListener('pointerdown', () => { if (audio()) decodeAllRecs(); }, { passive: true });
-function prepVoice(keys) { if (voiceMode.startsWith('ai:')) aiLoad(aiId(), keys); }
+function prepVoice(keys) { if (voiceMode.startsWith('ai:')) aiLoad(aiId(), keys.map(vkey)); }
 
 /* ---------- え（りんかくの かきかた） ---------- */
 // 0〜100 の ます目に りんかくを かく。m=はじめ l=まっすぐ c=カーブ
@@ -600,7 +732,7 @@ function P() {
   };
   return api;
 }
-const PICS = [
+const PICS_ALL = [
   { id: 'star', name: 'ほし', emoji: '⭐', fill: '#ffd23f', bg: '#fff3c0',
     path() { const a = P(); for (let i = 0; i < 10; i++) { const ang = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 19 : 45; a[i ? 'l' : 'm'](50 + Math.cos(ang) * r, 55 + Math.sin(ang) * r); } return a.pts; },
     anim(t) { return { rot: Math.sin(t * 2.2) * .14, s: 1 + Math.sin(t * 4.4) * .04 }; },
@@ -1052,7 +1184,138 @@ const PICS = [
       for (const x of [26, 44, 62, 78]) ell(g, x, 45, 4, 4, '#ff3b5c');
       for (let i = 0; i < 5; i++) ell(g, 24 + i * 13, 78 + (i % 2) * 3, 1.6, 1.6, ['#7ecbff', '#ffd23f', '#a8e07a', '#c79bff', '#ff8fb1'][i]);
     } },
+  /* ---------- 大人の点つなぎ の 絵（otona: true。子ども版には 出さない）2026-12-13 ---------- */
+  { id: 'fuji', name: '富士山', emoji: '🗻', fill: '#5f7fa8', bg: '#e8eff5', otona: true,
+    path() { return P().m(4, 86).q(30, 78, 40, 34).l(44, 30).l(48, 33).l(52, 29).l(56, 32).l(60, 30).q(70, 78, 96, 86).pts; },
+    back(g, t) {
+      ell(g, 80, 20, 8, 8, '#d9534f');
+      for (let i = 0; i < 3; i++) { const x = ((t * 3 + i * 50) % 150) - 25; ell(g, x, 26 + i * 12, 11, 3.5, 'rgba(255,255,255,.95)'); }
+    },
+    art(g) {
+      poly(g, [[40, 34], [44, 30], [48, 33], [52, 29], [56, 32], [60, 30], [63.5, 46], [59, 42], [56, 49], [51, 43], [47, 50], [43, 42], [36.5, 46]], '#ffffff');
+      g.strokeStyle = 'rgba(40,60,90,.35)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(47, 50); g.lineTo(40, 76); g.moveTo(56, 49); g.lineTo(64, 74); g.moveTo(51, 43); g.lineTo(51, 70); g.stroke();
+    } },
+  { id: 'orizuru', name: '折り鶴', emoji: '🕊️', fill: '#cf4a3c', bg: '#f4eee3', otona: true,
+    path() { return P().m(6, 34).l(15, 19).l(41, 55).l(56, 6).l(61, 55).l(93, 20).l(67, 66).l(50, 80).l(33, 66).l(11, 30).pts; },
+    anim(t) { return { dy: Math.sin(t * 1.6) * 3, rot: Math.sin(t * 1.6) * .03 }; },
+    art(g) {
+      poly(g, [[41, 55], [56, 6], [52, 62]], '#b23b30');
+      poly(g, [[33, 66], [50, 80], [50, 62]], '#b23b30');
+      g.strokeStyle = 'rgba(80,20,10,.45)'; g.lineWidth = 1; g.beginPath(); g.moveTo(41, 55); g.lineTo(50, 80); g.moveTo(61, 55); g.lineTo(50, 80); g.moveTo(52, 62); g.lineTo(50, 80); g.stroke();
+    } },
+  { id: 'torii', name: '鳥居', emoji: '⛩️', fill: '#d0482c', bg: '#eaf1e4', otona: true,
+    path() { return P().m(2, 12).q(50, 22, 98, 12).l(95, 21).l(78, 22).l(78, 34).l(88, 34).l(88, 41).l(78, 41).l(78, 92).l(70, 92).l(70, 41).l(30, 41).l(30, 92).l(22, 92).l(22, 41).l(12, 41).l(12, 34).l(22, 34).l(22, 22).l(5, 21).pts; },
+    art(g) {
+      rect(g, 30, 23, 40, 11, '#eaf1e4');
+      rect(g, 45, 22, 10, 13, '#2b2622'); rect(g, 46.5, 23.5, 7, 10, '#c9a24a');
+      g.fillStyle = '#2b2622'; g.beginPath(); g.moveTo(2, 12); g.quadraticCurveTo(50, 22, 98, 12); g.lineTo(97, 15.5); g.quadraticCurveTo(50, 25.5, 3, 15.5); g.closePath(); g.fill();
+      rect(g, 22, 86, 8, 6, '#2b2622'); rect(g, 70, 86, 8, 6, '#2b2622');
+      for (let i = 0; i < 3; i++) ell(g, 18 + i * 32, 97, 9, 2, 'rgba(110,140,90,.5)');
+    } },
+  { id: 'pagoda', name: '五重塔', emoji: '🏯', fill: '#b5543c', bg: '#efe8db', otona: true, hard: true,
+    path() {
+      const E = [28, 40, 53, 67, 82], HW = [20, 24, 28, 32, 37], BW = [11, 13, 15, 17, 19], R = [[51.5, 4], [51.5, 20]];
+      for (let i = 0; i < 5; i++) { if (i) R.push([50 + BW[i - 1], E[i] - 7]); R.push([50 + HW[i], E[i] - 2], [50 + HW[i] - 3, E[i] + 1], [50 + BW[i], E[i] + 1]); }
+      R.push([50 + BW[4], 89], [76, 89], [76, 95]);
+      const all = [...R, ...R.slice().reverse().map(([x, y]) => [100 - x, y])], a = P();
+      all.forEach(([x, y], i) => a[i ? 'l' : 'm'](x, y)); return a.pts;
+    },
+    art(g) {
+      const E = [28, 40, 53, 67, 82], HW = [20, 24, 28, 32, 37], BW = [11, 13, 15, 17, 19];
+      rect(g, 24, 89, 52, 6, '#a59c8d');
+      for (let i = 0; i < 5; i++) {
+        const w = i ? BW[i - 1] : 1.5, y0 = E[i] - (i ? 7 : 8);
+        poly(g, [[50 - w, y0], [50 + w, y0], [50 + HW[i], E[i] - 2], [50 + HW[i] - 3, E[i] + 1], [50 - HW[i] + 3, E[i] + 1], [50 - HW[i], E[i] - 2]], '#45403b');
+        const yb = E[i] + 1, ye = i < 4 ? E[i + 1] - 7 : 89;
+        rect(g, 47, yb + 1, 6, ye - yb - 1, '#3a2a22');
+        rect(g, 50 - BW[i] + 2, yb + 1, 3, ye - yb - 2, '#f1e7d6'); rect(g, 50 + BW[i] - 5, yb + 1, 3, ye - yb - 2, '#f1e7d6');
+      }
+      g.strokeStyle = '#c9a24a'; g.lineWidth = 1.2; g.beginPath(); for (const y of [7, 10, 13, 16]) { g.moveTo(47.5, y); g.lineTo(52.5, y); } g.stroke();
+    } },
+  { id: 'kyusu', name: '急須', emoji: '🫖', fill: '#a0583c', bg: '#efe9dd', otona: true,
+    path() { return P().m(5, 37).l(11, 35).l(27, 50).c(30, 43, 34, 40, 38, 39).l(39, 33).c(41, 31, 44, 30, 47, 30).l(47, 26).c(47, 22, 55, 22, 55, 26).l(55, 30).c(58, 30, 62, 31, 64, 33).l(65, 39).c(70, 40, 74, 42, 77, 45).l(95, 37).l(97, 42).l(79, 52).c(84, 66, 76, 86, 52, 86).c(30, 86, 22, 74, 24, 63).pts; },
+    anim(t) { return { rot: Math.sin(t * 1.2) * .03, oy: 86 }; },
+    back(g, t) {
+      for (let i = 0; i < 3; i++) { const k = (t * .35 + i / 3) % 1; g.globalAlpha *= (1 - k) * .8; g.strokeStyle = '#b9b0a3'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(8, 32 - k * 20); g.quadraticCurveTo(4 + Math.sin(t * 2 + i) * 4, 26 - k * 20, 8, 20 - k * 20); g.stroke(); g.globalAlpha /= Math.max(.001, (1 - k) * .8); }
+    },
+    art(g) {
+      g.strokeStyle = 'rgba(60,25,10,.55)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(38, 39); g.lineTo(65, 39); g.stroke();
+      g.globalAlpha *= .35; ell(g, 40, 56, 4, 9, '#fff'); g.globalAlpha /= .35;
+      rect(g, 84, 38.5, 10, 3, '#5a3a28');
+    } },
+  { id: 'sakura', name: '桜', emoji: '🌸', fill: '#f6bccb', bg: '#eef3f8', otona: true,
+    path() {
+      const a = P(), pt = (r, d) => [50 + Math.cos(d * Math.PI / 180) * r, 52 + Math.sin(d * Math.PI / 180) * r];
+      for (let k = 0; k < 5; k++) {
+        const A = -90 + 72 * k;
+        if (!k) a.m(...pt(13, A - 36));
+        a.c(...pt(30, A - 34), ...pt(47, A - 22), ...pt(44, A - 9)).l(...pt(37, A)).l(...pt(44, A + 9)).c(...pt(47, A + 22), ...pt(30, A + 34), ...pt(13, A + 36));
+      }
+      return a.pts;
+    },
+    anim(t) { return { rot: Math.sin(t * .8) * .06, ox: 50, oy: 52 }; },
+    back(g, t) { for (let i = 0; i < 5; i++) { const k = (t * .12 + i / 5) % 1; ell(g, (i * 23 + Math.sin(t + i) * 6) % 100, -5 + k * 110, 2.4, 1.5, 'rgba(240,150,175,.8)'); } },
+    art(g) {
+      ell(g, 50, 52, 12, 12, '#ec8fa8'); ell(g, 50, 52, 6, 6, '#d9607f');
+      g.strokeStyle = '#c94d6d'; g.lineWidth = 1; g.beginPath();
+      for (let i = 0; i < 10; i++) { const d = i * 36 * Math.PI / 180; g.moveTo(50, 52); g.lineTo(50 + Math.cos(d) * 14, 52 + Math.sin(d) * 14); } g.stroke();
+      for (let i = 0; i < 10; i++) { const d = i * 36 * Math.PI / 180; ell(g, 50 + Math.cos(d) * 14, 52 + Math.sin(d) * 14, 1.6, 1.6, '#f2c94c'); }
+    } },
+  { id: 'daruma', name: 'だるま', emoji: '🔴', fill: '#c9382d', bg: '#f3ece0', otona: true,
+    path() { return P().m(50, 10).c(76, 10, 90, 34, 88, 58).c(86, 82, 70, 92, 50, 92).c(30, 92, 14, 82, 12, 58).c(10, 34, 24, 10, 50, 10).pts; },
+    anim(t) { return { rot: Math.sin(t * 2) * .07 * Math.max(.3, 1 - t / 8), oy: 92 }; },
+    art(g) {
+      ell(g, 50, 45, 24, 19, '#f7efe2');
+      g.strokeStyle = '#2b2622'; g.lineCap = 'round'; g.lineWidth = 3.5;
+      g.beginPath(); g.moveTo(31, 36); g.quadraticCurveTo(39, 29, 46, 35); g.moveTo(69, 36); g.quadraticCurveTo(61, 29, 54, 35); g.stroke();
+      for (const x of [40, 60]) { ell(g, x, 45, 5.5, 5.5, '#fff'); g.lineWidth = 1.4; g.beginPath(); g.arc(x, 45, 5.5, 0, 7); g.stroke(); }
+      ell(g, 40, 45, 3.6, 3.6, '#2b2622');
+      g.lineWidth = 2.4; g.strokeStyle = '#2b2622'; g.beginPath();
+      g.moveTo(34, 52); g.quadraticCurveTo(36, 60, 44, 59); g.moveTo(66, 52); g.quadraticCurveTo(64, 60, 56, 59);
+      g.moveTo(44, 54); g.quadraticCurveTo(50, 51, 56, 54); g.stroke();
+      ell(g, 50, 52.5, 1.6, 1.2, '#c9382d');
+      g.fillStyle = '#e2b94a'; g.font = 'bold 15px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('福', 50, 76);
+    } },
+  { id: 'lighthouse', name: '灯台', emoji: '🗼', fill: '#ffffff', bg: '#dde8f1', otona: true,
+    path() { return P().m(50, 6).q(58, 8, 58, 16).l(60, 16).l(60, 30).l(64, 30).l(64, 34).l(60, 34).l(66, 86).l(74, 86).l(74, 94).l(26, 94).l(26, 86).l(34, 86).l(40, 34).l(36, 34).l(36, 30).l(40, 30).l(40, 16).l(42, 16).q(42, 8, 50, 6).pts; },
+    back(g, t) {
+      rect(g, -10, 88, 120, 14, '#8fb0cc');
+      const a = t * 1.1, k = Math.cos(a);
+      if (k > 0) { g.globalAlpha *= .45 * k; poly(g, [[50, 23], [50 + Math.sin(a) * 60, 10], [50 + Math.sin(a) * 60, 36]], '#ffe9a0'); g.globalAlpha /= Math.max(.001, .45 * k); }
+    },
+    art(g, t) {
+      const xl = y => 40 - (y - 34) * 6 / 52, xr = y => 60 + (y - 34) * 6 / 52;
+      for (const [y0, y1] of [[46, 56], [68, 78]]) poly(g, [[xl(y0), y0], [xr(y0), y0], [xr(y1), y1], [xl(y1), y1]], '#c9463a');
+      rect(g, 42, 18, 16, 10, `rgba(255,${210 + 30 * Math.sin(t * 3) | 0},110,1)`);
+      rect(g, 36, 30, 28, 1.5, '#2b2622'); rect(g, 47, 78, 6, 8, '#5a4a3a');
+    } },
+  { id: 'sensu', name: '扇子', emoji: '🪭', fill: '#c9a46a', bg: '#f1ece2', otona: true,
+    path() { return P().a(50, 88, 56, 210, 330).l(62.1, 81).l(52, 95).l(48, 95).l(37.9, 81).pts; },
+    anim(t) { return { rot: Math.sin(t * 1.4) * .05, ox: 50, oy: 90 }; },
+    art(g) {
+      const R = Math.PI / 180;
+      g.fillStyle = '#2f5585'; g.beginPath(); g.arc(50, 88, 55, 210 * R, 330 * R); g.arc(50, 88, 26, 330 * R, 210 * R, true); g.closePath(); g.fill();
+      ell(g, 50, 52, 9, 9, '#e3bb57');
+      g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1;
+      for (const [cx, cy] of [[22, 66], [34, 52], [66, 52], [78, 66], [28, 74], [72, 74]]) for (const r of [2, 4, 6]) { g.beginPath(); g.arc(cx, cy, r, Math.PI, 0); g.stroke(); }
+      g.strokeStyle = 'rgba(40,25,10,.35)'; g.beginPath(); for (let d = 210; d <= 330; d += 10) { g.moveTo(50, 88); g.lineTo(50 + Math.cos(d * R) * 56, 88 + Math.sin(d * R) * 56); } g.stroke();
+      ell(g, 50, 89, 2.4, 2.4, '#3a2f25');
+    } },
+  { id: 'kingyo', name: '金魚', emoji: '🐠', fill: '#e8533b', bg: '#e1eef1', otona: true,
+    path() { return P().m(10, 48).c(12, 34, 30, 28, 46, 32).l(54, 22).l(60, 34).c(66, 36, 70, 40, 72, 44).c(80, 30, 92, 22, 96, 28).c(90, 40, 86, 46, 84, 50).c(92, 58, 96, 72, 90, 76).c(84, 70, 78, 58, 72, 54).c(64, 66, 40, 70, 26, 64).l(28, 74).l(20, 62).c(14, 58, 10, 54, 10, 48).pts; },
+    anim(t) { return { dx: Math.sin(t * 1.1) * 5, dy: Math.sin(t * 2.2) * 1.5, rot: Math.sin(t * 2.2) * .04 }; },
+    back(g, t) { for (let i = 0; i < 4; i++) { const k = (t * .3 + i / 4) % 1; ring(g, 6 + Math.sin(t * 2 + i) * 2, 46 - k * 46, 1.2 + k * 2, 'rgba(80,140,170,.7)'); } },
+    art(g) {
+      ell(g, 20, 44, 3.6, 3.6, '#fff'); ell(g, 19.5, 44, 2, 2, '#2b2622');
+      g.strokeStyle = 'rgba(120,20,10,.5)'; g.lineWidth = 1.3; g.beginPath(); g.arc(26, 49, 10, -.7, .7); g.stroke();
+      g.strokeStyle = 'rgba(255,200,170,.8)'; g.lineWidth = 1;
+      for (const [x, y] of [[38, 44], [46, 46], [54, 44], [42, 54], [50, 55], [58, 52]]) { g.beginPath(); g.arc(x, y, 4, -.9, .9); g.stroke(); }
+      g.strokeStyle = 'rgba(255,190,160,.9)'; g.beginPath(); g.moveTo(74, 48); g.lineTo(92, 30); g.moveTo(74, 50); g.lineTo(88, 50); g.moveTo(74, 52); g.lineTo(90, 72); g.stroke();
+    } },
 ];
+// おとな版で 出す絵（この じゅん）。子ども版は otona の絵を 出さない
+const OTONA_PICS = ['fuji', 'sakura', 'orizuru', 'kyusu', 'torii', 'daruma', 'kingyo', 'sensu', 'lighthouse', 'yacht', 'tulip', 'bfly', 'umbrella', 'koinobori', 'turtle', 'train', 'castle', 'pagoda'];
+const PICS = OTONA ? OTONA_PICS.map(id => PICS_ALL.find(p => p.id === id)) : PICS_ALL.filter(p => !p.otona);
 const PIC_BY = Object.fromEntries(PICS.map(p => [p.id, p]));
 buildTTS();
 
@@ -1181,7 +1444,7 @@ const MODES = [
   { id: 'kana', label: 'あ・い・う', max: 46 },
   { id: 'abc', label: 'A・B・C', max: 26 }
 ];
-const LEVELS = [
+const LEVELS = OTONA ? [{ n: 15 }, { n: 25 }, { n: 40 }, { n: 60 }] : [
   { n: 5, label: '★', age: '2さい〜' },
   { n: 10, label: '★★', age: '3さい〜' },
   { n: 15, label: '★★★', age: '4さい〜' },
@@ -1189,14 +1452,15 @@ const LEVELS = [
   { n: 30, label: '★5', age: '6さい〜' },
   { n: 45, label: null, age: '7さい〜' }
 ];
-let dotN = store.get('tentsu-n', 10);
+let dotN = store.get('tentsu-n', OTONA ? 25 : 10);
+const MIN_N = OTONA ? 10 : 3;
 let mode = store.get('tentsu-mode', 'num');
 let guide = store.get('tentsu-guide', 'always');
 let touchMode = store.get('tentsu-touch', 'easy');
 const maxN = () => MODES.find(m => m.id === mode).max;
 const modeLabel = l => LANG === 'ja' ? l : l.replace(/・/g, ', ');
 const modeShown = m => m !== 'kana' || T().kana; // あいうえお は 日本語のときだけ
-const curN = () => clamp(dotN, 3, maxN());
+const curN = () => clamp(dotN, MIN_N, maxN());
 
 /* ---------- じぶんで つくった え ---------- */
 let customs = store.get('tentsu-custom', []);
@@ -1253,13 +1517,13 @@ function renderProg() {
   const t = target(), L = pz.labels;
   if (state !== 'play') { $('#prog').innerHTML = `${curPic.custom ? T().done : T().doneOf(picName(curPic))}`; return; }
   const nx = t >= 0 ? L[t].t : '';
-  $('#prog').innerHTML = `${T().nextIs} <span style="color:var(--accent);font-size:28px">${nx}</span><small>${Math.min(done, L.length)} / ${L.length}</small>`;
+  $('#prog').innerHTML = `${T().nextIs} <span style="color:var(--accent);font-size:${OTONA ? 34 : 28}px">${nx}</span><small>${Math.min(done, L.length)} / ${L.length}</small>`;
 }
 
 /* ---------- ゆびの うごき ---------- */
 // 「かんたん」は 点の あたりを ひろく（小さい子の指でも とどく）
 let HIT_PX = 30;
-const setHit = () => { HIT_PX = touchMode === 'easy' ? 38 : 30; };
+const setHit = () => { HIT_PX = (touchMode === 'easy' ? 38 : 30) * (OTONA ? 1.15 : 1); };
 setHit();
 function nearDot(p, i, px = HIT_PX) { const d = dotXY(i); return Math.hypot(p.x - d[0], p.y - d[1]) * lay.s < px * lay.k; }
 cv.addEventListener('pointerdown', e => {
@@ -1329,14 +1593,22 @@ $('#btnHint').onclick = () => { if (state !== 'play') return; audio(); sfx.tap()
 function complete() {
   state = 'done'; finger = null; doneAt = performance.now();
   renderProg();
-  sfx.done();
   const key = curPic.custom ? 'custom' : curPic.id;
-  setTimeout(() => { if (state === 'done') { (sfx[key] || sfx.custom)(); say('cry_' + key, true, () => { if (state === 'done') say('done_' + key, true); }); } }, 1100);
-  setTimeout(() => { if (state === 'done') { showSay(curPic.custom ? T().done : T().doneOf(picName(curPic))); confetti(); } }, 1200);
+  if (OTONA) { // おとな版: 紙ふぶきなし。やわらかい音 →「○○が できあがりました」→ その絵の ひとこと
+    sfx.calmDone();
+    setTimeout(() => { if (state === 'done') { (sfx[key] || sfx.custom)(); say('done_' + key, true, () => { if (state === 'done' && !curPic.custom) say('cry_' + key, true); }); } }, 1300);
+    setTimeout(() => { if (state === 'done') showSay(curPic.custom ? T().done : T().doneOf(picName(curPic))); }, 1200);
+  } else {
+    sfx.done();
+    setTimeout(() => { if (state === 'done') { (sfx[key] || sfx.custom)(); say('cry_' + key, true, () => { if (state === 'done') say('done_' + key, true); }); } }, 1100);
+    setTimeout(() => { if (state === 'done') { showSay(curPic.custom ? T().done : T().doneOf(picName(curPic))); confetti(); } }, 1200);
+  }
+  $('#clearNote').textContent = OTONA && !curPic.custom ? (T().cry[curPic.id] || '') : '';
   const book = store.get('tentsu-book', {});
   const firstTime = !curPic.custom && !book[curPic.id];
   book[curPic.id] = (book[curPic.id] || 0) + 1; store.set('tentsu-book', book);
   $('#reward').textContent = curPic.custom ? '🖼️' : curPic.emoji;
+  if (OTONA && !curPic.custom) { $('#reward').textContent = ''; $('#reward').appendChild(thumb(curPic, 64)); } // おとな版は 絵文字でなく その絵
   $('#clearName').textContent = curPic.custom ? T().clearCustom : T().clearOf(picName(curPic));
   setTimeout(() => { if (state === 'done') { $('#clear').classList.add('on'); if (firstTime) window.Cue&&Cue.yatta(); } }, 3600);
 }
@@ -1372,6 +1644,9 @@ function drawFinished(g, pic, sh, e, fillA, artA, t, unit, ptsOverride) {
   g.restore();
   if (artA > 0 && pic.front) { g.save(); g.globalAlpha = artA; pic.front(g, t); g.restore(); }
 }
+// 線や 点の 色（おとな版は 落ちついた 朱色）
+const COL = OTONA ? { line: '#b4533a', lineSoft: 'rgba(180,83,58,.5)', tgt: '#a8432b', paper: '#fffdf8', dot: '#2b2622' } : { line: '#ff8a3d', lineSoft: 'rgba(255,138,61,.55)', tgt: '#ff6a00', paper: '#fffdf6', dot: '#4a3b2a' };
+const DOT_K = OTONA ? 1.25 : 1; // おとな版は 点と 番号を 大きく
 function draw(now) {
   requestAnimationFrame(draw);
   if (!pz || !$('#game').classList.contains('on')) return;
@@ -1379,7 +1654,7 @@ function draw(now) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cv.width, cv.height);
   // かみ
-  ctx.fillStyle = '#fffdf6';
+  ctx.fillStyle = COL.paper;
   ctx.beginPath(); ctx.roundRect ? ctx.roundRect(ox - 24, oy - 24, s * 100 + 48, s * 100 + 48, 26) : ctx.rect(ox - 24, oy - 24, s * 100 + 48, s * 100 + 48); ctx.fill();
   ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * ox, dpr * oy);
   const D = pz.sh.D, n = pz.idx.length;
@@ -1401,7 +1676,7 @@ function draw(now) {
       ctx.stroke();
     }
     // つないだ 線
-    ctx.strokeStyle = '#ff8a3d'; ctx.lineWidth = 5 * u;
+    ctx.strokeStyle = COL.line; ctx.lineWidth = 5 * u;
     ctx.beginPath();
     for (let i = 0; i < done && i < n; i++) { const p = dotXY(i); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }
     if (done > n) { const p = dotXY(0); ctx.lineTo(p[0], p[1]); }
@@ -1409,11 +1684,12 @@ function draw(now) {
     // ゆびまでの 線
     if (finger && done > 0 && state === 'play') {
       const p = dotXY(done - 1);
-      ctx.strokeStyle = 'rgba(255,138,61,.55)'; ctx.lineWidth = 4 * u; ctx.setLineDash([2, 3]);
+      ctx.strokeStyle = COL.lineSoft; ctx.lineWidth = 4 * u; ctx.setLineDash([2, 3]);
       ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(finger.x, finger.y); ctx.stroke(); ctx.setLineDash([]);
     }
-    const idle = now - lastLinkAt > 7000;
-    if (idle && state === 'play' && now - lastLinkAt < 7100) sayCat('here', false);
+    // おとな版は 急かさない（声は 出さず、20秒 たったら 光らせるだけ）
+    const idle = now - lastLinkAt > (OTONA ? 20000 : 7000);
+    if (!OTONA && idle && state === 'play' && now - lastLinkAt < 7100) sayCat('here', false);
     drawDots(now, u, (guide === 'always' || now < hintUntil || idle) ? target() : -1, now < hintUntil || idle);
   }
   // きらきら
@@ -1432,7 +1708,7 @@ function labelSpots(u) {
   for (let i = 0; i < n; i++) {
     const [x, y] = dots[i], [nx, ny] = pz.out[i];
     let best = null, bestScore = -1;
-    const ds = n > 32 ? [11, 14] : [14, 18];
+    const ds = (n > 32 ? [11, 14] : [14, 18]).map(v => v * DOT_K);
     for (const r of [0, .45, -.45, .9, -.9, 1.4, -1.4, Math.PI]) for (const d of ds) {
       const c = Math.cos(r), sn = Math.sin(r), vx = nx * c - ny * sn, vy = nx * sn + ny * c;
       const lx = x + vx * d * u, ly = y + vy * d * u;
@@ -1454,20 +1730,20 @@ function drawDots(now, u, tgt, strong) {
     const isT = i === tgt;
     if (isT) {
       const k = (now % 1000) / 1000;
-      ctx.strokeStyle = '#ff8a3d'; ctx.lineWidth = 3 * u; ctx.globalAlpha = (ctx.globalAlpha || 1) * (1 - k);
+      ctx.strokeStyle = COL.line; ctx.lineWidth = 3 * u; ctx.globalAlpha = (ctx.globalAlpha || 1) * (1 - k);
       ctx.beginPath(); ctx.arc(x, y, (9 + k * (strong ? 18 : 12)) * u, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
       ctx.fillStyle = 'rgba(255,210,63,.55)'; ctx.beginPath(); ctx.arc(x, y, (11 + Math.sin(now / 150) * 2) * u, 0, 7); ctx.fill();
     }
-    ctx.fillStyle = on ? '#ff8a3d' : (isT ? '#ff8a3d' : '#4a3b2a');
-    ctx.beginPath(); ctx.arc(x, y, (isT ? 7 : n > 32 ? (on ? 4.5 : 3.6) : on ? 5.5 : 4.5) * u, 0, 7); ctx.fill();
+    ctx.fillStyle = on || isT ? COL.line : COL.dot;
+    ctx.beginPath(); ctx.arc(x, y, (isT ? 7 : n > 32 ? (on ? 4.5 : 3.6) : on ? 5.5 : 4.5) * DOT_K * u, 0, 7); ctx.fill();
     // ばんごう
     const [nx, ny, dd] = pz.lab[i], L = pz.labels[i].t;
-    const fs = (isT ? 21 : n > 32 ? 12.5 : 15) * (L.length > 1 ? .92 : 1);
+    const fs = (isT ? 21 : n > 32 ? 12.5 : 15) * (L.length > 1 ? .92 : 1) * DOT_K;
     const lx = x + nx * (dd + (isT ? 5 : 0)) * u, ly = y + ny * (dd + (isT ? 5 : 0)) * u;
-    ctx.font = `900 ${fs * u}px "Hiragino Maru Gothic ProN","Rounded Mplus 1c","Kosugi Maru","Hiragino Sans","Noto Sans JP",sans-serif`;
+    ctx.font = OTONA ? `700 ${fs * u}px "Hiragino Sans","Noto Sans JP",sans-serif` : `900 ${fs * u}px "Hiragino Maru Gothic ProN","Rounded Mplus 1c","Kosugi Maru","Hiragino Sans","Noto Sans JP",sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.lineWidth = 4 * u; ctx.strokeStyle = '#fffdf6'; ctx.strokeText(L, lx, ly);
-    ctx.fillStyle = isT ? '#ff6a00' : on ? 'rgba(74,59,42,.45)' : '#4a3b2a'; ctx.fillText(L, lx, ly);
+    ctx.lineWidth = 4 * u; ctx.strokeStyle = COL.paper; ctx.strokeText(L, lx, ly);
+    ctx.fillStyle = isT ? COL.tgt : on ? 'rgba(74,59,42,.45)' : COL.dot; ctx.fillText(L, lx, ly);
   }
 }
 requestAnimationFrame(draw);
@@ -1505,10 +1781,15 @@ function thumb(pic, sizePx = 56) {
 /* ---------- がめん ---------- */
 function allPics() { return [...PICS, ...customs.map(customPic)]; }
 /* 課金（../common/kakin.js、いまは おためし） */
-const FREE_PICS = ['star', 'heart', 'fish', 'house', 'apple'], FREE_MODES = ['num'], FREE_CUSTOM = 1;
+const FREE_PICS = OTONA ? ['fuji', 'sakura', 'orizuru', 'kyusu', 'torii'] : ['star', 'heart', 'fish', 'house', 'apple'], FREE_MODES = ['num'], FREE_CUSTOM = 1;
 const picOpen = p => p.custom || FREE_PICS.includes(p.id) || Kakin.full();
 const modeOpen = m => FREE_MODES.includes(m) || Kakin.full();
-Kakin.setup({
+Kakin.setup(OTONA ? {
+  game: 'tentsunagi-otona', lang: () => LANG, onChange: () => { if (!modeOpen(mode)) mode = 'num'; renderTitle(); },
+  name: { ja: '大人の点つなぎ', en: 'Calm Dot-to-Dot' },
+  free: { ja: ['絵 5まい（富士山・桜・折り鶴・急須・鳥居）', '数え方 1・2・3', '自分で作る（1まい）', '声の録音'], en: ['5 pictures', 'Counting 1-2-3', 'Make your own (1)', 'Record a voice'] },
+  full: { ja: ['絵が 18まいに（だるま・金魚・五重塔 など13まい）', '数え方 2・4・6／あ・い・う／A・B・C', '自分で作る（8まいまで）'], en: ['18 pictures (13 more)', 'Counting by 2s and ABC', 'Make your own (up to 8)'] },
+} : {
   game: 'tentsunagi', lang: () => LANG, onChange: () => { if (!modeOpen(mode)) mode = 'num'; renderTitle(); },
   name: { ja: 'てんつなぎ', en: 'Connect the Dots' },
   free: { ja: ['絵 5まい（ほし・ハート・さかな・おうち・りんご）', 'かぞえかた 1・2・3', 'じぶんで つくる（1まい）', 'こえの ろくおん'], en: ['5 pictures', 'Counting 1-2-3', 'Make your own (1)', 'Record your voice'] },
@@ -1516,7 +1797,7 @@ Kakin.setup({
 });
 $('#kkSlot').appendChild(Kakin.parentButton());
 function renderTitle() {
-  $('#lvl').innerHTML = LEVELS.map((lv, i) => `<button data-n="${lv.n}" class="${lv.n === dotN ? 'sel' : ''}">${lv.label || T().hardLabel}<small>${T().ages[i]}</small></button>`).join('');
+  $('#lvl').innerHTML = LEVELS.map((lv, i) => `<button data-n="${lv.n}" class="${lv.n === dotN ? 'sel' : ''}">${lv.label || (T().lvNames ? T().lvNames[i] : T().hardLabel)}<small>${T().ages[i]}</small></button>`).join('');
   if (!modeOpen(mode) || !modeShown(mode)) mode = 'num';
   $('#nShow').textContent = T().dots(curN());
   $('#modes').innerHTML = MODES.filter(m => modeShown(m.id)).map(m => `<button data-m="${m.id}" class="${m.id === mode ? 'sel' : ''}${modeOpen(m.id) ? '' : ' kk-lock'}">${modeLabel(m.label)}</button>`).join('');
@@ -1545,20 +1826,20 @@ function goTitle() {
   state = 'idle'; finger = null; pz = null; speakToken++; confettiId++; hush();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
   $('#title').classList.add('on'); $('#clear').classList.remove('on');
-  document.querySelector('meta[name=theme-color]').content = '#ffe9a8';
+  document.querySelector('meta[name=theme-color]').content = OTONA ? '#f3efe6' : '#ffe9a8';
   renderTitle();
 }
 function nextPic(exclude) {
   const book = store.get('tentsu-book', {});
   const all = allPics().filter(p => picOpen(p) && (!exclude || p.id !== exclude.id));
   // 点が おおいときは むずかしい え、すくないときは かんたんな え を さきに
-  const fit = p => curN() >= 25 ? p.hard : curN() <= 12 ? !p.hard : true;
+  const fit = p => curN() >= (OTONA ? 40 : 25) ? p.hard : curN() <= (OTONA ? 20 : 12) ? !p.hard : true;
   for (const list of [all.filter(p => !book[p.id] && !p.custom && fit(p)), all.filter(p => !book[p.id] && !p.custom), all.filter(fit)]) if (list.length) return pick(list);
   return pick(all);
 }
 $('#lvl').onclick = e => { const b = e.target.closest('button'); if (!b) return; dotN = +b.dataset.n; store.set('tentsu-n', dotN); audio(); sfx.tap(); renderTitle(); };
-$('#nMinus').onclick = () => { dotN = clamp(curN() - 1, 3, maxN()); store.set('tentsu-n', dotN); audio(); sfx.tap(); renderTitle(); };
-$('#nPlus').onclick = () => { dotN = clamp(curN() + 1, 3, maxN()); store.set('tentsu-n', dotN); audio(); sfx.tap(); renderTitle(); };
+$('#nMinus').onclick = () => { dotN = clamp(curN() - 1, MIN_N, maxN()); store.set('tentsu-n', dotN); audio(); sfx.tap(); renderTitle(); };
+$('#nPlus').onclick = () => { dotN = clamp(curN() + 1, MIN_N, maxN()); store.set('tentsu-n', dotN); audio(); sfx.tap(); renderTitle(); };
 $('#modes').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (!modeOpen(b.dataset.m)) { sfx.tap(); Kakin.ask(); return; } mode = b.dataset.m; store.set('tentsu-mode', mode); audio(); sfx.tap(); renderTitle(); };
 $('#pics').onclick = e => { const b = e.target.closest('button'); if (!b) return; audio(); sfx.tap(); if (!picOpen(allPics()[+b.dataset.i])) { Kakin.ask(); return; } startGame(allPics()[+b.dataset.i]); };
 $('#btnStart').onclick = () => { audio(); sfx.tap(); startGame(nextPic()); };
@@ -1796,9 +2077,9 @@ const REC_TABS = [
   { id: 'kana', label: 'あ・い・う', items: () => [...KANA].map((c, i) => ({ key: 'k' + i, t: c })) },
   { id: 'abc', label: 'A・B・C', items: () => [...ABC].map((c, i) => ({ key: 'a' + i, t: c })) },
   { id: 'word', label: () => T().words, words: true, items: () => [
-    ...['start0', 'start1', 'here0', 'here1', 'cheer0', 'cheer1', 'last0', 'close0', 'praise0', 'praise1'].map(k => ({ key: k, t: TTS_BY[LANG][k] })),
-    ...PICS.map(p => ({ key: 'done_' + p.id, t: TTS_BY[LANG]['done_' + p.id] })), { key: 'done_custom', t: TTS_BY[LANG].done_custom },
-    ...PICS.map(p => ({ key: 'cry_' + p.id, t: `${p.emoji} ${TTS_BY[LANG]['cry_' + p.id]}` }))
+    ...['start0', 'start1', 'here0', 'here1', 'cheer0', 'cheer1', 'last0', 'close0', 'praise0', 'praise1'].map(k => ({ key: vkey(k), t: TTS_BY[LANG][k] })),
+    ...PICS.map(p => ({ key: vkey('done_' + p.id), t: TTS_BY[LANG]['done_' + p.id] })), { key: vkey('done_custom'), t: TTS_BY[LANG].done_custom },
+    ...PICS.map(p => ({ key: vkey('cry_' + p.id), t: `${p.emoji} ${TTS_BY[LANG]['cry_' + p.id]}` }))
   ] }
 ];
 let recTab = 'num', recSel = 0, recording = null;
