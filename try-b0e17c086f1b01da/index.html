@@ -85,6 +85,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .sheet select{font:inherit;padding:8px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 .note{font-size:.85rem;color:var(--muted);line-height:1.6}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* 大人のあみだくじ（2026-12-13、シニア向け。?ed=otona）: 落ちついた色、明朝の題、大きな文字、はねる動きなし */
+html.otona{--bg:#f3efe6;--card:#fffdf8;--ink:#2b2622;--muted:#6b6258;--line:#ddd0bb;--accent:#b4533a;--leaf:#4f7a54;--sun:#c99a3b;--plum:#7d6b98;--sky:#dfe6e8;color-scheme:light}
+html.otona body{font-size:18px}
+html.otona .m1{background:#b4533a}html.otona .m2{background:#4f6b85}html.otona .m3{background:#6b5a86}
+html.otona .mode small{font-size:.95rem}
+html.otona .logo{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+html.otona .logo span.b{animation:none;color:inherit!important}
+html.otona .logo .s{font-size:1.05rem}
 </style>
 <!-- app -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -147,6 +155,14 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // 6 animals: id, emoji, food emoji, trail color
 const ANIMALS=[['dog','🐶','🦴','#e8743b'],['cat','🐱','🐟','#3c8fd6'],['rabbit','🐰','🥕','#e0559a'],['monkey','🐵','🍌','#d4a20f'],['bear','🐻','🍯','#3fa66b'],['mouse','🐭','🧀','#8b6fd8']];
 const FOODS=['🍎','🍓','🍩','🍪','🍙','🍰','🍦','🍇'];
+// 大人のあみだくじ（2026-12-13、シニア向け）: ?ed=otona で ひらく。どうぶつの かわりに 駒（松・竹・梅・桜・菊・藤）と 同じ字の 札、記録（amidao-v1）・声・商品は べつ
+const OTONA=new URLSearchParams(location.search).get('ed')==='otona';
+if(OTONA){document.documentElement.classList.add('otona');const m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m)}
+const O_KANJI={o1:'松',o2:'竹',o3:'梅',o4:'桜',o5:'菊',o6:'藤',f1:'松',f2:'竹',f3:'梅',f4:'桜',f5:'菊',f6:'藤',n1:'一',n2:'二',n3:'三',n4:'四',n5:'五',n6:'六'};
+const O_COL=['#2f6b4a','#5d7a3f','#b4533a','#c8708a','#c99a3b','#7b4fb0'];
+if(OTONA){ANIMALS.splice(0,ANIMALS.length,...['matsu','take','ume','sakura','kiku','fuji'].map((id,i)=>[id,'o'+(i+1),'f'+(i+1),O_COL[i]]));FOODS.splice(0,FOODS.length,'n1','n2','n3','n4','n5','n6')}
+// 画面の 文字の中に 出すとき（駒は 色つきの 字に）
+const eh=e=>O_KANJI[e]?`<b style="color:${O_COL[(+e.slice(1)||1)-1]};font-family:serif">${O_KANJI[e]}</b>`:e;
 // ごはんを とどけて: n=lines, k=player bridges in the hidden solution, f=fixed (wooden) bridges
 const STAGES=[[2,1,0],[2,1,1],[3,1,0],[3,2,0],[3,3,0],[3,2,1],[4,2,0],[4,3,1],[4,4,0],[4,4,2],[5,4,1],[5,5,2]];
 const FREE_STAGES=6;
@@ -194,6 +210,16 @@ l_open:'Here we go!',
 l_what:'What will it be?',
 }};
 //@@LINES-END
+// おとな版の 声（o_<key>.mp3。日本語だけ）
+const O_LINES={hello:'あみだくじで、遊びましょう。',rule1:'駒は、線の上を、まっすぐ下へ、進みます。',rule2:'横の橋があれば、必ず、渡ります。',rule3:'いちばん下に、着いたところが、答えです。',
+  b_ask:'駒を、同じ字の札まで、届けましょう。線のあいだを、さわって、橋をかけてください。',go:'では、進めてみましょう。',
+  yum0:'着きました。',yum1:'お見事です。',yum2:'ぴったりです。',miss:'おや、違う札に、着きました。橋を、かけかえてみましょう。',
+  clear:'全部、届きました。お見事です。',hint:'ここに、橋をかけてみてください。',hint2:'この橋を、外してみてください。',
+  p_matsu:'松の駒は、どこに着くでしょう。',p_take:'竹の駒は、どこに着くでしょう。',p_ume:'梅の駒は、どこに着くでしょう。',
+  p_sakura:'桜の駒は、どこに着くでしょう。',p_kiku:'菊の駒は、どこに着くでしょう。',p_fuji:'藤の駒は、どこに着くでしょう。',
+  p_ok0:'当たりです。',p_ok1:'よく、見ていましたね。',p_ng:'おしいです。こちらでした。',p_done:'五問、終わりました。お疲れさまでした。',
+  l_ask:'好きなところに、橋を足しても、かまいません。できたら、開ける、を押してください。',l_open:'では、開けます。',l_what:'何が、出るでしょう。'};
+if(OTONA)Object.assign(LINES.ja,O_LINES);
 
 const TEXT={
 ja:{
@@ -259,8 +285,33 @@ en:{
   kkFull:'Stages 7–12 and Endless mode (up to 5 lines, wooden bridges) / Where will it go? (Hard) / Lottery: chores and write-your-own',
 }};
 
+if(OTONA){Object.assign(TEXT.ja,{title:'大人のあみだくじ',sub:'線をたどって、どこに着くでしょう。時間の制限はありません',
+  m1:'札に届ける',m1s:'橋をかけて、駒を同じ字の札へ',m2:'どこに着く？',m2s:'駒がどこに着くか当てる',m3:'みんなで くじ引き',m3s:'順番・当たり・お茶菓子・お当番を決める',
+  rule:'❓ あみだくじとは',parent:'遊び方・設定',back:'戻る',stages:'ステージを選んでください',free:'無料',fullOnly:'全部版',endlessS:'どんどん',
+  b_ask:'線のあいだをさわって、橋をかけましょう',go:'進める',hint:'💡 ヒント',clearBtn:'🧽 消す',next:'次へ ▶',again:'もう一度',
+  miss:'おや、橋をかけかえてみましょう',clear:'全部届きました',p_ask:a=>a+'は どこに着くでしょう',ptap:'下の札をさわってください',
+  p_ok:'当たり',p_ng:'おしい',easy:'やさしい',hard:'むずかしい',
+  l_setup:'みんなで くじ引き',l_n:'何人ですか',l_kind:'何を決めますか',
+  l_kinds:{order:'🔢 順番',win:'⭐ 当たり',snack:'🍵 お茶菓子',chore:'📋 お当番',custom:'✏️ 自分で書く'},
+  l_start:'はじめる',l_ask:'好きなところに橋を足してください',l_open:'開ける',l_tap:'駒をさわると進みます',l_all:'▶ みんな進む',l_new:'新しいくじ',l_set:'設定',
+  l_pick:(k,n)=>'さわって '+n+'こ選んでください（いま '+k+'こ）。同じものを何回選んでもかまいません',l_sel:'選んだもの（さわると外れます）',l_more:'＋ 自分で書く',
+  l_custom:'下の言葉を書いてください（全部版）',l_names:'だれが引きますか（名前はなくてもかまいません）',l_nph:'名前',l_ph:n=>(n+1)+'番目',
+  order:i=>(i+1)+'番',win:'⭐ 当たり',lose:'はずれ',
+  snack:['🍘 おせんべい','🍡 お団子','🍊 みかん','🍵 お抹茶','🍮 プリン','🍰 カステラ','🍫 羊羹','🍙 おむすび','🥮 最中','🍑 桃','🍓 いちご','🍇 ぶどう','🍪 クッキー','🍩 どら焼き'],
+  chore:['🍵 お茶くみ','🧹 片づけ','🎤 歌の番','📣 司会','🤸 体操の音頭','🛒 買い出し','🏠 留守番','🌱 水やり','📰 新聞取り','🎉 お休み'],
+  what:'<b>あみだくじ</b>は、日本で昔からある くじ引きです。縦の線を上から下へたどり、横の線（橋）に来たら必ず渡ります。下に着いたところが答えです。',
+  names:{matsu:'松の駒',take:'竹の駒',ume:'梅の駒',sakura:'桜の駒',kiku:'菊の駒',fuji:'藤の駒'},
+  demoT:'あみだくじとは',demo1:'まっすぐ下へ進みます',demo2:'横の橋があれば必ず渡ります',demo3:'下に着いたところが答えです',demoEnd:'わかりました',
+  pTitle:'遊び方・設定',pLang:'ことば',pVoice:'声',sndOn:'🔊 音あり',sndOff:'🔇 音なし',vTest:'声を聞く',
+  voices:['AIの声 1','AIの声 2','AIの声 3','AIの声 4','端末の声','声なし'],
+  about:'線をたどり、先を読んで考える遊びです。時間の制限はありません。「みんなで くじ引き」は、ご家族や集まりの順番・当番決めに使えます。無料では「札に届ける」ステージ1〜6、「どこに着く？」（やさしい）、くじ引き（順番・当たり・お茶菓子）が遊べます。',
+  reset:'記録を消す',resetSure:'もう一度押すと消します',resetDone:'消しました',close:'閉じる',
+  kkFree:'札に届ける ステージ1〜6／どこに着く？（やさしい）／くじ引き（順番・当たり・お茶菓子）',
+  kkFull:'ステージ7〜12 と どんどん（5本まで・木の橋）／どこに着く？（むずかしい）／くじ引き（お当番・自分で書く）'});
+  Object.assign(TEXT.en,{title:'Amidakuji',sub:'Follow the lines. There is no time limit.',m1:'Deliver to the cards',m1s:'Build bridges to send each piece to its matching card',
+  names:{matsu:'pine piece',take:'bamboo piece',ume:'plum piece',sakura:'cherry piece',kiku:'chrysanthemum piece',fuji:'wisteria piece'},parent:'How to play & settings',pTitle:'How to play & settings'})}
 // ================= state =================
-const KEY='amida-v1';
+const KEY=OTONA?'amidao-v1':'amida-v1';
 const S=Object.assign({lang:null,voice:'ai:1',snd:true,cleared:0,best:{},seen:false,lot:{n:3,kind:'order',custom:[],pick:{snack:[0,1,2,3,4],chore:[0,1,2,3,4]}}},(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}})());
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const qs=new URLSearchParams(location.search);
@@ -282,7 +333,7 @@ const sfx={pop:()=>{tone(880,.08,'triangle');tone(1320,.1,'triangle',.05)},ok:()
 const AI_VOICES={ja:['vv_himari','vv_metan','vv_zunda','vv_hau'],en:['af_heart','af_bella','bf_emma','am_michael']};
 const aiId=()=>AI_VOICES[LANG][(+S.voice.slice(3)||1)-1]||AI_VOICES[LANG][0];
 const buf={};
-function load(k){const a=audio();const id=aiId()+'/'+k;if(!a)return Promise.resolve(null);
+function load(k){const a=audio();const id=aiId()+'/'+(OTONA&&LANG==='ja'?'o_':'')+k;if(!a)return Promise.resolve(null);
   if(!buf[id])buf[id]=fetch(`voice/${id}.mp3?v=1`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>a.decodeAudioData(b,res,rej))).catch(()=>null);
   return buf[id]}
 const devV={};function pickV(){try{const v=speechSynthesis.getVoices();for(const want of ['ja','en'])devV[want]=v.find(x=>x.lang.toLowerCase().startsWith(want)&&/Kyoko|O-ren|Samantha|Google/i.test(x.name))||v.find(x=>x.lang.toLowerCase().startsWith(want))||null}catch(e){}}
@@ -362,6 +413,13 @@ const ART=(()=>{const K='#3a2e24';
   '🍦':c=>{P(c,'M-18 4 L18 4 L0 40Z','#e8b46a','#b07d3a',3);E(c,0,-6,20,16,'#ffd6e7','#e3a0bd',3);E(c,0,-22,14,12,'#ffd6e7','#e3a0bd',3);E(c,2,-36,4,4,'#f0403a')},
   '🍇':c=>{P(c,'M0 -26 Q4 -38 14 -40','','#6b4a2a',3);P(c,'M4 -30 Q18 -40 22 -28 Q12 -24 4 -30Z','#58b94c','#3a8a30',2);for(const[x,y]of[[-14,-16],[0,-18],[14,-16],[-7,-2],[7,-2],[-14,12],[0,12],[14,12],[-7,26],[7,26]])E(c,x,y,8.5,8.5,'#8a5ad0','#5a3a9a',2)}
 }})();
+if(OTONA){const K='#3a2e24';
+  const R=(c,x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+  const txt=(c,ch,col,size)=>{c.fillStyle=col;c.font=`700 ${size}px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(ch,0,3)};
+  for(let i=1;i<=6;i++){const col=O_COL[i-1];
+    ART['o'+i]=c=>{c.beginPath();c.arc(0,0,48,0,Math.PI*2);c.fillStyle=col;c.fill();c.lineWidth=4;c.strokeStyle=K;c.stroke();c.beginPath();c.arc(0,0,40,0,Math.PI*2);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2.5;c.stroke();txt(c,O_KANJI['o'+i],'#fff',58)};
+    ART['f'+i]=c=>{R(c,-37,-48,74,96,9);c.fillStyle='#fbf6ec';c.fill();c.lineWidth=6;c.strokeStyle=col;c.stroke();txt(c,O_KANJI['f'+i],col,60)};
+    ART['n'+i]=c=>{R(c,-37,-48,74,96,9);c.fillStyle='#fbf6ec';c.fill();c.lineWidth=5;c.strokeStyle='#8a7f70';c.stroke();txt(c,O_KANJI['n'+i],K,60)}}}
 const artCache={};
 function art(e,x,y,size){const f=ART[e];if(!f)return false;const px=Math.max(8,Math.round(size*(window.devicePixelRatio||1)));const key=e+px;
   let cv=artCache[key];if(!cv){cv=document.createElement('canvas');cv.width=cv.height=px;const c=cv.getContext('2d');c.translate(px/2,px/2);c.scale(px/100*.95,px/100*.95);c.lineCap='round';c.lineJoin='round';f(c);artCache[key]=cv}
@@ -450,6 +508,7 @@ function ctl(...btns){const c=$('ctl');c.innerHTML='';for(const[b,cls,fn,dis]of 
 function renderHome(){mode=null;run++;hush();show('home');const t=T();
   $('logo').innerHTML=[...t.title].map(c=>c===' '?' ':`<span class="b">${c}</span>`).join('')+`<span class="s">${t.sub}</span>`;
   $('m1t').textContent=t.m1;$('m1s').textContent=t.m1s;$('m2t').textContent=t.m2;$('m2s').textContent=t.m2s;$('m3t').textContent=t.m3;$('m3s').textContent=t.m3s;
+  if(OTONA){$('go1').querySelector('.ic').textContent='🎴';$('go2').querySelector('.ic').textContent='🔍';$('go3').querySelector('.ic').textContent='🍵'}
   $('what').innerHTML=t.what;$('hRule').textContent=t.rule;$('hLang').textContent=t.lang;$('hParent').textContent=t.parent}
 $('go1').onclick=()=>{audio();sfx.tap();if(!S.seen){demo(()=>pickStage())}else pickStage()};
 $('go2').onclick=()=>{audio();sfx.tap();if(!S.seen){demo(()=>pickPredict())}else pickPredict()};
@@ -462,7 +521,7 @@ $('plBack').onclick=()=>{sfx.tap();const m=mode;if(m==='build')pickStage();else 
 
 // ---------- demo: what is amidakuji ----------
 async function demo(after){const my=++run;mode='demo';hush();show('play');const t=T();$('plBack').textContent=t.back;$('plTitle').textContent=t.demoT;$('plInfo').textContent='❓';$('ask').textContent='';
-  setLadder(3,4);L.slots=false;L.G[1][0]=2;L.G[2][1]=2;const a=ANIMALS[0];L.tops=[{e:a[1],color:a[3]},null,null];L.bots=[{e:'🍎'},{e:'🍓'},{e:a[2]}];
+  setLadder(3,4);L.slots=false;L.G[1][0]=2;L.G[2][1]=2;const a=ANIMALS[0];L.tops=[{e:a[1],color:a[3]},null,null];L.bots=OTONA?[{e:'f4'},{e:'f5'},{e:a[2]}]:[{e:'🍎'},{e:'🍓'},{e:a[2]}];
   ctl([t.demoEnd,'sub',()=>{run++;hush();S.seen=true;save();after()}]);
   const step=async(cap,key)=>{if(my!==run)return;$("ask").textContent=cap;await say(key)};
   await wait(300);await step(t.demo1,'rule1');if(my!==run)return;L.caption='';L.hl=100;
@@ -571,8 +630,8 @@ function lotSetup(){mode='lotSet';run++;hush();show('pick');const t=T();$('pkBac
   if(lk(S.lot.kind))S.lot.kind='order';
   const kinds=[...PRESETS,'custom'];
   let h=`<div class="panel"><div class="sec">${t.l_n}</div><div class="row"><button class="chip" id="lMinus">−</button><span class="num" id="lN">${S.lot.n}</span><button class="chip" id="lPlus">＋</button>
-    <span style="font-size:1.6rem">${ANIMALS.slice(0,S.lot.n).map(a=>a[1]).join('')}</span></div>
-    <div class="note">${t.l_names}</div><div class="labs">${ANIMALS.slice(0,S.lot.n).map((a,i)=>`<label style="display:flex;align-items:center;gap:6px"><span style="font-size:1.4rem">${a[1]}</span><input class="inp" maxlength="8" data-nm="${i}" placeholder="${t.l_nph}" value="${((S.lot.names||[])[i]||'').replace(/"/g,'&quot;')}"></label>`).join('')}</div>
+    <span style="font-size:1.6rem">${ANIMALS.slice(0,S.lot.n).map(a=>eh(a[1])).join('')}</span></div>
+    <div class="note">${t.l_names}</div><div class="labs">${ANIMALS.slice(0,S.lot.n).map((a,i)=>`<label style="display:flex;align-items:center;gap:6px"><span style="font-size:1.4rem">${eh(a[1])}</span><input class="inp" maxlength="8" data-nm="${i}" placeholder="${t.l_nph}" value="${((S.lot.names||[])[i]||'').replace(/"/g,'&quot;')}"></label>`).join('')}</div>
     <div class="sec">${t.l_kind}</div><div class="row">${kinds.map(k=>`<button class="chip ${S.lot.kind===k?'on':''}" data-k="${k}">${t.l_kinds[k]}${lk(k)?' 🔒':''}</button>`).join('')}</div>`;
   if(S.lot.kind==='snack'||S.lot.kind==='chore'){const k=S.lot.kind,sel=lotPick(k).slice(0,S.lot.n);S.lot.pick[k]=sel;save();
     const cnt=i=>sel.filter(v=>v===i).length;
@@ -640,7 +699,7 @@ $('pClose').onclick=()=>{$('parent').hidden=true;if(mode==='pickB')pickStage();i
 
 // ================= 課金（おためし版） =================
 function setupKakin(){if(!window.Kakin||!Kakin.setup)return;
-  Kakin.setup({game:'amida',lang:()=>LANG,onChange:()=>{if(!$('parent').hidden)openParent();if(mode==='pickB')pickStage();if(mode==='pickP')pickPredict();if(mode==='lotSet')lotSetup()},
+  Kakin.setup({game:OTONA?'amida-otona':'amida',lang:()=>LANG,onChange:()=>{if(!$('parent').hidden)openParent();if(mode==='pickB')pickStage();if(mode==='pickP')pickPredict();if(mode==='lotSet')lotSetup()},
     name:{ja:TEXT.ja.title,en:TEXT.en.title},free:{ja:TEXT.ja.kkFree,en:TEXT.en.kkFree},full:{ja:TEXT.ja.kkFull,en:TEXT.en.kkFull}});
   $('kkSlot').innerHTML='';$('kkSlot').appendChild(Kakin.parentButton())}
 if(window.Kakin)setupKakin();else window.Kakin={full:()=>false,ask:()=>{},open:()=>{}};
