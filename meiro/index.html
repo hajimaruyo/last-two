@@ -85,6 +85,22 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .vrow{display:flex;gap:6px;margin-top:6px}
 .vrow select{flex:1;min-width:0;font:inherit;font-size:14px;padding:8px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink)}
 .rb{padding:8px 10px;border-radius:12px;background:var(--soft);font-weight:700;font-size:14px;white-space:nowrap}
+/* 大人のめいろ（2026-12-13、シニア向け。?ed=otona）: 落ちついた色、明朝の題、大きな文字、はねる動きなし */
+html.otona{--bg:#f3efe6;--ink:#2b2622;--card:#fffdf8;--accent:#b4533a;--soft:#efe5d3;--line:#ddd0bb;--shadow:0 3px 0 rgba(80,60,40,.14)}
+html.otona #title h1{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-weight:700}
+html.otona #title h1 span{animation:none}
+html.otona #title h1 span:nth-child(2n){color:inherit}
+html.otona .sub{font-size:18px;opacity:.85}
+html.otona .big{font-size:23px}
+html.otona .big small{font-size:15px}
+html.otona .lvl{font-size:17px;width:min(520px,100%)}
+html.otona .lvl button{padding:10px 14px;min-width:96px}
+html.otona .lvl button small{font-size:13px}
+html.otona #heroes{width:min(520px,100%)}
+html.otona #heroes button{font-size:16px}
+html.otona #book b{font-size:17px}
+html.otona .foot{font-size:16px}
+html.otona #say{-webkit-text-stroke:2px var(--accent)}
 </style>
 <!-- app -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -152,9 +168,13 @@ const $ = s => document.querySelector(s);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// 大人のめいろ（2026-12-13、シニア向け）: ?ed=otona で ひらく。題材・ことば・声・記録（meiroo-）・商品は べつ
+const OTONA = new URLSearchParams(location.search).get('ed') === 'otona';
+if (OTONA) { document.documentElement.classList.add('otona'); const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex,nofollow'; document.head.appendChild(m); }
+const skey = k => OTONA && /^meiro-/.test(k) && k !== 'meiro-lang' ? k.replace('meiro-', 'meiroo-') : k;
 const store = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  get(k, d) { k = skey(k); try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { k = skey(k); try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
 const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 
@@ -199,6 +219,41 @@ const TEXT = {
     }
   }
 };
+// おとな版の ことば（TEXT に 上書き）。声は o_<場面><番号>.mp3（日本語だけ）
+const OT = {
+  ja: {
+    title: '大人のめいろ', h1: ['大人の', 'めいろ'], sub: '指で道をなぞって、行き先まで歩きましょう。時間の制限はありません',
+    random: 'おまかせ', randomSub: '行き先は、毎回変わります', book: '旅の思い出', bookN: n => `（${n}こ）`, bookEmpty: '行き先に着くと、思い出の品が増えます',
+    help: '遊び方・設定', sndOn: '🔊 音あり', sndOff: '🔇 音なし', home: '戻る', hint: '道しるべ',
+    goal: '到着', gotSticker: '思い出の品が増えました', next: '次の迷路', back: 'はじめに戻る',
+    parents: '遊び方・設定',
+    howto: '・旅人に指をあてて道をなぞると、ついてきます。壁は通りぬけられないので、まちがえても止まるだけです。<br>・指をはなしても大丈夫です。旅人か、なぞった線のどこからでも続きができます。逆になぞれば戻れます。<br>・時間の制限はありません。ゆっくり楽しんでください。',
+    guideH: '🧭 道しるべ', guideNote: '「いつも出す」にすると、行き先までの道にうすい点が出ます。むずかしくしたいときは「💡のときだけ」に。', always: 'いつも出す', onHint: '💡のときだけ',
+    voiceH: '🗣️ 声', test: '▶ ためす', aiVoice: n => `AIの声 ${n}`, devVoice: '端末の読み上げ', noVoice: '声なし',
+    fullH: '🔓 全部版', fullNote: '無料では 参道 と 温泉 の迷路で遊べます。全部版（買い切り）で、富士山・島・縁側・野の花 の迷路も遊べます。広告は出しません。',
+    close: '閉じる', ages: ['小さな迷路', '中くらい', '大きな迷路', 'とても大きい'],
+    heroes: { sando: '参道', onsen: '温泉', fuji: '富士山', shima: '島', engawa: '縁側', nohana: '野の花' },
+    say: {
+      start: ['行き先まで、なぞってください。', 'ゆっくりで、大丈夫です。'], here: ['ここから、なぞってください。'], bump: ['そちらは、壁のようです。', 'ほかの道を、さがしてみましょう。'],
+      item: ['ありました。', 'いいですね。'], cheer: ['もう少しです。'], hint: ['うすく光っている道を、進んでください。'],
+      goal: ['着きました。お見事です。', '到着です。よくできました。']
+    }
+  },
+  en: {
+    title: 'Calm Maze', h1: ['Calm', 'Maze'], sub: 'Trace the path with your finger. There is no time limit.',
+    random: 'Surprise me', randomSub: 'A different place every time', book: 'Travel keepsakes', bookEmpty: 'Arrive to collect a keepsake.',
+    help: 'How to play & settings', parents: 'How to play & settings', goal: 'Arrived', gotSticker: 'You collected a keepsake.',
+    ages: ['Small', 'Medium', 'Large', 'Extra large'],
+    heroes: { sando: 'Shrine path', onsen: 'Hot spring', fuji: 'Mt. Fuji', shima: 'Island', engawa: 'Veranda', nohana: 'Wildflowers' },
+    fullNote: 'Free: the Shrine path and Hot spring mazes. The full version (one-time purchase) opens Mt. Fuji, Island, Veranda and Wildflowers. No ads.',
+    say: {
+      start: ['Trace the way to the end.', 'Take your time.'], here: ['Start tracing from here.'], bump: ['That looks like a wall.', 'Let us try another way.'],
+      item: ['Found one.', 'Nice.'], cheer: ['Almost there.'], hint: ['Follow the softly glowing path.'],
+      goal: ['You have arrived. Well done.', 'Here we are. Nicely done.']
+    }
+  }
+};
+if (OTONA) for (const l in OT) Object.assign(TEXT[l], OT[l]);
 function pickLang() {
   const q = new URLSearchParams(location.search).get('lang'); if (q && TEXT[q]) return q;
   const s = store.get('meiro-lang', null); if (s && TEXT[s]) return s;
@@ -256,7 +311,7 @@ function aiLoad(id) {
     const k = `${id}/${cat}${i}`;
     if (aiBuf[k]) continue;
     aiBuf[k] = 'loading';
-    fetch(`voice/${k}.mp3?v=1`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    fetch(`voice/${id}/${OTONA && L === 'ja' ? 'o_' : ''}${cat}${i}.mp3?v=1`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
       .then(b => new Promise((res, rej) => a.decodeAudioData(b, res, rej)))
       .then(buf => { aiBuf[k] = buf; }).catch(() => { aiBuf[k] = 'none'; });
   }
@@ -356,7 +411,15 @@ function speak(cat, force) {
 function prepVoice() { if (voiceMode.startsWith('ai:')) aiLoad(aiId()); }
 
 /* ---------- キャラクターと むずかしさ ---------- */
-const THEMES = [
+const THEMES = OTONA ? [
+  // おとな版: 旅人が 行き先まで 歩く。sc＝けしき（子ども版の けしきを つかう）
+  { id: 'sando', hero: '🚶', goal: '⛩️', item: '🌸', floor: '#fbf6ec', bg: '#e8dcc6', wall: '#8a5a3c', trail: '#d98c6a', dot: '#b4533a', sc: 'rabbit' },
+  { id: 'onsen', hero: '🧳', goal: '♨️', item: '🍡', floor: '#f6f3ea', bg: '#dcd3c0', wall: '#6b5b4a', trail: '#c99a3b', dot: '#a77d2a', sc: 'dog' },
+  { id: 'fuji', hero: '🚂', goal: '🗻', item: '🍱', floor: '#f1f5f8', bg: '#d3dde6', wall: '#4f6b85', trail: '#8fb3d0', dot: '#4f6b85', sc: 'penguin' },
+  { id: 'shima', hero: '⛵', goal: '🏝️', item: '🐚', floor: '#eef6f6', bg: '#cfe3e2', wall: '#3f7f86', trail: '#7cbcc0', dot: '#3f7f86' },
+  { id: 'engawa', hero: '🐈', goal: '🍵', item: '🐟', floor: '#f8f3e8', bg: '#e3d6bd', wall: '#7a6044', trail: '#c9a77a', dot: '#7a6044' },
+  { id: 'nohana', hero: '🦋', goal: '🌼', item: '🍃', floor: '#f4f7ec', bg: '#d9e3c6', wall: '#5d7a3f', trail: '#a9c47f', dot: '#5d7a3f', sc: 'bee' }
+] : [
   { id: 'dog', name: 'わんちゃん', hero: '🐶', goal: '🏠', item: '🦴', floor: '#effadf', bg: '#cfeeb8', wall: '#5fae4c', trail: '#ffb347', dot: '#e39a2e' },
   { id: 'rabbit', name: 'うさぎさん', hero: '🐰', goal: '🥕', item: '🍓', floor: '#fff3f6', bg: '#ffd6e2', wall: '#e3799c', trail: '#ff9cbc', dot: '#e3799c' },
   { id: 'penguin', name: 'ペンギン', hero: '🐧', goal: '🐟', item: '❄️', floor: '#eef8ff', bg: '#cde9ff', wall: '#4b9be0', trail: '#7fd3ff', dot: '#4b9be0' },
@@ -365,7 +428,12 @@ const THEMES = [
   { id: 'car', name: 'くるま', hero: '🚗', goal: '🏁', item: '🍩', floor: '#f3f1ee', bg: '#d9d3cb', wall: '#7b6f63', trail: '#ff7a59', dot: '#ff7a59' }
 ];
 // [たて長の画面での よこ, たて, あつめるもの]
-const LEVELS = [
+const LEVELS = OTONA ? [
+  { cols: 5, rows: 7, items: 2, label: 'やさしい' },
+  { cols: 6, rows: 9, items: 3, label: 'ふつう' },
+  { cols: 8, rows: 11, items: 3, label: 'じっくり' },
+  { cols: 10, rows: 14, items: 4, label: 'たっぷり' }
+] : [
   { cols: 3, rows: 4, items: 2, label: '★', age: '2さい〜' },
   { cols: 4, rows: 6, items: 3, label: '★★', age: '3さい〜' },
   { cols: 6, rows: 8, items: 3, label: '★★★', age: '4さい〜' },
@@ -566,9 +634,9 @@ function goal() {
   state = 'clear'; drag = null;
   sfx.clear(); setTimeout(() => speak('goal', true), 250);
   showSay(T().goal);
-  confetti();
+  if (!OTONA) confetti();
   const book = store.get('meiro-book', []);
-  const r = pick(REWARDS); book.push(r); store.set('meiro-book', book);
+  const r = pick(OTONA ? O_REWARDS : REWARDS); book.push(r); store.set('meiro-book', book);
   $('#reward').textContent = r;
   clearTimeout(clearTimer);
   clearTimer = setTimeout(() => { if (state === 'clear') { $('#clear').classList.add('on'); window.Cue&&Cue.yatta(); } }, 1700);
@@ -588,7 +656,7 @@ function emoji(ch, x, y, size, rot = 0, sx = 1, sy = 1) {
 // キャラごとの けしき（v0.6）: のはら・おはな・ゆき・はなばたけ・うちゅう・どうろ
 const fr = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5; return v - Math.floor(v); }; // いつも おなじ ばらつき
 function scenery(now) {
-  const { cell, ox, oy, w, h } = lay, id = theme.id, t = now / 1000;
+  const { cell, ox, oy, w, h } = lay, id = theme.sc || theme.id, t = now / 1000;
   ctx.save(); ctx.beginPath(); ctx.rect(ox - 6, oy - 6, w + 12, h + 12); ctx.clip();
   if (id === 'car') { // みちを アスファルトに、まんなかに しろい てんせん
     const lines = (wd, col, dash) => {
@@ -720,12 +788,19 @@ function confetti() {
     if (now - t0 < 3200) requestAnimationFrame(f); else x.clearRect(0, 0, c.width, c.height);
   })(t0);
 }
+// おとな版の 思い出の品（季節の ものや 旅の おみやげ）
+const O_REWARDS = ['🎐', '🏮', '🍵', '🎎', '🎏', '🍁', '🌸', '🍡', '🍶', '🪭', '🎑', '🍙', '🧧', '🎍', '🪷', '🍊', '🌕', '⛲', '🗾', '🎋'];
 const REWARDS = ['🐻', '🐼', '🐨', '🦁', '🐯', '🐸', '🐵', '🐷', '🐮', '🐹', '🦊', '🐱', '🐶', '🐰', '🐧', '🐤', '🦄', '🐳', '🐬', '🐙', '🦋', '🐞', '🌈', '🍎', '🍓', '🍌', '🍉', '🍦', '🍩', '🧁', '🚂', '🚒', '🚑', '🚜', '✈️', '⛵', '🎈', '🎁', '⚽', '🌟'];
 
 /* ---------- 課金（../common/kakin.js、いまは おためし） ---------- */
 const FREE_HEROES = 2; // むりょうは 🐶 と 🐰
 const heroOpen = i => i < FREE_HEROES || Kakin.full();
-Kakin.setup({
+Kakin.setup(OTONA ? {
+  game: 'meiro-otona', lang: () => L, onChange: () => renderTitle(),
+  name: { ja: '大人のめいろ', en: 'Calm Maze' },
+  free: { ja: ['参道 と 温泉 の迷路', '大きさ 4段階 全部', '旅の思い出'], en: ['Shrine path and Hot spring mazes', 'All four sizes', 'Travel keepsakes'] },
+  full: { ja: ['富士山・島・縁側・野の花 の迷路'], en: ['Mt. Fuji, Island, Veranda and Wildflower mazes'] },
+} : {
   game: 'meiro', lang: () => L, onChange: () => renderTitle(),
   name: { ja: 'ゆびで めいろ', en: 'Finger Maze' },
   free: { ja: ['🐶 わんちゃん と 🐰 うさぎさん の めいろ', 'むずかしさ ★〜★★★★ ぜんぶ', 'シールあつめ'], en: ['Dog and Bunny mazes', 'All difficulty levels', 'Sticker collection'] },
