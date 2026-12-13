@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" id="vp">
 <meta name="robots" content="noindex,nofollow">
 <title>ころころ ゆきだま</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
   --accent:#ff8d70; --leaf:#5cc79c; --sun:#ffd25e; --sky:#74b6f0; --plum:#a690f0; color-scheme:dark}}
 [hidden]{display:none!important}
 *{box-sizing:border-box}
-html,body{height:100%}
+html,body{height:100%;touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;
   padding:env(safe-area-inset-top,0px) max(14px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(14px,env(safe-area-inset-left,0px));
   -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;overflow:hidden}
@@ -547,7 +547,12 @@ function frame(t){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(t-(las
 
 // ================= screens =================
 let run=0;
-function show(id){for(const s of ['home','zukan','play'])$(s).hidden=s!==id;if(id==='play'){resize();if(!raf){lastT=0;raf=requestAnimationFrame(frame)}}else{cancelAnimationFrame(raf);raf=0}
+// v0.8: がめんが おおきく ならないように（2かい タップ・ピンチ）。もし おおきく なっていたら がめんを かえるたびに もとに もどす
+function unzoom(){const v=window.visualViewport;if(!v||v.scale<=1.01)return;const m=$('vp');const c=m.content;m.content=c.replace('maximum-scale=1','maximum-scale=1.01');setTimeout(()=>{m.content=c},60)}
+['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!(window.visualViewport&&visualViewport.scale>1.01))e.preventDefault()},{passive:false});
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{const z=visualViewport.scale>1.01;const c=$('cv');if(c)c.style.touchAction=z?'pinch-zoom':''});
+function show(id){unzoom();for(const s of ['home','zukan','play'])$(s).hidden=s!==id;if(id==='play'){resize();if(!raf){lastT=0;raf=requestAnimationFrame(frame)}}else{cancelAnimationFrame(raf);raf=0}
   if(mode!=='dance')musicStop()}
 function cheer(text){const c=document.createElement('div');c.className='cheer';c.textContent=text;$('wrap').appendChild(c);setTimeout(()=>c.remove(),1500)}
 function ctl(...btns){const c=$('ctl');c.innerHTML='';for(const[b,cls,fn,dis]of btns){const e=document.createElement('button');e.className='btn '+(cls||'');e.textContent=b;e.onclick=()=>{audio();fn(e)};if(dis)e.disabled=true;c.appendChild(e)}}
