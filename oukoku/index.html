@@ -2,7 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<script src="../common/nozoom.js"></script>
 <meta name="theme-color" content="#ffe9f2">
 <title>ちいさな おうこく</title>
 <meta name="description" content="プリンセス・おうじさま・きしさま・さむらいさまになって、むらの みんなの おねがいを かなえよう">
@@ -820,7 +821,7 @@ function cropFace(img, done){
     ctx.strokeStyle="#fff"; ctx.lineWidth=5; ctx.beginPath(); ctx.arc(260,260,200,0,Math.PI*2); ctx.stroke(); ctx.restore();
   }
   var drag=null;
-  cv.onpointerdown=function(e){ drag={x:e.clientX,y:e.clientY,ox:ox,oy:oy}; cv.setPointerCapture(e.pointerId); };
+  cv.setAttribute("data-onefinger",""); cv.onpointerdown=function(e){ drag={x:e.clientX,y:e.clientY,ox:ox,oy:oy}; cv.setPointerCapture(e.pointerId); };
   cv.onpointermove=function(e){ if(!drag) return; ox=drag.ox+(e.clientX-drag.x)*2; oy=drag.oy+(e.clientY-drag.y)*2; paint(); };
   cv.onpointerup=cv.onpointercancel=function(){ drag=null; };
   z.oninput=function(){ sc=+z.value; paint(); };

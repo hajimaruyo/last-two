@@ -65,3 +65,8 @@
 - 声: 日本語 VOICEVOX（AIのこえ 1〜4、こども用は 速さ0.95・抑揚1.25、`a_` の おとな用は 0.9・1.0）、英語 Kokoro。ファイル名は かなを `u` + 文字コード に（`q_ご` → `q_u3054.mp3`）。順番待ち（前の声を 止めない）。
 - 声の作り方: node で words.js と lines.js を 読んで `{ja, en}` の JSON に 書き出し（`a_` は 別ファイル）→ `make_voicevox.py`（`/mnt/project-files/voice-ja/`）と `i18n/tools/en_voice.py`。手順は `/mnt/project-files/shiritori/tools/make_voice.sh`。
 - `?lang=en` で 英語。テスト用に `window.__shiri`。
+
+## ピンチ拡大どめ（2026-12-13、全ゲーム共通）
+
+- つくり手「ピンチをして画面を拡大すると、縮められなくなるなど いろんな不具合が起こる。全部のゲームで 確かめて直してほしい」→ 共通の しくみ `common/nozoom.js` を入れた（くわしくは [README.md](README.md) の「全ゲーム共通：ピンチ拡大どめ」）。
+- ゲームの画面では ピンチと 2回タップで 拡大しない。もし拡大されていたら、どこでも 2本指で 縮められ、指を はなすと 元の大きさに もどる。

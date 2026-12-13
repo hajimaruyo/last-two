@@ -2,7 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<script src="../common/nozoom.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
 <title>都道府県パズル</title>
@@ -955,7 +956,6 @@ $("#o-ai").onclick=()=>{ opt.ai=(opt.ai+1)%5; store.set("todofuken-opt",opt); ai
 for(const b of document.querySelectorAll("#mapSeg [data-map]")) b.onclick=()=>{ if(b.dataset.map===MAPK) return; hush(); loadMap(b.dataset.map); store.set("todofuken-map",MAPK); renderHome(); };
 $("#langBtn").onclick=()=>{ hush(); LANG=LANG==="ja"?"en":"ja"; store.set("todofuken-lang",LANG); renderHome(); };
 addEventListener("resize",()=>{ if(G&&!drag) layoutTray(); });
-document.addEventListener("gesturestart",e=>e.preventDefault());
 renderHome();
 </script>
 

@@ -2,7 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" id="vp">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no" id="vp">
+<script src="../common/nozoom.js"></script>
 <meta name="robots" content="noindex,nofollow">
 <title>ころころ ゆきだま</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -127,7 +128,7 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <div class="screen" id="play" hidden>
   <div class="top"><button class="rb" id="plBack"></button><div class="grow" id="plTitle"></div><span class="pill" id="plInfo"></span></div>
   <div class="ask" id="ask"></div>
-  <div class="wrap" id="wrap"><canvas id="cv"></canvas></div>
+  <div class="wrap" id="wrap"><canvas id="cv" data-onefinger></canvas></div>
   <div class="pal" id="pal" hidden><div class="tabs" id="tabs"></div><div class="items" id="items"></div></div>
   <div class="ctl" id="ctl"></div>
 </div>
@@ -547,11 +548,8 @@ function frame(t){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(t-(las
 
 // ================= screens =================
 let run=0;
-// v0.8: がめんが おおきく ならないように（2かい タップ・ピンチ）。もし おおきく なっていたら がめんを かえるたびに もとに もどす
-function unzoom(){const v=window.visualViewport;if(!v||v.scale<=1.01)return;const m=$('vp');const c=m.content;m.content=c.replace('maximum-scale=1','maximum-scale=1.01');setTimeout(()=>{m.content=c},60)}
-['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
-document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!(window.visualViewport&&visualViewport.scale>1.01))e.preventDefault()},{passive:false});
-if(window.visualViewport)visualViewport.addEventListener('resize',()=>{const z=visualViewport.scale>1.01;const c=$('cv');if(c)c.style.touchAction=z?'pinch-zoom':''});
+// がめんが おおきく ならないようにするのは common/nozoom.js（全ゲーム共通、2026-12-13〜）。がめんを かえるたびに もしもの ために もとに もどす
+function unzoom(){if(window.noZoom)noZoom.reset()}
 function show(id){unzoom();for(const s of ['home','zukan','play'])$(s).hidden=s!==id;if(id==='play'){resize();if(!raf){lastT=0;raf=requestAnimationFrame(frame)}}else{cancelAnimationFrame(raf);raf=0}
   if(mode!=='dance')musicStop()}
 function cheer(text){const c=document.createElement('div');c.className='cheer';c.textContent=text;$('wrap').appendChild(c);setTimeout(()=>c.remove(),1500)}

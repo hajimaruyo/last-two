@@ -1,6 +1,6 @@
 # ぽーん！ ボールなげ（幼児向け、スワイプで ボールを なげる ゲーム）
 
-最終更新: 2026-11-26 ／ いまの段階: v0.3（なげる強さを 自動で ちょうせい）。v0.2（1球で たくさん、食べものを なげる）。v0.1（かくしURLで 試せる）
+最終更新: 2026-12-13 ／ いまの段階: v0.3（なげる強さを 自動で ちょうせい）。v0.2（1球で たくさん、食べものを なげる）。v0.1（かくしURLで 試せる）
 
 ## 遊ぶ場所
 
@@ -72,3 +72,8 @@
 - テスト用: `?test=1` で `window.__pon`（`loadStage(m,n)`、`throwBall(よこ, うえ)`、`stageClear()` など。m は t／p／f）。
 - 声: 日本語は VOICEVOX（台本 `/mnt/project-files/voice-ja/build_lines.py` の `G['pon']`、作るのは `make_voicevox.py pon <リポジトリ>/try-ed3c16d137084dd7/voice`）。英語は Kokoro（`/mnt/project-files/pon/tools/make_voice.py`、台本は index.html の `//@@LINES-BEGIN`〜`END` を node で JSON にした `lines.json`）。index.html の LINES.ja は 端末の声 用で、台本と 同じ 漢字まじりの 文。[voice-ja.md](voice-ja.md)
 - アプリの準備: `tools/apps.json` に 追加済み（アイコンは 仮の 🎯）。ファイルを 変えたら `node tools/make_app.cjs --no-icons` で `app-files.json` を 作りなおす。
+
+## ピンチ拡大どめ（2026-12-13、全ゲーム共通）
+
+- つくり手「ピンチをして画面を拡大すると、縮められなくなるなど いろんな不具合が起こる。全部のゲームで 確かめて直してほしい」→ 共通の しくみ `common/nozoom.js` を入れた（くわしくは [README.md](README.md) の「全ゲーム共通：ピンチ拡大どめ」）。
+- ゲームの画面では ピンチと 2回タップで 拡大しない。もし拡大されていたら、どこでも 2本指で 縮められ、指を はなすと 元の大きさに もどる。

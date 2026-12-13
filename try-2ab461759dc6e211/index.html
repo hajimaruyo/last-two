@@ -2,7 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<script src="../common/nozoom.js"></script>
 <meta name="robots" content="noindex,nofollow">
 <title>ちゅるちゅる いただきます</title>
 <!-- かくしURL（2026-12-13）。こども用は ここ、シニア用（大人の めん処）は try-4b0443049f7eb5a2/（ここを ?ed=otona で ひらく）。消すときは 2つの フォルダを 消すだけ -->
@@ -128,7 +129,7 @@ html.otona .seg button.on{background:#e2c9a0}
     <button class="rb ic" id="setBtn" aria-label="settings">⚙️</button>
   </div>
   <div id="stage">
-    <canvas id="cv"></canvas>
+    <canvas id="cv" data-onefinger></canvas>
     <div id="tools" hidden>
       <button class="tool" id="tHashi"></button>
       <button class="tool" id="tFork"></button>
