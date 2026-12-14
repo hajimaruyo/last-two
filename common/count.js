@@ -11,7 +11,8 @@
  *   そのタブのあいだは「x」をいっしょに送る（SNS ごとの数を分けるため）。英数字20字まで。
  *
  * 送らないとき: COUNT_URL が空・games.hajimaruyo.com 以外（手元のテストなど）・
- *   ぜんぶ あそべる いりぐち（テスト用。hj-allplay）を開いた端末（つくり手が遊んだ分を数えないため）。
+ *   ぜんぶ あそべる いりぐち（テスト用。hj-allplay）を開いた端末（つくり手が遊んだ分を数えないため）・
+ *   ?from=test（test で始まる印）で開いたタブ（試しの分を数えないため。2026-12-14〜）。
  */
 (function () {
   var COUNT_URL = 'https://hajimaruyo-count.kudo12711.workers.dev'; // 数え係のアドレス（2026-12-12 つくり手が作った）。空にすると何も送らない
@@ -27,6 +28,8 @@
     if (f && /^[a-z0-9_-]{1,20}$/i.test(f)) sessionStorage.setItem('hj-from', f.toLowerCase());
     src = sessionStorage.getItem('hj-from') || '';
   } catch (e) {}
+  // 試しの印（test・test1 など test で始まるもの）で開いたタブは数えない（2026-12-14 つくり手「除いてもらうことはできますか？」）
+  if (/^test/.test(src)) on = false;
   var sent = {};
   function ev(name, once) {
     if (!on || !game) return;
