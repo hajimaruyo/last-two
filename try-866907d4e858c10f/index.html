@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<script src="../common/nozoom.js"></script>
+<meta name="robots" content="noindex,nofollow">
+<title>まいにち パズル</title>
+<!-- かくしURL（2026-12-16）。「まいにち パズル」の箱と、1本目の「えの なかまわけ」。シニア用は ?ed=otona（入口 ../try-b7f22b554b556624/）。消すときは このフォルダを消すだけ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+/* 画面: はこ（home）→ なかまわけ（play）→ できた（done）。body.adult = シニア用、body.big = 大きな文字 */
+:root{
+  --bg:#fdf5ec; --card:#fff; --ink:#3b2f2a; --muted:#7f7064; --line:#efdcc8;
+  --accent:#e2735a; --accent2:#3f9e8f; --sel:#2f6fb3;
+  --font:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;
+  --fs:17px; color-scheme:light;
+}
+body.adult{--bg:#f4efe7; --accent:#a8563f; --accent2:#3d7a70; --sel:#28507e; --line:#e2d6c6; --fs:20px}
+body.big{--fs:23px}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:var(--fs);line-height:1.5;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.screen{max-width:600px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:8px 12px 20px}
+.top{display:flex;align-items:center;gap:8px;min-height:56px}
+.grow{flex:1}
+.rb{border:0;background:var(--card);border-radius:999px;padding:8px 16px;font-weight:700;box-shadow:0 2px 0 var(--line);min-height:48px}
+body.adult .rb{min-height:56px}
+.btn{border:0;border-radius:18px;background:var(--accent);color:#fff;font-weight:900;padding:12px 20px;font-size:1.1em;box-shadow:0 3px 0 rgba(0,0,0,.15);min-height:58px}
+.btn.sub{background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+/* はこ */
+.boxhead{text-align:center;margin:10px 0 4px}
+.boxhead h1{margin:0;font-size:clamp(30px,9vw,44px);font-weight:900;color:var(--accent);letter-spacing:.05em}
+.boxhead .date{color:var(--muted);font-weight:700}
+.gcard{background:var(--card);border-radius:24px;box-shadow:0 4px 0 var(--line);padding:16px;margin-top:16px}
+.gcard h2{margin:0 0 2px;font-size:1.3em;font-weight:900;display:flex;align-items:center;gap:10px}
+.gcard h2 .mini{display:grid;grid-template-columns:repeat(2,22px);gap:2px}
+.gcard h2 .mini img{width:22px;height:22px}
+.gcard p{margin:4px 0 12px;color:var(--muted);font-weight:700}
+.gcard .btn{width:100%;margin-top:8px}
+.gcard .state{text-align:center;font-weight:900;color:var(--accent2);margin-top:8px}
+.sizes{display:flex;gap:8px;margin-top:8px}
+.sizes button{flex:1;border:0;border-radius:14px;background:var(--bg);padding:8px 4px;font-weight:700;min-height:48px}
+.sizes button.on{outline:3px solid var(--accent);background:#fff}
+.soon{border:2px dashed var(--line);border-radius:24px;padding:14px;margin-top:14px;text-align:center;color:var(--muted);font-weight:700}
+.foot{margin-top:auto;padding-top:18px;text-align:center;color:var(--muted);font-size:.72em}
+/* 設定 */
+.panel{background:var(--card);border-radius:20px;box-shadow:0 4px 0 var(--line);padding:14px;margin-top:12px}
+.panel h3{margin:0 0 8px;font-size:1em}
+.seg{display:flex;gap:8px;margin-bottom:10px}
+.seg button{flex:1;border:0;border-radius:14px;background:var(--bg);padding:8px;font-weight:700;min-height:48px}
+.seg button.on{outline:3px solid var(--accent);background:#fff}
+/* なかまわけ */
+#play .top .ttl{font-weight:900;font-size:1em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg{min-height:2.2em;text-align:center;font-weight:900;margin:4px 0 6px;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+.msg.good{color:var(--accent2)}
+.msg.near{color:var(--accent)}
+.baskets{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.bk{border-radius:18px;padding:8px 10px;display:flex;align-items:center;gap:10px;animation:pop .45s ease}
+.bk .nm{font-weight:900;flex:0 0 auto;max-width:42%;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
+.bk .its{display:flex;gap:4px;flex:1;justify-content:flex-end}
+.bk .its img{width:clamp(34px,10vw,54px);height:clamp(34px,10vw,54px)}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{position:relative;border:0;background:var(--card);border-radius:18px;aspect-ratio:1;box-shadow:0 3px 0 var(--line);padding:12%;transition:transform .12s, box-shadow .12s}
+.tile img{width:100%;height:100%;display:block;pointer-events:none}
+.tile.on{transform:translateY(-3px);box-shadow:0 0 0 4px var(--sel),0 5px 0 var(--line)}
+.tile.on::after{content:"✓";position:absolute;top:2px;right:6px;color:var(--sel);font-weight:900;font-size:.9em}
+.tile.glow{animation:glow 1.2s ease 3}
+@keyframes glow{50%{box-shadow:0 0 0 6px #f5b942,0 3px 0 var(--line)}}
+body:not(.adult) .tile.shake{animation:shake .4s ease}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.ctl .btn{padding:10px 6px;font-size:1em;word-break:keep-all}
+.ctl .btn.go{grid-column:1/3;order:-1;font-size:1.15em}
+.tally{text-align:center;color:var(--muted);font-weight:700;margin-top:10px;font-size:.9em}
+/* できた */
+#done .big{text-align:center;word-break:keep-all;overflow-wrap:anywhere;font-size:clamp(24px,7vw,36px);font-weight:900;color:var(--accent);margin:8px 0 0}
+#done .trail{text-align:center;font-size:1.6em;letter-spacing:.1em;margin:6px 0}
+#done .st{text-align:center;font-weight:700;color:var(--muted)}
+#done .baskets{margin-top:12px}
+#done .row .btn{flex:1 1 100%;word-break:keep-all}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3b2f2a;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;max-width:90vw;text-align:center;z-index:9}
+</style>
+<script src="../common/count.js" data-game="nakama"></script>
+</head>
+<body>
+
+<!-- はこ（まいにち パズル） -->
+<div id="home" class="screen">
+  <div class="top"><span class="grow"></span><button class="rb" id="hLang">English</button><button class="rb" id="hSet" aria-label="settings">⚙</button></div>
+  <div class="boxhead"><h1 id="hTitle"></h1><div class="date" id="hDate"></div></div>
+  <div class="panel" id="setPanel" hidden>
+    <h3 id="sSizeH"></h3><div class="seg" id="sBig"><button data-v="0"></button><button data-v="1"></button></div>
+    <h3 id="sSndH"></h3><div class="seg" id="sSnd"><button data-v="1"></button><button data-v="0"></button></div>
+  </div>
+  <div class="gcard">
+    <h2><span class="mini" id="gMini"></span><span id="gName"></span></h2>
+    <p id="gDesc"></p>
+    <button class="btn" id="gToday"></button>
+    <div class="state" id="gState"></div>
+    <button class="btn sub" id="gPrac"></button>
+    <div class="sizes" id="gSizes"><button data-n="3"></button><button data-n="4"></button></div>
+  </div>
+  <div class="soon" id="hSoon"></div>
+  <div class="foot" id="hFoot"></div>
+</div>
+
+<!-- なかまわけ -->
+<div id="play" class="screen" hidden>
+  <div class="top"><button class="rb" id="pBack"></button><div class="grow ttl" id="pTitle"></div><button class="rb" id="pHint"></button></div>
+  <div class="msg" id="pMsg"></div>
+  <div class="baskets" id="pBaskets"></div>
+  <div class="board" id="pBoard"></div>
+  <div class="ctl"><button class="btn sub" id="pMix"></button><button class="btn sub" id="pClear"></button><button class="btn go" id="pGo"></button></div>
+  <div class="tally" id="pTally"></div>
+</div>
+
+<!-- できた -->
+<div id="done" class="screen" hidden>
+  <div class="top"><button class="rb" id="dBack"></button><span class="grow"></span></div>
+  <div class="big" id="dBig"></div>
+  <div class="trail" id="dTrail"></div>
+  <div class="st" id="dSt"></div>
+  <div class="baskets" id="dBaskets"></div>
+  <div class="row" style="margin-top:14px"><button class="btn" id="dShare"></button><button class="btn sub" id="dNext"></button></div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="bank.js"></script>
+<script src="gen.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const qs=new URLSearchParams(location.search);
+const OTONA=qs.get('ed')==='otona';
+const KEY=OTONA?'nakamao-v1':'nakama-v1';
+const DEF={lang:null,big:OTONA?1:0,snd:1,size:3,days:{},play:null,prac:0};
+let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=Object.assign({},DEF)}
+if(qs.get('lang')==='en'||qs.get('lang')==='ja')S.lang=qs.get('lang');
+if(!S.lang)S.lang=(navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ことば：ja=こども用、jaA=シニア用（ないものは ja を使う）、en=英語 */
+const TEXT={
+ ja:{box:'まいにち パズル',name:'えの なかまわけ',desc3:'12まいの えを、4まいずつ 3つの なかまに わけよう',desc4:'16まいの えを、4まいずつ 4つの なかまに わけよう',
+  today:'きょうの もんだい',todayDone:'きょうの もんだいを みる',prac:'れんしゅう（なんかいでも）',size3:'12まい',size4:'16まい',
+  solved:'きょうは できたよ！',streak:'{n}にち つづけて できたよ',soon:'パズルは これから ふえるよ',
+  back:'もどる',hint:'ヒント',mix:'まぜる',clear:'けす',go:'これで なかま！',
+  start:'なかまの えを 4まい えらんでね',pick:'あと {n}まい えらんでね',ready:'「これで なかま！」を おしてね',
+  right:'せいかい！「{c}」の なかま',wrong:'ちがうみたい。もういちど！',near:'おしい！ あと 1まいが ちがうよ',same:'それは もう ためしたよ',
+  hintCat:'ヒント：「{c}」の なかまが あるよ',hintPic:'ヒント：ひかった えは「{c}」の なかま',
+  tally:'まちがい {m}かい・ヒント {h}かい',done:'ぜんぶ わけられたね！',share:'かぞくに みせる',next:'つぎの もんだい',home:'パズルの はこへ',
+  copied:'コピーしたよ。メッセージに はりつけてね',shared:'{date}の なかまわけ、ぜんぶ わけられたよ！',
+  setSize:'もじの おおきさ',big0:'ふつう',big1:'おおきい',setSnd:'おと',on:'あり',off:'なし',daily:'きょう',practice:'れんしゅう',
+  credit:'絵: Twemoji © Twitter, Inc and other contributors（CC-BY 4.0）'},
+ jaA:{box:'毎日パズル',name:'絵の仲間分け',desc4:'16枚の絵を、4枚ずつ 4つの仲間に分けます。時間制限はありません。',
+  today:'今日の問題',todayDone:'今日の問題を見る',prac:'練習（何問でも）',
+  solved:'今日の分は 解けました',streak:'{n}日 続けて解いています',soon:'パズルは これから増えていきます',
+  back:'戻る',hint:'ヒント',mix:'並べ替え',clear:'選び直す',go:'これで仲間',
+  start:'仲間だと思う絵を 4枚選んでください',pick:'あと {n}枚 選んでください',ready:'よろしければ「これで仲間」を押してください',
+  right:'正解です。「{c}」',wrong:'違うようです。ゆっくり どうぞ',near:'惜しい！ あと1枚です',same:'その組み合わせは 試しました',
+  hintCat:'ヒント：「{c}」の仲間があります',hintPic:'ヒント：光った絵は「{c}」の仲間です',
+  tally:'間違い {m}回・ヒント {h}回',done:'お見事です。すべて分けられました',share:'家族に知らせる',next:'次の問題',home:'パズルの一覧へ',
+  copied:'コピーしました。メールや LINE に貼り付けてください',shared:'{date}の仲間分け、すべて解けました！',
+  setSize:'文字の大きさ',big0:'ふつう',big1:'大きい',setSnd:'音',on:'あり',off:'なし',daily:'今日',practice:'練習'},
+ en:{box:'Daily Puzzles',name:'Picture Groups',desc3:'Sort 12 pictures into 3 groups of 4.',desc4:'Sort 16 pictures into 4 groups of 4. No time limit.',
+  today:"Today's puzzle",todayDone:"See today's puzzle",prac:'Practice (as many as you like)',size3:'12 pictures',size4:'16 pictures',
+  solved:'Solved today!',streak:'{n}-day streak',soon:'More puzzles are on the way',
+  back:'Back',hint:'Hint',mix:'Shuffle',clear:'Clear',go:'Group them',
+  start:'Pick 4 pictures that belong together',pick:'Pick {n} more',ready:'Tap "Group them"',
+  right:'Correct! {c}',wrong:'Not quite. Try again!',near:'So close! One is off.',same:'You already tried that one',
+  hintCat:'Hint: one group is "{c}"',hintPic:'Hint: the glowing picture is in "{c}"',
+  tally:'Mistakes {m} · Hints {h}',done:'All sorted!',share:'Share with family',next:'Next puzzle',home:'Back to puzzles',
+  copied:'Copied. Paste it into a message.',shared:'I solved the {date} Picture Groups!',
+  setSize:'Text size',big0:'Normal',big1:'Large',setSnd:'Sound',on:'On',off:'Off',daily:'Today',practice:'Practice',
+  credit:'Pictures: Twemoji © Twitter, Inc and other contributors (CC-BY 4.0)'}
+};
+const t=(k,v)=>{let s=(S.lang==='ja'&&OTONA&&TEXT.jaA[k]!==undefined)?TEXT.jaA[k]:TEXT[S.lang][k];if(s===undefined)s=TEXT.ja[k];if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+const catName=c=>S.lang==='en'?CATS[c].en:(OTONA?CATS[c].jaA:CATS[c].ja);
+
+/* 絵（Twemoji の SVG） */
+function code(e){let c=Array.from(e).map(x=>x.codePointAt(0).toString(16));if(c.indexOf('200d')<0)c=c.filter(x=>x!=='fe0f');return c.join('-')}
+function img(e){const i=document.createElement('img');i.src='../common/twemoji/'+code(e)+'.svg';i.alt='';i.draggable=false;
+  i.onerror=()=>{const s=document.createElement('span');s.textContent=e;s.style.cssText='font-size:2em;display:block;text-align:center';i.replaceWith(s)};return i}
+
+/* 日付（その人の 地元の日付。みんな 同じ日には 同じ問題） */
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dateLabel(ds){const [y,m,d]=ds.split('-').map(Number);return S.lang==='en'?new Date(y,m-1,d).toLocaleDateString('en-US',{month:'long',day:'numeric'}):(m+'月'+d+'日')}
+function streak(){let n=0;const d=new Date();if(!S.days[today()])d.setDate(d.getDate()-1);
+  for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(S.days[k]&&S.days[k].done){n++;d.setDate(d.getDate()-1)}else break}return n}
+const dailyGroups=()=>OTONA?4:3;
+function dailyPuzzle(ds){return Nakama.make(Nakama.hash('nakama|'+(OTONA?'o':'k')+'|'+ds),{groups:dailyGroups(),adult:OTONA})}
+
+/* おと（小さな 音だけ。声は まだ 入れていない） */
+let AC=null;
+function tone(fs,dur){if(!S.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t0=AC.currentTime;
+  fs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t0+i*dur);g.gain.linearRampToValueAtTime(.12,t0+i*dur+.02);g.gain.exponentialRampToValueAtTime(.001,t0+i*dur+dur*1.6);o.connect(g).connect(AC.destination);o.start(t0+i*dur);o.stop(t0+i*dur+dur*1.8)})}catch(e){}}
+const sndTap=()=>tone([660],.06), sndOk=()=>tone([523,659,784],.12), sndNo=()=>tone([330,294],.14), sndDone=()=>tone([523,659,784,1047],.14);
+
+/* かごの色（見つけた順。むずかしさの順ではない） */
+const BK=OTONA?['#efd9c7','#d5e4d3','#d6e0ea','#eadbe4']:['#ffd9cf','#cdeee6','#ffe7b8','#e4dcff'];
+const BKN=['🧺','🧺','🧺','🧺'];
+
+let G=null; // いま 遊んでいる 問題
+
+function show(id){['home','play','done'].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+function applyBody(){document.body.classList.toggle('adult',OTONA);document.body.classList.toggle('big',!!S.big);document.documentElement.lang=S.lang;document.title=t('box')}
+
+function renderHome(){
+  applyBody();const ds=today(),day=S.days[ds];
+  $('hTitle').textContent=t('box');$('hDate').textContent=dateLabel(ds);
+  $('hLang').textContent=S.lang==='ja'?'English':'日本語';
+  $('gName').textContent=t('name');
+  const mini=$('gMini');mini.innerHTML='';['🍎','🐶','🚗','🌻'].forEach(e=>mini.appendChild(img(e)));
+  $('gDesc').textContent=OTONA?t('desc4'):t('desc'+dailyGroups())+(S.lang==='en'?'':'');
+  $('gToday').textContent=day&&day.done?t('todayDone'):t('today');
+  const n=streak();$('gState').textContent=day&&day.done?(t('solved')+(n>1?'　'+t('streak',{n}):'')):(n>0?t('streak',{n}):'');
+  $('gState').hidden=!$('gState').textContent;
+  $('gPrac').textContent=t('prac');
+  $('gSizes').hidden=OTONA;
+  document.querySelectorAll('#gSizes button').forEach(b=>{b.textContent=t('size'+b.dataset.n);b.classList.toggle('on',+b.dataset.n===S.size)});
+  $('hSoon').textContent=t('soon');
+  $('hFoot').textContent=TEXT[S.lang].credit||TEXT.ja.credit;
+  $('sSizeH').textContent=t('setSize');$('sSndH').textContent=t('setSnd');
+  document.querySelectorAll('#sBig button').forEach(b=>{b.textContent=t('big'+b.dataset.v);b.classList.toggle('on',+b.dataset.v===(S.big?1:0))});
+  document.querySelectorAll('#sSnd button').forEach(b=>{b.textContent=b.dataset.v==='1'?t('on'):t('off');b.classList.toggle('on',+b.dataset.v===(S.snd?1:0))});
+}
+$('hLang').onclick=()=>{S.lang=S.lang==='ja'?'en':'ja';save();renderHome()};
+$('hSet').onclick=()=>{$('setPanel').hidden=!$('setPanel').hidden};
+document.querySelectorAll('#sBig button').forEach(b=>b.onclick=()=>{S.big=+b.dataset.v;save();renderHome()});
+document.querySelectorAll('#sSnd button').forEach(b=>b.onclick=()=>{S.snd=+b.dataset.v;save();renderHome()});
+document.querySelectorAll('#gSizes button').forEach(b=>b.onclick=()=>{S.size=+b.dataset.n;save();renderHome()});
+$('gToday').onclick=()=>{
+  const ds=today(),day=S.days[ds];const pz=dailyPuzzle(ds);
+  if(day&&day.done){G={pz,mode:'daily',ds,found:day.found,miss:day.miss,hint:day.hint,trail:day.trail,tried:[],sel:[],tiles:[]};showDone();return}
+  const sv=S.play&&S.play.ds===ds&&S.play.ed===(OTONA?'o':'k')?S.play:null;
+  startGame(pz,'daily',ds,sv);
+};
+$('gPrac').onclick=()=>{S.prac=(S.prac||0)+1;save();const seed=Nakama.hash('prac|'+Date.now()+'|'+Math.random());
+  startGame(Nakama.make(seed,{groups:OTONA?4:S.size,adult:OTONA}),'prac',null,null)};
+
+function startGame(pz,mode,ds,sv){
+  G={pz,mode,ds,found:[],miss:0,hint:0,trail:'',tried:[],sel:[],hintCat:null,hintShown:[],started:false,tiles:pz.tiles.slice()};
+  if(sv){G.found=sv.found||[];G.miss=sv.miss||0;G.hint=sv.hint||0;G.trail=sv.trail||'';G.tried=sv.tried||[];G.started=true}
+  G.tiles=G.tiles.filter(e=>!G.found.some(gi=>pz.groups[gi].items.includes(e)));
+  $('pTitle').textContent=mode==='daily'?t('daily'):t('practice');
+  $('pBack').textContent=t('back');$('pHint').textContent='💡 '+t('hint');$('pMix').textContent=t('mix');$('pClear').textContent=t('clear');$('pGo').textContent=t('go');
+  show('play');msg(t('start'));renderPlay();
+}
+function keep(){if(G.mode!=='daily')return;S.play={ds:G.ds,ed:OTONA?'o':'k',found:G.found,miss:G.miss,hint:G.hint,trail:G.trail,tried:G.tried};save()}
+function msg(s,cls){const m=$('pMsg');m.textContent=s;m.className='msg'+(cls?' '+cls:'')}
+function basket(gi,i,wrap){const g=G.pz.groups[gi];const d=document.createElement('div');d.className='bk';d.style.background=BK[i%4];
+  const nm=document.createElement('div');nm.className='nm';nm.textContent=catName(g.cat);d.appendChild(nm);
+  const its=document.createElement('div');its.className='its';g.items.forEach(e=>its.appendChild(img(e)));d.appendChild(its);wrap.appendChild(d)}
+function renderPlay(){
+  const bw=$('pBaskets');bw.innerHTML='';G.found.forEach((gi,i)=>basket(gi,i,bw));
+  const b=$('pBoard');b.innerHTML='';
+  G.tiles.forEach(e=>{const x=document.createElement('button');x.className='tile'+(G.sel.includes(e)?' on':'');x.appendChild(img(e));x.dataset.e=e;x.onclick=()=>tap(e,x);b.appendChild(x)});
+  $('pGo').disabled=G.sel.length!==4;$('pClear').disabled=!G.sel.length;
+  $('pTally').textContent=t('tally',{m:G.miss,h:G.hint});
+}
+function tap(e,x){
+  if(!G.started){G.started=true;window.Count&&Count.ev('start')}
+  const i=G.sel.indexOf(e);
+  if(i>=0)G.sel.splice(i,1);else{if(G.sel.length>=4)return;G.sel.push(e)}
+  sndTap();x.classList.toggle('on',G.sel.includes(e));
+  $('pGo').disabled=G.sel.length!==4;$('pClear').disabled=!G.sel.length;
+  msg(G.sel.length===4?t('ready'):G.sel.length?t('pick',{n:4-G.sel.length}):t('start'));
+}
+$('pClear').onclick=()=>{G.sel=[];renderPlay();msg(t('start'))};
+$('pMix').onclick=()=>{for(let i=G.tiles.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[G.tiles[i],G.tiles[j]]=[G.tiles[j],G.tiles[i]]}renderPlay()};
+$('pGo').onclick=()=>{
+  if(G.sel.length!==4)return;
+  const key=G.sel.slice().sort().join('');
+  if(G.tried.includes(key)){msg(t('same'),'near');return}
+  const gi=G.pz.groups.findIndex(g=>G.sel.every(e=>g.items.includes(e)));
+  if(gi>=0){
+    G.found.push(gi);G.trail+='🌸';G.tiles=G.tiles.filter(e=>!G.sel.includes(e));G.sel=[];
+    if(G.hintCat===gi){G.hintCat=null;G.hintShown=[]}
+    sndOk();msg(t('right',{c:catName(G.pz.groups[gi].cat)}),'good');keep();
+    if(G.found.length===G.pz.groups.length-1){ // のこり 1つは 自動で かごへ
+      const last=G.pz.groups.findIndex((g,i)=>!G.found.includes(i));
+      setTimeout(()=>{G.found.push(last);G.trail+='🌸';G.tiles=[];renderPlay();finish()},900);
+    }
+    renderPlay();return;
+  }
+  G.tried.push(key);G.miss++;G.trail+='💭';
+  const near=G.pz.groups.some((g,i)=>!G.found.includes(i)&&G.sel.filter(e=>g.items.includes(e)).length===3);
+  sndNo();msg(near?t('near'):t('wrong'),'near');keep();
+  document.querySelectorAll('.tile.on').forEach(x=>{x.classList.remove('shake');void x.offsetWidth;x.classList.add('shake')});
+  $('pTally').textContent=t('tally',{m:G.miss,h:G.hint});
+};
+$('pHint').onclick=()=>{
+  const left=G.pz.groups.map((g,i)=>i).filter(i=>!G.found.includes(i));if(left.length<2)return;
+  if(G.hintCat===null||G.found.includes(G.hintCat)){G.hintCat=left[Math.floor(Math.random()*left.length)];G.hintShown=[];G.hint++;G.trail+='💡';msg(t('hintCat',{c:catName(G.pz.groups[G.hintCat].cat)}));keep();$('pTally').textContent=t('tally',{m:G.miss,h:G.hint});return}
+  const g=G.pz.groups[G.hintCat];const cand=g.items.filter(e=>!G.hintShown.includes(e));
+  if(G.hintShown.length>=3||!cand.length){msg(t('hintCat',{c:catName(g.cat)}));return}
+  const e=cand[0];G.hintShown.push(e);G.hint++;G.trail+='💡';keep();
+  msg(t('hintPic',{c:catName(g.cat)}));$('pTally').textContent=t('tally',{m:G.miss,h:G.hint});
+  const x=[...document.querySelectorAll('.tile')].find(n=>n.dataset.e===e);if(x){x.classList.remove('glow');void x.offsetWidth;x.classList.add('glow')}
+};
+$('pBack').onclick=()=>{renderHome();show('home')};
+
+function finish(){
+  sndDone();window.Count&&Count.ev('finish');
+  if(G.mode==='daily'){S.days[G.ds]={done:1,found:G.found,miss:G.miss,hint:G.hint,trail:G.trail};S.play=null;
+    const ks=Object.keys(S.days).sort();while(ks.length>400)delete S.days[ks.shift()];save()}
+  setTimeout(showDone,500);
+}
+function showDone(){
+  $('dBack').textContent=t('home');$('dBig').textContent=t('done');
+  $('dTrail').textContent=G.trail||'🌸';
+  const n=streak();$('dSt').textContent=t('tally',{m:G.miss,h:G.hint})+(G.mode==='daily'&&n>1?'　'+t('streak',{n}):'');
+  const bw=$('dBaskets');bw.innerHTML='';G.found.forEach((gi,i)=>basket(gi,i,bw));
+  $('dShare').hidden=G.mode!=='daily';$('dShare').textContent=t('share');$('dNext').textContent=t('next');
+  show('done');
+}
+$('dBack').onclick=()=>{renderHome();show('home')};
+$('dNext').onclick=()=>$('gPrac').onclick();
+$('dShare').onclick=async()=>{
+  /* 答えの絵は 送らない（まだ 解いていない 家族の じゃまに ならないように）。🌸=1つ わけた、💭=まちがい、💡=ヒント */
+  const url=location.origin+location.pathname.replace(/index\.html$/,'')+(OTONA?'?ed=otona':'');
+  const text=t('box')+'　'+t('name')+'\n'+t('shared',{date:dateLabel(G.ds)})+'\n'+G.trail+'\n'+t('tally',{m:G.miss,h:G.hint});
+  try{if(navigator.share){await navigator.share({text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text+'\n'+url);toast(t('copied'))}catch(e){toast(text)}
+};
+function toast(s){const x=$('toast');x.textContent=s;x.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>x.hidden=true,3200)}
+
+renderHome();show('home');
+</script>
+</body>
+</html>
