@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<script src="../common/nozoom.js"></script>
+<meta name="robots" content="noindex,nofollow">
+<title>かげあて</title>
+<!-- かくしURL（2026-12-17）。「まいにち パズル」の 2本目「かげあて」。箱（index.html）から ひらく。シニア用は ?ed=otona。消すときは このフォルダを消すだけ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+/* 画面: あてる（play）→ できた（done）。body.adult = シニア用、body.big = 大きな文字（設定は 箱の画面と 同じ） */
+:root{
+  --bg:#fdf5ec; --card:#fff; --ink:#3b2f2a; --muted:#7f7064; --line:#efdcc8;
+  --accent:#e2735a; --accent2:#3f9e8f; --sel:#2f6fb3; --wall:#fff3c9; --wall2:#ffe08a;
+  --font:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;
+  --fs:17px; color-scheme:light;
+}
+body.adult{--bg:#f4efe7; --accent:#a8563f; --accent2:#3d7a70; --sel:#28507e; --line:#e2d6c6; --wall:#fbf6ec; --wall2:#eadfca; --fs:20px}
+body.big{--fs:23px}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:var(--fs);line-height:1.5;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.screen{max-width:600px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:8px 12px 20px}
+.top{display:flex;align-items:center;gap:8px;min-height:56px}
+.grow{flex:1}
+.rb{border:0;background:var(--card);border-radius:999px;padding:8px 16px;font-weight:700;box-shadow:0 2px 0 var(--line);min-height:48px}
+body.adult .rb{min-height:56px}
+.rb:disabled{opacity:.4;cursor:default}
+.btn{border:0;border-radius:18px;background:var(--accent);color:#fff;font-weight:900;padding:12px 20px;font-size:1.1em;box-shadow:0 3px 0 rgba(0,0,0,.15);min-height:58px;word-break:keep-all}
+.btn.sub{background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.ttl{font-weight:900;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* すすみぐあい（5つの まる） */
+.dots{display:flex;justify-content:center;gap:8px;margin:2px 0 6px;min-height:30px;font-size:1.05em}
+.dots span{width:26px;height:26px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;line-height:1}
+.dots span.now{outline:3px solid var(--accent);outline-offset:1px;background:#fff}
+.dots span.got{background:transparent}
+/* かげ */
+.wall{margin:0 auto;width:min(62vw,28vh,280px);aspect-ratio:1;border-radius:28px;background:radial-gradient(circle at 50% 45%,var(--wall) 0 45%,var(--wall2) 100%);box-shadow:inset 0 0 0 3px rgba(0,0,0,.04);position:relative}
+.wall img{position:absolute;inset:14%;width:72%;height:72%;transition:opacity .6s ease}
+.wall .sh{filter:brightness(0);opacity:.88}
+.wall .col{opacity:0}
+.wall.open .col{opacity:1}
+.wall.reset img{transition:none}
+.wall.open .sh{opacity:0}
+.wall.open{animation:pop .5s ease}
+@keyframes pop{40%{transform:scale(1.06)}}
+.msg{min-height:2.4em;text-align:center;font-weight:900;margin:8px 0 6px;word-break:keep-all;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center}
+.msg.good{color:var(--accent2)}
+.msg.near{color:var(--accent)}
+/* えらぶ 4まい */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 auto;width:min(100%,44vh,420px)}
+.opt{position:relative;border:0;background:var(--card);border-radius:22px;aspect-ratio:1;box-shadow:0 4px 0 var(--line);padding:16%;transition:transform .12s,opacity .3s}
+.opt img{width:100%;height:100%;display:block;pointer-events:none}
+.opt:active{transform:translateY(2px)}
+.opt.no{opacity:.28;cursor:default}
+.opt.no::after{content:"";position:absolute;inset:0;border-radius:22px;background:repeating-linear-gradient(45deg,transparent 0 10px,rgba(0,0,0,.05) 10px 14px)}
+.opt.yes{box-shadow:0 0 0 5px var(--accent2),0 4px 0 var(--line)}
+body:not(.adult) .opt.shake{animation:shake .4s ease}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.next{display:block;margin:14px auto 0;width:min(100%,420px)}
+.tally{text-align:center;color:var(--muted);font-weight:700;margin-top:10px;font-size:.9em}
+/* できた */
+#done .big{text-align:center;word-break:keep-all;overflow-wrap:anywhere;font-size:clamp(24px,7vw,36px);font-weight:900;color:var(--accent);margin:8px 0 0}
+#done .trail{text-align:center;font-size:1.6em;letter-spacing:.1em;margin:6px 0}
+#done .st{text-align:center;font-weight:700;color:var(--muted)}
+.recap{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0 4px}
+.recap div{background:var(--card);border-radius:16px;box-shadow:0 3px 0 var(--line);padding:10%;aspect-ratio:1}
+.recap img{width:100%;height:100%;display:block}
+#done .row{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3b2f2a;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;max-width:90vw;text-align:center;z-index:9}
+</style>
+<script src="../common/count.js" data-game="kage"></script>
+</head>
+<body>
+
+<!-- あてる -->
+<div id="play" class="screen" hidden>
+  <div class="top"><button class="rb" id="pBack"></button><div class="grow ttl" id="pTitle"></div><button class="rb" id="pHint"></button></div>
+  <div class="dots" id="pDots"></div>
+  <div class="wall" id="pWall"><img class="sh" id="pSh" alt=""><img class="col" id="pCol" alt=""></div>
+  <div class="msg" id="pMsg"></div>
+  <div class="opts" id="pOpts"></div>
+  <button class="btn next" id="pNext" hidden></button>
+  <div class="tally" id="pTally"></div>
+</div>
+
+<!-- できた -->
+<div id="done" class="screen" hidden>
+  <div class="top"><button class="rb" id="dBack"></button><span class="grow"></span></div>
+  <div class="big" id="dBig"></div>
+  <div class="trail" id="dTrail"></div>
+  <div class="st" id="dSt"></div>
+  <div class="recap" id="dRecap"></div>
+  <div class="row"><button class="btn" id="dShare"></button><button class="btn sub" id="dNext"></button></div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>/* うごかなかったとき、何が起きたかを 画面に出す（つくり手が 知らせやすいように） */
+window.addEventListener('error',e=>{try{const x=document.getElementById('toast');x.textContent='うまく うごきませんでした：'+(e.message||'')+' '+((e.filename||'').split('/').pop())+':'+(e.lineno||'');x.hidden=false}catch(_){}});</script>
+<script src="kage-bank.js"></script>
+<script src="kage.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const qs=new URLSearchParams(location.search);
+const OTONA=qs.get('ed')==='otona';
+/* 文字の大きさ・音・ことばは 箱（なかまわけ）の 設定を そのまま使う */
+const BOXKEY=OTONA?'nakamao-v1':'nakama-v1';
+const KEY=OTONA?'kageo-v1':'kage-v1';
+let BOX={};try{BOX=JSON.parse(localStorage.getItem(BOXKEY)||'{}')||{}}catch(e){}
+const DEF={days:{},play:null,prac:0};
+let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=Object.assign({},DEF)}
+let LANG=BOX.lang;
+if(qs.get('lang')==='en'||qs.get('lang')==='ja')LANG=qs.get('lang');
+if(LANG!=='ja'&&LANG!=='en')LANG=(navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en';
+const BIG=BOX.big===undefined?(OTONA?1:0):BOX.big, SND=BOX.snd===undefined?1:BOX.snd;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const NQ=5;
+
+/* ことば：ja=こども用、jaA=シニア用（ないものは ja を使う）、en=英語 */
+const TEXT={
+ ja:{box:'まいにち パズル',name:'かげあて',daily:'きょう',practice:'れんしゅう',back:'もどる',hint:'ヒント',
+  ask:'この かげは どれかな？',right:'あたり！',wrong:'ちがうみたい。かげの かたちを よく みてね',hintOne:'ヒント：ちがう えを 1つ けしたよ',
+  next:'つぎへ',last:'けっかを みる',tally:'まちがい {m}かい・ヒント {h}かい',done:'ぜんぶ あてたね！',
+  share:'かぞくに みせる',again:'もう1かい（れんしゅう）',home:'パズルの はこへ',streak:'{n}にち つづけて できたよ',
+  copied:'コピーしたよ。メッセージに はりつけてね',shared:'{date}の かげあて、ぜんぶ あてたよ！'},
+ jaA:{box:'毎日パズル',name:'影当て',daily:'今日',practice:'練習',back:'戻る',
+  ask:'この影は どの絵でしょう？',right:'正解です',wrong:'違うようです。影の形を ゆっくり見てください',hintOne:'ヒント：違う絵を 1つ 消しました',
+  next:'次の問題へ',last:'結果を見る',tally:'間違い {m}回・ヒント {h}回',done:'お見事です。すべて当たりました',
+  share:'家族に知らせる',again:'もう一度（練習）',home:'パズルの一覧へ',streak:'{n}日 続けて解いています',
+  copied:'コピーしました。メールや LINE に貼り付けてください',shared:'{date}の影当て、すべて当たりました！'},
+ en:{box:'Daily Puzzles',name:'Shadow Match',daily:'Today',practice:'Practice',back:'Back',hint:'Hint',
+  ask:'Whose shadow is this?',right:'You got it!',wrong:'Not that one. Look at the shape again.',hintOne:'Hint: one wrong picture is gone',
+  next:'Next',last:'See results',tally:'Mistakes {m} · Hints {h}',done:'You matched them all!',
+  share:'Share with family',again:'Play again (practice)',home:'Back to puzzles',streak:'{n}-day streak',
+  copied:'Copied. Paste it into a message.',shared:'I matched every shadow in the {date} Shadow Match!'}
+};
+const t=(k,v)=>{let s=(LANG==='ja'&&OTONA&&TEXT.jaA[k]!==undefined)?TEXT.jaA[k]:TEXT[LANG][k];if(s===undefined)s=TEXT.ja[k];if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+
+/* 絵（Twemoji の SVG。読めないときは 端末の絵文字） */
+function code(e){let c=Array.from(e).map(x=>x.codePointAt(0).toString(16));if(c.indexOf('200d')<0)c=c.filter(x=>x!=='fe0f');return c.join('-')}
+const src=e=>'../common/twemoji/'+code(e)+'.svg';
+function img(e){const i=document.createElement('img');i.src=src(e);i.alt='';i.draggable=false;
+  i.onerror=()=>{const s=document.createElement('span');s.textContent=e;s.style.cssText='font-size:2.4em;display:flex;align-items:center;justify-content:center;height:100%';i.replaceWith(s)};return i}
+
+/* 日付（その人の 地元の日付。みんな 同じ日には 同じ問題） */
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dkey(new Date());
+function dateLabel(ds){const [y,m,d]=ds.split('-').map(Number);return LANG==='en'?new Date(y,m-1,d).toLocaleDateString('en-US',{month:'long',day:'numeric'}):(m+'月'+d+'日')}
+function streak(){let n=0;const d=new Date();if(!S.days[today()])d.setDate(d.getDate()-1);for(;;){const k=dkey(d);if(S.days[k]&&S.days[k].done){n++;d.setDate(d.getDate()-1)}else break}return n}
+const dailyPuzzle=ds=>Kage.make(Kage.hash('kage|'+(OTONA?'o':'k')+'|'+ds),{adult:OTONA,n:NQ});
+
+/* おと（小さな 音だけ。声は まだ 入れていない） */
+let AC=null;
+function tone(fs,dur){if(!SND)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t0=AC.currentTime;
+  fs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t0+i*dur);g.gain.linearRampToValueAtTime(.12,t0+i*dur+.02);g.gain.exponentialRampToValueAtTime(.001,t0+i*dur+dur*1.6);o.connect(g).connect(AC.destination);o.start(t0+i*dur);o.stop(t0+i*dur+dur*1.8)})}catch(e){}}
+const sndOk=()=>tone([523,659,784],.12), sndNo=()=>tone([330,294],.14), sndDone=()=>tone([523,659,784,1047],.14);
+
+/* ⭐ = 1回で あてた（ヒントなし）、🔸 = まちがえたり ヒントを 使ったりして あてた */
+let G=null;
+function boxUrl(){return 'index.html'+(OTONA?'?ed=otona':'')}
+function show(id){['play','done'].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+function applyBody(){document.body.classList.toggle('adult',OTONA);document.body.classList.toggle('big',!!BIG);document.documentElement.lang=LANG;document.title=t('name')}
+
+function start(mode){
+  const ds=today();
+  if(mode==='daily'){
+    const day=S.days[ds];const pz=dailyPuzzle(ds);
+    if(day&&day.done){G={pz,mode,ds,qi:NQ,trail:day.trail,miss:day.miss,hint:day.hint};showDone();return}
+    const sv=S.play&&S.play.ds===ds?S.play:null;
+    G={pz,mode,ds,qi:sv?sv.qi:0,trail:sv?sv.trail:'',miss:sv?sv.miss:0,hint:sv?sv.hint:0,started:!!sv};
+  }else{
+    S.prac=(S.prac||0)+1;save();
+    G={pz:Kage.make(Kage.hash('kprac|'+Date.now()+'|'+Math.random()),{adult:OTONA,n:NQ}),mode:'prac',ds,qi:0,trail:'',miss:0,hint:0};
+  }
+  $('pTitle').textContent=G.mode==='daily'?t('name'):t('practice');
+  $('pBack').textContent=t('back');$('pHint').textContent='💡 '+t('hint');
+  show('play');question();
+}
+function keep(){if(G.mode!=='daily')return;S.play={ds:G.ds,qi:G.qi,trail:G.trail,miss:G.miss,hint:G.hint};save()}
+function msg(s,cls){const m=$('pMsg');m.textContent=s;m.className='msg'+(cls?' '+cls:'')}
+function dots(){const w=$('pDots'),tr=[...G.trail];w.innerHTML='';for(let i=0;i<NQ;i++){const s=document.createElement('span');if(i<tr.length){s.className='got';s.textContent=tr[i]}else if(i===G.qi)s.className='now';w.appendChild(s)}}
+function question(){
+  const q=G.pz.qs[G.qi];G.q=q;G.wrongs=[];G.gone=[];G.qmiss=0;G.qhint=0;G.answered=false;
+  const w=$('pWall');w.classList.add('reset');w.classList.remove('open');void w.offsetWidth;w.classList.remove('reset');$('pSh').src=src(q.ans);$('pCol').src=src(q.ans);
+  const o=$('pOpts');o.innerHTML='';
+  q.opts.forEach(e=>{const b=document.createElement('button');b.className='opt';b.dataset.e=e;b.appendChild(img(e));b.onclick=()=>pick(e,b);o.appendChild(b)});
+  $('pNext').hidden=true;$('pHint').disabled=false;msg(t('ask'));dots();tally();
+}
+function tally(){$('pTally').textContent=t('tally',{m:G.miss,h:G.hint})}
+function pick(e,b){
+  if(G.answered||b.classList.contains('no'))return;
+  if(!G.started){G.started=true;window.Count&&Count.ev('start')}
+  if(e===G.q.ans){
+    G.answered=true;b.classList.add('yes');$('pWall').classList.add('open');sndOk();
+    G.trail+=(G.qmiss||G.qhint)?'🔸':'⭐';G.qi++;keep();dots();msg(t('right'),'good');$('pHint').disabled=true;
+    document.querySelectorAll('.opt').forEach(x=>{if(x!==b)x.classList.add('no')});
+    const last=G.qi>=NQ;$('pNext').textContent=last?t('last'):t('next');$('pNext').hidden=false;
+    try{$('pNext').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){} // 小さな画面でも ボタンが 見えるように
+    if(!OTONA){clearTimeout(G.auto);G.auto=setTimeout(()=>{if(!$('play').hidden&&G.answered)$('pNext').onclick()},2200)} // こども用は 少し まって 自動で つぎへ（シニア用は ボタンで）
+    return;
+  }
+  G.miss++;G.qmiss++;keep();sndNo();msg(t('wrong'),'near');tally();
+  b.classList.add('no');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+  if(document.querySelectorAll('.opt:not(.no)').length<=1)$('pHint').disabled=true;
+}
+$('pNext').onclick=()=>{clearTimeout(G.auto);if(G.qi>=NQ)finish();else question()};
+$('pHint').onclick=()=>{
+  if(G.answered)return;
+  const left=[...document.querySelectorAll('.opt:not(.no)')].filter(x=>x.dataset.e!==G.q.ans);
+  if(left.length<=1){$('pHint').disabled=true;return} // さいごの 1まいは のこす（あてるのは じぶんで）
+  const x=left[Math.floor(Math.random()*left.length)];x.classList.add('no');
+  G.hint++;G.qhint++;keep();msg(t('hintOne'));tally();
+  if(left.length-1<=1)$('pHint').disabled=true;
+};
+$('pBack').onclick=()=>{clearTimeout(G&&G.auto);location.href=boxUrl()};
+
+function finish(){
+  sndDone();window.Count&&Count.ev('finish');
+  if(G.mode==='daily'){S.days[G.ds]={done:1,trail:G.trail,miss:G.miss,hint:G.hint};S.play=null;
+    const ks=Object.keys(S.days).sort();while(ks.length>400)delete S.days[ks.shift()];save()}
+  showDone();
+}
+function showDone(){
+  $('dBack').textContent=t('home');$('dBig').textContent=t('done');
+  $('dTrail').textContent=G.trail;
+  const n=streak();$('dSt').textContent=t('tally',{m:G.miss,h:G.hint})+(G.mode==='daily'&&n>1?'　'+t('streak',{n}):'');
+  const r=$('dRecap');r.innerHTML='';G.pz.qs.forEach(q=>{const d=document.createElement('div');d.appendChild(img(q.ans));r.appendChild(d)});
+  $('dShare').hidden=G.mode!=='daily';$('dShare').textContent=t('share');$('dNext').textContent=t('again');
+  show('done');
+}
+$('dBack').onclick=()=>{location.href=boxUrl()};
+$('dNext').onclick=()=>start('prac');
+$('dShare').onclick=async()=>{
+  /* 答えの絵は 送らない（まだ 解いていない 家族の じゃまに ならないように）。⭐=1回で あてた、🔸=まちがいや ヒントのあと あてた */
+  const url=location.origin+location.pathname.replace(/kage\.html$/,'')+(OTONA?'?ed=otona':'');
+  const text=t('box')+'　'+t('name')+'\n'+t('shared',{date:dateLabel(G.ds)})+'\n'+G.trail+'\n'+t('tally',{m:G.miss,h:G.hint});
+  try{if(navigator.share){await navigator.share({text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text+'\n'+url);toast(t('copied'))}catch(e){toast(text)}
+};
+function toast(s){const x=$('toast');x.textContent=s;x.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>x.hidden=true,3200)}
+
+applyBody();
+start(qs.get('m')==='prac'?'prac':'daily');
+</script>
+</body>
+</html>

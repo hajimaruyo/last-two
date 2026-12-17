@@ -44,6 +44,9 @@ body.adult .rb{min-height:56px}
 .gcard h2{margin:0 0 2px;font-size:1.3em;font-weight:900;display:flex;align-items:center;gap:10px}
 .gcard h2 .mini{display:grid;grid-template-columns:repeat(2,22px);gap:2px}
 .gcard h2 .mini img{width:22px;height:22px}
+.gcard h2 .mini img.sh{filter:brightness(0);opacity:.88}
+#kMini{grid-template-columns:repeat(2,30px)}
+#kMini img{width:30px;height:30px}
 .gcard p{margin:4px 0 12px;color:var(--muted);font-weight:700}
 .gcard .btn{width:100%;margin-top:8px}
 .gcard .state{text-align:center;font-weight:900;color:var(--accent2);margin-top:8px}
@@ -111,6 +114,13 @@ body:not(.adult) .tile.shake{animation:shake .4s ease}
     <div class="pracH" id="gPracH"></div>
     <div class="sizes" id="gSizes"><button class="btn sub" data-n="3"></button><button class="btn sub" data-n="4"></button></div>
   </div>
+  <div class="gcard" id="kCard">
+    <h2><span class="mini" id="kMini"></span><span id="kName"></span></h2>
+    <p id="kDesc"></p>
+    <button class="btn" id="kToday"></button>
+    <div class="state" id="kState"></div>
+    <button class="btn sub" id="kPrac"></button>
+  </div>
   <div class="soon" id="hSoon"></div>
   <div class="foot" id="hFoot"></div>
 </div>
@@ -165,6 +175,7 @@ const TEXT={
   tally:'まちがい {m}かい・ヒント {h}かい',done:'ぜんぶ わけられたね！',share:'かぞくに みせる',next:'つぎの もんだい',home:'パズルの はこへ',
   copied:'コピーしたよ。メッセージに はりつけてね',shared:'{date}の なかまわけ、ぜんぶ わけられたよ！',
   setSize:'もじの おおきさ',big0:'ふつう',big1:'おおきい',setSnd:'おと',on:'あり',off:'なし',daily:'きょう',practice:'れんしゅう',
+  kName:'かげあて',kDesc:'くろい かげを みて、どの えか あてよう。きょうの もんだいは 5もん',kPrac:'れんしゅう（なんかいでも）',
   credit:'絵: Twemoji © Twitter, Inc and other contributors（CC-BY 4.0）'},
  jaA:{box:'毎日パズル',name:'絵の仲間分け',desc4:'16枚の絵を、4枚ずつ 4つの仲間に分けます。時間制限はありません。',
   today:'今日の問題',todayDone:'今日の問題を見る',prac:'練習（何問でも）',
@@ -175,7 +186,8 @@ const TEXT={
   hintCat:'ヒント：「{c}」の仲間があります',hintPic:'ヒント：光った絵は「{c}」の仲間です',
   tally:'間違い {m}回・ヒント {h}回',done:'お見事です。すべて分けられました',share:'家族に知らせる',next:'次の問題',home:'パズルの一覧へ',
   copied:'コピーしました。メールや LINE に貼り付けてください',shared:'{date}の仲間分け、すべて解けました！',
-  setSize:'文字の大きさ',big0:'ふつう',big1:'大きい',setSnd:'音',on:'あり',off:'なし',daily:'今日',practice:'練習'},
+  setSize:'文字の大きさ',big0:'ふつう',big1:'大きい',setSnd:'音',on:'あり',off:'なし',daily:'今日',practice:'練習',
+  kName:'影当て',kDesc:'黒い影を見て、どの絵の影かを当てます。今日の問題は 5問。時間制限はありません。',kPrac:'練習（何問でも）'},
  en:{box:'Daily Puzzles',name:'Picture Groups',desc3:'Sort pictures into groups of 4. Today\'s puzzle has 12 pictures (3 groups).',desc4:'Sort 16 pictures into 4 groups of 4. No time limit.',
   today:"Today's puzzle",todayDone:"See today's puzzle",prac:'Practice (as many as you like)',size3:'12 pictures',size4:'16 pictures',
   solved:'Solved today!',streak:'{n}-day streak',soon:'More puzzles are on the way',
@@ -186,6 +198,7 @@ const TEXT={
   tally:'Mistakes {m} · Hints {h}',done:'All sorted!',share:'Share with family',next:'Next puzzle',home:'Back to puzzles',
   copied:'Copied. Paste it into a message.',shared:'I solved the {date} Picture Groups!',
   setSize:'Text size',big0:'Normal',big1:'Large',setSnd:'Sound',on:'On',off:'Off',daily:'Today',practice:'Practice',
+  kName:'Shadow Match',kDesc:'Look at the black shadow and pick the picture it belongs to. 5 shadows a day.',kPrac:'Practice (as many as you like)',
   credit:'Pictures: Twemoji © Twitter, Inc and other contributors (CC-BY 4.0)'}
 };
 const t=(k,v)=>{let s=(S.lang==='ja'&&OTONA&&TEXT.jaA[k]!==undefined)?TEXT.jaA[k]:TEXT[S.lang][k];if(s===undefined)s=TEXT.ja[k];if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
@@ -199,8 +212,8 @@ function img(e){const i=document.createElement('img');i.src='../common/twemoji/'
 /* 日付（その人の 地元の日付。みんな 同じ日には 同じ問題） */
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function dateLabel(ds){const [y,m,d]=ds.split('-').map(Number);return S.lang==='en'?new Date(y,m-1,d).toLocaleDateString('en-US',{month:'long',day:'numeric'}):(m+'月'+d+'日')}
-function streak(){let n=0;const d=new Date();if(!S.days[today()])d.setDate(d.getDate()-1);
-  for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(S.days[k]&&S.days[k].done){n++;d.setDate(d.getDate()-1)}else break}return n}
+function streak(days){days=days||S.days;let n=0;const d=new Date();if(!days[today()])d.setDate(d.getDate()-1);
+  for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(days[k]&&days[k].done){n++;d.setDate(d.getDate()-1)}else break}return n}
 const dailyGroups=()=>OTONA?4:3;
 function dailyPuzzle(ds){return Nakama.make(Nakama.hash('nakama|'+(OTONA?'o':'k')+'|'+ds),{groups:dailyGroups(),adult:OTONA})}
 
@@ -232,12 +245,24 @@ function renderHome(){
   $('gPrac').textContent=t('prac');$('gPracH').textContent=t('prac');
   $('gPrac').hidden=!OTONA;$('gSizes').hidden=OTONA;$('gPracH').hidden=OTONA;
   document.querySelectorAll('#gSizes button').forEach(b=>b.textContent=t('size'+b.dataset.n));
+  /* 2本目 かげあて（kage.html。記録は kage-v1／kageo-v1） */
+  let K={};try{K=JSON.parse(localStorage.getItem(OTONA?'kageo-v1':'kage-v1')||'{}')||{}}catch(e){}
+  const kd=K.days||{},kday=kd[ds],kn=streak(kd);
+  const km=$('kMini');km.innerHTML='';const k1=img('🐘');k1.className='sh';km.appendChild(k1);km.appendChild(img('🐘'));
+  $('kName').textContent=t('kName');$('kDesc').textContent=t('kDesc');
+  $('kToday').textContent=kday&&kday.done?t('todayDone'):t('today');
+  $('kState').textContent=kday&&kday.done?(t('solved')+(kn>1?'　'+t('streak',{n:kn}):'')):(kn>0?t('streak',{n:kn}):'');
+  $('kState').hidden=!$('kState').textContent;
+  $('kPrac').textContent=t('kPrac');
   $('hSoon').textContent=t('soon');
   $('hFoot').textContent=TEXT[S.lang].credit||TEXT.ja.credit;
   $('sSizeH').textContent=t('setSize');$('sSndH').textContent=t('setSnd');
   document.querySelectorAll('#sBig button').forEach(b=>{b.textContent=t('big'+b.dataset.v);b.classList.toggle('on',+b.dataset.v===(S.big?1:0))});
   document.querySelectorAll('#sSnd button').forEach(b=>{b.textContent=b.dataset.v==='1'?t('on'):t('off');b.classList.toggle('on',+b.dataset.v===(S.snd?1:0))});
 }
+const kageUrl=m=>'kage.html?m='+m+(OTONA?'&ed=otona':'')+'&lang='+S.lang;
+$('kToday').onclick=()=>{location.href=kageUrl('today')};
+$('kPrac').onclick=()=>{location.href=kageUrl('prac')};
 $('hLang').onclick=()=>{S.lang=S.lang==='ja'?'en':'ja';save();renderHome()};
 $('hSet').onclick=()=>{$('setPanel').hidden=!$('setPanel').hidden};
 document.querySelectorAll('#sBig button').forEach(b=>b.onclick=()=>{S.big=+b.dataset.v;save();renderHome()});
@@ -340,6 +365,8 @@ $('dShare').onclick=async()=>{
 function toast(s){const x=$('toast');x.textContent=s;x.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>x.hidden=true,3200)}
 
 renderHome();show('home');
+/* かげあてから「戻る」で 帰ってきたとき（ページが そのまま 残っていたとき）も、できた印を 新しくする */
+window.addEventListener('pageshow',e=>{if(e.persisted&&!$('home').hidden)renderHome()});
 </script>
 </body>
 </html>
