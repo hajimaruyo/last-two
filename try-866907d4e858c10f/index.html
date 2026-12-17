@@ -47,9 +47,9 @@ body.adult .rb{min-height:56px}
 .gcard p{margin:4px 0 12px;color:var(--muted);font-weight:700}
 .gcard .btn{width:100%;margin-top:8px}
 .gcard .state{text-align:center;font-weight:900;color:var(--accent2);margin-top:8px}
-.sizes{display:flex;gap:8px;margin-top:8px}
-.sizes button{flex:1;border:0;border-radius:14px;background:var(--bg);padding:8px 4px;font-weight:700;min-height:48px}
-.sizes button.on{outline:3px solid var(--accent);background:#fff}
+.pracH{text-align:center;font-weight:900;margin-top:14px;color:var(--muted)}
+.sizes{display:flex;gap:8px;margin-top:2px}
+.sizes .btn{flex:1;margin-top:6px;padding:10px 4px;font-size:1em;word-break:keep-all}
 .soon{border:2px dashed var(--line);border-radius:24px;padding:14px;margin-top:14px;text-align:center;color:var(--muted);font-weight:700}
 .foot{margin-top:auto;padding-top:18px;text-align:center;color:var(--muted);font-size:.72em}
 /* 設定 */
@@ -108,7 +108,8 @@ body:not(.adult) .tile.shake{animation:shake .4s ease}
     <button class="btn" id="gToday"></button>
     <div class="state" id="gState"></div>
     <button class="btn sub" id="gPrac"></button>
-    <div class="sizes" id="gSizes"><button data-n="3"></button><button data-n="4"></button></div>
+    <div class="pracH" id="gPracH"></div>
+    <div class="sizes" id="gSizes"><button class="btn sub" data-n="3"></button><button class="btn sub" data-n="4"></button></div>
   </div>
   <div class="soon" id="hSoon"></div>
   <div class="foot" id="hFoot"></div>
@@ -136,6 +137,8 @@ body:not(.adult) .tile.shake{animation:shake .4s ease}
 
 <div class="toast" id="toast" hidden></div>
 
+<script>/* うごかなかったとき、何が起きたかを 画面に出す（つくり手が 知らせやすいように） */
+window.addEventListener('error',e=>{try{const x=document.getElementById('toast');x.textContent='うまく うごきませんでした：'+(e.message||'')+' '+((e.filename||'').split('/').pop())+':'+(e.lineno||'');x.hidden=false}catch(_){}});</script>
 <script src="bank.js"></script>
 <script src="gen.js"></script>
 <script>
@@ -152,7 +155,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ことば：ja=こども用、jaA=シニア用（ないものは ja を使う）、en=英語 */
 const TEXT={
- ja:{box:'まいにち パズル',name:'えの なかまわけ',desc3:'12まいの えを、4まいずつ 3つの なかまに わけよう',desc4:'16まいの えを、4まいずつ 4つの なかまに わけよう',
+ ja:{box:'まいにち パズル',name:'えの なかまわけ',desc3:'えを 4まいずつ、なかまに わけよう。きょうの もんだいは 12まい（3つの なかま）',
   today:'きょうの もんだい',todayDone:'きょうの もんだいを みる',prac:'れんしゅう（なんかいでも）',size3:'12まい',size4:'16まい',
   solved:'きょうは できたよ！',streak:'{n}にち つづけて できたよ',soon:'パズルは これから ふえるよ',
   back:'もどる',hint:'ヒント',mix:'まぜる',clear:'けす',go:'これで なかま！',
@@ -173,7 +176,7 @@ const TEXT={
   tally:'間違い {m}回・ヒント {h}回',done:'お見事です。すべて分けられました',share:'家族に知らせる',next:'次の問題',home:'パズルの一覧へ',
   copied:'コピーしました。メールや LINE に貼り付けてください',shared:'{date}の仲間分け、すべて解けました！',
   setSize:'文字の大きさ',big0:'ふつう',big1:'大きい',setSnd:'音',on:'あり',off:'なし',daily:'今日',practice:'練習'},
- en:{box:'Daily Puzzles',name:'Picture Groups',desc3:'Sort 12 pictures into 3 groups of 4.',desc4:'Sort 16 pictures into 4 groups of 4. No time limit.',
+ en:{box:'Daily Puzzles',name:'Picture Groups',desc3:'Sort pictures into groups of 4. Today\'s puzzle has 12 pictures (3 groups).',desc4:'Sort 16 pictures into 4 groups of 4. No time limit.',
   today:"Today's puzzle",todayDone:"See today's puzzle",prac:'Practice (as many as you like)',size3:'12 pictures',size4:'16 pictures',
   solved:'Solved today!',streak:'{n}-day streak',soon:'More puzzles are on the way',
   back:'Back',hint:'Hint',mix:'Shuffle',clear:'Clear',go:'Group them',
@@ -226,9 +229,9 @@ function renderHome(){
   $('gToday').textContent=day&&day.done?t('todayDone'):t('today');
   const n=streak();$('gState').textContent=day&&day.done?(t('solved')+(n>1?'　'+t('streak',{n}):'')):(n>0?t('streak',{n}):'');
   $('gState').hidden=!$('gState').textContent;
-  $('gPrac').textContent=t('prac');
-  $('gSizes').hidden=OTONA;
-  document.querySelectorAll('#gSizes button').forEach(b=>{b.textContent=t('size'+b.dataset.n);b.classList.toggle('on',+b.dataset.n===S.size)});
+  $('gPrac').textContent=t('prac');$('gPracH').textContent=t('prac');
+  $('gPrac').hidden=!OTONA;$('gSizes').hidden=OTONA;$('gPracH').hidden=OTONA;
+  document.querySelectorAll('#gSizes button').forEach(b=>b.textContent=t('size'+b.dataset.n));
   $('hSoon').textContent=t('soon');
   $('hFoot').textContent=TEXT[S.lang].credit||TEXT.ja.credit;
   $('sSizeH').textContent=t('setSize');$('sSndH').textContent=t('setSnd');
@@ -239,7 +242,7 @@ $('hLang').onclick=()=>{S.lang=S.lang==='ja'?'en':'ja';save();renderHome()};
 $('hSet').onclick=()=>{$('setPanel').hidden=!$('setPanel').hidden};
 document.querySelectorAll('#sBig button').forEach(b=>b.onclick=()=>{S.big=+b.dataset.v;save();renderHome()});
 document.querySelectorAll('#sSnd button').forEach(b=>b.onclick=()=>{S.snd=+b.dataset.v;save();renderHome()});
-document.querySelectorAll('#gSizes button').forEach(b=>b.onclick=()=>{S.size=+b.dataset.n;save();renderHome()});
+document.querySelectorAll('#gSizes button').forEach(b=>b.onclick=()=>{S.size=+b.dataset.n;save();$('gPrac').onclick()});
 $('gToday').onclick=()=>{
   const ds=today(),day=S.days[ds];const pz=dailyPuzzle(ds);
   if(day&&day.done){G={pz,mode:'daily',ds,found:day.found,miss:day.miss,hint:day.hint,trail:day.trail,tried:[],sel:[],tiles:[]};showDone();return}
