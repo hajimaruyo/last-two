@@ -1,6 +1,6 @@
 # 数え係（遊ばれた回数を数える）
 
-最終更新: 2026-12-14
+最終更新: 2026-12-17
 
 ブラウザ版のゲームが「開かれた・遊び始めた・最後まで遊んだ」回数を、ゲームごと・日ごとに数えるしくみの記録と、つくり手向けの作り方です。
 
@@ -57,6 +57,37 @@
   2. もう入った分：Cloudflare の D1 の画面で `DELETE FROM c WHERE src LIKE 'test%';` を1回実行してもらう（つくり手の作業）。手順はスレッドで伝えた。
 - 数え係が動いていることを確かめたいときは、`test` ではなく、ほかの印（例 `?from=check`）で開く。その分は数に入る。
 
+## 別のサーバーから読む JSON の出口（2026-12-17）
+
+- つくり手（2026-12-17）が、ふだん使う管理用の画面から数を見るために「作る」を選んだ。人が見る `/stats` の表はそのまま。
+- 出口：`GET https://（数え係のアドレス）/api`。見出し `Authorization: Bearer 読む専用のカギ` を付ける。アドレスにカギは付けない（記録や履歴に残るため）。
+- カギは `/stats` 用の `STATS_KEY` とは別。Cloudflare のシークレット `API_KEY`（本番用）と `API_KEY_TEST`（試し用）。どちらか片方だけでも動く。答えの `key` が `main` か `test` かで、どちらで読んだかが分かる。
+- 読むのは管理用のサーバーの中から（ブラウザの JavaScript から直接読むとカギが見えてしまう）。CORS の設定はしていない。
+- `?days=N`（1〜90、ふつうは 7）で、日ごとの数 `daily` が N 日分つく。
+- 答え（数は例）：
+
+```json
+{
+  "version": 1,
+  "timezone": "Asia/Tokyo",
+  "generated_at": "2026-12-17T11:30:00.000Z",
+  "key": "main",
+  "events": ["open", "start", "finish"],
+  "game_names": { "play": "おすすめの入口", "machigai": "まちがいさがし" },
+  "today":     { "date": "2026-12-17", "total": { "open": 12, "start": 8, "finish": 5 },
+                 "games": { "machigai": { "open": 6, "start": 5, "finish": 4 } },
+                 "sources": { "x": { "open": 3, "start": 2, "finish": 1 } } },
+  "yesterday": { "date": "2026-12-16", "total": { "open": 20, "start": 11, "finish": 7 }, "games": {}, "sources": {} },
+  "last7days": { "from": "2026-12-11", "to": "2026-12-17", "total": { "open": 90, "start": 51, "finish": 30 }, "games": {}, "sources": {} },
+  "daily": [ { "date": "2026-12-17", "total": {}, "games": {}, "sources": {} } ]
+}
+```
+
+- 項目：`open` 開いた／`start` 遊び始めた／`finish` 最後まで遊んだ（回数。人数ではない）。`games` のキーはゲームの名前（`machigai`・シニア版は `machigai-otona` など）。`game_names` に無いものは名前をそのまま出す。`sources` は `?from=` の印ごと（印の無い分は入らない。`total` には入る）。`daily` は新しい日が先。数が0の日も入る。日の区切りは日本時間。
+- まちがい：カギが無い・ちがう → 401 `{"error":"unauthorized"}`。GET 以外 → 405。
+- つくり手の作業（PC で10分ほど）：① 取りこんだあと `tools/count/index.html` から新しいコードをコピーし、Cloudflare の数え係（hajimaruyo-count）の「コードを編集」に全部貼りかえて「デプロイ」 ② 「設定」→「変数とシークレット」→「追加」で、種類「シークレット」、名前 `API_KEY`、値は新しい合言葉（英数字で24字以上。`STATS_KEY` とは別）→「デプロイ」 ③ 試し用も使うなら同じく `API_KEY_TEST` を足す ④ 管理用のサーバーの設定に、その合言葉を入れる。
+- 確かめたこと（2026-12-17）：手元の SQLite で、数を足したあと `/api` が今日・きのう・7日分・日ごと・印ごとを正しく返すこと、カギなし・ちがうカギで 401、試し用のカギで `key: "test"`、`/stats` がこれまでどおり動くこと。
+
 ## 無料の範囲とお金
 
 - Cloudflare Workers の無料プラン：1日10万回まで（天気の中継と合わせた回数）。
@@ -69,6 +100,7 @@
   - `POST /c` 本文 `game|ev|from` → 表 `c(day, game, ev, src, n)` に1足す（`ON CONFLICT … n = n + 1`）。表は最初の呼び出しで自動で作る。
   - 受けつけるのは Origin が games.hajimaruyo.com・hajimaruyo.github.io・localhost のときだけ。game は英小文字・数字・`-` 30字まで、ev は open/start/finish だけ。
   - `GET /stats?key=…&days=14` → 表の HTML（最大90日）。
+  - `GET /api`（見出し `Authorization: Bearer …`）→ JSON（2026-12-17〜。上の節）。
 - ゲームの側：`common/count.js`（`<script src="../common/count.js" data-game="印">`）。読みこむと open を1回送る。`Count.ev('start')`・`Count.ev('finish')`。送り方は `fetch(…, {method:'POST', mode:'no-cors', keepalive:true})` で、答えを待たない。
 - キャンピングカーは共有フォルダの `camper/tools/`（`src.html`・`main.js`）にも同じ直しを入れた（ただし 12/11 の時点で、共有フォルダの部品は リポジトリの `camper/index.html` と すでに少しずれている。作り直すときは注意）。
 - 確かめたこと（2026-12-11）：数え係を手元の SQLite で動かし、足し算・ことわり（ほかのサイト・へんな名前・ちがう合言葉）・表の出方を確かめた。ゲームの中のスクリプトの書きまちがいが無いことも確かめた。
