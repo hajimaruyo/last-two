@@ -9,11 +9,16 @@
 //
 //   POST /c   本文 "game|ev|from"（例 "machigai|finish|x"）… 1 足す。答えは中身なし（204）
 //   GET  /stats?key=見るためのカギ  … 数の表（カギは Cloudflare の「変数」STATS_KEY に入れる。このファイルには書かない）
+//   GET  /api   見出し "Authorization: Bearer 読む専用のカギ"  … 機械が読む形（JSON）。2026-12-17〜
+//        カギは Cloudflare のシークレット API_KEY（本番用）と API_KEY_TEST（試し用）。どちらか片方だけでもよい
+//        ?days=N（1〜90。ふつうは 7）で、日ごとの数も N 日分つく。項目は docs/count.md
 //
 // Cloudflare 側でつなぐもの：D1 データベースを「DB」という名前でつなぐ。変数 STATS_KEY（見るためのカギ）。
+// JSON を使うときだけ、シークレット API_KEY・API_KEY_TEST も足す。
 
 const ALLOW = [/^https:\/\/games\.hajimaruyo\.com$/, /^https:\/\/hajimaruyo\.github\.io$/, /^http:\/\/localhost(:\d+)?$/];
 const EVS = ['open', 'start', 'finish'];
+const NAME = { play: 'おすすめの入口', games: 'あそびのいりぐち', camper: 'キャンピングカー', nukenuke: 'ぬけぬけリング', lasttwo: 'ラスト・ツー', machigai: 'まちがいさがし' };
 let ready = false;
 
 async function setup(db) {
@@ -31,6 +36,7 @@ export default {
     await setup(env.DB);
     if (url.pathname === '/c' && req.method === 'POST') return count(req, env);
     if (url.pathname === '/stats') return stats(url, env);
+    if (url.pathname === '/api') return api(req, url, env);
     return new Response('hajimaruyo counter', { headers: { 'Content-Type': 'text/plain' } });
   },
 };
@@ -52,7 +58,6 @@ async function stats(url, env) {
   const days = Math.min(+url.searchParams.get('days') || 14, 90);
   const since = jstDay(Date.now() - (days - 1) * 86400e3);
   const { results: rows } = await env.DB.prepare('SELECT day, game, ev, src, n FROM c WHERE day >= ? ORDER BY day DESC').bind(since).all();
-  const NAME = { play: 'おすすめの入口', games: 'あそびのいりぐち', camper: 'キャンピングカー', nukenuke: 'ぬけぬけリング', lasttwo: 'ラスト・ツー', machigai: 'まちがいさがし' };
   const EVN = { open: '開いた', start: '遊び始めた', finish: '最後まで' };
   const sum = {}, byDay = {}, bySrc = {};
   for (const r of rows) {
@@ -70,4 +75,51 @@ async function stats(url, env) {
   if (Object.keys(bySrc).length) h += `<h2>どこから来たか（?from= の印・入口やゲームを開いた回数）</h2><table><tr><th>印</th><th>回数</th></tr>${Object.entries(bySrc).sort((a, b) => b[1] - a[1]).map(([s, n]) => `<tr><td>${esc(s)}</td><td>${n}</td></tr>`).join('')}</table>`;
   for (const d of Object.keys(byDay).sort().reverse()) h += `<h2>${d}</h2><table>${head}${Object.keys(byDay[d]).sort().map(g => line(g, byDay[d][g])).join('')}</table>`;
   return new Response(h, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+}
+
+// ---- 機械が読む形（JSON）2026-12-17 ----
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+function same(a, b) { // 長さと中身を、時間の差が出にくい形で比べる
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+const zero = () => ({ open: 0, start: 0, finish: 0 });
+function bucket(date, rows) {
+  const b = Object.assign(date ? { date } : {}, { total: zero(), games: {}, sources: {} });
+  for (const r of rows) {
+    b.total[r.ev] += r.n;
+    (b.games[r.game] ||= zero())[r.ev] += r.n;
+    if (r.src) (b.sources[r.src] ||= zero())[r.ev] += r.n;
+  }
+  return b;
+}
+async function api(req, url, env) {
+  if (req.method !== 'GET') return json({ error: 'method_not_allowed' }, 405);
+  const m = /^Bearer\s+(\S+)$/.exec(req.headers.get('Authorization') || '');
+  const got = m ? m[1] : '';
+  const key = got && env.API_KEY && same(got, env.API_KEY) ? 'main' : got && env.API_KEY_TEST && same(got, env.API_KEY_TEST) ? 'test' : '';
+  if (!key) return json({ error: 'unauthorized' }, 401);
+  const days = Math.max(1, Math.min(Math.floor(+url.searchParams.get('days')) || 7, 90));
+  const now = Date.now();
+  const today = jstDay(now), yesterday = jstDay(now - 86400e3), from7 = jstDay(now - 6 * 86400e3), fromN = jstDay(now - (days - 1) * 86400e3);
+  const since = fromN < from7 ? fromN : from7;
+  const { results: rows } = await env.DB.prepare('SELECT day, game, ev, src, n FROM c WHERE day >= ?').bind(since).all();
+  const on = d => rows.filter(r => r.day === d);
+  const last7 = bucket(null, rows.filter(r => r.day >= from7));
+  const daily = [];
+  for (let i = 0; i < days; i++) { const d = jstDay(now - i * 86400e3); daily.push(bucket(d, on(d))); }
+  return json({
+    version: 1,
+    timezone: 'Asia/Tokyo',
+    generated_at: new Date(now).toISOString(),
+    key,
+    events: EVS,
+    game_names: NAME,
+    today: bucket(today, on(today)),
+    yesterday: bucket(yesterday, on(yesterday)),
+    last7days: Object.assign({ from: from7, to: today }, last7),
+    daily,
+  });
 }
