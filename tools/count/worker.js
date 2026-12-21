@@ -18,7 +18,9 @@
 
 const ALLOW = [/^https:\/\/games\.hajimaruyo\.com$/, /^https:\/\/hajimaruyo\.github\.io$/, /^http:\/\/localhost(:\d+)?$/];
 const EVS = ['open', 'start', 'finish'];
-const NAME = { play: 'おすすめの入口', games: 'あそびのいりぐち', camper: 'キャンピングカー', nukenuke: 'ぬけぬけリング', lasttwo: 'ラスト・ツー', machigai: 'まちがいさがし' };
+const NAME = { play: 'おすすめの入口', games: 'あそびのいりぐち', camper: 'キャンピングカー', nukenuke: 'ぬけぬけリング', lasttwo: 'ラスト・ツー', machigai: 'まちがいさがし', nakama: 'えの なかまわけ', kage: 'かげあて' };
+// シニア版（〜-otona）は もとの名前に「（大人版）」を付けて出す（2026-12-21）
+function gameName(g) { if (NAME[g]) return NAME[g]; const m = /^(.+)-otona$/.exec(g); return m && NAME[m[1]] ? NAME[m[1]] + '（大人版）' : g; }
 let ready = false;
 
 async function setup(db) {
@@ -67,7 +69,7 @@ async function stats(url, env) {
   }
   const games = Object.keys(sum).sort((a, b) => sum[b].open - sum[a].open);
   const head = `<tr><th>ゲーム</th>${EVS.map(e => `<th>${EVN[e]}</th>`).join('')}</tr>`;
-  const line = (g, o) => `<tr><td>${esc(NAME[g] || g)}</td>${EVS.map(e => `<td>${o[e] || 0}</td>`).join('')}</tr>`;
+  const line = (g, o) => `<tr><td>${esc(gameName(g))}</td>${EVS.map(e => `<td>${o[e] || 0}</td>`).join('')}</tr>`;
   let h = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>遊ばれた数</title>
 <style>body{font-family:sans-serif;margin:12px;color:#333}table{border-collapse:collapse;margin:6px 0 18px;width:100%}th,td{border:1px solid #ccc;padding:5px 6px;text-align:right;font-size:14px}th:first-child,td:first-child{text-align:left}th{background:#f3efe6}h2{font-size:16px;margin:14px 0 4px}small{color:#777}</style>
 <h1 style="font-size:19px">遊ばれた数（最近${days}日・日本時間）</h1><small>回数です（人数ではありません）。日数を変えるときは、アドレスの最後に &amp;days=30 などを足す。</small>
@@ -116,7 +118,7 @@ async function api(req, url, env) {
     generated_at: new Date(now).toISOString(),
     key,
     events: EVS,
-    game_names: NAME,
+    game_names: Object.assign({}, NAME, Object.fromEntries(rows.map(r => [r.game, gameName(r.game)]))),
     today: bucket(today, on(today)),
     yesterday: bucket(yesterday, on(yesterday)),
     last7days: Object.assign({ from: from7, to: today }, last7),

@@ -1,6 +1,6 @@
 # まいにち パズル ／ えの なかまわけ（絵の仲間分け）
 
-最終更新: 2026-12-17（かげあてを 足した）
+最終更新: 2026-12-21（数え係の「開いた」を 遊ぶ画面に入ったときだけに）
 
 ## どんなゲーム
 
@@ -63,5 +63,5 @@
   - 絵や仲間を足すときは、この「そうとも見える」を 忘れないこと（足りないと 答えが2つある問題が できる）。
 - 問題: `Nakama.make(seed,{groups,adult})`。毎日の問題の seed は `'nakama|k|YYYY-MM-DD'`（シニアは `o`）のハッシュ。日付は その端末の 地元の日付。
 - 記録（localStorage）: `days[日付]={done,found,miss,hint,trail}`、途中の毎日の問題は `play` に残し、ひらき直すと つづきから。
-- 数え係: `common/count.js` の data-game は `nakama`（シニアは nakama-otona）。最初に絵をさわったら start、ぜんぶ分けたら finish。
+- 数え係: `common/count.js` の data-game は `nakama`（シニアは nakama-otona）。最初に絵をさわったら start、ぜんぶ分けたら finish。open は なかまわけの遊ぶ画面に入ったときだけ（`data-open="manual"`。このページは かげあて への入口も兼ねるため。2026-12-21）。
 - `common/nozoom.js` を viewport の直後に入れている。
