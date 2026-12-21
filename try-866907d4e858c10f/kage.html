@@ -43,7 +43,7 @@ body.adult .rb{min-height:56px}
 .dots span.got{background:transparent}
 /* かげ */
 .wall{margin:0 auto;width:min(62vw,28vh,280px);aspect-ratio:1;border-radius:28px;background:radial-gradient(circle at 50% 45%,var(--wall) 0 45%,var(--wall2) 100%);box-shadow:inset 0 0 0 3px rgba(0,0,0,.04);position:relative}
-.wall img{position:absolute;inset:14%;width:72%;height:72%;transition:opacity .6s ease}
+.wall img{position:absolute;inset:14%;width:72%;height:72%;transition:opacity .6s ease,transform .8s ease}
 .wall .sh{filter:brightness(0);opacity:.88}
 .wall .col{opacity:0}
 .wall.open .col{opacity:1}
@@ -56,6 +56,8 @@ body.adult .rb{min-height:56px}
 .msg.near{color:var(--accent)}
 /* えらぶ 4まい */
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 auto;width:min(100%,44vh,420px)}
+.opts.six{grid-template-columns:1fr 1fr 1fr;width:min(100%,58vh,480px);gap:10px}
+.opts.six .opt{padding:14%}
 .opt{position:relative;border:0;background:var(--card);border-radius:22px;aspect-ratio:1;box-shadow:0 4px 0 var(--line);padding:16%;transition:transform .12s,opacity .3s}
 .opt img{width:100%;height:100%;display:block;pointer-events:none}
 .opt:active{transform:translateY(2px)}
@@ -123,22 +125,22 @@ if(qs.get('lang')==='en'||qs.get('lang')==='ja')LANG=qs.get('lang');
 if(LANG!=='ja'&&LANG!=='en')LANG=(navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en';
 const BIG=BOX.big===undefined?(OTONA?1:0):BOX.big, SND=BOX.snd===undefined?1:BOX.snd;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const NQ=5;
+const NQ=5; // 1日の 問題数（kage.js の PLAN と 同じ）
 
 /* ことば：ja=こども用、jaA=シニア用（ないものは ja を使う）、en=英語 */
 const TEXT={
  ja:{box:'まいにち パズル',name:'かげあて',daily:'きょう',practice:'れんしゅう',back:'もどる',hint:'ヒント',
-  ask:'この かげは どれかな？',right:'あたり！',wrong:'ちがうみたい。かげの かたちを よく みてね',hintOne:'ヒント：ちがう えを 1つ けしたよ',
+  ask:'この かげは どれかな？',askMirror:'かげが はんたいむきに なっているよ。どれかな？',askRot:'かげが まわっているよ。どれかな？',askPart:'かげが すこし かくれているよ。どれかな？',right:'あたり！',wrong:'ちがうみたい。かげの かたちを よく みてね',hintOne:'ヒント：ちがう えを 1つ けしたよ',
   next:'つぎへ',last:'けっかを みる',tally:'まちがい {m}かい・ヒント {h}かい',done:'ぜんぶ あてたね！',
   share:'かぞくに みせる',again:'もう1かい（れんしゅう）',home:'パズルの はこへ',streak:'{n}にち つづけて できたよ',
   copied:'コピーしたよ。メッセージに はりつけてね',shared:'{date}の かげあて、ぜんぶ あてたよ！'},
  jaA:{box:'毎日パズル',name:'影当て',daily:'今日',practice:'練習',back:'戻る',
-  ask:'この影は どの絵でしょう？',right:'正解です',wrong:'違うようです。影の形を ゆっくり見てください',hintOne:'ヒント：違う絵を 1つ 消しました',
+  ask:'この影は どの絵でしょう？',askMirror:'影が 左右反対に なっています。どの絵でしょう？',askRot:'影が 回っています。どの絵でしょう？',askPart:'影が 半分ほど 隠れています。どの絵でしょう？',right:'正解です',wrong:'違うようです。影の形を ゆっくり見てください',hintOne:'ヒント：違う絵を 1つ 消しました',
   next:'次の問題へ',last:'結果を見る',tally:'間違い {m}回・ヒント {h}回',done:'お見事です。すべて当たりました',
   share:'家族に知らせる',again:'もう一度（練習）',home:'パズルの一覧へ',streak:'{n}日 続けて解いています',
   copied:'コピーしました。メールや LINE に貼り付けてください',shared:'{date}の影当て、すべて当たりました！'},
  en:{box:'Daily Puzzles',name:'Shadow Match',daily:'Today',practice:'Practice',back:'Back',hint:'Hint',
-  ask:'Whose shadow is this?',right:'You got it!',wrong:'Not that one. Look at the shape again.',hintOne:'Hint: one wrong picture is gone',
+  ask:'Whose shadow is this?',askMirror:'This shadow is flipped. Whose is it?',askRot:'This shadow is turned. Whose is it?',askPart:'Part of this shadow is hidden. Whose is it?',right:'You got it!',wrong:'Not that one. Look at the shape again.',hintOne:'Hint: one wrong picture is gone',
   next:'Next',last:'See results',tally:'Mistakes {m} · Hints {h}',done:'You matched them all!',
   share:'Share with family',again:'Play again (practice)',home:'Back to puzzles',streak:'{n}-day streak',
   copied:'Copied. Paste it into a message.',shared:'I matched every shadow in the {date} Shadow Match!'}
@@ -190,17 +192,22 @@ function msg(s,cls){const m=$('pMsg');m.textContent=s;m.className='msg'+(cls?' '
 function dots(){const w=$('pDots'),tr=[...G.trail];w.innerHTML='';for(let i=0;i<NQ;i++){const s=document.createElement('span');if(i<tr.length){s.className='got';s.textContent=tr[i]}else if(i===G.qi)s.className='now';w.appendChild(s)}}
 function question(){
   const q=G.pz.qs[G.qi];G.q=q;G.wrongs=[];G.gone=[];G.qmiss=0;G.qhint=0;G.answered=false;
-  const w=$('pWall');w.classList.add('reset');w.classList.remove('open');void w.offsetWidth;w.classList.remove('reset');$('pSh').src=src(q.ans);$('pCol').src=src(q.ans);
-  const o=$('pOpts');o.innerHTML='';
+  const w=$('pWall');w.classList.add('reset');w.classList.remove('open');$('pSh').src=src(q.ans);$('pCol').src=src(q.ans);
+  /* ひねり：左右反転・回す・一部だけ（あたると もとの向きに もどって 色がつく） */
+  const tf=q.tw==='mirror'?'scaleX(-1)':q.tw==='rot'?'rotate('+q.rot+'deg)':'';
+  $('pSh').style.transform=tf;$('pCol').style.transform=tf;
+  $('pSh').style.clipPath=$('pSh').style.webkitClipPath=q.tw==='part'?{l:'inset(0 45% 0 0)',r:'inset(0 0 0 45%)',t:'inset(0 0 45% 0)',b:'inset(45% 0 0 0)'}[q.part]:'';
+  void w.offsetWidth;w.classList.remove('reset');
+  const o=$('pOpts');o.innerHTML='';o.classList.toggle('six',q.opts.length>4);
   q.opts.forEach(e=>{const b=document.createElement('button');b.className='opt';b.dataset.e=e;b.appendChild(img(e));b.onclick=()=>pick(e,b);o.appendChild(b)});
-  $('pNext').hidden=true;$('pHint').disabled=false;msg(t('ask'));dots();tally();
+  $('pNext').hidden=true;$('pHint').disabled=false;msg(t({mirror:'askMirror',rot:'askRot',part:'askPart'}[q.tw]||'ask'));dots();tally();
 }
 function tally(){$('pTally').textContent=t('tally',{m:G.miss,h:G.hint})}
 function pick(e,b){
   if(G.answered||b.classList.contains('no'))return;
   if(!G.started){G.started=true;window.Count&&Count.ev('start')}
   if(e===G.q.ans){
-    G.answered=true;b.classList.add('yes');$('pWall').classList.add('open');sndOk();
+    G.answered=true;b.classList.add('yes');$('pWall').classList.add('open');$('pSh').style.transform=$('pCol').style.transform='';sndOk();
     G.trail+=(G.qmiss||G.qhint)?'🔸':'⭐';G.qi++;keep();dots();msg(t('right'),'good');$('pHint').disabled=true;
     document.querySelectorAll('.opt').forEach(x=>{if(x!==b)x.classList.add('no')});
     const last=G.qi>=NQ;$('pNext').textContent=last?t('last'):t('next');$('pNext').hidden=false;
