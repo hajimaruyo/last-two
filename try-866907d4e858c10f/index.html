@@ -93,7 +93,7 @@ body:not(.adult) .tile.shake{animation:shake .4s ease}
 #done .row .btn{flex:1 1 100%;word-break:keep-all}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3b2f2a;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;max-width:90vw;text-align:center;z-index:9}
 </style>
-<script src="../common/count.js" data-game="nakama"></script>
+<script src="../common/count.js" data-game="nakama" data-open="manual"></script>
 </head>
 <body>
 
@@ -284,6 +284,7 @@ function startGame(pz,mode,ds,sv){
   $('pTitle').textContent=mode==='daily'?t('daily'):t('practice');
   $('pBack').textContent=t('back');$('pHint').textContent='💡 '+t('hint');$('pMix').textContent=t('mix');$('pClear').textContent=t('clear');$('pGo').textContent=t('go');
   show('play');msg(t('start'));renderPlay();
+  window.Count&&Count.ev('open',true); // 数え係: この箱のページは かげあて への入口も兼ねるので、なかまわけの画面に入ったときだけ「開いた」
 }
 function keep(){if(G.mode!=='daily')return;S.play={ds:G.ds,ed:OTONA?'o':'k',found:G.found,miss:G.miss,hint:G.hint,trail:G.trail,tried:G.tried};save()}
 function msg(s,cls){const m=$('pMsg');m.textContent=s;m.className='msg'+(cls?' '+cls:'')}

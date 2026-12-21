@@ -5,6 +5,7 @@
  * 名前・Cookie・端末を見分ける番号は送らない。答えも待たない（遊びのじゃまをしない）。
  *
  * 使い方: <script src="../common/count.js" data-game="machigai"></script>
+ *   data-open="manual" を付けると、開いた は自動で送らず、ページが Count.ev('open', true) を呼んだときに送る。
  *   読みこむと 1回「open」を送る。ゲームの中で Count.ev('start') / Count.ev('finish') を呼ぶ。
  *
  * 来た元の印: 入口などを https://games.hajimaruyo.com/play/?from=x のように開くと、
@@ -39,5 +40,6 @@
     } catch (e) {}
   }
   window.Count = { ev: ev };
-  ev('open', true);
+  // data-open="manual" のページは、開いた を自分で送る（入口と遊ぶ画面が同じページのとき。2026-12-21）
+  if (!(me && me.getAttribute('data-open') === 'manual')) ev('open', true);
 })();
