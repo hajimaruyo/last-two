@@ -55,6 +55,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .round:active{transform:translateY(3px);box-shadow:none}
 #items{flex:1;display:flex;justify-content:center;gap:4px;font-size:30px;min-width:0}
 #items i{font-style:normal;filter:grayscale(1);opacity:.3;transition:.3s}
+img.pic{width:1.12em;height:1.12em;vertical-align:-.2em;display:inline-block}
 #items i.got{filter:none;opacity:1;animation:pop .5s}
 @keyframes pop{40%{transform:scale(1.6)}}
 #board{flex:1;position:relative;min-height:0;padding-bottom:8px}
@@ -443,6 +444,17 @@ const LEVELS = OTONA ? [
 let level = store.get('meiro-level', 1);
 let guide = store.get('meiro-guide', 'always');
 let theme = THEMES[0];
+/* 主役・ゴール・ひろうものの 絵（2026-12-22〜）: 絵文字を やめて、この ゲームだけの 絵 art/<id>.svg を つかう（作りかたは tools/make_art.py）。おとな版は まだ 絵文字 */
+const ART_ID = OTONA ? {} : { '🐶': 'dog', '🏠': 'house', '🦴': 'bone', '🐰': 'rabbit', '🥕': 'carrot', '🍓': 'strawberry', '🐧': 'penguin', '🐟': 'fish', '❄️': 'snow', '🐝': 'bee', '🌻': 'sunflower', '🍯': 'honey', '🚀': 'rocket', '🌙': 'moon', '⭐': 'star', '🚗': 'car', '🏁': 'flag', '🍩': 'donut' };
+const ART = {};
+const artUrl = id => `art/${id}.svg?v=1`;
+Object.values(ART_ID).forEach(id => { const a = ART[id] = { img: new Image(), ok: false, cv: {} }; a.img.onload = () => { a.ok = true; }; a.img.src = artUrl(id); });
+const pic = ch => ART_ID[ch] ? `<img class="pic" alt="" src="${artUrl(ART_ID[ch])}">` : ch; // 画面の 文字の中に おく 絵
+function artCanvas(a, px) { // 毎コマ SVG から 描くと おもいので、大きさごとに 1まい 作っておく
+  const n = Math.max(32, Math.ceil(px / 32) * 32);
+  let c = a.cv[n]; if (!c) { c = a.cv[n] = document.createElement('canvas'); c.width = c.height = n; c.getContext('2d').drawImage(a.img, 0, 0, n, n); }
+  return c;
+}
 let omakase = false; // おまかせ：めいろごとに キャラを ランダムに えらぶ
 function randomTheme() { const open = THEMES.filter((t, i) => t !== theme && heroOpen(i)); return pick(open.length ? open : THEMES.filter((t, i) => heroOpen(i))); } // おまかせは ひらいている キャラだけ
 
@@ -541,12 +553,12 @@ function startGame(th) {
     layout();
     renderItems();
     nudgeUntil = performance.now() + 2500;
-    if (omakase) showSay(`${theme.hero} ${T().heroes[theme.id]}${L === 'ja' ? '！' : '!'}`); // おまかせで だれが でたか 大きく見せる
+    if (omakase) showSay(`${pic(theme.hero)} ${T().heroes[theme.id]}${L === 'ja' ? '！' : '!'}`); // おまかせで だれが でたか 大きく見せる
     setTimeout(() => speak('start', true), 300);
   });
 }
 function renderItems() {
-  $('#items').innerHTML = maze.items.map(c => `<i class="${got.has(c) ? 'got' : ''}">${theme.item}</i>`).join('');
+  $('#items').innerHTML = maze.items.map(c => `<i class="${got.has(c) ? 'got' : ''}">${pic(theme.item)}</i>`).join('');
 }
 
 /* ---------- ゆびの うごき ---------- */
@@ -651,6 +663,8 @@ $('#btnHint').onclick = () => {
 function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 function emoji(ch, x, y, size, rot = 0, sx = 1, sy = 1) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sx, sy);
+  const a = ART[ART_ID[ch]];
+  if (a && a.ok) { const s = size * 1.14; ctx.drawImage(artCanvas(a, s * lay.dpr), -s / 2, -s / 2, s, s); ctx.restore(); return; }
   ctx.font = `${size}px ${EMOJI_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(ch, 0, size * .06); ctx.restore();
 }
@@ -776,7 +790,7 @@ requestAnimationFrame(draw);
 window.addEventListener('resize', () => { if (maze) layout(); else { cv.width = board.clientWidth; } });
 
 /* ---------- おいわい ---------- */
-function showSay(t) { const s = $('#say'); s.textContent = t; s.classList.remove('on'); void s.offsetWidth; s.classList.add('on'); }
+function showSay(t) { const s = $('#say'); s.innerHTML = t; s.classList.remove('on'); void s.offsetWidth; s.classList.add('on'); }
 function confetti() {
   const c = $('#confetti'), x = c.getContext('2d');
   c.width = innerWidth; c.height = innerHeight;
@@ -812,7 +826,7 @@ $('#kkSlot').appendChild(Kakin.parentButton());
 /* ---------- がめん ---------- */
 function renderTitle() {
   $('#lvl').innerHTML = LEVELS.map((lv, i) => `<button data-l="${i}" class="${i === level ? 'sel' : ''}">${lv.label}<small>${T().ages[i]}</small></button>`).join('');
-  $('#heroes').innerHTML = THEMES.map((t, i) => `<button data-t="${i}" class="${heroOpen(i) ? '' : 'kk-lock'}"><span class="ico">${t.hero}</span>${T().heroes[t.id]}</button>`).join('');
+  $('#heroes').innerHTML = THEMES.map((t, i) => `<button data-t="${i}" class="${heroOpen(i) ? '' : 'kk-lock'}"><span class="ico">${pic(t.hero)}</span>${T().heroes[t.id]}</button>`).join('');
   const book = store.get('meiro-book', []);
   $('#bookCount').textContent = book.length ? T().bookN(book.length) : '';
   $('#bookList').innerHTML = book.length ? book.slice(-40).map(e => `<span>${e}</span>`).join('') : `<span class="empty">${T().bookEmpty}</span>`;
