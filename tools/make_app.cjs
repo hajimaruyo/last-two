@@ -42,7 +42,7 @@ function fileList(app) {
   if (src.includes('common/art.js')) {
     const map = new Function('return ' + fs.readFileSync(path.join(ROOT, 'common/art.js'), 'utf8').match(/\/\*MAP\*\/([\s\S]*?)\/\*END\*\//)[1])();
     const flat = src.replace(/\uFE0F/g, '');
-    artFiles = ['common/art.js'].concat([...new Set(Object.entries(map).filter(([e]) => flat.includes(e)).map(([, id]) => 'common/art/' + id + '.svg'))].sort());
+    artFiles = ['common/art.js'].concat([...new Set(Object.entries(map).filter(([e]) => src.includes('Art.url(') && flat.includes(e)).map(([, id]) => id).concat(((src.match(/const JP_ART = "([^"]+)"/) || [])[1] || '').split(' ').filter(Boolean)))].sort().map(id => 'common/art/' + id + '.svg'));
   }
   // 🏠 もどるボタン（common/home.js）は、それを読むゲームだけに足す
   const homeFiles = (src.includes('common/home.js') ? ['common/home.js'] : []).concat(src.includes('common/trial.js') ? ['common/trial.js'] : []);

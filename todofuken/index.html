@@ -134,6 +134,8 @@ h1 ruby rt{font-size:.32em;font-weight:700;letter-spacing:.1em;color:var(--ink-s
 .stg .no{font-size:12px;font-weight:900;color:var(--ink-soft)}
 .stg .sn{font-size:17px;font-weight:900}
 .stg .se{font-size:20px;letter-spacing:2px;line-height:1.2}
+.ea{width:1.25em;height:1.25em;vertical-align:-.25em;display:inline-block}
+#bubble .ea{width:1.7em;height:1.7em}
 .stg .se i{font-style:normal;filter:grayscale(1);opacity:.3}
 .stg .ok{position:absolute;top:8px;right:10px;width:26px;height:26px;border-radius:50%;background:var(--good);color:#fff;font-weight:900;display:grid;place-items:center;font-size:15px}
 .zbtn{align-self:center;border:0;border-radius:999px;background:var(--paper);padding:10px 20px;font-size:16px;font-weight:900;box-shadow:0 3px 0 rgba(36,50,74,.12)}
@@ -257,6 +259,7 @@ h1 ruby rt{font-size:.32em;font-weight:700;letter-spacing:.1em;color:var(--ink-s
 
 <script src="../common/kakin.js"></script>
 <script src="../common/cue.js"></script>
+<script src="../common/art.js"></script>
 <script>
 /* 都道府県パズル v0.7（2026-11-27〜）: 1つのアプリで「日本」と「アメリカ」の地図をえらべる。ことば（日本語・English）は 地図とは べつに えらぶ。
    日本の形: dataofjapan/land（tools/shapes.json）。アメリカの形: us-atlas 3.0.1 states-albers-10m（アメリカ国勢調査局の地図、アラスカ・ハワイは左下）。
@@ -292,6 +295,10 @@ const JP_INFO = [
  ["熊本県","くまもとけん","🐻","くま","Kumamoto","bears"],["大分県","おおいたけん","♨️","おんせん","Oita","hot springs"],["宮崎県","みやざきけん","🥭","マンゴー","Miyazaki","mangoes"],
  ["鹿児島県","かごしまけん","🌋","さくらじま","Kagoshima","Sakurajima volcano"],["沖縄県","おきなわけん","🌺","きれいな うみ","Okinawa","beautiful seas"]
 ];
+// 名物の 描いた絵（v0.9〜、../common/art/<id>.svg。県の 番号の じゅん）。アメリカと おとな版は まだ 絵文字
+const JP_ART = "m_milk m_apple m_wanko m_tanabata m_akitainu m_cherry m_peach m_natto strawberry m_cabbage m_hina m_peanut m_tower m_ship m_rice m_squid m_kinpaku trex m_grape mountain m_gassho m_fuji car m_ebi m_biwako m_torii m_takoyaki m_castle deer panda m_dune m_shijimi m_kibidango m_oyster m_fugu m_awaodori m_udon m_mikan m_katsuo m_mentaiko m_pottery m_castella bear m_onsen m_mango m_sakurajima m_umi".split(" ");
+const emArt = id => MAPK==="jp" && !OTONA ? Art.byId(JP_ART[id-1]) : "";
+const emH = id => emArt(id) ? `<img class="ea" alt="" src="${emArt(id)}">` : I(id).em;
 const JP_HUES = {hk:[205,65],th:[130,45],kt:[42,95],cb:[258,60],kk:[340,85],cg:[24,95],sk:[174,55],ks:[72,55]};
 const jpGroup = id => id===1?"hk":id<=7?"th":id<=14?"kt":id<=23?"cb":id<=30?"kk":id<=35?"cg":id<=39?"sk":"ks";
 const range = (a,b) => Array.from({length:b-a+1},(_,i)=>a+i);
@@ -779,7 +786,8 @@ function place(id){
   if(G.mode.kid){
     say(["p"+(Math.random()*5|0),"n"+id]);
     const p=P(id), a=map.getScreenCTM().a, fs=Math.min(26/a,Math.max(p.b[2],p.b[3])*.55);
-    const t=el("text",{x:p.c[0]+o[0],y:p.c[1]+o[1],class:"emo pop","font-size":fs}); t.textContent=I(id).em;
+    const cx=p.c[0]+o[0], cy=p.c[1]+o[1], is=fs*1.25;
+    const t=emArt(id)?el("image",{x:cx-is/2,y:cy-is/2,width:is,height:is,href:emArt(id),class:"emo pop"}):el("text",{x:cx,y:cy,class:"emo pop","font-size":fs}); if(!emArt(id)) t.textContent=I(id).em;
     $("#emoG").appendChild(t);
   } else say("n"+id,"swap");
   if(!stickers.has(id)){ stickers.add(id); store.set(M.store+"-stickers",[...stickers]); }
@@ -791,7 +799,7 @@ function place(id){
 let bubbleT=null;
 function showBubble(id){
   const b=$("#bubble"), ctm=map.getScreenCTM(), p=P(id), o=offOf(id), inf=I(id);
-  b.innerHTML=`<div class="em">${inf.em}</div><div class="nm">${inf.nm}</div><div class="kn">${inf.kn}</div><div class="mb">${inf.mb}</div>`;
+  b.innerHTML=`<div class="em">${emH(id)}</div><div class="nm">${inf.nm}</div><div class="kn">${inf.kn}</div><div class="mb">${inf.mb}</div>`;
   let x=(p.c[0]+o[0])*ctm.a+ctm.e, y=(p.b[1]+o[1])*ctm.d+ctm.f;
   x=Math.max(90,Math.min(innerWidth-90,x)); y=Math.max(150,y);
   b.style.left=x+"px"; b.style.top=y+"px"; b.style.opacity=1; b.hidden=false;
@@ -839,7 +847,7 @@ function finishKid(){
   kidDone[m.k]=true; store.set(M.store+"-kid",kidDone);
   $("#cTitle").textContent=L().stickerGet;
   $("#cStars").hidden=true; $("#cTime").textContent=L().kidDone(nameOf(m)); $("#cBest").textContent="";
-  $("#cStk").innerHTML=m.ids.map((id,i)=>`<span style="animation-delay:${.15+i*.15}s" title="${I(id).nm}">${I(id).em}</span>`).join("");
+  $("#cStk").innerHTML=m.ids.map((id,i)=>`<span style="animation-delay:${.15+i*.15}s" title="${I(id).nm}">${emH(id)}</span>`).join("");
   $("#cAgain").textContent=next?L().next:LM().tryAll;
   $("#cHome").textContent=L().choose;
   $("#clear").hidden=false; sClear(); say("clearKid"); confetti();
@@ -909,7 +917,7 @@ function renderHome(){
   const sb=$("#stages"); sb.innerHTML="";
   for(const m of M.kids){
     const btn=document.createElement("button"); btn.className="stg"+(modeOpen(m.k)?"":" kk-lock");
-    btn.innerHTML=`<span class="no">${kanaOf(m)}</span><span class="sn">${nameOf(m)}</span><span class="se">${m.ids.map(id=>stickers.has(id)?I(id).em:`<i>${I(id).em}</i>`).join("")}</span>${kidDone[m.k]?`<span class="ok" aria-label="${L().cleared}">✓</span>`:""}`;
+    btn.innerHTML=`<span class="no">${kanaOf(m)}</span><span class="sn">${nameOf(m)}</span><span class="se">${m.ids.map(id=>stickers.has(id)?emH(id):`<i>${emH(id)}</i>`).join("")}</span>${kidDone[m.k]?`<span class="ok" aria-label="${L().cleared}">✓</span>`:""}`;
     btn.onclick=()=>{ unlockAudio(); startGame(m.k); };
     sb.appendChild(btn);
   }
@@ -937,7 +945,7 @@ function openZukan(){
   for(let id=1;id<=M.n;id++){
     const has=stickers.has(id), inf=I(id), b=document.createElement("button");
     b.className="zc"+(has?"":" no");
-    b.innerHTML=has?`<span class="ze">${inf.em}</span><span class="zk">${inf.nm}</span><span class="zn">${inf.mb}</span>`
+    b.innerHTML=has?`<span class="ze">${emH(id)}</span><span class="zk">${inf.nm}</span><span class="zn">${inf.mb}</span>`
       :cardSvg(id).replace(/fill="[^"]*"/,'fill="#d9d2c0"')+`<span class="zk">${L().q}</span><span class="zn">${MAPK==="jp"&&LANG==="ja"?inf.kn:inf.nm}</span>`;
     b.onclick=()=>{ unlockAudio(); say(has?["n"+id,"f"+id]:["n"+id,"nost"],"swap"); };
     g.appendChild(b);

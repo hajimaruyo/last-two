@@ -1,6 +1,6 @@
 /* 描いた絵（2026-12-23〜）: キューと おなじ 絵柄で 描いた、はじまるよの ゲームの 絵。いくつかの ゲームで おなじ 絵を 使い回す。
    絵は common/art/<id>.svg。作りかたは tools/art/make.py（めいろの 絵は meiro/tools/make_art.py が もと）。
-   つかいかた: Art.url('🐶') … <img> 用の URL（絵が ないときは ''）、Art.id('🐶') … 'dog'、Art.has('🐶')
+   つかいかた: Art.url('🐶') … <img> 用の URL（絵が ないときは ''）、Art.byId('dog')、Art.id('🐶') … 'dog'、Art.has('🐶')
    ゲームの index.html に 書いてある 絵文字のぶんだけ、tools/make_app.cjs が オフラインの 一覧に 入れる */
 (function () {
   var base = (function () { var s = document.currentScript && document.currentScript.src; return s ? s.replace(/art\.js.*$/, 'art/') : '../common/art/'; })();
@@ -16,5 +16,5 @@
     '🦋': 'butterfly', '🐞': 'ladybug', '🐛': 'caterpillar', '🐌': 'snail', '🍂': 'leaf', '🌸': 'blossom'
   }/*END*/;
   var id = function (e) { return MAP[String(e).replace(/\uFE0F/g, '')] || ''; };
-  window.Art = { id: id, has: function (e) { return !!id(e); }, url: function (e) { var k = id(e); return k ? base + k + '.svg?v=' + V : ''; } };
+  window.Art = { byId: function (k) { return base + k + '.svg?v=' + V; }, id: id, has: function (e) { return !!id(e); }, url: function (e) { var k = id(e); return k ? base + k + '.svg?v=' + V : ''; } };
 })();
