@@ -5,5 +5,5 @@ set -e
 cd "$(dirname "$0")"
 cp ../moyou/engine.js engine.js
 rm -f ../sora-tab.zip
-zip -qr ../sora-tab.zip manifest.json newtab.html newtab.css newtab.js engine.js icons _locales
+zip -qr ../sora-tab.zip manifest.json newtab.html newtab.css newtab.js sound.js engine.js icons _locales
 echo "ok: sora-tab.zip（ひとつ上のフォルダ）"
