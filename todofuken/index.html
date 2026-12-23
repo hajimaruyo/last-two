@@ -295,10 +295,10 @@ const JP_INFO = [
  ["熊本県","くまもとけん","🍉","すいか","Kumamoto","watermelons"],["大分県","おおいたけん","♨️","おんせん","Oita","hot springs"],["宮崎県","みやざきけん","🥭","マンゴー","Miyazaki","mangoes"],
  ["鹿児島県","かごしまけん","🌋","さくらじま","Kagoshima","Sakurajima volcano"],["沖縄県","おきなわけん","🌺","きれいな うみ","Okinawa","beautiful seas"]
 ];
-// 名物の 描いた絵（v0.9〜、../common/art/<id>.svg。県の 番号の じゅん）。アメリカと おとな版は まだ 絵文字
+// 名物の 描いた絵（v0.9〜、../common/art/<id>.svg。県の 番号の じゅん）。おとな版は 絵文字
 const JP_ART = "m_milk m_apple m_wanko m_tanabata m_akitainu m_cherry m_peach m_natto strawberry m_cabbage m_hina m_peanut m_tower m_ship m_rice m_squid m_kinpaku trex m_grape mountain m_gassho m_fuji car m_ebi m_biwako m_torii m_takoyaki m_castle deer m_ume m_dune m_shijimi m_kibidango m_oyster m_fugu m_awaodori m_udon m_mikan m_katsuo m_mentaiko m_pottery m_castella m_suika m_onsen m_mango m_sakurajima m_umi".split(" ");
 // おとな版は 絵文字。うめ（和歌山）だけは 合う 絵文字が ないので 描いた 絵
-const emArt = id => MAPK==="jp" && (!OTONA || id===30) ? Art.byId(JP_ART[id-1]) : "";
+const emArt = id => MAPK==="jp" ? (!OTONA || id===30 ? Art.byId(JP_ART[id-1]) : "") : OTONA ? "" : Art.byId(US_ART_ID[id]);
 const emH = id => emArt(id) ? `<img class="ea" alt="" src="${emArt(id)}">` : I(id).em;
 const JP_HUES = {hk:[205,65],th:[130,45],kt:[42,95],cb:[258,60],kk:[340,85],cg:[24,95],sk:[174,55],ks:[72,55]};
 const jpGroup = id => id===1?"hk":id<=7?"th":id<=14?"kt":id<=23?"cb":id<=30?"kk":id<=35?"cg":id<=39?"sk":"ks";
@@ -329,6 +329,9 @@ const US_DATA = {
  "West Virginia":["WV","🏞️","mountains and rivers","ウェストバージニア","やまと かわ"],"Wisconsin":["WI","🧀","cheese","ウィスコンシン","チーズ"],"Wyoming":["WY","♨️","geysers","ワイオミング","かんけっせん"]
 };
 const US_ID = {}; US_SHAPES.forEach((s,i)=>US_ID[US_DATA[s.name][0]]=i+1);
+// 名物の 描いた絵（v0.10〜）。州の 番号ではなく 略号で
+const US_ART = "AL:rocket AK:bear AZ:u_saguaro AR:u_diamond CA:u_bridge CO:mountain CT:u_submarine DE:u_bluehen FL:m_mikan GA:m_peach HI:u_hibiscus ID:u_potato IL:u_towers IN:u_racecar IA:u_corn KS:sunflower KY:u_horse LA:u_trumpet ME:u_lobster MD:crab MA:u_turkey MI:car MN:u_canoe MS:u_blues MO:u_mule MT:bison NE:u_cow NV:u_desert NH:leaf NJ:beach NM:u_balloon NY:u_liberty NC:u_flyer ND:u_tractor OH:u_coaster OK:u_wheat OR:u_forest PA:u_libertybell RI:sailboat SC:u_seaturtle SD:u_rushmore TN:u_country TX:u_cowboy UT:u_ski VT:u_syrup VA:u_dogwood WA:m_apple WV:u_river WI:u_cheese WY:u_geyser".split(" ");
+const US_ART_ID = {}; US_ART.forEach(x=>{ const [a,k]=x.split(":"); US_ART_ID[US_ID[a]]=k; });
 const usIds = s => s.split(" ").map(a=>US_ID[a]);
 const US_REGIONS = [
  {k:"we",ja:"西海岸",jk:"にしかいがん・アラスカ・ハワイ",en:"West",ek:"Pacific coast",ids:usIds("WA OR CA AK HI"),hue:[205,65]},
