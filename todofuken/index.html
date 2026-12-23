@@ -287,17 +287,18 @@ const JP_INFO = [
  ["山梨県","やまなしけん","🍇","ぶどう","Yamanashi","grapes"],["長野県","ながのけん","🏔️","たかい やま","Nagano","tall mountains"],["岐阜県","ぎふけん","🏡","がっしょうづくり","Gifu","old farmhouses"],
  ["静岡県","しずおかけん","🗻","ふじさん","Shizuoka","Mount Fuji"],["愛知県","あいちけん","🚗","くるま","Aichi","cars"],["三重県","みえけん","🦞","いせえび","Mie","spiny lobsters"],
  ["滋賀県","しがけん","🌊","びわこ","Shiga","Lake Biwa"],["京都府","きょうとふ","⛩️","じんじゃ・おてら","Kyoto","shrines and temples"],["大阪府","おおさかふ","🐙","たこやき","Osaka","takoyaki"],
- ["兵庫県","ひょうごけん","🏯","ひめじじょう","Hyogo","Himeji Castle"],["奈良県","ならけん","🦌","しか","Nara","deer"],["和歌山県","わかやまけん","🐼","パンダ","Wakayama","pandas"],
+ ["兵庫県","ひょうごけん","🏯","ひめじじょう","Hyogo","Himeji Castle"],["奈良県","ならけん","🦌","しか","Nara","deer"],["和歌山県","わかやまけん","梅","うめ","Wakayama","ume plums"],
  ["鳥取県","とっとりけん","🏜️","さきゅう","Tottori","sand dunes"],["島根県","しまねけん","🐚","しじみ","Shimane","clams"],["岡山県","おかやまけん","🍡","きびだんご","Okayama","kibi dango"],
  ["広島県","ひろしまけん","🦪","かき","Hiroshima","oysters"],["山口県","やまぐちけん","🐡","ふぐ","Yamaguchi","pufferfish"],["徳島県","とくしまけん","💃","あわおどり","Tokushima","Awa Odori dancing"],
  ["香川県","かがわけん","🍜","うどん","Kagawa","udon noodles"],["愛媛県","えひめけん","🍊","みかん","Ehime","mandarin oranges"],["高知県","こうちけん","🐟","かつお","Kochi","bonito fish"],
  ["福岡県","ふくおかけん","🌶️","めんたいこ","Fukuoka","mentaiko"],["佐賀県","さがけん","🏺","やきもの","Saga","pottery"],["長崎県","ながさきけん","🍰","カステラ","Nagasaki","castella cake"],
- ["熊本県","くまもとけん","🐻","くま","Kumamoto","bears"],["大分県","おおいたけん","♨️","おんせん","Oita","hot springs"],["宮崎県","みやざきけん","🥭","マンゴー","Miyazaki","mangoes"],
+ ["熊本県","くまもとけん","🍉","すいか","Kumamoto","watermelons"],["大分県","おおいたけん","♨️","おんせん","Oita","hot springs"],["宮崎県","みやざきけん","🥭","マンゴー","Miyazaki","mangoes"],
  ["鹿児島県","かごしまけん","🌋","さくらじま","Kagoshima","Sakurajima volcano"],["沖縄県","おきなわけん","🌺","きれいな うみ","Okinawa","beautiful seas"]
 ];
 // 名物の 描いた絵（v0.9〜、../common/art/<id>.svg。県の 番号の じゅん）。アメリカと おとな版は まだ 絵文字
-const JP_ART = "m_milk m_apple m_wanko m_tanabata m_akitainu m_cherry m_peach m_natto strawberry m_cabbage m_hina m_peanut m_tower m_ship m_rice m_squid m_kinpaku trex m_grape mountain m_gassho m_fuji car m_ebi m_biwako m_torii m_takoyaki m_castle deer panda m_dune m_shijimi m_kibidango m_oyster m_fugu m_awaodori m_udon m_mikan m_katsuo m_mentaiko m_pottery m_castella bear m_onsen m_mango m_sakurajima m_umi".split(" ");
-const emArt = id => MAPK==="jp" && !OTONA ? Art.byId(JP_ART[id-1]) : "";
+const JP_ART = "m_milk m_apple m_wanko m_tanabata m_akitainu m_cherry m_peach m_natto strawberry m_cabbage m_hina m_peanut m_tower m_ship m_rice m_squid m_kinpaku trex m_grape mountain m_gassho m_fuji car m_ebi m_biwako m_torii m_takoyaki m_castle deer m_ume m_dune m_shijimi m_kibidango m_oyster m_fugu m_awaodori m_udon m_mikan m_katsuo m_mentaiko m_pottery m_castella m_suika m_onsen m_mango m_sakurajima m_umi".split(" ");
+// おとな版は 絵文字。うめ（和歌山）だけは 合う 絵文字が ないので 描いた 絵
+const emArt = id => MAPK==="jp" && (!OTONA || id===30) ? Art.byId(JP_ART[id-1]) : "";
 const emH = id => emArt(id) ? `<img class="ea" alt="" src="${emArt(id)}">` : I(id).em;
 const JP_HUES = {hk:[205,65],th:[130,45],kt:[42,95],cb:[258,60],kk:[340,85],cg:[24,95],sk:[174,55],ks:[72,55]};
 const jpGroup = id => id===1?"hk":id<=7?"th":id<=14?"kt":id<=23?"cb":id<=30?"kk":id<=35?"cg":id<=39?"sk":"ks";
@@ -932,7 +933,7 @@ function openTrips(){
   for(let id=1;id<=M.n;id++){
     const inf=I(id), b=document.createElement("button");
     b.className="zc"+(w.has(id)?" on":"");
-    b.innerHTML=`<span class="ze">${inf.em}</span><span class="zk">${inf.nm}</span><span class="zn">${inf.mb}</span>${w.has(id)?'<span class="went">✈</span>':""}`;
+    b.innerHTML=`<span class="ze">${emH(id)}</span><span class="zk">${inf.nm}</span><span class="zn">${inf.mb}</span>${w.has(id)?'<span class="went">✈</span>':""}`;
     b.onclick=()=>{ unlockAudio(); const s=went(); s.has(id)?s.delete(id):s.add(id); store.set(M.store+"-went",[...s]); if(s.has(id)) say(["n"+id,"f"+id],"swap"); openTrips(); };
     g.appendChild(b);
   }

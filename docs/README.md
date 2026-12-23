@@ -38,7 +38,7 @@
 | 大人のまちがいさがし | 高齢の方向けの まちがいさがし（和室・日本庭園・食卓、5・7・10か所、急かさない） | v1.0 | [かくしURL](https://games.hajimaruyo.com/try-3e810a42d60b5758/) | [machigai.md](machigai.md)・[otona.md](otona.md) |
 | 大人の都道府県パズル | 高齢の方向けの都道府県（アメリカの州も）パズル。時間を出さない、旅の思い出帳 | v0.8 | [かくしURL](https://games.hajimaruyo.com/try-7d002db5a76366e2/) | [todofuken.md](todofuken.md)・[otona.md](otona.md) |
 | ふくわらい | 幼児向け、写真の顔でも遊べる福笑い（目かくしモードつき、まぜこぜ顔） | v0.6 | [公開ページ](https://games.hajimaruyo.com/fukuwarai/) | [fukuwarai.md](fukuwarai.md) |
-| もういいかい？ かくれんぼ | 幼児向け、さがす・おうちの写真・自分がかくれる の3つの遊び | v0.6 | [公開ページ](https://games.hajimaruyo.com/kakurenbo/) | [kakurenbo.md](kakurenbo.md) |
+| もういいかい？ かくれんぼ | 幼児向け、さがす・おうちの写真・自分がかくれる の3つの遊び | v0.7 | [公開ページ](https://games.hajimaruyo.com/kakurenbo/) | [kakurenbo.md](kakurenbo.md) |
 | ちいさな おうこく | プリンセス・王子・騎士・侍になって村のおねがいをかなえる、3つのステージ、着せかえと肖像画つき | v0.7 | [公開ページ](https://games.hajimaruyo.com/oukoku/) | [oukoku.md](oukoku.md) |
 | けずって なにかな？ | 幼児向け、スクラッチをけずって当てる＋ずかん | v0.8（答えの絵を描き直し、マージ待ち） | [公開ページ](https://games.hajimaruyo.com/kezuri/) | [kezuri.md](kezuri.md) |
 | ふしぎな いきもの ずかん | プログラムで描いた生きものと なかよくなって集め、2ひきから子どもを生む。あげた ごはんで 色も形も かわる | v0.6 | [公開ページ](https://games.hajimaruyo.com/ikimono/) | [ikimono.md](ikimono.md) |
@@ -166,8 +166,8 @@
 70. **2026-12-21** つくり手「JSON の出口は取りこみ済みですか？」→ 69 がまだ取りこまれていなかったので取りこみ、コピー用ページを新しいコードにした。 → [count.md](count.md)
 71. **2026-12-21** HQ 経由で つくり手の了解のもと、数え係を直した：えの なかまわけ・かげあて（大人版も）に日本語の名前、なかまわけの「開いた」は遊ぶ画面に入ったときだけ数える（箱の入口と兼ねていたため、始めた が0に見えていた。数え漏れではなかった）→ [count.md](count.md)
 72. **2026-12-22** ゆびで めいろ の 主役・ゴール・ひろうもの 18こを、絵文字から 描いた絵に 描き直し（Opus 5.6）。12/23 つくり手が 見比べて「はちみつだけ直して公開」→ はちみつを 描き直した（公開は PR #222 のマージ後）。[meiro.md](meiro.md)
-73. **2026-12-23** めいろ v0.8 を 公開（PR #222）。つづけて もういいかい？ かくれんぼ の 絵 80こを 描きおろしに（Opus 5.6、v0.7。見比べ中）。絵は `common/art/` に 置き、ほかの ゲームと 使い回す。[kakurenbo.md](kakurenbo.md)
-74. **2026-12-23** 都道府県パズル の 日本の 名物47こを 描きおろしの絵に（v0.9。見比べ中）。[todofuken.md](todofuken.md)
+73. **2026-12-23** めいろ v0.8 を 公開（PR #222）。つづけて もういいかい？ かくれんぼ の 絵 80こを 描きおろしに（Opus 5.6、v0.7。同じ日に 公開、PR #223）。絵は `common/art/` に 置き、ほかの ゲームと 使い回す。[kakurenbo.md](kakurenbo.md)
+74. **2026-12-23** 都道府県パズル の 日本の 名物47こを 描きおろしの絵に。名物を 2つ 替えた（和歌山＝うめ、熊本＝すいか）（v0.9。公開は PR の マージ後）。[todofuken.md](todofuken.md)
 
 ## お金の方針（2026-10-23 決定）
 
