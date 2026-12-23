@@ -335,7 +335,7 @@ input[type=file]{display:none}
 <canvas id="confetti"></canvas>
 
 <script src="../common/kakin.js"></script>
-<script src="../common/emoji.js"></script>
+<script src="../common/art.js"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -390,7 +390,7 @@ const TEXT = {
 <p><b>おうちで かくれんぼ</b>: おうちの へやの しゃしんを とると、その しゃしんの なかに かくれます。かぞくの かおを いれると、かぞくも かくれます。</p>
 <p><b>きみが かくれる ばん</b>: こどもが かくれる ばしょを えらび、おにさんが さがします。みつからなければ メダルが もらえます。</p>
 <p>みつけた なかまは「なかよし ずかん」に あつまります。ときどき ひみつの おともだちも かくれています。</p>`,
-    voiceH: 'こえ', voiceNote: '「AIのこえ」は、あらかじめ AI で作っておいた声です。日本語の声：VOICEVOX:冥鳴ひまり（1）、VOICEVOX:四国めたん（2）、VOICEVOX:ずんだもん（3）、VOICEVOX:雨晴はう（4）。英語の声：Kokoro-82M（Apache-2.0）。　絵：Twemoji（© Twitter, Inc and other contributors、CC-BY 4.0）。', test: '▶ ためす', voices: ['AIのこえ 1', 'AIのこえ 2', 'AIのこえ 3', 'AIのこえ 4'], dev: 'スマホの よみあげ', off: 'こえ なし',
+    voiceH: 'こえ', voiceNote: '「AIのこえ」は、あらかじめ AI で作っておいた声です。日本語の声：VOICEVOX:冥鳴ひまり（1）、VOICEVOX:四国めたん（2）、VOICEVOX:ずんだもん（3）、VOICEVOX:雨晴はう（4）。英語の声：Kokoro-82M（Apache-2.0）。', test: '▶ ためす', voices: ['AIのこえ 1', 'AIのこえ 2', 'AIのこえ 3', 'AIのこえ 4'], dev: 'スマホの よみあげ', off: 'こえ なし',
     recH: 'おうちの ひとの こえを ろくおん', recNote: 'ろくおんすると、その ばめんでは AI の こえの かわりに ながれます（3びょうまで）。',
     rec: '● ろくおん', stop: '■ とめる', play1: '▶', del: '✕', close: 'とじる',
     sneakH: 'こっそり おひっこし', sneakNote: '「みんなを さがそう」で さがしている あいだに、かくれている どうぶつが ときどき べつの ものかげへ はしって いどうします。はしっている ところを タッチすると「つかまえた！」。',
@@ -432,7 +432,7 @@ const TEXT = {
 <p><b>Hide & seek at home</b>: take a photo of a room and everyone hides inside it. Add family faces and the family hides too.</p>
 <p><b>Your turn to hide</b>: the child picks a hiding place and the seeker looks for them. Stay hidden to win a medal.</p>
 <p>Friends you find go into the friend book. Sometimes a secret friend is hiding too.</p>`,
-    voiceH: 'Voice', voiceNote: '“AI voices” were made in advance with AI. Japanese voices: VOICEVOX:冥鳴ひまり, VOICEVOX:四国めたん, VOICEVOX:ずんだもん, VOICEVOX:雨晴はう. English voices: Kokoro-82M (Apache-2.0). Pictures: Twemoji (© Twitter, Inc and other contributors, CC-BY 4.0).', test: '▶ Test', voices: ['AI voice 1', 'AI voice 2', 'AI voice 3', 'AI voice 4'], dev: 'Device voice', off: 'No voice',
+    voiceH: 'Voice', voiceNote: '“AI voices” were made in advance with AI. Japanese voices: VOICEVOX:冥鳴ひまり, VOICEVOX:四国めたん, VOICEVOX:ずんだもん, VOICEVOX:雨晴はう. English voices: Kokoro-82M (Apache-2.0).', test: '▶ Test', voices: ['AI voice 1', 'AI voice 2', 'AI voice 3', 'AI voice 4'], dev: 'Device voice', off: 'No voice',
     recH: 'Record your own voice', recNote: 'A recording plays instead of the built-in voice for that moment (up to 3 s).',
     rec: '● Record', stop: '■ Stop', play1: '▶', del: '✕', close: 'Close',
     sneakH: 'Sneaky moves', sneakNote: 'In “Find everyone”, a hiding animal sometimes runs to another hiding spot while your child is searching. Tap it while it runs to catch it!',
@@ -728,8 +728,9 @@ function fitStage() {
 }
 addEventListener('resize', () => { if ($('#game').classList.contains('on')) fitStage(); if ($('#spots').classList.contains('on')) drawSpots(); });
 
-// そろった絵（v0.5）: 絵文字は Twemoji の 絵で だす（スマホごとの ちがいを なくす）
-const tw = e => `<img class="tw" src="${Emo.url(e)}" alt="${e}">`;
+// 描いた絵（v0.7）: 絵文字の かわりに、キューと おなじ 絵柄で 描いた 絵（../common/art/）を だす
+const tw = e => `<img class="tw" src="${Art.url(e)}" alt="${e}">`;
+document.querySelectorAll('.peekers span').forEach(x => { x.innerHTML = tw(x.textContent); });
 function hiderHTML(h) { return h.face ? `<img src="${h.face}" alt="">` : tw(h.e); }
 
 /* カバー（かくれる もの）を ならべる */
@@ -763,13 +764,14 @@ function makeSpot(c) {
   el.innerHTML = `<div class="cov emo">${tw(c.e)}</div>`;
   stage.appendChild(el); c.el = el; return el;
 }
-/* かくれる: カバーの うしろから すこし みえる */
+/* かくれる: カバーの うしろから すこし みえる。COV_TOP は かくれ場所の 絵の てっぺんの 高さ（0〜1）。どの 物かげでも おなじくらい 見えるように する */
+const COV_TOP = { '🌳': 0.04, '🌲': 0.11, '🪨': 0.13, '🍄': 0.05, '🪵': 0.19, '🌻': 0.06, '🛋️': 0.14, '🪴': 0.11, '📦': 0.12, '🛏️': 0.06, '🧺': 0.13, '🪑': 0.04, '🎁': 0.10, '🗄️': 0.04, '⛱️': 0.06, '🌴': 0.05, '🪸': 0.12, '🛟': 0.04, '🏰': 0.12, '🪣': 0.06, '⛄': 0.04, '⛺': 0.15, '🛷': 0.16, '🏠': 0.10, '🎄': 0.14 };
 function putHider(c, h, vis) {
   const H = c.S * (vis >= .45 ? .66 : .6);
   const side = WIDE.has(c.e) && Math.random() < .5 ? pick(['l', 'r']) : 't';
   const d = document.createElement('div'); d.className = 'hid emo';
   let left, top, tilt, pk;
-  if (side === 't') { left = (c.S - H) / 2 + rnd(-.15, .15) * c.S; top = .1 * c.S - .06 * H - vis * H; tilt = rnd(-10, 10); pk = '-.35'; }
+  if (side === 't') { left = (c.S - H) / 2 + rnd(-.15, .15) * c.S; top = (COV_TOP[c.e] || .1) * c.S - .06 * H - (vis + .1) * H; tilt = rnd(-10, 10); pk = '-.35'; }
   else {
     const dir = side === 'l' ? -1 : 1;
     left = side === 'l' ? .08 * c.S - vis * H * 1.1 : c.S - .08 * c.S - H + vis * H * 1.1;
@@ -947,7 +949,7 @@ function missCover(c) {
   sfx.wob();
   if (Math.random() < .35) {
     const k = document.createElement('div'); k.className = 'crit emo';
-    k.style.cssText = `left:${c.x}%;top:${c.y}%;font-size:calc(var(--u)*${c.S * .35})`; k.textContent = pick(['🦋', '🐞', '🐛', '🐝', '🍂', '🌸', '🐌']);
+    k.style.cssText = `left:${c.x}%;top:${c.y}%;font-size:calc(var(--u)*${c.S * .35})`; k.innerHTML = tw(pick(['🦋', '🐞', '🐛', '🐝', '🍂', '🌸', '🐌']));
     stage.appendChild(k); setTimeout(() => k.remove(), 1700); setTimeout(sfx.crit, 150);
   }
   if (Math.random() < .5) speak('miss', undefined, 'idle');
