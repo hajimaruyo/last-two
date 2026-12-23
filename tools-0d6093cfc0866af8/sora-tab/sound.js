@@ -1,0 +1,185 @@
+/*
+ * sound.js — そらタブの音（SkySound）
+ * 雨・波・風・鳥・虫・街・かみなり・花火の音を、録音ファイルを使わず その場で計算して作ります。
+ * 最初は切ってあり、画面の右下のボタンか せってい で入れたときだけ鳴ります。
+ *
+ *   SkySound.set({ weather, land, season, night }, true, 0.5)  // 場面、鳴らすか、大きさ（0〜1）
+ *   SkySound.thunder(near) / SkySound.boom(pan)                // かみなり・花火（画面の動きに合わせてよぶ）
+ */
+(function (root) {
+  'use strict';
+  var RATE = 22050, cache = {};
+
+  function rnd(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  // くり返しても つなぎ目の出ない音を作る。同じ雑音を2周通し、2周めだけを使う（フィルターの状態が 始めと終わりでそろう）
+  function bake(ctx, key, sec, make) {
+    if (cache[key]) return cache[key];
+    var n = Math.round(sec * RATE), buf = ctx.createBuffer(2, n, RATE);
+    for (var ch = 0; ch < 2; ch++) {
+      var r = rnd(key.length * 977 + ch * 131 + key.charCodeAt(0)), noise = new Float32Array(n), out = buf.getChannelData(ch), i;
+      for (i = 0; i < n; i++) noise[i] = r() * 2 - 1;
+      var step = make(n, r, ch);
+      for (i = 0; i < n; i++) step(noise[i], i, null);
+      for (i = 0; i < n; i++) out[i] = step(noise[i], i, null);
+      if (step.after) step.after(out);
+    }
+    return cache[key] = buf;
+  }
+  function sin(i, n, times, ph) { return Math.sin(i / n * Math.PI * 2 * times + ph); }
+
+  var MAKE = {
+    rain: [9, function (n, r) { // サーッという雨と、近くに落ちる しずく
+      var lo = 0, hi = 0, b = 0, f = function (x, i) { hi += 0.44 * (x - hi); lo += 0.16 * (hi - lo); b += 0.035 * (x - b); return (hi - lo) * 0.38 * (1 + 0.12 * sin(i, n, 2, 1) + 0.07 * sin(i, n, 5, 4)) + b * 0.42; };
+      f.after = function (out) {
+        for (var d = 0; d < 420; d++) { var at = Math.floor(r() * n), fr = 650 + Math.pow(r(), 1.6) * 2600, a = 0.012 + Math.pow(r(), 3) * 0.1, len = RATE * (0.008 + r() * 0.03), up = 1 + r() * 0.5; for (var i = 0; i < len * 4; i++) out[(at + i) % n] += a * Math.sin(i / RATE * Math.PI * 2 * fr * (1 + up * 0.1 * i / len)) * Math.exp(-i / len) * Math.min(1, i / 12); }
+      };
+      return f;
+    }],
+    waves: [26, function (n, r, ch) { // 寄せて返す波。大きいほど 明るい音に
+      var W = [[0.02, 1], [0.27, 0.72], [0.5, 0.95], [0.77, 0.62]], a = 0, b = 0, c = 0;
+      return function (x, i) {
+        var e = 0.05, u = i / n; W.forEach(function (w) { var t = ((u - w[0] + ch * 0.008) % 1 + 1) % 1 * 26; e += w[1] * (t < 2.6 ? Math.pow(t / 2.6, 2.4) : Math.exp(-(t - 2.6) / 1.9)); });
+        var k = 0.03 + 0.34 * Math.min(1, e); a += k * (x - a); b += k * (a - b); c += 0.012 * (x - c); return b * (0.1 + e * 0.75) + c * 0.6 * (0.35 + e);
+      };
+    }],
+    wind: [22, function (n, r, ch) { // 強くなったり弱くなったりする風
+      var lo = 0, bd = 0;
+      return function (x, i) { var g = 0.5 + 0.3 * sin(i, n, 1, 0.4) + 0.2 * sin(i, n, 3, 2 + ch * 0.3), f = 2 * Math.sin(Math.PI * (190 + 330 * g + 40 * sin(i, n, 7, ch)) / RATE), h = x - lo - 0.32 * bd; bd += f * h; lo += f * bd; return (bd * 0.27 + lo * 0.2) * (0.18 + g * g); };
+    }],
+    city: [12, function (n) { // 遠くの街の ざわめき
+      var a = 0, b = 0; return function (x, i) { a += 0.045 * (x - a); b += 0.045 * (a - b); return b * 1.1 * (1 + 0.25 * sin(i, n, 2, 0) + 0.15 * sin(i, n, 5, 2)); };
+    }],
+    insects: [12, function (n, r, ch) { // すず虫のような リーンリーン と、こおろぎのような コロコロ
+      return function (x, i) {
+        var t = i / RATE, p = t % 1.5, q = (t + 0.4) % 2, rin = p < 1.05 ? Math.sin(Math.PI * p / 1.05) : 0, ko = q < 0.8 ? Math.sin(Math.PI * q / 0.8) : 0;
+        var trem = 0.5 + 0.5 * Math.sin(Math.PI * 2 * 26 * t), tr2 = Math.pow(0.5 + 0.5 * Math.sin(Math.PI * 2 * 17 * t), 3);
+        return 0.085 * rin * trem * Math.sin(Math.PI * 2 * 4100 * t) * (ch ? 0.4 : 1) + 0.065 * ko * tr2 * Math.sin(Math.PI * 2 * 3150 * t) * (ch ? 1 : 0.35);
+      };
+    }]
+  };
+
+  // 場面ごとの音のまぜ方
+  function mixOf(s) {
+    var m = {}, wet = s.weather === 'rain' || s.weather === 'storm', calm = !wet && s.weather !== 'snow';
+    if (wet) m.rain = s.weather === 'storm' ? 1.15 : 0.85;
+    if (s.weather === 'storm') m.wind = 0.8;
+    if (s.weather === 'snow') m.wind = 0.4;
+    if (s.weather === 'fog') m.wind = 0.25;
+    if (s.land === 'sea') m.waves = 0.9; else if (s.land === 'island') m.waves = 0.65;
+    else if (s.land === 'city') m.city = wet ? 0.3 : 0.6;
+    else if (s.land === 'desert') m.wind = Math.max(m.wind || 0, 0.7);
+    else m.wind = Math.max(m.wind || 0, s.land === 'snowland' ? 0.5 : 0.35);
+    if (calm && s.night && (s.season === 'summer' || s.season === 'autumn') && /mountains|hills|none|city/.test(s.land)) m.insects = s.season === 'summer' ? (s.land === 'city' ? 0.05 : 0.09) : (s.land === 'city' ? 0.1 : 0.24); // 夏は花火があるので もっと小さく
+    s.birds = calm && !s.night && s.season !== 'winter' && /mountains|hills|island/.test(s.land);
+    return m;
+  }
+
+  function chirp(ctx, out, at, r) { // 小鳥のさえずり
+    var kind = r(), n = kind < 0.4 ? 2 + Math.floor(r() * 3) : 4 + Math.floor(r() * 5), base = 2500 + r() * 1700, t = at, far = 0.25 + r() * 0.75;
+    var pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null, dst = out;
+    if (pan) { pan.pan.value = r() * 1.6 - 0.8; pan.connect(out); dst = pan; }
+    for (var i = 0; i < n; i++) {
+      var o = ctx.createOscillator(), g = ctx.createGain(), len = kind < 0.4 ? 0.13 + r() * 0.1 : 0.05 + r() * 0.04, f0 = base * (0.92 + r() * 0.2), f1 = f0 * (r() < 0.5 ? 1.28 : 0.78);
+      o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len * 0.6); o.frequency.exponentialRampToValueAtTime(f0 * 1.04, t + len);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.09 * far, t + len * 0.25); g.gain.exponentialRampToValueAtTime(0.0003, t + len);
+      o.connect(g); g.connect(dst); o.start(t); o.stop(t + len + 0.02); t += len + (kind < 0.4 ? 0.09 + r() * 0.08 : 0.03);
+    }
+  }
+  // 雑音の ひとかたまり（かみなり・花火）
+  function burst(ctx, out, at, len, freq0, freq1, gain, attack, pan) {
+    var n = Math.round(len * RATE), b = ctx.createBuffer(1, n, RATE), d = b.getChannelData(0), i, s = 0;
+    for (i = 0; i < n; i++) { s += 0.35 * ((Math.random() * 2 - 1) - s); d[i] = s * 1.6; }
+    var src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); src.buffer = b;
+    f.type = 'lowpass'; f.frequency.setValueAtTime(freq0, at); f.frequency.exponentialRampToValueAtTime(freq1, at + len);
+    g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(gain, at + attack); g.gain.exponentialRampToValueAtTime(0.0004, at + len);
+    src.connect(f); f.connect(g);
+    if (pan && ctx.createStereoPanner) { var p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(out); } else g.connect(out);
+    src.start(at); src.stop(at + len);
+  }
+  function thunderAt(ctx, out, at, near) {
+    burst(ctx, out, at, 5.5, 420, 55, 0.6 * near, 0.12, 0); burst(ctx, out, at + 0.5 + Math.random() * 0.5, 4, 240, 50, 0.5 * near, 0.4, 0.3); burst(ctx, out, at + 1.5 + Math.random(), 4.5, 170, 45, 0.45 * near, 0.7, -0.3);
+    if (near > 0.7) burst(ctx, out, at, 0.7, 3200, 300, 0.22, 0.01, 0);
+  }
+  function boomAt(ctx, out, at, pan) {
+    burst(ctx, out, at, 1.9, 260, 50, 1.5, 0.01, pan); // おなかに ひびく ドーン
+    burst(ctx, out, at, 0.75, 1500, 180, 1.1, 0.006, pan); // スマホの小さなスピーカーでも聞こえる高さの音
+    burst(ctx, out, at + 0.28, 1.6, 700, 120, 0.32, 0.12, -pan); // 遠くの はね返り
+    for (var i = 0; i < 34; i++) burst(ctx, out, at + 0.45 + Math.random() * 1.2, 0.05, 6500, 2500, 0.03 + 0.12 * Math.random(), 0.002, pan); // パラパラ
+  }
+
+  // 打ち上がる音。ポンと出て、息のような風の音が 少しずつ低くなりながら遠ざかり、開く前に消える。
+  // 機械の笛のように聞こえないよう、音の高さは雑音を細くしぼって作り、毎回すこしずつ変える。
+  function whistleAt(ctx, out, at, pan, len) {
+    var n = Math.round(len * RATE), b = ctx.createBuffer(1, n, RATE), d = b.getChannelData(0), i, src = ctx.createBufferSource(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    for (i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    src.buffer = b; if (p) { p.pan.value = pan; p.connect(out); }
+    var hi = 1250 + Math.random() * 450, sing = Math.random() < 0.6 ? 1 : 0.35, lfo = ctx.createOscillator(), dep = ctx.createGain();
+    lfo.frequency.setValueAtTime(9, at); lfo.frequency.linearRampToValueAtTime(6, at + len); dep.gain.setValueAtTime(8, at); dep.gain.linearRampToValueAtTime(38, at + len * 0.8); lfo.connect(dep); lfo.start(at); lfo.stop(at + len);
+    [[1, 26, 0.34 * sing], [2.02, 22, 0.07 * sing], [1.25, 0.9, 0.045]].forEach(function (v) { // 笛の芯・その倍の高さ・風
+      var f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = 'bandpass'; f.Q.value = v[1];
+      f.frequency.setValueAtTime(hi * v[0], at); f.frequency.exponentialRampToValueAtTime(hi * v[0] * 0.56, at + len); dep.connect(f.frequency);
+      g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(v[2], at + len * 0.22); g.gain.linearRampToValueAtTime(v[2] * 0.55, at + len * 0.6); g.gain.linearRampToValueAtTime(0.0001, at + len * 0.93);
+      src.connect(f); f.connect(g); g.connect(p || out);
+    });
+    src.start(at); src.stop(at + len);
+    burst(ctx, out, at, 0.4, 420, 80, 0.4, 0.008, pan); // 筒から出る ポン
+  }
+
+  function voice(ctx, out, name, gain, fade) {
+    var m = MAKE[name], s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime;
+    s.buffer = bake(ctx, name, m[0], m[1]); s.loop = true; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + fade);
+    s.connect(g); g.connect(out); s.start(t, fade ? Math.random() * m[0] : 0);
+    return { src: s, g: g, gain: gain };
+  }
+  function chain(ctx) { var g = ctx.createGain(), c = ctx.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 6; g.connect(c); c.connect(ctx.destination); return g; }
+
+  var ac = null, master = null, on = false, scene = {}, playing = {}, vol = 0.5, birdT = 0, sleepT = 0, waiting = null;
+  function level() { return on && !document.hidden ? Math.pow(vol, 1.6) * 1.5 : 0; }
+  function ramp(g, v, sec) { var t = ac.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(v, t + sec); }
+  function wake() { // ブラウザは、画面を1回さわるまで音を止めることがある
+    if (!on || !ac || document.hidden) return;
+    ac.resume().then(note, function () {});
+    note();
+  }
+  function note() { if (waiting) waiting(on && ac && ac.state !== 'running'); }
+  function birds() {
+    clearTimeout(birdT);
+    if (!on || !scene.birds) return;
+    birdT = setTimeout(function () { if (ac && ac.state === 'running' && !document.hidden) chirp(ac, master, ac.currentTime + 0.05, Math.random); birds(); }, 1800 + Math.random() * 6500);
+  }
+  function apply() {
+    var AC = root.AudioContext || root.webkitAudioContext;
+    if (!AC) return false;
+    clearTimeout(sleepT);
+    if (!on || document.hidden) {
+      if (ac) { ramp(master.gain, 0, 0.5); sleepT = setTimeout(function () { if (ac && (!on || document.hidden)) ac.suspend(); }, 650); }
+      clearTimeout(birdT); note(); return true;
+    }
+    if (!ac) { ac = new AC(); master = chain(ac); master.gain.value = 0; }
+    var want = mixOf(scene), k;
+    for (k in playing) if (!want[k]) { (function (v) { ramp(v.g.gain, 0, 2); v.src.stop(ac.currentTime + 2.2); })(playing[k]); delete playing[k]; }
+    for (k in want) { if (!playing[k]) playing[k] = voice(ac, master, k, want[k], 2); else if (playing[k].gain !== want[k]) { playing[k].gain = want[k]; ramp(playing[k].g.gain, want[k], 2); } }
+    ramp(master.gain, level(), 0.8); birds(); wake(); return true;
+  }
+  if (root.document) {
+    ['pointerdown', 'keydown'].forEach(function (e) { document.addEventListener(e, wake, true); });
+    document.addEventListener('visibilitychange', function () { if (ac || on) apply(); });
+  }
+
+  root.SkySound = {
+    set: function (s, isOn, v) { scene = s; on = !!isOn; vol = v == null ? vol : v; if (on || ac) apply(); else note(); },
+    thunder: function (near) { if (on && ac && ac.state === 'running') thunderAt(ac, master, ac.currentTime + 0.4 + (1 - near) * 2.2, near); },
+    boom: function (pan) { if (on && ac && ac.state === 'running') boomAt(ac, master, ac.currentTime + 0.12, pan); },
+    whistle: function (pan, sec) { if (on && ac && ac.state === 'running') whistleAt(ac, master, ac.currentTime + 0.02, pan, sec); },
+    onWaiting: function (fn) { waiting = fn; },
+    state: function () { return { on: on, ctx: ac ? ac.state : 'none', playing: Object.keys(playing), birds: !!scene.birds, level: master ? master.gain.value : 0 }; },
+    // 確かめ用: 場面の音を sec 秒ぶん計算して返す
+    renderTest: function (s, sec, v) {
+      cache = {}; var c = new OfflineAudioContext(2, sec * 44100, 44100), g = chain(c), m = mixOf(s), k; g.gain.value = Math.pow(v, 1.6) * 1.5;
+      for (k in m) voice(c, g, k, m[k], 0);
+      if (s.birds) for (var t = 0.5; t < sec - 1; t += 3) chirp(c, g, t, Math.random);
+      if (s.weather === 'storm') thunderAt(c, g, 1, 1); if (s.boom) { whistleAt(c, g, 0.1, 0.4, 1.5); boomAt(c, g, 1.6, 0.4); }
+      return c.startRendering().then(function (b) { cache = {}; return b; });
+    }
+  };
+})(window);
