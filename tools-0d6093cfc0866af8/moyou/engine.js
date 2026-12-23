@@ -603,20 +603,21 @@
     return info;
   }
 
-  // 花火1つ（t = 0〜1 で ひらいて消える）
+  // 花火1つ（t = 0〜1 で ひらいて消える）。どの輪も 同じ間かく・同じ長さで、まん丸に ひらく
   function firework(ctx, x, y, R, col, col2, t, S) {
-    var open = 1 - Math.pow(1 - Math.min(1, t * 1.5), 3), fade = t < 0.45 ? 1 : Math.max(0, 1 - (t - 0.45) / 0.55), drop = t * t * R * 0.28;
-    puff(ctx, x, y, R * 1.5, R * 1.5, col, 0.22 * fade, 0);
-    for (var ring = 0; ring < 3; ring++) {
-      var n = [34, 24, 12][ring], rr = R * open * [1, 0.68, 0.36][ring], c = ring === 1 ? col2 : ring === 2 ? '#fff4d6' : col, len = rr * (ring === 0 ? 0.42 : 0.3) * (1 - t * 0.5);
-      for (var i = 0; i < n; i++) {
-        var a = (i + ring * 0.5) / n * TAU, ca = Math.cos(a), sa = Math.sin(a), k = 0.94 + 0.06 * Math.sin(i * 7.3 + ring);
-        var x1 = x + ca * rr * k, y1 = y + sa * rr * k + drop, x0 = x + ca * (rr * k - len), y0 = y + sa * (rr * k - len) + drop * 0.55;
-        var g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, rgba(c, 0)); g.addColorStop(1, rgba(c, 0.9 * fade));
-        ctx.strokeStyle = g; ctx.lineWidth = (ring === 0 ? 1.7 : 1.3) * S; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-        ctx.fillStyle = rgba(mix(c, '#ffffff', 0.55), fade); ctx.beginPath(); ctx.arc(x1, y1, (ring === 0 ? 1.7 : 1.3) * S, 0, TAU); ctx.fill();
-      }
+    var open = 1 - Math.pow(1 - Math.min(1, t * 1.6), 3), fade = t < 0.5 ? 1 : Math.max(0, 1 - (t - 0.5) / 0.5), cy = y + t * t * R * 0.16, i, ring, a;
+    puff(ctx, x, cy, R * 1.45, R * 1.45, col, 0.2 * fade, 0);
+    var N = 32, rings = [[1, col, 1.9], [0.8, col, 1.6], [0.6, col2, 1.5], [0.4, col2, 1.3], [0.2, '#fff6dc', 1.2]];
+    ctx.lineCap = 'round'; ctx.lineWidth = 1.2 * S; // 尾
+    var tail = ctx.createRadialGradient(x, cy, R * open * 0.12, x, cy, Math.max(1, R * open)); tail.addColorStop(0, rgba(col2, 0)); tail.addColorStop(0.55, rgba(col2, 0.3 * fade)); tail.addColorStop(1, rgba(col, 0.75 * fade));
+    ctx.strokeStyle = tail; ctx.beginPath();
+    for (i = 0; i < N; i++) { a = i / N * TAU; ctx.moveTo(x + Math.cos(a) * R * open * 0.16, cy + Math.sin(a) * R * open * 0.16); ctx.lineTo(x + Math.cos(a) * R * open, cy + Math.sin(a) * R * open); }
+    ctx.stroke();
+    for (ring = 0; ring < rings.length; ring++) { // 星（光の玉）
+      var q = rings[ring], n = ring === 4 ? N / 4 : ring === 3 ? N / 2 : N, off = ring % 2 ? 0.5 : 0;
+      ctx.fillStyle = rgba(mix(q[1], '#ffffff', 0.4), fade); ctx.beginPath();
+      for (i = 0; i < n; i++) { a = (i + off) / n * TAU; var px = x + Math.cos(a) * R * open * q[0], py = cy + Math.sin(a) * R * open * q[0], pr = q[2] * S * (1 - 0.35 * t); ctx.moveTo(px + pr, py); ctx.arc(px, py, pr, 0, TAU); }
+      ctx.fill();
     }
   }
   var FIRE = [['#ff7a6b', '#ffd98a'], ['#ffd166', '#ff9f6b'], ['#7bdff2', '#d6f6ff'], ['#d7a6ff', '#ffc4e6'], ['#a9f5b5', '#fff2a8']];
@@ -684,13 +685,13 @@
         puff(ctx, mo.x, mo.y, 260 * S, 260 * S, '#9fb4e8', (0.08 + 0.16 * full) * (1 - wt[3] * 0.6), 0);
         if (mv > 0.05) { puff(ctx, mo.x, mo.y, 80 * S, 80 * S, '#e9ecff', (0.1 + 0.3 * full) * mv, 0.1); moonFace(ctx, mo.x, mo.y, 27 * S, ph, mo.col, mv); }
       }
-      if (I.season === 'summer' && I.night > 0.5 && !o.live) { // 夏の夜の花火（動かさないとき）
-        var fr = rng(E.seed + 21);
-        for (i = 0; i < 3; i++) { var fc = FIRE[(i + Math.floor(fr() * 5)) % 5]; firework(ctx, w * [0.14, 0.84, 0.27][i] + (fr() - 0.5) * w * 0.05, h * [0.2, 0.26, 0.42][i], (62 + fr() * 42) * S, fc[0], fc[1], 0.42, S); }
-      }
     }
     if (layer === 'all' || layer === 'clouds') skyClouds(E, I);
     if (layer === 'all' || layer === 'front') {
+      if (I.season === 'summer' && I.night > 0.5 && wt[0] < 0.6 && !o.live) { // 夏の夜の花火（動かさないとき）。雲に かくれないよう 雲より手前
+        var fr = rng(E.seed + 21), fR = Math.min(w * 0.13, h * 0.17), mr = I.moon && I.moon.x > w / 2;
+        [[mr ? 0.15 : 0.85, 0.2, 1], [mr ? 0.31 : 0.69, 0.13, 0.62], [mr ? 0.88 : 0.12, 0.46, 0.7]].forEach(function (p, n) { var fc = FIRE[(n + Math.floor(fr() * 5)) % 5]; firework(ctx, w * p[0], h * p[1], fR * p[2], fc[0], fc[1], 0.4, S); });
+      }
       drawLand(E, o.land || 'mountains', I);
       if (!o.live && o.land !== 'none' && (I.season === 'spring' || I.season === 'autumn')) { // 花びら・もみじ（動かさないとき）
         var pr = rng(E.seed + 33), sp = I.season === 'spring';
@@ -824,34 +825,44 @@
       }
       ctx.fillStyle = rgba(mix(bot, '#ffffff', 0.4), 0.4); ctx.fillRect(0, y0, w, 1.2 * S);
     }
-    // とがった山なみ。山ごとに 影の面と 雪
-    function range(base, amp, count, col, d, snowA, seedShift) {
-      var r = rng(E.seed * 17 + seedShift), pk = [], line = [], P, q;
-      for (q = 0; q <= count; q++) pk.push([(q - 0.15 + (r() - 0.5) * 0.5) / (count - 0.3) * w, base - amp * (0.5 + r() * 0.5)]);
-      function jag(A, B, n) { var out = []; for (var z = 1; z < n; z++) { var t = z / n; out.push([A[0] + (B[0] - A[0]) * (t + (r() - 0.5) * 0.35 / n), A[1] + (B[1] - A[1]) * (t + (r() - 0.5) * 1.1 / n)]); } return out; }
-      var mts = [];
-      for (q = 0; q < pk.length; q++) {
-        P = pk[q]; var pv = pk[q - 1], nx = pk[q + 1], ht = base - P[1];
-        var VL = pv ? [(pv[0] + P[0]) / 2 + (r() - 0.5) * 20 * S, base - Math.min(ht, base - pv[1]) * (0.3 + r() * 0.25)] : [P[0] - w * 0.2, base];
-        if (q && mts.length) VL = mts[mts.length - 1].R; // となりの山と 谷をそろえる
-        var VR = nx ? [(nx[0] + P[0]) / 2 + (r() - 0.5) * 20 * S, base - Math.min(ht, base - nx[1]) * (0.3 + r() * 0.25)] : [P[0] + w * 0.2, base];
-        mts.push({ P: P, L: VL, R: VR, l: jag(VL, P, 9), r: jag(P, VR, 9), ht: ht });
-      }
-      line.push([mts[0].L[0], h]); mts.forEach(function (m) { line.push(m.L); line = line.concat(m.l, [m.P], m.r); }); line.push(mts[mts.length - 1].R, [mts[mts.length - 1].R[0], h]);
-      poly(line, C(col, d), C(col, Math.min(0.96, d + 0.3)), base - amp, base + amp * 0.35);
-      mts.forEach(function (m) {
-        var away = lxs > 0 ? [m.L].concat(m.l, [m.P]) : [m.R].concat(m.r.slice().reverse(), [m.P]), sgn = -lxs, sp = [], n = 6;
-        for (var z = 1; z <= n; z++) sp.push([m.P[0] - sgn * (z % 2 ? 0.1 : -0.07) * m.ht + sgn * z / n * m.ht * 0.12, m.P[1] + z / n * m.ht * 1.05]);
-        var g = ctx.createLinearGradient(0, m.P[1], 0, base + amp * 0.1), sc = mix(col, '#1c2c52', 0.5);
-        g.addColorStop(0, rgba(C(sc, d * 0.8), 0.62)); g.addColorStop(1, rgba(C(sc, d), 0));
-        ctx.beginPath(); away.concat(sp, [[away[0][0], base + amp * 0.1]]).forEach(function (p, n2) { if (n2) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
-        if (snowA > 0) { // 雪
-          var cap = m.P[1] + m.ht * snowA; if (m.ht < amp * 0.55 && snowA < 0.5) return;
-          [[lxs > 0 ? m.r : m.l.slice().reverse(), '#fbfdff'], [lxs > 0 ? m.l.slice().reverse() : m.r, '#c3d2ea']].forEach(function (sd, ns) {
-            var pts = [m.P], last = m.P; sd[0].some(function (p) { if (p[1] > cap) return true; pts.push(p); last = p; return false; });
-            var cx0 = m.P[0], steps = 5; for (var z2 = 1; z2 <= steps; z2++) { var t = z2 / steps; pts.push([last[0] + (cx0 - last[0]) * t, (last[1] + (cap - last[1]) * Math.min(1, t * 1.2)) + (z2 % 2 ? 0.16 : -0.06) * m.ht * snowA * 1.6]); }
-            poly(pts, C(sd[1], d * (ns ? 0.85 : 0.6)));
-          });
+    // 山なみ。1つずつ独立した山を 奥（高い）から手前（低い）へ重ねる。
+    // すそへ なだらかに広がる輪かく → 雪 → 尾根で分かれた影 → 小さな尾根の光と影 の順に描く
+    function range(base, amp, count, col, d, snowA, seedShift, soft) {
+      var r = rng(E.seed * 17 + seedShift), list = [], q, hero = 0.24 + r() * 0.1 + (r() < 0.5 ? 0.42 : 0), M = 28, rough = soft ? 0.03 : 0.075;
+      function noise(n) { var a = ridge(r, n, 0.56), m = 0.0001; a.forEach(function (v) { m = Math.max(m, Math.abs(v)); }); return a.map(function (v) { return v / m; }); }
+      amp = Math.min(amp, w * 0.42);
+      if (!soft) list.push([hero * w, amp]);
+      for (q = 0; q < count; q++) { var ux = (q + 0.5 + (r() - 0.5) * 0.55) / count; if (!soft && Math.abs(ux - hero) < 0.1) ux += ux < hero ? -0.09 : 0.09; list.push([ux * w, amp * (soft ? 0.55 + r() * 0.45 : 0.42 + r() * 0.34)]); }
+      list.sort(function (a, b) { return b[1] - a[1]; });
+      list.forEach(function (m) {
+        var X = m[0], H = m[1], Y = base - H, wide = soft ? 2.5 : 1.75, wl = H * (wide + r() * 0.5), wr = H * (wide + r() * 0.5), low = base + amp * 0.3, i2, sil = [], nl = noise(5), nr = noise(5), pw = soft ? 1.1 : 1.32;
+        function side(sg, wd, nz) { var o2 = []; for (var z = 0; z <= M; z++) { var t = z / M, k2 = z / M * 32, z0 = Math.floor(k2), nv = nz[z0] + ((nz[z0 + 1] || 0) - nz[z0]) * (k2 - z0); o2.push([X + sg * wd * t, Y + H * (soft ? 0.5 - 0.5 * Math.cos(Math.PI * t) : 1 - Math.pow(1 - t, pw)) + nv * H * rough * Math.min(1, t * 5) * (1 - t * 0.5)]); } return o2; }
+        var lft = side(-1, wl, nl), rgt = side(1, wr, nr); sil = lft.slice().reverse().concat(rgt.slice(1));
+        poly(sil.concat([[X + wr, low], [X - wl, low]]), C(col, d), C(col, Math.min(0.97, d + 0.42)), Y, base);
+        function yAt(x) { var u = x < X ? (X - x) / wl : (x - X) / wr, sd = x < X ? lft : rgt, k3 = Math.min(M - 0.001, Math.max(0, u * M)), z = Math.floor(k3); return sd[z][1] + (sd[z + 1][1] - sd[z][1]) * (k3 - z); }
+        // 雪: 谷すじに そって 長さのちがう すじで とける
+        if (snowA > 0) {
+          var line = Y + H * snowA, top2 = sil.filter(function (p) { return p[1] < line; });
+          if (top2.length > 2) {
+            var xa = top2[0][0], xb = top2[top2.length - 1][0], edge = [], en = ridge(r, 5, 0.82), em = 0.0001, gl = ridge(r, 4, 0.9), gm = 0.0001;
+            en.forEach(function (v) { em = Math.max(em, Math.abs(v)); }); gl.forEach(function (v) { gm = Math.max(gm, Math.abs(v)); });
+            for (i2 = 31; i2 > 0; i2--) { var eu = i2 / 32, ex = xa + (xb - xa) * eu, mid = Math.sin(Math.PI * eu), ev = en[i2] / em * 0.09 + gl[Math.floor(i2 / 2)] / gm * 0.12 + (i2 % 2 ? 0.03 : -0.03); edge.push([ex, Math.max(yAt(ex) + H * 0.004, line - H * 0.04 + H * ev * (0.25 + mid))]); }
+            poly(top2.concat(edge), C('#fbfdff', d * 0.62), C('#eef4fc', Math.min(0.9, d + 0.1)), Y, line + H * 0.15);
+          }
+        }
+        // 大きな尾根。山頂から 光の側へ少し寄りながら、折れ曲がって下りる
+        var aw = -lxs, far = lxs > 0 ? lft : rgt, sp = [], jag = noise(4), SN = 16, dirS = lxs * (0.1 + r() * 0.16);
+        for (i2 = 0; i2 <= SN; i2++) { var ts = i2 / SN; sp.push([X + H * (dirS * ts * (1 + ts) + jag[i2] * 0.075 * Math.min(1, ts * 4)), Y + H * 1.05 * ts]); }
+        var sc = C(mix(col, '#22355f', 0.62), d * 0.75), sg2 = ctx.createLinearGradient(0, Y, 0, base); sg2.addColorStop(0, rgba(sc, soft ? 0.34 : 0.5)); sg2.addColorStop(0.55, rgba(sc, soft ? 0.2 : 0.32)); sg2.addColorStop(1, rgba(sc, 0));
+        poly(far.concat([[far[M][0], base]], sp.slice().reverse()), sg2);
+        // 小さな尾根: 影の側に 光のすじ、光の側に 影のすじ
+        var lit = snowA > 0.3 ? C('#fbfdff', d * 0.62) : C(mix(col, '#fff4dc', 0.4), d * 0.8);
+        for (i2 = 0; i2 < (soft ? 4 : 9); i2++) {
+          var dark2 = i2 % 2 === 0, dr = dark2 ? lxs : aw, si = 1 + Math.floor(r() * 9), P0 = sp[si], ln = H * (0.2 + r() * 0.26), sl = 0.5 + r() * 0.45, th = H * (0.05 + r() * 0.05);
+          var P1 = [P0[0] + dr * ln * sl, P0[1] + ln], P2 = [P0[0] + dr * (ln * sl * 0.45 - th * 0.35), P0[1] + ln * 0.72 + th], Pm = [P0[0] + dr * ln * sl * 0.52, P0[1] + ln * 0.42];
+          if (yAt(P1[0]) > P1[1] - 1 || yAt(Pm[0]) > Pm[1] - 1) continue;
+          var fg2 = ctx.createLinearGradient(0, P0[1], 0, P1[1] + th), c2 = dark2 ? sc : lit, al = (dark2 ? 0.42 : 0.5) * (soft ? 0.6 : 1) * clamp((base - P0[1]) / H, 0, 1); fg2.addColorStop(0, rgba(c2, al)); fg2.addColorStop(1, rgba(c2, 0));
+          poly([P0, Pm, P1, [P0[0] + dr * ln * sl * 0.72, P0[1] + ln * 0.92], P2, [P0[0] + dr * ln * sl * 0.2, P0[1] + ln * 0.5]], fg2);
         }
       });
     }
@@ -894,15 +905,15 @@
         ctx.fillStyle = sand; ctx.beginPath(); ctx.moveTo(cx - rw, cy); ctx.bezierCurveTo(cx - rw * 0.6, cy - rw * 0.2, cx + rw * 0.5, cy - rw * 0.26, cx + rw, cy); ctx.bezierCurveTo(cx + rw * 0.6, cy + rw * 0.2, cx - rw * 0.6, cy + rw * 0.2, cx - rw, cy); ctx.fill();
         [['#2f6b41', 0, 1], ['#4f9a4c', -0.03, 0.8]].forEach(function (g2) { ctx.fillStyle = C(g2[0]); ctx.beginPath(); for (i = 0; i < 13; i++) { var gu = i / 12 * 2 - 1, gr = rw * (0.07 + 0.09 * (1 - gu * gu)) * g2[2], gx = cx + gu * rw * 0.56, gy = cy - rw * (0.1 + 0.05 * (1 - gu * gu)) + g2[1] * rw; ctx.moveTo(gx + gr, gy); ctx.arc(gx, gy, gr, 0, TAU); } ctx.fill(); });
         for (var pT = 0; pT < 3; pT++) { // ヤシの木
-          var px = cx + [-0.36, 0.08, 0.42][pT] * rw, py = cy - rw * 0.07, ph = [96, 132, 84][pT] * S, lean = [-34, 26, 40][pT] * S, tx = px + lean, ty = py - ph;
-          poly([[px - 5 * S, py]].concat([0.25, 0.5, 0.75, 1].map(function (t) { return [px + lean * t * t - 5 * S * (1 - t * 0.5), py - ph * t]; }), [1, 0.75, 0.5, 0.25].map(function (t) { return [px + lean * t * t + 5 * S * (1 - t * 0.5), py - ph * t]; }), [[px + 6 * S, py]]), C('#9a7350'), C('#6a4c34'), ty, py);
+          var px = cx + [-0.24, 0, 0.24][pT] * rw, py = cy - rw * 0.09, ph = [0.36, 0.5, 0.38][pT] * rw, lean = [-0.15, 0.03, 0.15][pT] * rw, U = rw / 300, tx = px + lean, ty = py - ph;
+          poly([[px - 5 * U, py]].concat([0.25, 0.5, 0.75, 1].map(function (t) { return [px + lean * t * t - 5 * U * (1 - t * 0.5), py - ph * t]; }), [1, 0.75, 0.5, 0.25].map(function (t) { return [px + lean * t * t + 5 * U * (1 - t * 0.5), py - ph * t]; }), [[px + 6 * U, py]]), C('#9a7350'), C('#6a4c34'), ty, py);
           for (var fr = 0; fr < 9; fr++) {
-            var an = -Math.PI * 0.5 + (fr - 4) * 0.47, FL = (46 + lr() * 10) * S, ex = tx + Math.cos(an) * FL, ey = ty + Math.sin(an) * FL * 0.55 + Math.abs(fr - 4) * 5.5 * S, mx = tx + Math.cos(an) * FL * 0.55, my = ty + Math.sin(an) * FL * 0.6 - 9 * S;
-            ctx.fillStyle = C(fr % 2 ? '#2f7d45' : '#58a552'); ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(mx, my - 5 * S, ex, ey); 
-            for (var z = 5; z >= 1; z--) { var t = z / 6, qx = (1 - t) * (1 - t) * tx + 2 * t * (1 - t) * mx + t * t * ex, qy = (1 - t) * (1 - t) * ty + 2 * t * (1 - t) * my + t * t * ey; ctx.lineTo(qx - Math.cos(an) * 2 * S, qy + (10 * Math.sin(Math.PI * (0.15 + t * 0.8))) * S); ctx.lineTo(qx - Math.cos(an) * 4 * S, qy + 2 * S); }
+            var an = -Math.PI * 0.5 + (fr - 4) * 0.47, FL = (54 + lr() * 9) * U, ex = tx + Math.cos(an) * FL, ey = ty + Math.sin(an) * FL * 0.55 + Math.abs(fr - 4) * 5.5 * U, mx = tx + Math.cos(an) * FL * 0.55, my = ty + Math.sin(an) * FL * 0.6 - 9 * U;
+            ctx.fillStyle = C(fr % 2 ? '#2f7d45' : '#58a552'); ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(mx, my - 5 * U, ex, ey); 
+            for (var z = 5; z >= 1; z--) { var t = z / 6, qx = (1 - t) * (1 - t) * tx + 2 * t * (1 - t) * mx + t * t * ex, qy = (1 - t) * (1 - t) * ty + 2 * t * (1 - t) * my + t * t * ey; ctx.lineTo(qx - Math.cos(an) * 2 * U, qy + (10 * Math.sin(Math.PI * (0.15 + t * 0.8))) * U); ctx.lineTo(qx - Math.cos(an) * 4 * U, qy + 2 * U); }
             ctx.closePath(); ctx.fill();
           }
-          ctx.fillStyle = C('#6b4526'); [[-4, 3], [4, 4], [0, 7]].forEach(function (c) { ctx.beginPath(); ctx.arc(tx + c[0] * S, ty + c[1] * S, 4 * S, 0, TAU); ctx.fill(); });
+          ctx.fillStyle = C('#6b4526'); [[-4, 3], [4, 4], [0, 7]].forEach(function (c) { ctx.beginPath(); ctx.arc(tx + c[0] * U, ty + c[1] * U, 4 * U, 0, TAU); ctx.fill(); });
         }
       }
       return;
@@ -940,7 +951,7 @@
       return;
     }
     if (land === 'desert') {
-      range(hy + 6 * S, h * 0.1, 5, '#b07a5e', 0.55, 0, 41);
+      range(hy + 6 * S, h * 0.1, 5, '#b07a5e', 0.55, 0, 41, true);
       // するどい稜線の砂丘。光の当たる面と 影の面
       for (i = 0; i < 4; i++) {
         var dbase = hy + [4, 30, 78, 150][i] * S, da = [16, 30, 44, 52][i] * S, dep2 = [0.5, 0.32, 0.14, 0][i], nP = [4, 3, 2, 2][i], off = lr(), crest = [], x;
@@ -963,7 +974,7 @@
       return;
     }
     if (land === 'snowland') { // 雪国の村
-      range(hy + 8 * S, h * 0.17, 5, '#7f97b8', 0.5, 0.75, 51);
+      range(hy + 8 * S, h * 0.2, 5, '#6f88ab', 0.42, 0.66, 51);
       mist(hy, h * 0.06, 0.5);
       for (i = 0; i < 3; i++) {
         var fnS = curve(hy + [14, 52, 106][i] * S, [14, 20, 22][i] * S, 1 + Math.floor(lr() * 2), lr() * 7, 3, lr() * 7);
@@ -990,9 +1001,9 @@
       return;
     }
     // mountains
-    range(hy + 4 * S, h * 0.27, 4, '#6f8fb4', 0.42, snowy || season === 'winter' ? 0.8 : season === 'spring' ? 0.42 : 0.2, 11);
+    range(hy + 4 * S, h * 0.27, 5, '#6f8fb4', 0.42, snowy || season === 'winter' ? 0.72 : season === 'spring' ? 0.4 : 0.2, 11);
     mist(hy, h * 0.09, 0.55);
-    range(hy + 26 * S, h * 0.12, 6, snowy ? '#9fb4c8' : season === 'autumn' ? '#8a7f5e' : '#5f8a7c', 0.3, snowy ? 0.7 : 0, 23);
+    range(hy + 26 * S, h * 0.12, 6, snowy ? '#9fb4c8' : season === 'autumn' ? '#8a7f5e' : '#5f8a7c', 0.3, snowy ? 0.55 : 0, 23, true);
     mist(hy + 34 * S, h * 0.06, 0.4);
     for (i = 0; i < 3; i++) {
       var fnM = curve(hy + [40, 76, 132][i] * S, [14, 20, 20][i] * S, 1 + (i % 2), lr() * 7, 3 + i, lr() * 7), dm = [0.24, 0.1, 0][i];

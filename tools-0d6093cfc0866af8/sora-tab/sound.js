@@ -69,7 +69,7 @@
     else if (s.land === 'city') m.city = wet ? 0.3 : 0.6;
     else if (s.land === 'desert') m.wind = Math.max(m.wind || 0, 0.7);
     else m.wind = Math.max(m.wind || 0, s.land === 'snowland' ? 0.5 : 0.35);
-    if (calm && s.night && (s.season === 'summer' || s.season === 'autumn') && /mountains|hills|none|city/.test(s.land)) m.insects = s.land === 'city' ? 0.3 : 0.7;
+    if (calm && s.night && (s.season === 'summer' || s.season === 'autumn') && /mountains|hills|none|city/.test(s.land)) m.insects = s.season === 'summer' ? (s.land === 'city' ? 0.05 : 0.09) : (s.land === 'city' ? 0.1 : 0.24); // 夏は花火があるので もっと小さく
     s.birds = calm && !s.night && s.season !== 'winter' && /mountains|hills|island/.test(s.land);
     return m;
   }
@@ -101,8 +101,17 @@
     if (near > 0.7) burst(ctx, out, at, 0.7, 3200, 300, 0.22, 0.01, 0);
   }
   function boomAt(ctx, out, at, pan) {
-    burst(ctx, out, at, 1.7, 230, 48, 0.38, 0.012, pan);
-    for (var i = 0; i < 16; i++) burst(ctx, out, at + 0.4 + Math.random() * 1.1, 0.05, 5200, 2200, 0.022 * Math.random(), 0.002, pan);
+    burst(ctx, out, at, 1.9, 260, 50, 1.5, 0.01, pan); // おなかに ひびく ドーン
+    burst(ctx, out, at, 0.75, 1500, 180, 1.1, 0.006, pan); // スマホの小さなスピーカーでも聞こえる高さの音
+    burst(ctx, out, at + 0.28, 1.6, 700, 120, 0.32, 0.12, -pan); // 遠くの はね返り
+    for (var i = 0; i < 34; i++) burst(ctx, out, at + 0.45 + Math.random() * 1.2, 0.05, 6500, 2500, 0.03 + 0.12 * Math.random(), 0.002, pan); // パラパラ
+  }
+
+  function whistleAt(ctx, out, at, pan) { // ヒュー（打ち上がるとき）
+    var o = ctx.createOscillator(), g = ctx.createGain(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    o.frequency.setValueAtTime(900, at); o.frequency.exponentialRampToValueAtTime(1900, at + 0.55); o.frequency.exponentialRampToValueAtTime(1500, at + 0.9);
+    g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(0.03, at + 0.35); g.gain.exponentialRampToValueAtTime(0.0004, at + 0.9);
+    o.connect(g); if (p) { p.pan.value = pan; g.connect(p); p.connect(out); } else g.connect(out); o.start(at); o.stop(at + 0.95);
   }
 
   function voice(ctx, out, name, gain, fade) {
@@ -149,7 +158,8 @@
   root.SkySound = {
     set: function (s, isOn, v) { scene = s; on = !!isOn; vol = v == null ? vol : v; if (on || ac) apply(); else note(); },
     thunder: function (near) { if (on && ac && ac.state === 'running') thunderAt(ac, master, ac.currentTime + 0.4 + (1 - near) * 2.2, near); },
-    boom: function (pan) { if (on && ac && ac.state === 'running') boomAt(ac, master, ac.currentTime + 0.25, pan); },
+    boom: function (pan) { if (on && ac && ac.state === 'running') boomAt(ac, master, ac.currentTime + 0.12, pan); },
+    whistle: function (pan) { if (on && ac && ac.state === 'running') whistleAt(ac, master, ac.currentTime + 0.02, pan); },
     onWaiting: function (fn) { waiting = fn; },
     state: function () { return { on: on, ctx: ac ? ac.state : 'none', playing: Object.keys(playing), birds: !!scene.birds, level: master ? master.gain.value : 0 }; },
     // 確かめ用: 場面の音を sec 秒ぶん計算して返す
@@ -157,7 +167,7 @@
       cache = {}; var c = new OfflineAudioContext(2, sec * 44100, 44100), g = chain(c), m = mixOf(s), k; g.gain.value = Math.pow(v, 1.6) * 1.5;
       for (k in m) voice(c, g, k, m[k], 0);
       if (s.birds) for (var t = 0.5; t < sec - 1; t += 3) chirp(c, g, t, Math.random);
-      if (s.weather === 'storm') thunderAt(c, g, 1, 1); if (s.boom) boomAt(c, g, 1, 0.4);
+      if (s.weather === 'storm') thunderAt(c, g, 1, 1); if (s.boom) { whistleAt(c, g, 0.1, 0.4); boomAt(c, g, 1, 0.4); }
       return c.startRendering().then(function (b) { cache = {}; return b; });
     }
   };

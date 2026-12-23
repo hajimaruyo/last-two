@@ -3,7 +3,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #1a2148; font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif; }
 canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
-#fx, #fxBack { pointer-events: none; }
+#fx, #fxBack, #fxFire { pointer-events: none; }
 #cloudWrap { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
 #cloudWrap canvas { position: absolute; left: 0; top: 0; width: 200vw; height: 100vh; will-change: transform; }
 #cloudWrap canvas.drift { animation: drift var(--drift, 900s) linear infinite; }

@@ -78,7 +78,7 @@
   function live() { return cfg.anim && !q.get('still') && !calmMq.matches; }
   var CLOUDS = daySeed() * 25 + new Date().getHours(); // 雲の形は タブを開いた時間でかわる（開いているあいだは同じ）
 
-  var sky = $('sky'), fx = $('fx'), fb = $('fxBack'), cl = $('clouds'), landC = $('ground'), lastSky = '';
+  var sky = $('sky'), fx = $('fx'), fb = $('fxBack'), ff = $('fxFire'), cl = $('clouds'), landC = $('ground'), lastSky = '';
   function drawSky(force) {
     var dpr = Math.min(2, window.devicePixelRatio || 1);
     var w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
@@ -86,7 +86,7 @@
     var key = [w, h, hour, weatherNow(), landNow(), live()].join('|');
     if (!force && key === lastSky) return;
     lastSky = key;
-    sky.width = w; sky.height = h; fx.width = fb.width = w; fx.height = fb.height = h; landC.width = w; landC.height = h;
+    sky.width = w; sky.height = h; fx.width = fb.width = ff.width = w; fx.height = fb.height = ff.height = h; landC.width = w; landC.height = h;
     // 空・雲・けしきを 3枚に分けて描き、雲だけ ゆっくり流す（雲は よこに つなぎ目なしで 2まい ならべる）
     var o = { type: 'sky', hour: hour, weather: weatherNow(), land: landNow(), seed: daySeed(), season: q.get('season') || 'auto', calm: true, live: live(), moonPhase: moonPhase(), cloudSeed: CLOUDS };
     scene = o;
@@ -159,12 +159,12 @@
     }) };
   }
 
-  // ---- 動くもの（雨・雪・花びら・もみじ・水のきらめき ＝ 手前の fx、花火・星のまたたき ＝ 雲の うしろの fxBack） ----
+  // ---- 動くもの（雨・雪・花びら・もみじ・水のきらめき ＝ 手前の fx、星のまたたき ＝ 雲の うしろの fxBack、花火 ＝ 雲の手前・けしきの うしろの fxFire） ----
   var scene = null, fxRaf = 0, fxRun = 0;
   function rand(a, b) { return a + Math.random() * (b - a); }
   function startFx() {
-    var run = ++fxRun, ctx = fx.getContext('2d'), bc = fb.getContext('2d'), W = fx.width, H = fx.height, S = Math.sqrt(W * H) / 1000;
-    cancelAnimationFrame(fxRaf); ctx.clearRect(0, 0, W, H); bc.clearRect(0, 0, W, H);
+    var run = ++fxRun, ctx = fx.getContext('2d'), bc = fb.getContext('2d'), fc = ff.getContext('2d'), W = fx.width, H = fx.height, S = Math.sqrt(W * H) / 1000;
+    cancelAnimationFrame(fxRaf); ctx.clearRect(0, 0, W, H); bc.clearRect(0, 0, W, H); fc.clearRect(0, 0, W, H);
     if (!scene || !live() || document.hidden) return;
     var w = scene.weather, I = B.skyInfo(W, H, scene), k = I.k.light, i, tint = (1 - k) * 0.45, bare = scene.land === 'none';
     var wet = w === 'rain' || w === 'storm', snow = w === 'snow', drops = [], flakes = [], bits = [], glints = [], stars = [], shows = [];
@@ -189,6 +189,17 @@
     var fire = I.season === 'summer' && I.night > 0.5 && I.wt[0] < 0.6, nextFire = 500, sky2 = stars.length || fire;
     if (!drops.length && !flakes.length && !bits.length && !glints.length && !sky2) return;
     var last = performance.now(), flash = 0, gust = 0, backWait = 0;
+
+    // 花火の場所。月・時計・ほかの花火に 重ならず、画面からも はみ出さない所をさがす
+    function place() {
+      // 時計の文字にかからない所をえらぶ（英語の AM/PM やスマホの幅でも）
+      var p, n = 0, m = I.moon, k = W / window.innerWidth, c = $('clock'), rg = document.createRange(); rg.selectNodeContents(c); var b = rg.getBoundingClientRect(), pad = 14;
+      var hitsClock = function (o) { var dx = Math.max(b.left - pad - o.x / k, 0, o.x / k - b.right - pad), dy = Math.max(b.top - pad - o.y / k, 0, o.y / k - b.bottom - pad); return Math.hypot(dx, dy) < o.R / k; };
+      do {
+        p = { R: rand(0.62, 1) * Math.min(W * 0.14, H * 0.18) }; p.x = Math.random() < 0.5 ? rand(p.R * 1.05, W * 0.3) : rand(W * 0.7, W - p.R * 1.05); p.y = rand(p.R * 1.1, H * 0.46);
+      } while (++n < 60 && (hitsClock(p) || (m && Math.hypot(p.x - m.x, p.y - m.y) < p.R + 40 * S) || shows.some(function (o) { return Math.hypot(p.x - o.x, p.y - o.y) < p.R + o.R; })));
+      return p;
+    }
 
     function step(now) {
       if (run !== fxRun) return;
@@ -229,14 +240,15 @@
         bc.clearRect(0, 0, W, H);
         stars.forEach(function (o) { o.p += o.v * backWait / 16.7; var a = Math.pow(Math.max(0, Math.sin(o.p)), 6); if (a > 0.03) B.puff(bc, o.x, o.y, o.r, o.r, '#e8efff', a * 0.75 * I.night, 0.04); });
         if (fire) {
+          fc.clearRect(0, 0, W, H);
           nextFire -= backWait;
-          if (nextFire <= 0) { var c = B.FIRE[Math.floor(Math.random() * B.FIRE.length)]; shows.push({ x: (Math.random() < 0.5 ? rand(0.07, 0.27) : rand(0.73, 0.93)) * W, y: rand(0.13, 0.4) * H, R: rand(66, 125) * S, c: c, t: 0, up: 950, boom: false }); nextFire = rand(1300, 3800); }
+          if (nextFire <= 0) { var c = B.FIRE[Math.floor(Math.random() * B.FIRE.length)]; var fw = place(); fw.c = c; fw.t = 0; fw.up = 950; fw.boom = false; shows.push(fw); if (window.SkySound) SkySound.whistle(fw.x / W * 1.4 - 0.7); nextFire = rand(1300, 3800); }
           shows = shows.filter(function (f) {
             f.t += backWait;
-            if (f.t < f.up) { var e = 1 - Math.pow(1 - f.t / f.up, 2), y = I.horizon + (f.y - I.horizon) * e; B.puff(bc, f.x, y, 5 * S, 13 * S, '#ffdf9e', 0.9 * (1 - e * 0.5), 0.05); return true; }
+            if (f.t < f.up) { var e = 1 - Math.pow(1 - f.t / f.up, 2), y = I.horizon + (f.y - I.horizon) * e; B.puff(fc, f.x, y, 5 * S, 13 * S, '#ffdf9e', 0.9 * (1 - e * 0.5), 0.05); return true; }
             if (!f.boom) { f.boom = true; if (window.SkySound) SkySound.boom(f.x / W * 1.4 - 0.7); }
             var t = (f.t - f.up) / 2300; if (t >= 1) return false;
-            B.firework(bc, f.x, f.y, f.R, f.c[0], f.c[1], t, S); return true;
+            B.firework(fc, f.x, f.y, f.R, f.c[0], f.c[1], t, S); return true;
           });
         }
         backWait = 0;
