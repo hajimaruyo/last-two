@@ -132,8 +132,18 @@
 - 都道府県パズルの 声 118こ（子ども 107・大人 11）の 読みを VOICEVOX の `kana` で 1つずつ 見た。まちがいは 1つ: **新潟の「お米」が「おべえ」と 読まれていた**。台本を `@オコメ'` に して `f15` を 4つの 声で 作りなおした。ほかは 自然な 読みだった。
 - 聞きくらべ: `/mnt/project-files/voice-ja/check/todofuken-okome-before-after.mp3`（声 1〜4 の じゅんに「まえの 声」→「直した 声」）。
 
-## アメリカ50州の 名物の絵（v0.10、2026-12-23、公開は PR の マージ後）
+## アメリカ50州の 名物の絵（v0.10、2026-12-23 公開、PR #228）
 
 - 日本の47この あと、アメリカの 50州も 同じ 絵柄に 描き直すと 決めた（つくり手「進めてください。」）。Opus 5.6 で 新しく 38こ、ほかの ゲームの 絵の 使い回し 12こ。フロリダの 名物は オレンジ → わに（大人版も）。集めた シールは 州の 番号なので そのまま 残る。くわしくは [usa-states.md](usa-states.md)。
 - 地図の 上・ふきだし・ステージの ボタン・シールずかん・クリアの 画面に 出る。日本の 地図と 大人版は 変わらない（出る 絵を 47・50 ぜんぶ くらべて 同じと 確かめた）。
 - 技術: 絵は `common/art/u_*.svg`（`tools/art/usa.py`）。表は `US_ART`（`略号:絵の id`）→ `US_ART_ID`。`emArt(id)` が アメリカでも 絵を 返す（大人版は 空）。`tools/make_app.cjs` が `US_ART` も 読んで オフラインの 一覧に 入れる。
+
+## アメリカの 地図の 声を AI の声に（v0.11、2026-12-23、マージ待ち）
+
+- つくり手「始めてください。」（アメリカの 州の 名前の 声を、日本と 同じように AI の声に）
+- それまで: AI の声は 日本の 地図を 日本語で 遊ぶ ときだけ。アメリカの 地図は 日本語も English も 端末の よみあげ（機種で 声が 変わる）。
+- いま: アメリカの 地図は **日本語（VOICEVOX の 4人）も English（Kokoro の 4人: af_heart・af_bella・bf_emma・am_michael）も AI の声**。せっていの「AIのこえ 1〜4 ／ たんまつの こえ」で えらべる。日本の 地図の English は これまでどおり 端末の よみあげ（次に そろえる 候補）。
+- 声: 州の 名前 50（「アラバマ州」／「Alabama.」）・名物 50・「アメリカの 50州、完成！」（大人版は「アメリカの50州が、完成しました。」）。English は ほめことば・ヒント など（`here` `close` `glow` `hintS` `p0`〜`p4` `clear` `clearKid` `nost`、大人版 `o_*`）も 新しく 作った。日本語の ほめことば は 日本の 地図と 共通。
+- 日本語の 名物は、読みが まよわないように 漢字で 台本に した（ロッキー山脈・潜水艦・自由の女神・間欠泉 など）。ラシュモア山は「やま」と 読まれるので カナで 指定（`@ラシュモア'サン`）。
+- 見本: `/mnt/project-files/todofuken/voice-check/usa-states-sample.mp3`（8州と 完成、日本語→English、声 1）、全50州: `usa-states-all-ja.mp3`・`usa-states-all-en.mp3`。
+- 技術: ファイルは `voice/<声>/us_n<番号>.mp3`・`us_f<番号>.mp3`・`us_clearAll.mp3`・`us_o_clearAll.mp3`（番号は `US_SHAPES` の じゅん。日本の 地図の `n1` などと かさならないように `us_`）。`vkey()` が アメリカの 地図の とき `us_` を つける。`AI_VOICES` は ことばごと（`{ja:[…],en:[…]}`）、`aiOK()` が「日本語、または アメリカの 地図」。作り方: `bash /mnt/project-files/todofuken/tools/make_us_voice.sh <last-two>/todofuken`（日本語の 台本は `voice-ja/build_lines.py` の `US_NAMES`・`US_FACTS`、English は index.html の `US_DATA`・`T.en`・`OT.en` から 作る）。

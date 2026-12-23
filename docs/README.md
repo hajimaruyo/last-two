@@ -16,7 +16,7 @@
 | ぬけぬけリング | 1人用の連鎖パズル | v0.7 | [公開ページ](https://games.hajimaruyo.com/nukenuke-ring/) | [nukenuke-ring.md](nukenuke-ring.md) |
 | ラスト・ツー | 最後の2人の表情の読み合い | v1.5 | [公開ページ](https://games.hajimaruyo.com/) | [last-two.md](last-two.md) |
 | まちがいさがし | 幼児向け、写真でも遊べる（題材8つ・間違い11種類、年れい別） | v0.9 | [公開ページ](https://games.hajimaruyo.com/machigai/) | [machigai.md](machigai.md) |
-| 都道府県パズル | 都道府県（47）と アメリカの州（50）の形をはめる。地図とことば（日本語・English）を えらべる、こどもステージつき | v0.10 | [公開ページ](https://games.hajimaruyo.com/todofuken/)（アメリカは [?map=us](https://games.hajimaruyo.com/todofuken/?map=us)） | [todofuken.md](todofuken.md)・[usa-states.md](usa-states.md) |
+| 都道府県パズル | 都道府県（47）と アメリカの州（50）の形をはめる。地図とことば（日本語・English）を えらべる、こどもステージつき | v0.11 | [公開ページ](https://games.hajimaruyo.com/todofuken/)（アメリカは [?map=us](https://games.hajimaruyo.com/todofuken/?map=us)） | [todofuken.md](todofuken.md)・[usa-states.md](usa-states.md) |
 | アメリカ 州パズル | 都道府県パズルの英語・アメリカ版。50州の形をはめる（こどもステージ15こ・シールずかん） | v0.1 | [かくしURL](https://games.hajimaruyo.com/try-a985755ea1ec1719/) | [usa-states.md](usa-states.md) |
 | キャンピングカー世界一周 | 放置型の車窓の旅 | テレビ（Fire TV）向けの画面（11/15）まで | [公開ページ](https://games.hajimaruyo.com/camper/) | [camper.md](camper.md) |
 | 大人のぬけぬけリング | 同じ問題を 明るい色・大きな札・漢字の色名で。ゆれ・ふるえ・紙ふぶきなし | 12/13 | [かくしURL](https://games.hajimaruyo.com/try-2718d59781e177ac/) | [nukenuke-ring.md](nukenuke-ring.md)・[otona.md](otona.md) |
@@ -43,7 +43,7 @@
 | けずって なにかな？ | 幼児向け、スクラッチをけずって当てる＋ずかん | v0.8（答えの絵を描き直し、マージ待ち） | [公開ページ](https://games.hajimaruyo.com/kezuri/) | [kezuri.md](kezuri.md) |
 | ふしぎな いきもの ずかん | プログラムで描いた生きものと なかよくなって集め、2ひきから子どもを生む。あげた ごはんで 色も形も かわる | v0.6 | [公開ページ](https://games.hajimaruyo.com/ikimono/) | [ikimono.md](ikimono.md) |
 | ひらがな あそび | 幼児が字を読めるようになる（しゃぼんだま・なまえ・どうぶつ・かるた）。ひらがな・ABC（日本語の案内）・ABC（英語）の3コース。がぎぐ・きゃ・カタカナ・小文字の段階も | v0.4 | [かくしURL](https://games.hajimaruyo.com/try-c73775bbf6bb9c41/)（いりぐちにも ためし版として のせている） | [hiragana.md](hiragana.md) |
-| どうぶつ あみだくじ | 幼児〜小学生向け、あみだくじで遊ぶ（はしを かけて ごはんを とどける・どこに つくか あてる・家族の くじびき。おやつ・おてつだいは リストから えらべる、同じものを なんかいでも） | v0.5 | [かくしURL](https://games.hajimaruyo.com/try-b0e17c086f1b01da/)（いりぐちにも ためし版として のせている） | [amida.md](amida.md) |
+| どうぶつ あみだくじ | 幼児〜小学生向け、あみだくじで遊ぶ（はしを かけて ごはんを とどける・どこに つくか あてる・家族の くじびき。おやつ・おてつだいは リストから えらべる、同じものを なんかいでも） | v0.7 | [かくしURL](https://games.hajimaruyo.com/try-b0e17c086f1b01da/)（いりぐちにも ためし版として のせている） | [amida.md](amida.md) |
 | おなじ？ ちがう？ | 幼児向け、お手本と同じ絵・違う絵・違う動きを えらぶ（どうぶつ・アイス・のりもの・おうち・ロボット・かたち・おさかな・むし・おようふく、★3段階） | v0.5 | [かくしURL](https://games.hajimaruyo.com/try-cb0575cc80344ed4/)（いりぐちにも ためし版として のせている） | [onaji.md](onaji.md) |
 | ころころ ゆきだま | 幼児向け、雪の玉を ころがして 大きくし、かさねて かざる。ずかんに しまい、夜は みんなで ダンス | v0.8 | [かくしURL](https://games.hajimaruyo.com/try-6c7ad175ab6aa707/)（いりぐちにも ためし版として のせている） | [yukidama.md](yukidama.md) |
 | ぽーん！ ボールなげ | 幼児向け、指で シュッと ボールを なげる。つみき たおし・ぱくぱく どうぶつ（食べものを なげる）・ふうせん わり の 3つ。なげる強さは 端末に あわせて 自動で ちょうせい。1球で たくさん たおせる・割れる | v0.3 | [かくしURL](https://games.hajimaruyo.com/try-ed3c16d137084dd7/)（いりぐちにも ためし版として のせている） | [pon.md](pon.md) |
@@ -170,9 +170,11 @@
 74. **2026-12-23** 都道府県パズル の 日本の 名物47こを 描きおろしの絵に。名物を 2つ 替えた（和歌山＝うめ、熊本＝すいか）（v0.9。同じ日に 公開、PR #224）。[todofuken.md](todofuken.md)
 75. **2026-12-23** ちいさな おうこく の 小物86こを 描きおろしの絵に（v0.8。同じ日に 公開、PR #225）。[oukoku.md](oukoku.md)
 76. **2026-12-23** つくり手「同じゲームの他の声についても、他のゲームの声についても直すといいのではないか」→ 全ゲームの 日本語の 声 約1,300の 読みを 点検（作り方は もう 全部 VOICEVOX で、作りなおすだけでは 変わらない）。まちがいの 一覧は [voice-ja.md](voice-ja.md)。1ゲームずつ 直す。まず 都道府県パズルの「お米」（「おべえ」と 読まれていた）。[todofuken.md](todofuken.md)
-77. **2026-12-23** つくり手「進めてください。」→ 都道府県パズルの アメリカ50州の 名物も 描きおろしの絵に（v0.10。公開は PR の マージ後）。名物の 事実も 点検し、フロリダは オレンジから わにに。[usa-states.md](usa-states.md)
+77. **2026-12-23** つくり手「進めてください。」→ 都道府県パズルの アメリカ50州の 名物も 描きおろしの絵に（v0.10。同じ日に 公開、PR #228）。名物の 事実も 点検し、フロリダは オレンジから わにに。[usa-states.md](usa-states.md)
 78. **2026-12-23** つくり手「（のこりの 声の 読みの 直しを）まとめてください。」→ ちいさな おうこく・わんにゃん おせわ・ひらがな あそび（大人の文字あそび も）・大人のあみだくじ・大人の削って何かな・ちゅるちゅる・えで しりとり の 13か所 15の 声を 直した（公開は PR の マージ後）。[voice-ja.md](voice-ja.md)
-79. **2026-12-23** つくり手「バージョンアップしたモデル、オーパス 5.6 で作り直しする…できるところはありますか？」→「123の改善はもう全部やってください」→ 実用ツール3つの絵を作り直し（そらタブ v0.3 は音も追加、もよう v0.3、名前から生まれるアイコン v0.2）。[sora-tab.md](sora-tab.md)・[moyou.md](moyou.md)・[name-icon.md](name-icon.md)
+79. **2026-12-23** つくり手「2を先にやります。」→ どうぶつ あみだくじの 絵も 描きおろしに（v0.7。公開は PR の マージ後）。[amida.md](amida.md)
+80. **2026-12-23** つくり手「始めてください。」→ 都道府県パズル の アメリカの 地図の 声（州の 名前・名物・完成）を 日本語も English も AI の声に（v0.11。公開は PR の マージ後）。[todofuken.md](todofuken.md)
+81. **2026-12-23** つくり手「バージョンアップしたモデル、オーパス 5.6 で作り直しする…できるところはありますか？」→「123の改善はもう全部やってください」→ 実用ツール3つの絵を作り直し（そらタブ v0.3 は音も追加、もよう v0.3、名前から生まれるアイコン v0.2）。[sora-tab.md](sora-tab.md)・[moyou.md](moyou.md)・[name-icon.md](name-icon.md)
 
 ## お金の方針（2026-10-23 決定）
 
