@@ -4,7 +4,7 @@ import importlib
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'common', 'art')
 ALL = dict(MEIRO)
-for m in ('animals', 'places', 'meibutsu', 'oukoku', 'usa', 'amida', 'hiragana', 'otona_moji', 'onaji'):
+for m in ('animals', 'places', 'meibutsu', 'oukoku', 'usa', 'amida', 'hiragana', 'otona_moji', 'onaji', 'kezuri'):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), m + '.py')):
         ALL.update(importlib.import_module(m).N)
 if __name__ == '__main__':
