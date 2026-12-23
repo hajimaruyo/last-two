@@ -169,6 +169,7 @@ html.otona{--bg:#f3efe6;--ink:#2b2622;--accent:#b4533a;--soft:#e9dfcc;--line:#d9
 .otona #lvl{display:grid;grid-template-columns:1fr 1fr}
 .otona #pics button{background:#efe7d8}
 .otona #pics button.done{background:#f8f3ea}
+#reward canvas{display:block;width:72px;height:72px}
 .otona #reward canvas{width:64px;height:64px}
 #clearNote{display:none}
 .otona #clearNote{display:block}
@@ -241,7 +242,7 @@ html.otona{--bg:#f3efe6;--ink:#2b2622;--accent:#b4533a;--soft:#e9dfcc;--line:#d9
 <div id="say"></div>
 <canvas id="confetti"></canvas>
 <div id="clear"><div class="panel">
-  <div id="reward">⭐</div>
+  <div id="reward"></div>
   <p id="clearName"></p>
   <span style="font-size:14px;opacity:.75" data-t="gotSticker"></span>
   <p id="clearNote"></p>
@@ -1608,8 +1609,8 @@ function complete() {
   const book = store.get('tentsu-book', {});
   const firstTime = !curPic.custom && !book[curPic.id];
   book[curPic.id] = (book[curPic.id] || 0) + 1; store.set('tentsu-book', book);
-  $('#reward').textContent = curPic.custom ? '🖼️' : curPic.emoji;
-  if (OTONA && !curPic.custom) { $('#reward').textContent = ''; $('#reward').appendChild(thumb(curPic, 64)); } // おとな版は 絵文字でなく その絵
+  // ごほうびは 絵文字でなく、いま できあがった その絵（シールちょうに 入るものと おなじ。おとな版は 前から、子ども版は 2026-12-24〜）
+  $('#reward').textContent = ''; $('#reward').appendChild(thumb(curPic, OTONA ? 64 : 72));
   $('#clearName').textContent = curPic.custom ? T().clearCustom : T().clearOf(picName(curPic));
   setTimeout(() => { if (state === 'done') { $('#clear').classList.add('on'); if (firstTime) window.Cue&&Cue.yatta(); } }, 3600);
 }

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <script src="../common/nozoom.js"></script>
+<script src="../common/art.js"></script>
 <meta name="theme-color" content="#ffe9a8">
 <title>まちがいさがし</title>
 <style>
@@ -84,6 +85,11 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:11}
 .panel{background:var(--card);border-radius:28px;padding:22px 20px;text-align:center;box-shadow:var(--shadow);width:min(380px,100%);animation:pop .6s;position:relative;z-index:12}
 .panel h2{margin:0 0 4px;font-size:clamp(28px,8vw,40px);color:var(--accent)}
+#reward img{display:block;width:120px;height:120px;margin:0 auto}
+#bookList img{display:block;width:36px;height:36px}
+#stars i img{display:block;width:1.15em;height:1.15em}
+.spark img{display:block;width:26px;height:26px}
+.miss img{display:block;width:52px;height:52px}
 #reward{font-size:96px;line-height:1.1;margin:8px 0;animation:jump 1s ease-in-out infinite}
 @keyframes jump{50%{transform:translateY(-14px) rotate(-6deg)}}
 .panel p{margin:4px 0 14px}
@@ -208,7 +214,7 @@ html.otona{--bg:#f3efe6;--ink:#2b2622;--accent:#b4533a;--soft:#e9dfcc;--line:#d9
 <canvas id="confetti"></canvas>
 <div id="clear"><div class="panel">
   <h2 data-t="allFound"></h2>
-  <div id="reward">🐻</div>
+  <div id="reward"></div>
   <p data-t="gotSticker"></p>
   <button class="big" id="btnNext"><span class="ico">▶️</span><span data-t="next"></span></button>
   <button class="big" id="btnBack"><span class="ico">🏠</span><span data-t="back"></span></button>
@@ -1042,7 +1048,16 @@ function makeScenePuzzle(theme, n) {
 }
 
 /* ---------- 写真から ---------- */
-const STICKERS = ['⭐', '🍎', '🐟', '🎈', '🌸', '🍓', '🐥', '🍩', '🦋', '🍌', '🚗', '🐞'];
+// この ゲームで つかう 絵（はじめの 24こ＝シール、つぎの 12こ＝おとな版の しるし。順番は REWARDS・O_REWARDS と おなじ）
+const GAME_ART = "bear rabbit panda lion h_tiger koala frog monkey penguin chick fox dog cat hamster unicorn whale octopus sauropod turtle giraffe elephant hedgehog bee dolphin w_sakura w_yunomi w_kadomatsu w_fuji w_furin w_dango w_mangetsu w_momiji w_torii w_sasa w_inaho w_chochin star m_apple fish toyballoon blossom strawberry donut butterfly banana car ladybug heart t_kira t_hatena t_mizaru t_moya w_mikan w_hoshi w_kira";
+const artImg = k => `<img alt="" draggable="false" src="${Art.byId(k)}">`;
+const rewardPic = e => { const i = (OTONA ? O_REWARDS : REWARDS).indexOf(e); return i < 0 ? e : artImg(GAME_ART.split(' ')[i + (OTONA ? 24 : 0)]); };
+const STICKERS = (OTONA ? 'w_sakura w_momiji w_chochin w_dango w_furin w_yunomi w_mikan w_hoshi' : 'star m_apple fish toyballoon blossom strawberry chick donut butterfly banana car ladybug').split(' ');
+// しゃしんに はる シールの 絵: しゃしんの もんだいを つくる前に 読みおわるのを まつ（おそいときは 3びょうで あきらめ、読めた 絵だけ つかう）
+let stickerImgs = [], stickerWait = null;
+const loadStickers = () => stickerImgs.length === STICKERS.length ? null : stickerWait || (stickerWait = Promise.race([
+  Promise.all(STICKERS.map(k => new Promise(res => { const m = new Image(); m.onload = () => { stickerImgs.push(m); res(); }; m.onerror = res; m.src = Art.byId(k); }))),
+  new Promise(res => setTimeout(res, 3000))]).then(() => { stickerWait = null; }));
 function loadImage(file) {
   return new Promise((res, rej) => {
     const url = URL.createObjectURL(file), img = new Image();
@@ -1174,10 +1189,9 @@ function makePhotoPuzzle(base, n, avoid = []) {
       cb.drawImage(p, x0, y0);
     }
     if (kind === 'sticker') {
-      cb.save(); cb.font = `${Math.round(r * 1.25)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
-      cb.textAlign = 'center'; cb.textBaseline = 'middle';
-      cb.shadowColor = 'rgba(0,0,0,.35)'; cb.shadowBlur = r * .15;
-      cb.translate(s.x, s.y); cb.rotate(rnd(-.4, .4)); cb.fillText(pick(STICKERS), 0, 0); cb.restore();
+const st = pick(stickerImgs), z = Math.round(r * 1.5);
+      cb.save(); cb.shadowColor = 'rgba(0,0,0,.35)'; cb.shadowBlur = r * .15;
+      cb.translate(s.x, s.y); cb.rotate(rnd(-.4, .4)); if (st) cb.drawImage(st, -z / 2, -z / 2, z, z); else { cb.fillStyle = '#ffd23f'; starPath(cb, 0, 0, z * .45, z * .2); } cb.restore();
     }
     diffs.push({ x: s.x / w, y: s.y / h, r: r / w });
   });
@@ -1233,14 +1247,14 @@ async function newRound(avoid) {
   $('#game').classList.toggle('photo', !!src.base);
   if (src.base) {
     $('#busy').classList.add('on');
-    await new Promise(r => setTimeout(r, 30));
+    await new Promise(r => setTimeout(r, 30)); await loadStickers();
     cur = makePhotoPuzzle(src.base, N, avoid);
     $('#busy').classList.remove('on');
   } else cur = makeScenePuzzle(src.theme === 'mix' ? pick(THEME_KEYS) : src.theme, N);
   cur.found = cur.diffs.map(() => false);
   for (const [cv, im] of [[cvA, cur.A], [cvB, cur.B]]) { cv.width = cur.w; cv.height = cur.h; cv.getContext('2d').drawImage(im, 0, 0); }
   document.querySelectorAll('.mark,.miss,.hint,.spark').forEach(e => e.remove());
-  $('#stars').innerHTML = cur.diffs.map(() => '<i>⭐</i>').join('');
+  $('#stars').innerHTML = cur.diffs.map(() => `<i>${artImg(OTONA ? 'w_hoshi' : 'star')}</i>`).join('');
   $('#clear').classList.remove('on');
   show('game'); layout(); lastFind = Date.now();
   if (!Object.keys(recs).length) speak('start');
@@ -1294,7 +1308,7 @@ function found(i) {
     m.style.left = d.x * 100 + '%'; m.style.top = d.y * 100 + '%'; m.style.width = m.style.height = size + 'px';
     p.appendChild(m);
     for (let k = 0; k < 8; k++) {
-      const s = document.createElement('div'); s.className = 'spark'; s.textContent = OTONA ? '✨' : pick(['✨', '⭐', '💖', '🌟']);
+      const s = document.createElement('div'); s.className = 'spark'; s.innerHTML = artImg(OTONA ? 'w_kira' : pick(['t_kira', 'star', 'heart']));
       s.style.left = d.x * 100 + '%'; s.style.top = d.y * 100 + '%';
       const a = k / 8 * Math.PI * 2; s.style.setProperty('--dx', Math.cos(a) * size * .9 + 'px'); s.style.setProperty('--dy', Math.sin(a) * size * .9 + 'px');
       p.appendChild(s); setTimeout(() => s.remove(), 900);
@@ -1307,7 +1321,7 @@ function found(i) {
   else { sayText(pick(T().okWords)); speak('ok'); }
 }
 function miss(pic, px, py) {
-  const m = document.createElement('div'); m.className = 'miss'; m.textContent = OTONA ? '・' : pick(['❓', '🙈', '💭']);
+  const m = document.createElement('div'); m.className = 'miss'; if (OTONA) m.textContent = '・'; else m.innerHTML = artImg(pick(['t_hatena', 't_mizaru', 't_moya']));
   m.style.left = px * 100 + '%'; m.style.top = py * 100 + '%';
   pic.appendChild(m); setTimeout(() => m.remove(), 1000);
   pic.classList.remove('shake'); void pic.offsetWidth; pic.classList.add('shake');
@@ -1338,12 +1352,14 @@ setInterval(() => {
 }, 5000);
 
 /* ---------- おいわい ---------- */
+/* シールの 絵（2026-12-24〜）: 絵文字を やめて、描いた絵 common/art/ を つかう。きろくは 前と おなじ 絵文字の まま（前に あつめた シールも 新しい 絵で 出る） */
+const O_REWARDS = ['🌸', '🍵', '🎍', '🗻', '🎐', '🍡', '🎑', '🍁', '⛩️', '🎋', '🌾', '🏮'];
 const REWARDS = ['🐻', '🐰', '🐼', '🦁', '🐯', '🐨', '🐸', '🐵', '🐧', '🐤', '🦊', '🐶', '🐱', '🐹', '🦄', '🐳', '🐙', '🦕', '🐢', '🦒', '🐘', '🦔', '🐝', '🐬'];
 function win() {
   window.Count && Count.ev('finish'); // 数え係: ぜんぶ見つけた
   const book = store.get('machigai-book', []);
-  const r = pick(OTONA ? ['🌸', '🍵', '🎍', '🗻', '🎐', '🍡', '🎑', '🍁', '⛩️', '🎋', '🌾', '🏮'] : REWARDS); book.push(r); store.set('machigai-book', book);
-  $('#reward').textContent = r;
+  const r = pick(OTONA ? O_REWARDS : REWARDS); book.push(r); store.set('machigai-book', book);
+  $('#reward').innerHTML = rewardPic(r);
   $('#clear').classList.add('on'); OTONA ? sfx.calm() : sfx.clear(); if (navigator.vibrate) navigator.vibrate([60, 60, 120]);
   window.Cue&&Cue.yatta();
   if (!OTONA) confetti(); // おとな版は 紙ふぶきなし
@@ -1372,7 +1388,7 @@ $('#btnHelpClose').onclick = () => { if (recording) recording.stop(); $('#help')
 function renderBook() {
   const book = store.get('machigai-book', []);
   $('#bookCount').textContent = book.length ? T().bookN(book.length) : '';
-  $('#bookList').innerHTML = book.length ? book.slice(-40).map(e => `<span>${e}</span>`).join('') : `<span class="empty">${T().bookEmpty}</span>`;
+  $('#bookList').innerHTML = book.length ? book.slice(-40).map(e => `<span>${rewardPic(e)}</span>`).join('') : `<span class="empty">${T().bookEmpty}</span>`;
 }
 applyText();
 renderBook();
