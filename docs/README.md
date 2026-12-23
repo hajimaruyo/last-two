@@ -59,9 +59,9 @@
 
 | ツール | どんな道具 | いまの版 | 使う場所 | 記録 |
 |---|---|---|---|---|
-| もよう・背景メーカー | AI なしで背景・模様を作って保存（将来 Canva・Figma のプラグインに） | v0.2（和柄・質感・SVG保存・自分の色） | [かくしURL](https://games.hajimaruyo.com/tools-0d6093cfc0866af8/moyou/) | [moyou.md](moyou.md) |
-| そらタブ | 新しいタブに いまの時刻と天気の空（Chrome 拡張） | v0.2（雲が流れる・けしき7つ・四季） | [かくしURL](https://games.hajimaruyo.com/tools-0d6093cfc0866af8/sora-tab/newtab.html) | [sora-tab.md](sora-tab.md) |
-| 名前から生まれるアイコン | 名前を入れると、その名前だけのアイコン（いきもの・はな・もよう・もじ）。同じ名前ならいつも同じ。PNG・SVG で保存 | v0.1 | [かくしURL](https://games.hajimaruyo.com/try-30b0c536fd6962a8/) | [name-icon.md](name-icon.md) |
+| もよう・背景メーカー | AI なしで背景・模様を作って保存（将来 Canva・Figma のプラグインに） | v0.3（くも・ひかり・グラデーション・けしきを描き直し） | [かくしURL](https://games.hajimaruyo.com/tools-0d6093cfc0866af8/moyou/) | [moyou.md](moyou.md) |
+| そらタブ | 新しいタブに いまの時刻と天気の空（Chrome 拡張） | v0.3（絵を描き直し・花火や花びらが動く・音） | [かくしURL](https://games.hajimaruyo.com/tools-0d6093cfc0866af8/sora-tab/newtab.html) | [sora-tab.md](sora-tab.md) |
+| 名前から生まれるアイコン | 名前を入れると、その名前だけのアイコン（いきもの・はな・もよう・もじ）。同じ名前ならいつも同じ。PNG・SVG で保存 | v0.2（いきもの18しゅるい・こもの） | [かくしURL](https://games.hajimaruyo.com/try-30b0c536fd6962a8/) | [name-icon.md](name-icon.md) |
 
 全ゲーム共通の課金のしくみ: [kakin.md](kakin.md)
 
@@ -172,6 +172,7 @@
 76. **2026-12-23** つくり手「同じゲームの他の声についても、他のゲームの声についても直すといいのではないか」→ 全ゲームの 日本語の 声 約1,300の 読みを 点検（作り方は もう 全部 VOICEVOX で、作りなおすだけでは 変わらない）。まちがいの 一覧は [voice-ja.md](voice-ja.md)。1ゲームずつ 直す。まず 都道府県パズルの「お米」（「おべえ」と 読まれていた）。[todofuken.md](todofuken.md)
 77. **2026-12-23** つくり手「進めてください。」→ 都道府県パズルの アメリカ50州の 名物も 描きおろしの絵に（v0.10。公開は PR の マージ後）。名物の 事実も 点検し、フロリダは オレンジから わにに。[usa-states.md](usa-states.md)
 78. **2026-12-23** つくり手「（のこりの 声の 読みの 直しを）まとめてください。」→ ちいさな おうこく・わんにゃん おせわ・ひらがな あそび（大人の文字あそび も）・大人のあみだくじ・大人の削って何かな・ちゅるちゅる・えで しりとり の 13か所 15の 声を 直した（公開は PR の マージ後）。[voice-ja.md](voice-ja.md)
+79. **2026-12-23** つくり手「バージョンアップしたモデル、オーパス 5.6 で作り直しする…できるところはありますか？」→「123の改善はもう全部やってください」→ 実用ツール3つの絵を作り直し（そらタブ v0.3 は音も追加、もよう v0.3、名前から生まれるアイコン v0.2）。[sora-tab.md](sora-tab.md)・[moyou.md](moyou.md)・[name-icon.md](name-icon.md)
 
 ## お金の方針（2026-10-23 決定）
 

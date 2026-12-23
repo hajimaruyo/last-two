@@ -3,7 +3,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #1a2148; font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif; }
 canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
-#fx { pointer-events: none; }
+#fx, #fxBack { pointer-events: none; }
 #cloudWrap { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
 #cloudWrap canvas { position: absolute; left: 0; top: 0; width: 200vw; height: 100vh; will-change: transform; }
 #cloudWrap canvas.drift { animation: drift var(--drift, 900s) linear infinite; }
@@ -17,11 +17,16 @@ canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block;
 #date { font-size: clamp(14px, 1.8vw, 18px); opacity: .9; }
 #wx { margin-top: 6px; font-size: clamp(14px, 1.8vw, 18px); opacity: .95; min-height: 1.4em; }
 #search { margin-top: 26px; }
-#q { width: 100%; padding: 14px 20px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.18); color: #fff; font-size: 16px; outline: none; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-#q::placeholder { color: rgba(255,255,255,.8); }
-#q:focus { background: rgba(255,255,255,.28); border-color: rgba(255,255,255,.6); }
+#q { width: 100%; padding: 14px 20px; border-radius: 999px; border: 1px solid rgba(255,255,255,.55); background: rgba(40,62,104,.16); color: #fff; font-size: 16px; outline: none; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+#q::placeholder { color: rgba(255,255,255,.88); }
+#q:focus { background: rgba(24,44,78,.4); border-color: rgba(255,255,255,.6); }
 .icon { position: fixed; right: 16px; bottom: 16px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.18); color: #fff; font-size: 20px; cursor: pointer; }
 .icon:hover { background: rgba(0,0,0,.3); }
+#snd { right: 70px; display: grid; place-items: center; padding: 0; }
+#snd .on, #snd[aria-pressed=true] .off { display: none; }
+#snd[aria-pressed=true] .on { display: inline; }
+#snd.wait { opacity: .6; }
+input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
 #panel { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; justify-content: flex-end; }
 #panel.hidden { display: none; }
 .card { background: var(--panel); color: var(--pink); width: min(380px, 100vw); height: 100%; overflow: auto; padding: 18px 18px 24px; }

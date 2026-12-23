@@ -1,6 +1,6 @@
 # そらタブ お店（Chrome ウェブストア）に出す準備
 
-作成: 2026-12-07 ／ 書いた人: Claude ／ もとの記録: [sora-tab.md](sora-tab.md)
+作成: 2026-12-07 ／ 更新: 2026-12-23（v0.3 に合わせて説明文と画像を直した）／ 書いた人: Claude ／ もとの記録: [sora-tab.md](sora-tab.md)
 
 お店に出すときに入れる文と画像を、ここにまとめました。**まだ登録も提出もしていません。** 登録（1回だけ 5ドル）と提出は つくり手がします。そのときは、この下の文をそのまま写してください。
 
@@ -36,7 +36,9 @@
 ・いまの場所か、都市の名前で天気を表示（はれ・くもり・あめ・ゆき・きり・かみなり）
 ・けしきは7つ：やま、うみ、おか、まち、南の島、雪国、さばく（日がわりにもできます）
 ・季節のかざり：春はさくら、夏は花火、秋は紅葉、冬は雪
-・雲がゆっくり流れ、雨や雪が降ります（動きは止められます）
+・雲が流れ、雨や雪が降り、花びらや花火が動きます（動きは止められます）
+・雨・波・風・虫などの音（最初は切ってあります）
+・その日の月の満ち欠け
 ・検索ボックス（ブラウザで設定している検索エンジンを使います）
 ・日本語と英語
 
@@ -61,7 +63,9 @@ FEATURES
 - Weather for your location or any city: clear, cloudy, rain, snow, fog, thunderstorm
 - 7 sceneries: mountains, sea, hills, city, tropical island, snow village, desert (or let it change daily)
 - Seasonal touches: cherry blossoms in spring, fireworks in summer, autumn leaves, winter snow
-- Slowly drifting clouds and falling rain or snow (animation can be turned off)
+- Drifting clouds, falling rain and snow, petals and fireworks (animation can be turned off)
+- Optional sounds: rain, waves, wind, insects and more (off by default)
+- The real phase of the moon
 - A search box that uses your browser's search engine
 - English and Japanese
 

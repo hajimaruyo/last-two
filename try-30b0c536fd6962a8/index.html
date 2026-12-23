@@ -47,6 +47,10 @@ header h1{font-size:clamp(18px,4.6vw,24px);margin:0;font-weight:900;line-height:
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .chip{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;font:700 14px var(--font);padding:7px 12px;cursor:pointer;min-height:40px}
 .chip[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.picks[hidden]{display:none}
+.picks span{display:block;font-size:13px;margin:0 0 6px;color:var(--muted);font-weight:700}
+.picks select{width:100%;min-height:42px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:700 14px var(--font);padding:6px 8px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .btn{border:0;border-radius:14px;font:900 15px var(--font);padding:12px 16px;cursor:pointer;min-height:46px;background:var(--soft);color:var(--ink)}
 .btn.primary{background:var(--accent);color:var(--accent-ink)}
@@ -87,6 +91,10 @@ textarea{width:100%;min-height:96px;font:500 16px/1.6 var(--font);color:var(--in
       <div class="opts">
         <h3 data-t="style"></h3>
         <div class="chips" id="styles"></div>
+        <div class="picks" id="picks">
+          <label><span data-t="kind"></span><select id="kind"></select></label>
+          <label><span data-t="item"></span><select id="item"></select></label>
+        </div>
         <h3 data-t="shape"></h3>
         <div class="chips" id="shapes"></div>
         <h3 data-t="variant"></h3>
@@ -128,6 +136,9 @@ var T = {
     note:'名前は この機器の中だけで使い、どこにも送りません。英語の大文字と小文字、前後の空白は区別しません。「ほかの案」の番号を変えると、同じ名前で別のアイコンになります（番号ごとに いつも同じ）。',
     styles:{creature:'いきもの',flower:'はな',pattern:'もよう',letter:'もじ'},
     shapes:{circle:'まる',rounded:'かどまる',square:'しかく'},
+    kind:'なかま', item:'こもの', auto:'おまかせ（名前で決まる）',
+    kinds:{cat:'ねこ',dog:'いぬ',bear:'くま',rabbit:'うさぎ',fox:'きつね',panda:'パンダ',koala:'コアラ',penguin:'ペンギン',chick:'ひよこ',frog:'かえる',hedgehog:'はりねずみ',pig:'ぶた',sheep:'ひつじ',lion:'ライオン',owl:'ふくろう',mouse:'ねずみ',dino:'きょうりゅう',ghost:'おばけ'},
+    items:{none:'なし',ribbon:'リボン',beanie:'ニットぼう',glasses:'めがね',scarf:'マフラー',flower:'おはな',crown:'かんむり',headphone:'ヘッドホン',bowtie:'ちょうネクタイ',star:'ほし',straw:'むぎわらぼうし',leaf:'はっぱ'},
     v0:'もと', copied:'コピーしました', copyFail:'この機器ではコピーできません。保存を使ってください',
     saved:'保存しました', empty:'名前を入れてください',
     samples:'たろう\nはなこ\nさくら\nけんた\nEmma\nLiam\nみさき\nゆうと'
@@ -141,6 +152,9 @@ var T = {
     note:'Names stay on this device and are never sent anywhere. Upper/lower case and extra spaces are ignored. Change the "other ideas" number to get a different icon for the same name (each number is always the same).',
     styles:{creature:'Creature',flower:'Flower',pattern:'Pattern',letter:'Letter'},
     shapes:{circle:'Circle',rounded:'Rounded',square:'Square'},
+    kind:'Animal', item:'Accessory', auto:'Auto (from the name)',
+    kinds:{cat:'Cat',dog:'Dog',bear:'Bear',rabbit:'Rabbit',fox:'Fox',panda:'Panda',koala:'Koala',penguin:'Penguin',chick:'Chick',frog:'Frog',hedgehog:'Hedgehog',pig:'Pig',sheep:'Sheep',lion:'Lion',owl:'Owl',mouse:'Mouse',dino:'Dinosaur',ghost:'Ghost'},
+    items:{none:'None',ribbon:'Ribbon',beanie:'Knit hat',glasses:'Glasses',scarf:'Scarf',flower:'Flower',crown:'Crown',headphone:'Headphones',bowtie:'Bow tie',star:'Star',straw:'Straw hat',leaf:'Leaf'},
     v0:'Original', copied:'Copied', copyFail:'Copying is not available here. Please save instead.',
     saved:'Saved', empty:'Please type a name',
     samples:'Emma\nLiam\nOlivia\nNoah\nたろう\nはなこ\nSofia\nKai'
@@ -150,14 +164,14 @@ var KEY='nameicon-v1';
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 var q=new URLSearchParams(location.search);
-var S=Object.assign({lang:(navigator.language||'').slice(0,2)==='ja'?'ja':'en',name:'',style:'creature',shape:'circle',variant:0,clear:false,size:512,many:null},load());
+var S=Object.assign({lang:(navigator.language||'').slice(0,2)==='ja'?'ja':'en',name:'',style:'creature',shape:'circle',variant:0,clear:false,kind:'',item:'',size:512,many:null},load());
 if(q.get('lang')==='en'||q.get('lang')==='ja')S.lang=q.get('lang');
 var $=function(id){return document.getElementById(id)};
 var STYLES=['creature','flower','pattern','letter'], SHAPES=['circle','rounded','square'], SIZES=[128,256,512,1024];
 var toastTimer;
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show')},2000)}
 function L(){return T[S.lang]}
-function opts(name){return {name:name,style:S.style,shape:S.shape,variant:S.variant,clear:S.clear}}
+function opts(name){return {name:name,style:S.style,shape:S.shape,variant:S.variant,clear:S.clear,kind:S.kind,item:S.item}}
 
 function chips(el,list,cur,labels,fn){
   el.innerHTML='';
@@ -166,6 +180,11 @@ function chips(el,list,cur,labels,fn){
     b.setAttribute('aria-pressed',String(k===cur));b.onclick=function(){fn(k)};el.appendChild(b);
   });
 }
+function picks(el,list,cur,labels){
+  el.innerHTML='';
+  [''].concat(list).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=k?labels[k]:L().auto;el.appendChild(o)});
+  el.value=cur||'';
+}
 function renderAll(){
   var l=L();
   document.documentElement.lang=S.lang;document.title=l.title;
@@ -173,6 +192,8 @@ function renderAll(){
   document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.lang===S.lang))});
   $('name').placeholder=l.ph;$('many').placeholder=l.samples;
   chips($('styles'),STYLES,S.style,function(k){return l.styles[k]},function(k){S.style=k;update()});
+  $('picks').hidden=S.style!=='creature';
+  picks($('kind'),NameIcon.KINDS,S.kind,l.kinds);picks($('item'),['none'].concat(NameIcon.ITEMS),S.item,l.items);
   chips($('shapes'),SHAPES,S.shape,function(k){return l.shapes[k]},function(k){S.shape=k;update()});
   chips($('sizes'),SIZES,S.size,function(k){return k+'px'},function(k){S.size=k;update()});
   $('clear').setAttribute('aria-pressed',String(S.clear));
@@ -194,7 +215,7 @@ function renderAll(){
 function update(){store();renderAll()}
 function fileBase(){
   var n=NameIcon.clean(S.name).replace(/[\\\/:*?"<>|\s.]+/g,'_').slice(0,30)||'icon';
-  return 'icon-'+n+'-'+S.style+(S.variant?'-'+S.variant:'');
+  return 'icon-'+n+'-'+S.style+(S.style==='creature'&&S.kind?'-'+S.kind:'')+(S.variant?'-'+S.variant:'');
 }
 function download(blob,name){
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
@@ -205,6 +226,8 @@ document.querySelectorAll('.lang button').forEach(function(b){b.onclick=function
 $('name').value=S.name;$('many').value=S.many||'';
 $('name').addEventListener('input',function(){S.name=this.value;update()});
 $('many').addEventListener('input',function(){S.many=this.value;update()});
+$('kind').onchange=function(){S.kind=this.value;update()};
+$('item').onchange=function(){S.item=this.value;update()};
 $('vprev').onclick=function(){S.variant=Math.max(0,S.variant-1);update()};
 $('vnext').onclick=function(){S.variant=Math.min(99,S.variant+1);update()};
 $('clear').onclick=function(){S.clear=!S.clear;update()};

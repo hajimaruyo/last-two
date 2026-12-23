@@ -2,7 +2,8 @@
  * そらタブ（Sky Tab）— 新しいタブを開くたびに、いまの時刻と天気の空が見えるページ
  * 空と景色は engine.js（もよう・背景メーカーと同じ部品）でプログラムが描きます。
  * Chrome 拡張では chrome.storage と chrome.search を使い、ふつうのページでは localStorage と Google 検索に切りかえます。
- * テスト用: ?hour=18.5&weather=rain&land=sea&lang=en
+ * テスト用: ?hour=18.5&weather=rain&land=sea&season=summer&lang=en（&still=1 で動きを止める、&moon=0.2 で月の形）
+ * 音は sound.js（最初は切ってある）
  * 天気: ノルウェー気象局（MET Norway）。地名さがし: OpenStreetMap Nominatim（2026-12-04 に Open-Meteo から切りかえ）
  */
 (function () {
@@ -13,7 +14,7 @@
   var T = {
     ja: {
       settings: 'せってい', place: '天気の場所', useHere: 'いまの場所を使う', noWeather: '天気を使わない', cityPh: '都市の名前（例: 大阪）', find: 'さがす',
-      scenery: 'けしき', display: '表示', h12: '12時間表示（午前・午後）', showSearch: '検索ボックスを出す', anim: '雲・雨・雪を動かす', language: 'ことば',
+      scenery: 'けしき', display: '表示', h12: '12時間表示（午前・午後）', showSearch: '検索ボックスを出す', anim: '雲・雨・雪・花火などを動かす', sound: '音', soundOn: '雨・波・風などの音を鳴らす', volume: '大きさ', soundTip: '音を鳴らす', soundOff: '音を止める', soundWait: '画面を1回押すと、音が鳴ります', language: 'ことば',
       privacy: '天気を使うときだけ、場所（緯度・経度。約1kmにまるめたもの）を ノルウェー気象局（MET Norway）に送ります。都市の名前でさがすときは、その名前を OpenStreetMap の地名さがし（Nominatim）に送ります。どちらも はじまるよ の中継サーバーを通すことがあります。それ以外は、この端末の中だけで動きます。天気: Data from MET Norway（CC BY 4.0）／地名: © OpenStreetMap contributors',
       close: 'とじる', search: '検索', noPlace: '場所が決まっていません（天気なし）', notFound: '見つかりませんでした', geoFail: '場所がわかりませんでした。都市の名前でさがしてください',
       morning: 'おはようございます', day: 'こんにちは', evening: 'こんばんは', night: 'おやすみなさい',
@@ -23,7 +24,7 @@
     },
     en: {
       settings: 'Settings', place: 'Weather location', useHere: 'Use my location', noWeather: 'No weather', cityPh: 'City name (e.g. Paris)', find: 'Search',
-      scenery: 'Scenery', display: 'Display', h12: '12-hour clock', showSearch: 'Show search box', anim: 'Animate clouds, rain and snow', language: 'Language',
+      scenery: 'Scenery', display: 'Display', h12: '12-hour clock', showSearch: 'Show search box', anim: 'Animate clouds, rain, snow and fireworks', sound: 'Sound', soundOn: 'Play rain, waves, wind and more', volume: 'Volume', soundTip: 'Turn sound on', soundOff: 'Turn sound off', soundWait: 'Click anywhere once to start the sound', language: 'Language',
       privacy: 'Only when weather is on, your location (latitude and longitude, rounded to about 1 km) is sent to MET Norway, the Norwegian Meteorological Institute. A city name you search for is sent to OpenStreetMap Nominatim. Both may pass through a small hajimaruyo relay server. Everything else stays on this device. Weather: Data from MET Norway (CC BY 4.0) / Places: © OpenStreetMap contributors',
       close: 'Close', search: 'Search the web', noPlace: 'No location set (weather off)', notFound: 'No results', geoFail: 'Could not get your location. Please search by city name.',
       morning: 'Good morning', day: 'Good afternoon', evening: 'Good evening', night: 'Good night',
@@ -33,7 +34,7 @@
     }
   };
   var q = new URLSearchParams(location.search);
-  var cfg = { lang: 'auto', land: 'auto', h12: false, showSearch: true, anim: true, place: null, wx: null };
+  var cfg = { lang: 'auto', land: 'auto', h12: false, showSearch: true, anim: true, sound: false, vol: 0.5, place: null, wx: null };
   var $ = function (id) { return document.getElementById(id); };
 
   function L() {
@@ -71,30 +72,37 @@
     return cfg.place && cfg.wx ? cfg.wx.kind : 'clear';
   }
 
-  var sky = $('sky'), fx = $('fx'), cl = $('clouds'), landC = $('ground'), lastSky = '';
+  // 月の満ち欠け（0 新月、0.5 満月）。2000年1月6日の新月から数える
+  function moonPhase() { return q.get('moon') ? +q.get('moon') : (((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000 / 29.530588) % 1 + 1) % 1; }
+  var calmMq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  function live() { return cfg.anim && !q.get('still') && !calmMq.matches; }
+  var CLOUDS = daySeed() * 25 + new Date().getHours(); // 雲の形は タブを開いた時間でかわる（開いているあいだは同じ）
+
+  var sky = $('sky'), fx = $('fx'), fb = $('fxBack'), cl = $('clouds'), landC = $('ground'), lastSky = '';
   function drawSky(force) {
     var dpr = Math.min(2, window.devicePixelRatio || 1);
     var w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
     var hour = Math.round(nowHour() * 12) / 12; // 5分ごとに描きなおす
-    var key = [w, h, hour, weatherNow(), landNow()].join('|');
+    var key = [w, h, hour, weatherNow(), landNow(), live()].join('|');
     if (!force && key === lastSky) return;
     lastSky = key;
-    sky.width = w; sky.height = h; fx.width = w; fx.height = h; landC.width = w; landC.height = h;
+    sky.width = w; sky.height = h; fx.width = fb.width = w; fx.height = fb.height = h; landC.width = w; landC.height = h;
     // 空・雲・けしきを 3枚に分けて描き、雲だけ ゆっくり流す（雲は よこに つなぎ目なしで 2まい ならべる）
-    var o = { type: 'sky', hour: hour, weather: weatherNow(), land: landNow(), seed: daySeed(), season: q.get('season') || 'auto', calm: true };
+    var o = { type: 'sky', hour: hour, weather: weatherNow(), land: landNow(), seed: daySeed(), season: q.get('season') || 'auto', calm: true, live: live(), moonPhase: moonPhase(), cloudSeed: CLOUDS };
+    scene = o;
     o.layer = 'back'; B.render(sky, o);
     o.layer = 'front'; B.render(landC, o);
     var one = document.createElement('canvas'); one.width = w; one.height = h;
     o.layer = 'clouds'; B.render(one, o);
     cl.width = w * 2; cl.height = h;
     var cc = cl.getContext('2d'); cc.drawImage(one, 0, 0); cc.drawImage(one, w, 0);
-    setDrift();
+    setDrift(); startFx(); sound();
     var k = B.skyAt(hour);
     document.body.style.background = k.top;
   }
 
   function setDrift() {
-    cl.classList.toggle('drift', !!cfg.anim && !q.get('still'));
+    cl.classList.toggle('drift', live());
     cl.style.setProperty('--drift', Math.round(innerWidth / 1.2) + 's'); // 1秒に 約1.2px
   }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -140,7 +148,7 @@
       var d = e.data && e.data.instant && e.data.instant.details; if (!d) return;
       var s = (e.data.next_1_hours || e.data.next_6_hours || {}).summary;
       cfg.wx = { kind: kindOfSym(s && s.symbol_code, d.cloud_area_fraction || 0), temp: d.air_temperature, at: Date.now() };
-      save(); drawSky(); drawClock(); startFx();
+      save(); drawSky(); drawClock();
     }).catch(function () {});
   }
   // 地名さがし（OpenStreetMap Nominatim）の答えを {name, admin1, country, latitude, longitude} にそろえる
@@ -151,52 +159,114 @@
     }) };
   }
 
-  // ---- 雨と雪 ----
-  var parts = [], fxOn = false, fxRaf = 0;
+  // ---- 動くもの（雨・雪・花びら・もみじ・水のきらめき ＝ 手前の fx、花火・星のまたたき ＝ 雲の うしろの fxBack） ----
+  var scene = null, fxRaf = 0, fxRun = 0;
+  function rand(a, b) { return a + Math.random() * (b - a); }
   function startFx() {
-    var w = weatherNow(), ctx = fx.getContext('2d');
-    var want = cfg.anim && (w === 'rain' || w === 'snow' || w === 'storm');
-    cancelAnimationFrame(fxRaf);
-    ctx.clearRect(0, 0, fx.width, fx.height);
-    fxOn = want;
-    if (!want) return;
-    var n = w === 'snow' ? 140 : w === 'storm' ? 260 : 170, S = Math.sqrt(fx.width * fx.height) / 1000;
-    parts = [];
-    for (var i = 0; i < n; i++) parts.push({ x: Math.random() * fx.width, y: Math.random() * fx.height, z: 0.4 + Math.random() * 0.6, p: Math.random() * 6.28 });
-    var last = performance.now(), flash = 0;
-    function step(t) {
-      if (!fxOn) return;
-      var dt = Math.min(50, t - last) / 16.7; last = t;
-      ctx.clearRect(0, 0, fx.width, fx.height);
-      if (w === 'snow') {
-        ctx.fillStyle = 'rgba(255,255,255,0.85)';
-        parts.forEach(function (o) {
-          o.y += (0.6 + o.z * 1.2) * S * dt; o.p += 0.02 * dt; o.x += Math.sin(o.p) * 0.5 * S * dt;
-          if (o.y > fx.height) { o.y = -5; o.x = Math.random() * fx.width; }
-          ctx.beginPath(); ctx.arc(o.x, o.y, (1.2 + o.z * 2.2) * S, 0, 6.283); ctx.fill();
-        });
-      } else {
-        ctx.strokeStyle = 'rgba(210,225,240,0.45)'; ctx.lineWidth = 1.2 * S; ctx.beginPath();
-        parts.forEach(function (o) {
-          var v = (14 + o.z * 12) * S * dt;
-          o.y += v; o.x -= v * 0.12;
-          if (o.y > fx.height) { o.y = -20 * S; o.x = Math.random() * fx.width * 1.1; }
-          ctx.moveTo(o.x, o.y); ctx.lineTo(o.x + 2.4 * o.z * S, o.y - 18 * o.z * S);
+    var run = ++fxRun, ctx = fx.getContext('2d'), bc = fb.getContext('2d'), W = fx.width, H = fx.height, S = Math.sqrt(W * H) / 1000;
+    cancelAnimationFrame(fxRaf); ctx.clearRect(0, 0, W, H); bc.clearRect(0, 0, W, H);
+    if (!scene || !live() || document.hidden) return;
+    var w = scene.weather, I = B.skyInfo(W, H, scene), k = I.k.light, i, tint = (1 - k) * 0.45, bare = scene.land === 'none';
+    var wet = w === 'rain' || w === 'storm', snow = w === 'snow', drops = [], flakes = [], bits = [], glints = [], stars = [], shows = [];
+    if (wet) for (i = 0; i < (w === 'storm' ? 300 : 190); i++) drops.push({ x: Math.random() * W * 1.15, y: Math.random() * H, z: Math.random() });
+    if (snow) for (i = 0; i < 190; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, z: Math.pow(Math.random(), 1.6), p: Math.random() * 6.28 });
+    if (!wet && !snow && !bare && (I.season === 'spring' || I.season === 'autumn')) {
+      var sp = I.season === 'spring', cols = sp ? ['#ffd3df', '#ffb9cd', '#ffe6ed'] : B.LEAVES;
+      for (i = 0; i < (sp ? 46 : 20); i++) bits.push({ x: Math.random() * W, y: Math.random() * H, z: Math.random(), r: Math.random() * 6.28, vr: rand(-0.022, 0.022), p: Math.random() * 6.28, c: B.rgba(B.mix(cols[i % cols.length], I.mid, tint), 0.92) });
+    }
+    // 水のきらめき。陸のある側（光の反対がわ）には出さない
+    var L = I.light, right = L && L.x > W / 2, lit = I.sun ? 1 - I.wt[3] * 0.8 : 0.5 * (1 - I.wt[3]);
+    if (I.water) for (i = 0; i < 64; i++) glints.push({ t: Math.random(), first: true });
+    function newGlint(g) {
+      var u = Math.pow(Math.random(), 1.4), near = L && lit > 0.1 && Math.random() < 0.6, x;
+      g.y = I.water[0] + u * (I.water[1] - I.water[0]);
+      if (near) x = L.x + (Math.random() + Math.random() - 1) * (16 + u * 120) * S;
+      else x = scene.land === 'city' ? Math.random() * W : right ? rand(0.46, 1) * W : rand(0, 0.54) * W;
+      g.x = x; g.len = (4 + u * 30) * S * rand(0.5, 1.2); g.th = (0.7 + u * 2) * S; g.a = near ? 0.85 * lit : 0.2 + 0.18 * k; g.sp = rand(0.006, 0.014);
+      g.c = near ? B.mix(L.col, '#ffffff', 0.4) : B.mix(I.bottom, '#ffffff', 0.45);
+    }
+    if (I.night > 0.25) for (i = 0; i < 26; i++) stars.push({ x: Math.random() * W, y: Math.random() * I.horizon * 0.8, p: Math.random() * 6.28, v: rand(0.012, 0.035), r: rand(5, 11) * S });
+    var fire = I.season === 'summer' && I.night > 0.5 && I.wt[0] < 0.6, nextFire = 500, sky2 = stars.length || fire;
+    if (!drops.length && !flakes.length && !bits.length && !glints.length && !sky2) return;
+    var last = performance.now(), flash = 0, gust = 0, backWait = 0;
+
+    function step(now) {
+      if (run !== fxRun) return;
+      var ms = Math.min(50, now - last), dt = ms / 16.7; last = now; gust += 0.006 * dt;
+      var wind = Math.sin(gust) * 0.6 + Math.sin(gust * 2.7) * 0.4;
+      ctx.clearRect(0, 0, W, H);
+      if (glints.length) glints.forEach(function (g) {
+        if (g.first || g.t >= 1) { var t0 = g.first ? g.t : 0; newGlint(g); g.first = false; g.t = t0; }
+        g.t += g.sp * dt; var a = Math.sin(Math.PI * Math.min(1, g.t)) * g.a; if (a <= 0.01) return;
+        ctx.fillStyle = B.rgba(g.c, a); ctx.beginPath(); ctx.moveTo(g.x - g.len, g.y); ctx.quadraticCurveTo(g.x, g.y - g.th, g.x + g.len, g.y); ctx.quadraticCurveTo(g.x, g.y + g.th * 0.7, g.x - g.len, g.y); ctx.fill();
+      });
+      bits.forEach(function (o) {
+        o.p += 0.028 * dt; o.r += o.vr * dt; o.y += (0.45 + o.z * 0.65) * S * dt * (sp ? 1 : 1.25); o.x += ((0.35 + wind * 0.5) * (0.5 + o.z) + Math.sin(o.p) * 0.75) * S * dt;
+        if (o.y > H + 12 * S) { o.y = -12 * S; o.x = Math.random() * W; } if (o.x > W + 12 * S) o.x = -12 * S; else if (o.x < -12 * S) o.x = W + 12 * S;
+        (sp ? B.petal : B.leaf)(ctx, o.x, o.y, (sp ? 3.2 + o.z * 4.6 : 6 + o.z * 6.5) * S, o.r + Math.sin(o.p) * 0.5, Math.sin(o.p * 0.9 + o.z * 5), o.c);
+      });
+      flakes.forEach(function (o) {
+        o.p += (0.012 + 0.01 * o.z) * dt; o.y += (0.45 + o.z * 1.7) * S * dt; o.x += (Math.sin(o.p) * 0.5 + wind * 0.5 * (0.4 + o.z)) * S * dt;
+        if (o.y > H + 6 * S) { o.y = -6 * S; o.x = Math.random() * W; } if (o.x > W + 6 * S) o.x = -6 * S; else if (o.x < -6 * S) o.x = W + 6 * S;
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.5 + o.z * 0.42) + ')'; ctx.beginPath(); ctx.arc(o.x, o.y, (0.9 + o.z * 3.4) * S, 0, 6.283); ctx.fill();
+      });
+      if (wet) for (var b = 0; b < 3; b++) { // 遠い雨は細く うすく、近い雨は長く はっきり
+        ctx.strokeStyle = 'rgba(222,234,248,' + [0.2, 0.32, 0.46][b] + ')'; ctx.lineWidth = [0.8, 1.15, 1.7][b] * S; ctx.lineCap = 'round'; ctx.beginPath();
+        drops.forEach(function (o) {
+          if (Math.min(2, Math.floor(o.z * 3)) !== b) return;
+          var v = (11 + o.z * 17) * S * dt, sl = 0.13 + 0.05 * wind + (w === 'storm' ? 0.12 : 0), len = (9 + o.z * 24) * S; o.y += v; o.x -= v * sl;
+          if (o.y - len > H) { o.y = -Math.random() * 40 * S; o.x = Math.random() * W * 1.3; }
+          ctx.moveTo(o.x, o.y); ctx.lineTo(o.x + len * sl, o.y - len);
         });
         ctx.stroke();
-        if (w === 'storm') {
-          if (flash <= 0 && Math.random() < 0.002 * dt) flash = 1;
-          if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.35) + ')'; ctx.fillRect(0, 0, fx.width, fx.height); flash -= 0.06 * dt; }
+      }
+      if (w === 'storm') {
+        if (flash <= 0 && Math.random() < 0.0022 * dt) { flash = 1; if (window.SkySound) SkySound.thunder(rand(0.45, 1)); }
+        if (flash > 0) { ctx.fillStyle = 'rgba(235,240,255,' + (flash * 0.3) + ')'; ctx.fillRect(0, 0, W, H); flash -= 0.045 * dt; }
+      }
+      backWait += ms;
+      if (sky2 && backWait > 30) { // うしろの空は 1秒に30回まで
+        bc.clearRect(0, 0, W, H);
+        stars.forEach(function (o) { o.p += o.v * backWait / 16.7; var a = Math.pow(Math.max(0, Math.sin(o.p)), 6); if (a > 0.03) B.puff(bc, o.x, o.y, o.r, o.r, '#e8efff', a * 0.75 * I.night, 0.04); });
+        if (fire) {
+          nextFire -= backWait;
+          if (nextFire <= 0) { var c = B.FIRE[Math.floor(Math.random() * B.FIRE.length)]; shows.push({ x: (Math.random() < 0.5 ? rand(0.07, 0.27) : rand(0.73, 0.93)) * W, y: rand(0.13, 0.4) * H, R: rand(66, 125) * S, c: c, t: 0, up: 950, boom: false }); nextFire = rand(1300, 3800); }
+          shows = shows.filter(function (f) {
+            f.t += backWait;
+            if (f.t < f.up) { var e = 1 - Math.pow(1 - f.t / f.up, 2), y = I.horizon + (f.y - I.horizon) * e; B.puff(bc, f.x, y, 5 * S, 13 * S, '#ffdf9e', 0.9 * (1 - e * 0.5), 0.05); return true; }
+            if (!f.boom) { f.boom = true; if (window.SkySound) SkySound.boom(f.x / W * 1.4 - 0.7); }
+            var t = (f.t - f.up) / 2300; if (t >= 1) return false;
+            B.firework(bc, f.x, f.y, f.R, f.c[0], f.c[1], t, S); return true;
+          });
         }
+        backWait = 0;
       }
       fxRaf = requestAnimationFrame(step);
     }
     fxRaf = requestAnimationFrame(step);
   }
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { fxOn = false; cancelAnimationFrame(fxRaf); }
+    if (document.hidden) { fxRun++; cancelAnimationFrame(fxRaf); }
     else { drawSky(); drawClock(); fetchWeather(); startFx(); }
   });
+  if (calmMq.addEventListener) calmMq.addEventListener('change', function () { drawSky(true); });
+
+  // ---- 音 ----
+  function sound() {
+    if (!window.SkySound || !scene) return;
+    SkySound.set({ weather: scene.weather, land: scene.land, season: B.skyInfo(100, 100, scene).season, night: B.skyAt(scene.hour).light < 0.3 }, cfg.sound, cfg.vol);
+  }
+  function soundUi(wait) {
+    var t = L(), b = $('snd'); b.setAttribute('aria-pressed', String(!!cfg.sound)); b.classList.toggle('wait', !!wait);
+    b.title = !cfg.sound ? t.soundTip : wait ? t.soundWait : t.soundOff; b.setAttribute('aria-label', b.title);
+    $('soundOn').checked = cfg.sound; $('vol').value = Math.round(cfg.vol * 100); $('vol').disabled = !cfg.sound;
+  }
+  function setSound(v) { cfg.sound = v; save(); soundUi(); sound(); }
+  if (window.SkySound) SkySound.onWaiting(soundUi);
+  $('snd').onclick = function () { setSound(!cfg.sound); };
+  $('soundOn').onchange = function (e) { setSound(e.target.checked); };
+  $('vol').oninput = function (e) { cfg.vol = e.target.value / 100; sound(); };
+  $('vol').onchange = save;
 
   // ---- 検索 ----
   $('search').addEventListener('submit', function (e) {
@@ -214,7 +284,7 @@
     document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t[el.getAttribute('data-t')] || el.textContent; });
     document.querySelectorAll('[data-ph]').forEach(function (el) { el.placeholder = t[el.getAttribute('data-ph')] || ''; });
     $('q').placeholder = t.search;
-    $('gear').title = t.settings;
+    $('gear').title = t.settings; $('gear').setAttribute('aria-label', t.settings); $('vol').setAttribute('aria-label', t.volume); soundUi();
     var ls = $('land'); ls.innerHTML = '';
     Object.keys(t.l).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = t.l[k]; ls.appendChild(o); });
     ls.value = cfg.land;
@@ -224,7 +294,7 @@
   }
   function setPlace(p) {
     cfg.place = p; cfg.wx = null; save(); texts(); drawClock();
-    if (p) fetchWeather(true); else { drawSky(); startFx(); }
+    if (p) fetchWeather(true); else drawSky();
   }
   $('gear').onclick = function () { $('panel').classList.remove('hidden'); };
   $('close').onclick = function () { $('panel').classList.add('hidden'); };
@@ -260,14 +330,14 @@
   $('land').onchange = function (e) { cfg.land = e.target.value; save(); drawSky(true); };
   $('h12').onchange = function (e) { cfg.h12 = e.target.checked; save(); drawClock(); };
   $('showSearch').onchange = function (e) { cfg.showSearch = e.target.checked; save(); texts(); };
-  $('anim').onchange = function (e) { cfg.anim = e.target.checked; save(); startFx(); setDrift(); };
+  $('anim').onchange = function (e) { cfg.anim = e.target.checked; save(); drawSky(true); };
   $('langSel').onchange = function (e) { cfg.lang = e.target.value; save(); texts(); drawClock(); };
 
   var rs = 0;
-  window.addEventListener('resize', function () { clearTimeout(rs); rs = setTimeout(function () { drawSky(true); startFx(); }, 150); });
+  window.addEventListener('resize', function () { clearTimeout(rs); rs = setTimeout(function () { drawSky(true); }, 150); });
 
   load(function () {
-    texts(); drawSky(true); drawClock(); startFx(); fetchWeather();
+    texts(); drawSky(true); drawClock(); fetchWeather();
     setInterval(function () { if (!document.hidden) { drawClock(); drawSky(); fetchWeather(); } }, 15000);
   });
 })();
