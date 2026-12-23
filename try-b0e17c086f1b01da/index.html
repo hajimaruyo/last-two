@@ -73,6 +73,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 /* lottery setup */
 .panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ea{width:1.5em;height:1.5em;vertical-align:-.42em;margin-right:.25em}
+.mode .ic .ea{width:1.25em;height:1.25em;margin:0;vertical-align:-.3em}
 .chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .num{font-size:1.6rem;font-weight:900;min-width:2ch;text-align:center}
@@ -144,6 +146,7 @@ html.otona .logo .s{font-size:1.05rem}
 </div></div>
 
 <script src="../common/kakin.js"></script>
+<script src="../common/art.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -163,7 +166,18 @@ const O_KANJI={o1:'松',o2:'竹',o3:'梅',o4:'桜',o5:'菊',o6:'藤',f1:'松',f2
 const O_COL=['#2f6b4a','#5d7a3f','#b4533a','#c8708a','#c99a3b','#7b4fb0'];
 if(OTONA){ANIMALS.splice(0,ANIMALS.length,...['matsu','take','ume','sakura','kiku','fuji'].map((id,i)=>[id,'o'+(i+1),'f'+(i+1),O_COL[i]]));FOODS.splice(0,FOODS.length,'n1','n2','n3','n4','n5','n6')}
 // 画面の 文字の中に 出すとき（駒は 色つきの 字に）
-const eh=e=>O_KANJI[e]?`<b style="color:${O_COL[(+e.slice(1)||1)-1]};font-family:serif">${O_KANJI[e]}</b>`:e;
+// 描いた絵（v0.7〜、../common/art/<id>.svg）。GAME_ART は 使う 絵の 一覧（tools/make_app.cjs が 読む）。大人版は 使わない
+const GAME_ART = "dog cat rabbit monkey bear mouse bone fish carrot banana honey u_cheese m_apple strawberry donut a_cookie a_onigiri a_cake a_ice m_grape a_eyes gift choco a_pudding a_senbei a_candy a_chips a_popcorn a_dango a_pancake a_juice m_mikan star a_broom a_plate a_shirt a_wateringcan a_popper a_sponge a_trash a_shoes teddy a_bath m_rice a_laundry a_petbowl postbox a_shopping a_chopsticks window bed";
+const EM_ART={'🐶':'dog','🐱':'cat','🐰':'rabbit','🐵':'monkey','🐻':'bear','🐭':'mouse','🦴':'bone','🐟':'fish','🥕':'carrot','🍌':'banana','🍯':'honey','🧀':'u_cheese','🍎':'m_apple','🍓':'strawberry','🍩':'donut','🍪':'a_cookie','🍙':'a_onigiri','🍰':'a_cake','🍦':'a_ice','🍇':'m_grape','👀':'a_eyes','🎁':'gift',
+  '🍫':'choco','🍮':'a_pudding','🍘':'a_senbei','🍬':'a_candy','🥔':'a_chips','🍿':'a_popcorn','🍡':'a_dango','🥞':'a_pancake','🧃':'a_juice','🍊':'m_mikan','⭐':'star',
+  '🧹':'a_broom','🍽':'a_plate','👕':'a_shirt','🌱':'a_wateringcan','🎉':'a_popper','🧽':'a_sponge','🗑':'a_trash','👟':'a_shoes','🧸':'teddy','🛁':'a_bath','🍚':'m_rice','👚':'a_laundry','🐾':'a_petbowl','📬':'postbox','🛒':'a_shopping','🥢':'a_chopsticks','🪟':'window','🛏':'bed'};
+const artId=e=>OTONA||!window.Art?'':EM_ART[String(e).replace(/\uFE0F/g,'')]||'';
+const PIC={};if(!OTONA&&window.Art)for(const k of GAME_ART.split(' ')){const m=new Image();m.src=Art.byId(k);PIC[k]=m}
+const picHtml=k=>`<img class="ea" alt="" src="${Art.byId(k)}">`;
+// 「🍪 クッキー」→ 絵の id と ことば。絵が ない（大人版・じぶんで かいた ことば）ときは そのまま
+const cutArt=s=>{const m=/^(\S+) (.+)$/.exec(s),k=m?artId(m[1]):'';return k?[k,m[2]]:['',s]};
+const lab=s=>{const [k,w]=cutArt(s);return k?picHtml(k)+w:s};
+const eh=e=>O_KANJI[e]?`<b style="color:${O_COL[(+e.slice(1)||1)-1]};font-family:serif">${O_KANJI[e]}</b>`:artId(e)?picHtml(artId(e)):e;
 // ごはんを とどけて: n=lines, k=player bridges in the hidden solution, f=fixed (wooden) bridges
 const STAGES=[[2,1,0],[2,1,1],[3,1,0],[3,2,0],[3,3,0],[3,2,1],[4,2,0],[4,3,1],[4,4,0],[4,4,2],[5,4,1],[5,5,2]];
 const FREE_STAGES=6;
@@ -422,14 +436,21 @@ if(OTONA){const K='#3a2e24';
     ART['f'+i]=c=>{R(c,-37,-48,74,96,9);c.fillStyle='#fbf6ec';c.fill();c.lineWidth=6;c.strokeStyle=col;c.stroke();txt(c,O_KANJI['f'+i],col,60)};
     ART['n'+i]=c=>{R(c,-37,-48,74,96,9);c.fillStyle='#fbf6ec';c.fill();c.lineWidth=5;c.strokeStyle='#8a7f70';c.stroke();txt(c,O_KANJI['n'+i],K,60)}}}
 const artCache={};
+const FRIENDS=['🐶','🐱','🐰','🐵','🐻','🐭'];
+function pic(e,x,y,size){const m=PIC[artId(e)];if(!m||!m.complete||!m.naturalWidth)return false;const s=size*(FRIENDS.includes(e)?1.36:1.26);cx.drawImage(m,x-s/2,y-s/2,s,s);return true}
 function art(e,x,y,size){const f=ART[e];if(!f)return false;const px=Math.max(8,Math.round(size*(window.devicePixelRatio||1)));const key=e+px;
   let cv=artCache[key];if(!cv){cv=document.createElement('canvas');cv.width=cv.height=px;const c=cv.getContext('2d');c.translate(px/2,px/2);c.scale(px/100*.95,px/100*.95);c.lineCap='round';c.lineJoin='round';f(c);artCache[key]=cv}
   cx.drawImage(cv,x-size/2,y-size/2,size,size);return true}
-function emo(e,x,y,size){if(art(e,x,y,size*1.15))return;cx.font=`${Math.round(size)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(e,x,y+size*.05)}
+function emo(e,x,y,size){if(pic(e,x,y,size)||art(e,x,y,size*1.15))return;cx.font=`${Math.round(size)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(e,x,y+size*.05)}
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 function wrapText(t,x,y,maxW,size){cx.font=`900 ${size}px ${css('--font')}`;cx.textAlign='center';cx.textBaseline='middle';
   const words=[...t];let lines=[''];for(const ch of words){const tryL=lines[lines.length-1]+ch;if(cx.measureText(tryL).width>maxW&&lines[lines.length-1]){lines.push(ch)}else lines[lines.length-1]=tryL}
   lines=lines.map(s=>s.trim()).slice(0,3);lines.forEach((s,i)=>cx.fillText(s,x,y+(i-(lines.length-1)/2)*size*1.1))}
+// くじの カード: 絵が あれば 上に 絵、下に ことば（1ぎょう。長いときは 字を 小さく）
+function cardText(s,maxW,h,size){const [k,w]=cutArt(s),m=PIC[k];if(!m||!m.complete||!m.naturalWidth){wrapText(s,0,0,maxW,size);return}
+  let f=Math.min(size,h*.25);cx.font=`900 ${f}px ${css('--font')}`;const tw=cx.measureText(w).width;let two='';if(tw>maxW&&w.includes(' ')&&f*maxW/tw<11.5)two=1;if(tw>maxW)f=Math.max(two?10:8.5,f*maxW/tw);
+  const p=h*(two?.5:.62);cx.drawImage(m,-p/2,-h*.47,p,p);cx.font=`900 ${f}px ${css('--font')}`;cx.textAlign='center';cx.textBaseline='middle';
+  if(two){const i=w.indexOf(' ');cx.fillText(w.slice(0,i),0,h*.15,maxW);cx.fillText(w.slice(i+1),0,h*.35,maxW)}else cx.fillText(w,0,h*.32,maxW)}
 let raf=0,lastT=0;
 function frame(t){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(t-(lastT||t))/1000);lastT=t;if(!W)return;
   // move walkers
@@ -476,7 +497,7 @@ function draw(t){const g=geo();cx.clearRect(0,0,W,H);
     const hit=L.at[i];const glow=L.hl===i;
     if(b.hidden&&!b.open){cx.fillStyle=card;cx.strokeStyle=line;cx.lineWidth=3;rr(x-g.col*.42,y-g.ts/2,g.col*.84,g.ts,14);cx.fill();cx.stroke();cx.fillStyle=css('--muted');cx.font=`900 ${g.ts*.5}px ${css('--font')}`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('？',x,y)}
     else if(b.label!=null){const fl=b.flip?Math.min(1,(t-b.flip)/300):1;cx.save();cx.translate(x,y);cx.scale(fl,1);cx.fillStyle=b.win?'#ffe08a':card;cx.strokeStyle=hit?hit.color:line;cx.lineWidth=hit?4:3;rr(-g.col*.45,-g.ts/2,g.col*.9,g.ts,14);cx.fill();cx.stroke();
-      cx.fillStyle='#3a2e24';if(!b.win)cx.fillStyle=ink;wrapText(b.label,0,0,g.col*.84,Math.max(11,Math.min(17,g.col*.17)));cx.restore()}
+      cx.fillStyle='#3a2e24';if(!b.win)cx.fillStyle=ink;cardText(b.label,g.col*.84,g.ts,Math.max(11,Math.min(17,g.col*.17)));cx.restore()}
     else{drawRound(x,y,g.ts,glow?'#fff3c4':card,hit?hit.color:(glow?css('--sun'):line));let s=g.ts*.6;if(b.yum){const k=(t-b.yum)/500;if(k<1)s*=1+.35*Math.sin(k*Math.PI)}emo(b.e,x,y,s)}
     if(b.mark){emo(b.mark,x+g.ts*.36,y-g.ts*.36,g.ts*.36)}}
   // tops
@@ -510,6 +531,7 @@ function renderHome(){mode=null;run++;hush();show('home');const t=T();
   $('logo').innerHTML=[...t.title].map(c=>c===' '?' ':`<span class="b">${c}</span>`).join('')+`<span class="s">${t.sub}</span>`;
   $('m1t').textContent=t.m1;$('m1s').textContent=t.m1s;$('m2t').textContent=t.m2;$('m2s').textContent=t.m2s;$('m3t').textContent=t.m3;$('m3s').textContent=t.m3s;
   if(OTONA){$('go1').querySelector('.ic').textContent='🎴';$('go2').querySelector('.ic').textContent='🔍';$('go3').querySelector('.ic').textContent='🍵'}
+  else{const I=['🦴','👀','🎁'];['go1','go2','go3'].forEach((g,i)=>{$(g).querySelector('.ic').innerHTML=eh(I[i])})}
   $('what').innerHTML=t.what;$('hRule').textContent=t.rule;$('hLang').textContent=t.lang;$('hParent').textContent=t.parent}
 $('go1').onclick=()=>{audio();sfx.tap();if(!S.seen){demo(()=>pickStage())}else pickStage()};
 $('go2').onclick=()=>{audio();sfx.tap();if(!S.seen){demo(()=>pickPredict())}else pickPredict()};
@@ -636,7 +658,7 @@ function lotSetup(){mode='lotSet';run++;hush();show('pick');const t=T();$('pkBac
     <div class="sec">${t.l_kind}</div><div class="row">${kinds.map(k=>`<button class="chip ${S.lot.kind===k?'on':''}" data-k="${k}">${t.l_kinds[k]}${lk(k)?' 🔒':''}</button>`).join('')}</div>`;
   if(S.lot.kind==='snack'||S.lot.kind==='chore'){const k=S.lot.kind,sel=lotPick(k).slice(0,S.lot.n);S.lot.pick[k]=sel;save();
     const cnt=i=>sel.filter(v=>v===i).length;
-    h+=`<div class="note">${t.l_pick(sel.length,S.lot.n)}</div>`+(sel.length?`<div class="sec">${t.l_sel}</div><div class="row">${sel.map((v,j)=>`<button class="chip on" data-r="${j}">${t[k][v]} ✕</button>`).join('')}</div>`:'')+`<div class="row">${t[k].map((x,i)=>`<button class="chip ${cnt(i)?'on':''}" data-p="${i}">${x}${cnt(i)>1?' ×'+cnt(i):''}</button>`).join('')}${Kakin.full()?`<button class="chip" data-k="custom">${t.l_more}</button>`:''}</div>`}
+    h+=`<div class="note">${t.l_pick(sel.length,S.lot.n)}</div>`+(sel.length?`<div class="sec">${t.l_sel}</div><div class="row">${sel.map((v,j)=>`<button class="chip on" data-r="${j}">${lab(t[k][v])} ✕</button>`).join('')}</div>`:'')+`<div class="row">${t[k].map((x,i)=>`<button class="chip ${cnt(i)?'on':''}" data-p="${i}">${lab(x)}${cnt(i)>1?' ×'+cnt(i):''}</button>`).join('')}${Kakin.full()?`<button class="chip" data-k="custom">${t.l_more}</button>`:''}</div>`}
   if(S.lot.kind==='custom'){h+=`<div class="note">${t.l_custom}</div><div class="labs">${Array.from({length:S.lot.n},(_,i)=>`<input class="inp" maxlength="14" data-c="${i}" placeholder="${t.l_ph(i)}" value="${(S.lot.custom[i]||'').replace(/"/g,'&quot;')}">`).join('')}</div>`}
   h+=`<button class="btn go" id="lStart">${t.l_start}</button></div>`;
   $('pkBody').innerHTML=h;
