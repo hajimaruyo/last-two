@@ -113,6 +113,8 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .book{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;margin:10px 0}
 .book div{aspect-ratio:1;border-radius:14px;background:#fff3c4;display:flex;align-items:center;justify-content:center;font-size:2.1rem}
+.book .stk{width:84%;height:84%;display:block}
+.bigSticker .stk{width:9.5rem;height:9.5rem;max-width:60vw;display:inline-block;vertical-align:top}
 .book div.empty{background:#f1ebe2;color:#c9bba8;font-size:1.2rem}
 .prow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid #efe5d6;text-align:left}
 .prow select{font:inherit;padding:6px 8px;border-radius:10px;border:2px solid #e6d8c2;background:#fff;color:#2e2a26}
@@ -187,6 +189,7 @@ html.otona .btn{font-size:1.2rem;padding:13px 24px}
   <div class="row"><button class="btn sub" id="pClose"></button></div>
 </div></div>
 
+<script src="../common/art.js"></script>
 <script src="../common/kakin.js"></script>
 <script src="../common/cue.js"></script>
 <script>
@@ -697,8 +700,12 @@ function hint(){const Q=G.Q;if(!Q||Q.done)return;const els=[...$('grid').childre
 
 function finish(){S.rounds++;let st=null;const left=STICKERS.filter(x=>!S.stickers.includes(x));
   if(left.length){st=pick(left);S.stickers.push(st)}save();
-  sfx.fan();$('doneT').textContent=T().doneT;$('doneS').textContent=st||'🏆';$('doneP').textContent=st?T().doneP(S.stickers.length):T().doneFull;
+  sfx.fan();$('doneT').textContent=T().doneT;$('doneS').innerHTML=stkPic(st);$('doneP').textContent=st?T().doneP(S.stickers.length):T().doneFull;
   $('done').hidden=false;say('done');window.Cue&&Cue.yatta();}
+// シールの 絵（v0.7〜、../common/art/<id>.svg）。ならびは STICKERS と おなじ: 子ども版36・大人版24・さいごに トロフィー（子ども・大人）。
+// 記録（localStorage）は 絵文字の まま なので、いままで 集めた シールも そのまま 新しい 絵に なる。tools/make_app.cjs が この 一覧を 読む
+const GAME_ART = "dog cat rabbit bear panda koala lion h_tiger frog monkey penguin chick unicorn whale dolphin octopus butterfly ladybug blossom sunflower strawberry m_cherry m_suika donut a_cake lollipop car rocket loco sailboat h_rainbow star moon sun toyballoon gift w_yunomi w_dango w_onigiri w_senbei w_tokkuri w_hina w_koinobori w_furin w_chochin w_sensu w_kadomatsu w_sasa w_sakura w_momiji w_mangetsu w_fuji w_torii w_shiro w_hasu w_mikan w_tai w_swan w_inaho w_matsutake trophy w_trophy";
+const stkPic=e=>{const a=GAME_ART.split(' '),i=STICKERS.indexOf(e);return `<img class="stk" alt="" src="${Art.byId(i<0?a[OTONA?61:60]:a[i+(OTONA?36:0)])}">`};
 const STICKERS=OTONA?['🍵','🍡','🍙','🍘','🍶','🎎','🎏','🎐','🏮','🪭','🎍','🎋','🌸','🍁','🌕','🗻','⛩️','🏯','🪷','🍊','🐟','🦢','🌾','🍄']:['🐶','🐱','🐰','🐻','🐼','🐨','🦁','🐯','🐸','🐵','🐧','🐤','🦄','🐳','🐬','🐙','🦋','🐞','🌸','🌻','🍓','🍒','🍉','🍩','🍰','🍭','🚗','🚀','🚂','⛵','🌈','⭐','🌙','☀️','🎈','🎁'];
 
 function goHome(){hush();run++;G=null;$('play').hidden=true;$('done').hidden=true;$('home').hidden=false;renderHome()}
@@ -748,7 +755,7 @@ $('doneAgain').onclick=()=>{$('done').hidden=true;hush();startGame(G.mode)};
 $('againBtn').onclick=()=>{audio();if(G&&G.Q&&!speaking())say(askKey(G.Q.sub))};
 $('hintBtn').onclick=()=>{audio();hint()};
 $('bookBtn').onclick=()=>{audio();$('bookT').textContent=T().bookT;
-  $('book').innerHTML=STICKERS.map(s=>S.stickers.includes(s)?`<div>${s}</div>`:'<div class="empty">？</div>').join('');$('bookOvl').hidden=false};
+  $('book').innerHTML=STICKERS.map(s=>S.stickers.includes(s)?`<div>${stkPic(s)}</div>`:'<div class="empty">？</div>').join('');$('bookOvl').hidden=false};
 $('bookClose').onclick=()=>{$('bookOvl').hidden=true};
 
 // ================= おうちのかた =================
