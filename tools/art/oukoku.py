@@ -19,18 +19,32 @@ N['swan'] = ('はくちょう', K,
 N['dolphin'] = ('いるか', K,
     shape('M44 26 C46 12 56 5 66 5 C63 14 64 22 70 30 Z', '#4A93D8') + shape('M3 57 C4 52 10 50 16 49 C20 32 38 22 56 24 C78 27 90 44 90 64 C96 66 100 74 99 84 C93 86 88 84 84 80 C80 86 73 90 66 89 C66 81 71 73 78 68 C76 58 68 56 58 62 C46 69 24 70 14 64 C8 63 3 61 3 57 Z', '#6FB4EC')
     + flat('M14 62 C28 58 44 60 58 52 C62 50 66 50 69 53 C64 54 61 57 57 59.5 C46 66 25 68 14 62 Z', '#EAF5FF') + shape('M42 57 C44 68 52 76 62 78 C62 68 60 60 55 53 Z', '#4A93D8') + eye(28, 44, 4.8) + dot(36, 52, 5, CHEEK, 3.4) + line('M6 57 Q14 60 22 55', 3))
-def shrimp():  # せなかの 丸まった 小さな えび（まるを 少しずつ 小さく ならべて、だんだん 細くなる からだに）
-    pts = [(53 + 28 * math.cos(math.radians(a)), 50 + 28 * math.sin(math.radians(a)), 18.5 - 10 * t) for t, a in ((i / 80, -150 + 235 * i / 80) for i in range(81))]
-    body = ''.join(dot(round(x, 1), round(y, 1), round(r + 4, 1), O) for x, y, r in pts) + ''.join(dot(round(x, 1), round(y, 1), round(r, 1), '#FF9470') for x, y, r in pts)
-    seg = ''
-    for a, r in ((-72, 14.6), (-42, 13), (-12, 11.8), (18, 10.6), (48, 9.2)):
-        c, d = math.cos(math.radians(a)), math.sin(math.radians(a))
-        seg += line(f'M{53 + (28 - r) * c:.1f} {50 + (28 - r) * d:.1f} Q{53 + 28 * c - 5 * d:.1f} {50 + 28 * d + 5 * c:.1f} {53 + (28 + r) * c:.1f} {50 + (28 + r) * d:.1f}', 3.2, '#E2593F')
-    legs = line('M38 50 L34 62 M48 46 L45 60 M58 44 L56 57', 4.4)
-    tail = shape('M53 76 C44 68 32 68 26 74 C32 78 38 80 52 82 Z', '#F2664A') + shape('M53 78 C44 80 33 87 33 96 C43 98 53 91 58 82 Z', '#F2664A')
-    whisk = line('M17 30 C6 26 2 14 9 5 M24 22 C18 16 17 9 22 3 M18 46 C10 52 9 62 14 72', 3.4)
-    return whisk + tail + legs + body + seg + eye(26, 34, 4.8) + dot(35, 44, 4.6, CHEEK, 3.2) + smile(24, 43, 4, 2.6)
-N['shrimp'] = ('えび', K, shrimp())
+# 小さな えび（とがった あたま・長い ひげ・ふしの ある まがった からだ）
+def bez(P,t):
+    P=list(P)
+    while len(P)>1: P=[((1-t)*a[0]+t*b[0],(1-t)*a[1]+t*b[1]) for a,b in zip(P,P[1:])]
+    return P[0]
+def body(P,r0,r1,n,fill,band,tex='line'):  # なめらかに 細くなる からだ と ふし
+    N=40; L=[];R_=[]
+    def at(t):
+        x,y=bez(P,t); x2,y2=bez(P,min(1,t+.01)); x1,y1=bez(P,max(0,t-.01)); d=math.hypot(x2-x1,y2-y1); return x,y,-(y2-y1)/d,(x2-x1)/d,r0+(r1-r0)*t,(x2-x1)/d,(y2-y1)/d
+    for i in range(N+1):
+        x,y,nx,ny,r,_,_=at(i/N); L.append((x+nx*r,y+ny*r)); R_.append((x-nx*r,y-ny*r))
+    s=shape('M'+' L'.join(f'{x:.1f} {y:.1f}' for x,y in L+R_[::-1])+' Z',fill)
+    if tex=='stripe':
+        for i in range(n):
+            a,b=int((i+.15)/n*N),int((i+.6)/n*N); s+=flat('M'+' L'.join(f'{x:.1f} {y:.1f}' for x,y in L[a:b+1]+R_[a:b+1][::-1])+' Z',band)
+        s+=shape('M'+' L'.join(f'{x:.1f} {y:.1f}' for x,y in L+R_[::-1])+' Z','none'); n=0
+    for i in range(1,n):
+        x,y,nx,ny,r,tx,ty=at(i/n); b=4
+        d=f'M{x+nx*r:.1f} {y+ny*r:.1f} Q{x+tx*b:.1f} {y+ty*b:.1f} {x-nx*r:.1f} {y-ny*r:.1f}'
+        s+=line(d,7,band)+line(d,3) if tex=='stripe' else line(d,3.2)
+    return s
+N['shrimp'] = ('えび', K, G('translate(50 50) scale(.95) translate(-50 -50)', line('M22 32 '#F2583E'6 10 54 2 94 12 M20 30 '#F2583E'2 14 34 6 52 3', 3.6)
+ +shape('M66 84 C54 74 44 76 36 82 C44 88 54 90 64 90 Z','#F2583E')+shape('M68 86 C58 86 48 92 46 98 C56 101 68 98 74 90 Z','#F2583E')
+ +line(' '.join(['M26 52 L16 64 L19 74','M35 55 L28 68 L32 78','M44 55 L41 69 L46 78','M56 54 L54 64','M65 58 L62 67']), 4.6)
+ +body([(48,40),(74,30),(98,48),(92,78),(68,85)],16,7.5,6,'#FF8A65','#FFC2A8')
+ +shape('M1 21 L12 22 L15 19 L20 23 L24 20 L29 23 C42 17 57 21 60 34 C62 48 54 58 40 58 '#F2583E'6 58 11 52 9 43 C8 38 12 34 16 32 Z','#FF8A65')+eye(27,37,4.8)+dot(37,46,4.6,CHEEK,3.2)+smile(26,47,4,2.6)))
 N['giraffe'] = ('きりん', K,
     shape('M70 60 C78 62 86 72 84 86', 'none') + shape('M36 50 L34 95 L45 95 L46 82 L64 82 L65 95 L76 95 L75 66 C74 58 66 56 60 56 L58 46 Z', '#FFD257')
     + shape('M81 80 L89 82 L85 95 L79 91 Z', '#8A5530', 'stroke-width="3"') + ''.join(shape(d, '#C97F35', 'stroke="none"') for d in ('M40 60 l7 -3 4 7 -8 5 Z', 'M56 62 l9 -1 2 8 -9 3 Z', 'M42 74 l6 -1 2 6 -8 1 Z', 'M66 74 l6 0 0 7 -6 -1 Z'))
