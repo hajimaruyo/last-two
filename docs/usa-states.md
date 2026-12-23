@@ -94,3 +94,7 @@
 - 字: Google Fonts の Fredoka。長い1語の名前（Massachusetts など11字以上）は `.long` で字を小さくする。
 - 紙ふぶきの「つぎの画面に1こま残る」を直した（`if(my!==confT) return` を描く前に）。都道府県パズルには まだ残っている。
 - `tools/make_app.cjs` の名札は `apps.json` の `lang` を見るようにした（このゲームは `en`）。
+
+## 州の 名前の 声を AI の声に（2026-12-23、v0.11）
+
+- 日本語・English とも AI の声に した。くわしくは [todofuken.md](todofuken.md) の「アメリカの 地図の 声を AI の声に」。

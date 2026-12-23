@@ -394,7 +394,7 @@ const MAPS = {
   free:["s1","s2","s3","s4","s5","we","mt"],
   insets:[US_ID.AK, US_ID.HI], ctxSkip:[],
   offset:()=>[0,0],
-  ai:false,
+  ai:true,  // 2026-12-23〜 アメリカも AI の こえ（日本語・English）
  },
 };
 
@@ -456,7 +456,8 @@ const OT = {
 if(OTONA) for(const l in OT) for(const k in OT[l]) T[l][k] = (k==="v"||k==="jp"||k==="us") ? Object.assign(T[l][k],OT[l][k]) : OT[l][k];
 // おとな版の 声（ことばの声だけ o_<key>.mp3。県の名前・名物の声は 共通）
 const O_KEYS = ["hintS","clearAll","clear","here","close","glow","p0","p1","p2","p3","p4"];
-const vkey = k => OTONA && O_KEYS.includes(k) ? "o_"+k : k;
+// アメリカの 地図の 州の名前・名物・かんせいの こえは us_<key>.mp3（日本の 地図と 番号が かさなるので）
+const vkey = k => { const v = OTONA && O_KEYS.includes(k) ? "o_"+k : k; return M && M.key==="us" && (/^[nf]\d/.test(k)||k==="clearAll") ? "us_"+v : v; };
 
 /* ---------- 設定と記録 ---------- */
 const store = {
@@ -549,10 +550,12 @@ function sayDev(text, mode, tag){
     vqAdd({play:vqTts(u), max:3+text.length*(LANG==="ja"?.25:.12), tag}, mode); }catch(e){}
 }
 /* こえは keys（ことばの 名前）で よぶ: n<id>＝なまえ、f<id>＝めいぶつ、p0〜p4＝ほめことば、here/close/glow/hintS/clear/clearKid/clearAll/nost。
-   日本の地図を 日本語で あそぶときは AI の こえ（2026-11-26 v0.6、VOICEVOX。voice/<声>/<key>.mp3）、ほかは 端末の よみあげ。
+   日本の地図を 日本語で あそぶときは AI の こえ（2026-11-26 v0.6、VOICEVOX。voice/<声>/<key>.mp3）。
+   アメリカの地図は 日本語（VOICEVOX）も English（Kokoro）も AI の こえ（2026-12-23 v0.11）。日本の地図の English は 端末の よみあげ。
    opt.ai: 1〜4＝AIのこえ、0＝たんまつの こえ */
-const AI_VOICES=["vv_himari","vv_metan","vv_zunda","vv_hau"];
-const useAI = () => M.ai && LANG==="ja" && opt.ai;
+const AI_VOICES={ja:["vv_himari","vv_metan","vv_zunda","vv_hau"],en:["af_heart","af_bella","bf_emma","am_michael"]};
+const aiOK = () => M.ai && (LANG==="ja" || M.key==="us");
+const useAI = () => aiOK() && opt.ai;
 const vtext = k => { const v=L().v;
   if(k[0]==="n"&&/^\d/.test(k.slice(1))) return I(+k.slice(1)).say;
   if(k[0]==="f"&&/^\d/.test(k.slice(1))) return I(+k.slice(1)).mb;
@@ -561,7 +564,7 @@ const vtext = k => { const v=L().v;
   return v[k]||""; };
 const aiBuf={};
 function aiLoad(k){
-  const id=AI_VOICES[(opt.ai||1)-1]+"/"+vkey(k);
+  const id=AI_VOICES[LANG][(opt.ai||1)-1]+"/"+vkey(k);
   if(aiBuf[id]) return aiBuf[id];
   return aiBuf[id]=fetch("voice/"+id+".mp3").then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); })
     .then(b=>new Promise((res,rej)=>{ unlockAudio(); ac.decodeAudioData(b,res,rej); })).catch(()=>null);
@@ -895,7 +898,7 @@ function applyTexts(){
   $("#tip1").textContent=t.tip1; $("#tip2").textContent=LM().tip2; $("#tip2").hidden=!LM().tip2;
   $("#tipParent").textContent=LM().parent;
   $("#tipCredit").hidden=!(M.ai&&LANG==="ja");
-  aiLabel(); $("#o-ai").hidden=!(M.ai&&LANG==="ja");
+  aiLabel(); $("#o-ai").hidden=!aiOK();
   $("#back").textContent=t.back; $("#hintBtn").title=t.hint;
   $("#zClose").textContent=t.back; $("#zTitle").textContent=t.zukan; $("#zTip").textContent=LM().zTip;
   $("#hero").setAttribute("aria-label",t.heroLabel);
