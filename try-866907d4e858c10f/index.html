@@ -309,7 +309,7 @@ function tap(e,x){
 $('pClear').onclick=()=>{G.sel=[];renderPlay();msg(t('start'))};
 $('pMix').onclick=()=>{for(let i=G.tiles.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[G.tiles[i],G.tiles[j]]=[G.tiles[j],G.tiles[i]]}renderPlay()};
 $('pGo').onclick=()=>{
-  if(G.sel.length!==4)return;
+  if(G.sel.length!==4||G.found.length>=G.pz.groups.length-1)return; // さいごの 1つは 自動で 入る（2かい 入れない）
   const key=G.sel.slice().sort().join('');
   if(G.tried.includes(key)){msg(t('same'),'near');return}
   const gi=G.pz.groups.findIndex(g=>G.sel.every(e=>g.items.includes(e)));
