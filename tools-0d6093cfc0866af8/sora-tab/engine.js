@@ -902,13 +902,13 @@
         var cx = w * (lxs > 0 ? 0.2 + lr() * 0.04 : 0.76 + lr() * 0.04), rw = Math.min(w * 0.2, 300 * S), cy = hy + (h - hy) * 0.42;
         puff(ctx, cx, cy + rw * 0.03, rw * 1.75, rw * 0.36, C('#8fe3dc'), 0.75, 0.45); puff(ctx, cx, cy + rw * 0.015, rw * 1.22, rw * 0.2, C('#ffffff'), 0.55, 0.72);
         var sand = ctx.createLinearGradient(0, cy - rw * 0.2, 0, cy + rw * 0.17); sand.addColorStop(0, C('#fbe9c0')); sand.addColorStop(1, C('#d9b882'));
-        ctx.fillStyle = sand; ctx.beginPath(); ctx.moveTo(cx - rw, cy); ctx.bezierCurveTo(cx - rw * 0.6, cy - rw * 0.2, cx + rw * 0.5, cy - rw * 0.26, cx + rw, cy); ctx.bezierCurveTo(cx + rw * 0.6, cy + rw * 0.2, cx - rw * 0.6, cy + rw * 0.2, cx - rw, cy); ctx.fill();
-        [['#2f6b41', 0, 1], ['#4f9a4c', -0.03, 0.8]].forEach(function (g2) { ctx.fillStyle = C(g2[0]); ctx.beginPath(); for (i = 0; i < 13; i++) { var gu = i / 12 * 2 - 1, gr = rw * (0.07 + 0.09 * (1 - gu * gu)) * g2[2], gx = cx + gu * rw * 0.56, gy = cy - rw * (0.1 + 0.05 * (1 - gu * gu)) + g2[1] * rw; ctx.moveTo(gx + gr, gy); ctx.arc(gx, gy, gr, 0, TAU); } ctx.fill(); });
-        for (var pT = 0; pT < 3; pT++) { // ヤシの木
-          var px = cx + [-0.24, 0, 0.24][pT] * rw, py = cy - rw * 0.09, ph = [0.36, 0.5, 0.38][pT] * rw, lean = [-0.15, 0.03, 0.15][pT] * rw, U = rw / 300, tx = px + lean, ty = py - ph;
+        ctx.fillStyle = sand; ctx.beginPath(); ctx.moveTo(cx - rw, cy); ctx.bezierCurveTo(cx - rw * 0.6, cy - rw * 0.23, cx + rw * 0.6, cy - rw * 0.23, cx + rw, cy); ctx.bezierCurveTo(cx + rw * 0.6, cy + rw * 0.2, cx - rw * 0.6, cy + rw * 0.2, cx - rw, cy); ctx.fill();
+        [['#2f6b41', 0, 1], ['#4f9a4c', -0.03, 0.8]].forEach(function (g2) { ctx.fillStyle = C(g2[0]); ctx.beginPath(); for (i = 0; i < 13; i++) { var gu = i / 12 * 2 - 1, gr = rw * (0.07 + 0.09 * (1 - gu * gu)) * g2[2], gx = cx + gu * rw * 0.66, gy = cy - rw * (0.035 + 0.05 * (1 - gu * gu)) + g2[1] * rw; ctx.moveTo(gx + gr, gy); ctx.arc(gx, gy, gr, 0, TAU); } ctx.fill(); });
+        for (var pT = 0; pT < 5; pT++) { // ヤシの木（島の はしから はしまで、左右おなじ間かく。奥の2本を先に）
+          var px = cx + [-0.29, 0.29, -0.56, 0.56, 0][pT] * rw, py = cy - rw * [0.1, 0.1, 0.01, 0.01, -0.05][pT], ph = [0.43, 0.46, 0.36, 0.33, 0.62][pT] * rw, lean = [-0.05, 0.05, -0.13, 0.13, 0.02][pT] * rw, U = rw / 300, tx = px + lean, ty = py - ph, fl = [lr(), lr(), lr(), lr(), lr()];
           poly([[px - 5 * U, py]].concat([0.25, 0.5, 0.75, 1].map(function (t) { return [px + lean * t * t - 5 * U * (1 - t * 0.5), py - ph * t]; }), [1, 0.75, 0.5, 0.25].map(function (t) { return [px + lean * t * t + 5 * U * (1 - t * 0.5), py - ph * t]; }), [[px + 6 * U, py]]), C('#9a7350'), C('#6a4c34'), ty, py);
           for (var fr = 0; fr < 9; fr++) {
-            var an = -Math.PI * 0.5 + (fr - 4) * 0.47, FL = (54 + lr() * 9) * U, ex = tx + Math.cos(an) * FL, ey = ty + Math.sin(an) * FL * 0.55 + Math.abs(fr - 4) * 5.5 * U, mx = tx + Math.cos(an) * FL * 0.55, my = ty + Math.sin(an) * FL * 0.6 - 9 * U;
+            var an = -Math.PI * 0.5 + (fr - 4) * 0.47, FL = (50 + fl[Math.abs(fr - 4)] * 8) * U, ex = tx + Math.cos(an) * FL, ey = ty + Math.sin(an) * FL * 0.55 + Math.abs(fr - 4) * 5.5 * U, mx = tx + Math.cos(an) * FL * 0.55, my = ty + Math.sin(an) * FL * 0.6 - 9 * U;
             ctx.fillStyle = C(fr % 2 ? '#2f7d45' : '#58a552'); ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(mx, my - 5 * U, ex, ey); 
             for (var z = 5; z >= 1; z--) { var t = z / 6, qx = (1 - t) * (1 - t) * tx + 2 * t * (1 - t) * mx + t * t * ex, qy = (1 - t) * (1 - t) * ty + 2 * t * (1 - t) * my + t * t * ey; ctx.lineTo(qx - Math.cos(an) * 2 * U, qy + (10 * Math.sin(Math.PI * (0.15 + t * 0.8))) * U); ctx.lineTo(qx - Math.cos(an) * 4 * U, qy + 2 * U); }
             ctx.closePath(); ctx.fill();

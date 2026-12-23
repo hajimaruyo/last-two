@@ -242,7 +242,7 @@
         if (fire) {
           fc.clearRect(0, 0, W, H);
           nextFire -= backWait;
-          if (nextFire <= 0) { var c = B.FIRE[Math.floor(Math.random() * B.FIRE.length)]; var fw = place(); fw.c = c; fw.t = 0; fw.up = 950; fw.boom = false; shows.push(fw); if (window.SkySound) SkySound.whistle(fw.x / W * 1.4 - 0.7); nextFire = rand(1300, 3800); }
+          if (nextFire <= 0) { var c = B.FIRE[Math.floor(Math.random() * B.FIRE.length)]; var fw = place(); fw.c = c; fw.t = 0; fw.up = rand(1350, 1750); fw.boom = false; shows.push(fw); if (window.SkySound) SkySound.whistle(fw.x / W * 1.4 - 0.7, fw.up / 1000); nextFire = rand(1300, 3800); }
           shows = shows.filter(function (f) {
             f.t += backWait;
             if (f.t < f.up) { var e = 1 - Math.pow(1 - f.t / f.up, 2), y = I.horizon + (f.y - I.horizon) * e; B.puff(fc, f.x, y, 5 * S, 13 * S, '#ffdf9e', 0.9 * (1 - e * 0.5), 0.05); return true; }

@@ -107,11 +107,22 @@
     for (var i = 0; i < 34; i++) burst(ctx, out, at + 0.45 + Math.random() * 1.2, 0.05, 6500, 2500, 0.03 + 0.12 * Math.random(), 0.002, pan); // パラパラ
   }
 
-  function whistleAt(ctx, out, at, pan) { // ヒュー（打ち上がるとき）
-    var o = ctx.createOscillator(), g = ctx.createGain(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-    o.frequency.setValueAtTime(900, at); o.frequency.exponentialRampToValueAtTime(1900, at + 0.55); o.frequency.exponentialRampToValueAtTime(1500, at + 0.9);
-    g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(0.03, at + 0.35); g.gain.exponentialRampToValueAtTime(0.0004, at + 0.9);
-    o.connect(g); if (p) { p.pan.value = pan; g.connect(p); p.connect(out); } else g.connect(out); o.start(at); o.stop(at + 0.95);
+  // 打ち上がる音。ポンと出て、息のような風の音が 少しずつ低くなりながら遠ざかり、開く前に消える。
+  // 機械の笛のように聞こえないよう、音の高さは雑音を細くしぼって作り、毎回すこしずつ変える。
+  function whistleAt(ctx, out, at, pan, len) {
+    var n = Math.round(len * RATE), b = ctx.createBuffer(1, n, RATE), d = b.getChannelData(0), i, src = ctx.createBufferSource(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    for (i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    src.buffer = b; if (p) { p.pan.value = pan; p.connect(out); }
+    var hi = 1250 + Math.random() * 450, sing = Math.random() < 0.6 ? 1 : 0.35, lfo = ctx.createOscillator(), dep = ctx.createGain();
+    lfo.frequency.setValueAtTime(9, at); lfo.frequency.linearRampToValueAtTime(6, at + len); dep.gain.setValueAtTime(8, at); dep.gain.linearRampToValueAtTime(38, at + len * 0.8); lfo.connect(dep); lfo.start(at); lfo.stop(at + len);
+    [[1, 26, 0.34 * sing], [2.02, 22, 0.07 * sing], [1.25, 0.9, 0.045]].forEach(function (v) { // 笛の芯・その倍の高さ・風
+      var f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = 'bandpass'; f.Q.value = v[1];
+      f.frequency.setValueAtTime(hi * v[0], at); f.frequency.exponentialRampToValueAtTime(hi * v[0] * 0.56, at + len); dep.connect(f.frequency);
+      g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(v[2], at + len * 0.22); g.gain.linearRampToValueAtTime(v[2] * 0.55, at + len * 0.6); g.gain.linearRampToValueAtTime(0.0001, at + len * 0.93);
+      src.connect(f); f.connect(g); g.connect(p || out);
+    });
+    src.start(at); src.stop(at + len);
+    burst(ctx, out, at, 0.4, 420, 80, 0.4, 0.008, pan); // 筒から出る ポン
   }
 
   function voice(ctx, out, name, gain, fade) {
@@ -159,7 +170,7 @@
     set: function (s, isOn, v) { scene = s; on = !!isOn; vol = v == null ? vol : v; if (on || ac) apply(); else note(); },
     thunder: function (near) { if (on && ac && ac.state === 'running') thunderAt(ac, master, ac.currentTime + 0.4 + (1 - near) * 2.2, near); },
     boom: function (pan) { if (on && ac && ac.state === 'running') boomAt(ac, master, ac.currentTime + 0.12, pan); },
-    whistle: function (pan) { if (on && ac && ac.state === 'running') whistleAt(ac, master, ac.currentTime + 0.02, pan); },
+    whistle: function (pan, sec) { if (on && ac && ac.state === 'running') whistleAt(ac, master, ac.currentTime + 0.02, pan, sec); },
     onWaiting: function (fn) { waiting = fn; },
     state: function () { return { on: on, ctx: ac ? ac.state : 'none', playing: Object.keys(playing), birds: !!scene.birds, level: master ? master.gain.value : 0 }; },
     // 確かめ用: 場面の音を sec 秒ぶん計算して返す
@@ -167,7 +178,7 @@
       cache = {}; var c = new OfflineAudioContext(2, sec * 44100, 44100), g = chain(c), m = mixOf(s), k; g.gain.value = Math.pow(v, 1.6) * 1.5;
       for (k in m) voice(c, g, k, m[k], 0);
       if (s.birds) for (var t = 0.5; t < sec - 1; t += 3) chirp(c, g, t, Math.random);
-      if (s.weather === 'storm') thunderAt(c, g, 1, 1); if (s.boom) { whistleAt(c, g, 0.1, 0.4); boomAt(c, g, 1, 0.4); }
+      if (s.weather === 'storm') thunderAt(c, g, 1, 1); if (s.boom) { whistleAt(c, g, 0.1, 0.4, 1.5); boomAt(c, g, 1.6, 0.4); }
       return c.startRendering().then(function (b) { cache = {}; return b; });
     }
   };
