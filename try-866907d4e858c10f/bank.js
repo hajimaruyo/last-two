@@ -1,7 +1,7 @@
 /* えの なかまわけ：絵と 仲間の 一覧（2026-12-16〜）
  * ITEMS: [絵文字, 'たしかに この仲間', 'そうとも見える仲間（同じ問題に その仲間が あるときは 出さない）']
  *   どの絵も「答えが ひとつに 決まる」ように、迷いそうな仲間は 2つめの欄に 書いておく。
- *   絵は Twemoji（CC-BY 4.0）で そろえる（common/twemoji/）。
+ *   絵は 描きおろし（pics.js → common/art/）。色の 仲間は 描いた 絵の 色に 合わせてある（2026-12-23 見直し）。
  * CATS: 仲間の 名前（ja=こども用の ひらがな、jaA=シニア用、en=英語）。
  *   lv 1 = こども用にも出す、2 = シニア用だけ。grp が 同じ 仲間どうしは 同じ問題に 入れない（境目が あいまいなため）。
  */
@@ -41,76 +41,76 @@ var CAT_CLASH = [['red','pink'],['red','brown'],['pink','purple'],['yellow','bro
 
 var ITEMS = [
   // 動物
-  ['🐶','animal','brown'], ['🐱','animal','yellow'], ['🐭','animal','white'], ['🐰','animal','white pink'],
-  ['🐻','animal brown',''], ['🐼','animal','white'], ['🐨','animal',''], ['🐯','animal','yellow'],
+  ['🐶','animal','brown'], ['🐱','animal','yellow brown'], ['🐭','animal',''], ['🐰','animal','white pink'],
+  ['🐻','animal brown',''], ['🐼','animal','white'], ['🐨','animal',''], ['🐯','animal','yellow brown'],
   ['🦁','animal','yellow brown'], ['🐮','animal','white pink'], ['🐷','animal pink',''], ['🐸','animal green','sea'],
-  ['🐵','animal','brown'], ['🐘','animal',''], ['🦒','animal','yellow'], ['🦓','animal','white'],
+  ['🐵','animal','brown'], ['🐘','animal',''], ['🦒','animal','yellow brown'], ['🦓','animal','white'],
   ['🦊','animal','brown red'], ['🐑','animal','white'], ['🐴','animal','brown'],
   // 鳥
-  ['🐦','bird flies','red'], ['🦆','bird flies','sea brown'], ['🦉','bird flies','brown'], ['🐧','bird','sea winter white flies'],
+  ['🐦','bird flies',''], ['🦆','bird flies','sea brown green'], ['🦉','bird flies','brown'], ['🐧','bird','sea winter white flies'],
   ['🐔','bird','white flies red'], ['🦅','bird flies','brown'], ['🕊️','bird flies white',''], ['🦜','bird flies','green red'],
   ['🦢','bird flies white','sea'], ['🦩','bird flies pink',''],
   // 海の生き物
-  ['🐟','sea',''], ['🐠','sea','yellow'], ['🐙','sea','red pink purple'], ['🦀','sea red',''],
-  ['🐬','sea','animal'], ['🐳','sea','animal'], ['🦈','sea',''], ['🦑','sea','pink white'], ['🐡','sea','yellow brown'],
+  ['🐟','sea',''], ['🐠','sea','yellow red'], ['🐙','sea','red pink'], ['🦀','sea red',''],
+  ['🐬','sea','animal'], ['🐳','sea','animal'], ['🦈','sea',''], ['🦑','sea','pink purple red'], ['🐡','sea','yellow brown white'],
   ['🦞','sea red',''],
   // 虫
-  ['🐞','bug red','flies summer'], ['🦋','bug flies','summer'], ['🐝','bug flies','yellow summer'], ['🐜','bug',''],
-  ['🐛','bug','green purple'], ['🦗','bug','autumn summer flies brown green'], ['🪲','bug','flies summer brown green purple'],
+  ['🐞','bug red','flies summer'], ['🦋','bug flies','summer yellow brown'], ['🐝','bug flies','yellow summer'], ['🐜','bug','brown'],
+  ['🐛','bug','green'], ['🦗','bug','autumn summer flies brown'], ['🪲','bug','flies summer brown'],
   // 果物
   ['🍎','fruit red','autumn'], ['🍏','fruit green',''], ['🍌','fruit yellow',''], ['🍇','fruit purple','autumn'],
-  ['🍊','fruit','winter yellow'], ['🍋','fruit yellow',''], ['🍑','fruit','pink summer'], ['🍒','fruit red','summer'],
+  ['🍊','fruit','winter yellow'], ['🍋','fruit yellow',''], ['🍑','fruit pink','summer'], ['🍒','fruit red','summer'],
   ['🍍','fruit','yellow summer'], ['🥝','fruit','green brown'], ['🍐','fruit','green yellow autumn'], ['🥭','fruit','yellow red summer'],
   ['🍓','red','fruit veg'], ['🍉','summer','fruit veg green red'], ['🍈','','fruit veg green'], ['🍅','red','fruit veg'],
   // 野菜
-  ['🥕','veg',''], ['🥦','veg green',''], ['🌽','veg yellow','summer'], ['🍆','veg purple','summer'],
-  ['🥒','veg green','summer'], ['🥔','veg','brown'], ['🧅','veg','brown'], ['🫑','veg green',''],
+  ['🥕','veg',''], ['🥦','veg green',''], ['🌽','veg yellow','summer green'], ['🍆','veg purple','summer'],
+  ['🥒','veg green','summer'], ['🥔','veg','brown yellow'], ['🧅','veg','brown yellow'], ['🫑','veg green','summer'],
   ['🌶️','veg red','fruit'], ['🥬','veg green',''], ['🧄','veg','white'],
   // お菓子
-  ['🍰','sweet','white red'], ['🍩','sweet','brown pink'], ['🍪','sweet brown',''], ['🍫','sweet brown','red'],
-  ['🍬','sweet','red pink'], ['🍭','sweet','red'], ['🍦','sweet','white summer'], ['🍮','sweet','yellow brown'],
-  ['🍡','sweet japan','autumn pink'], ['🍧','sweet summer','japan white pink'], ['🎂','sweet','white pink'], ['🧁','sweet','pink'],
-  ['🍨','sweet','summer white'],
+  ['🍰','sweet','white red pink'], ['🍩','sweet','brown pink'], ['🍪','sweet brown',''], ['🍫','sweet brown','red'],
+  ['🍬','sweet','pink yellow'], ['🍭','sweet','pink'], ['🍦','sweet','white summer brown'], ['🍮','sweet','yellow brown'],
+  ['🍡','sweet japan','autumn pink green'], ['🍧','sweet summer','japan red pink'], ['🎂','sweet','white pink red'], ['🧁','sweet','pink brown'],
+  ['🍨','sweet','summer pink'],
   // 飲み物
   ['☕','drink','brown winter white'], ['🍵','drink japan','green'], ['🥛','drink white',''], ['🧃','drink',''],
-  ['🍹','drink','summer red'], ['🥤','drink','red'], ['🧋','drink','sweet brown'], ['🍶','drink japan','white'],
+  ['🍹','drink','summer yellow red'], ['🥤','drink','red'], ['🧋','drink','sweet brown'], ['🍶','drink japan','white kitchen'],
   // 乗り物
-  ['🚗','vehicle wheels red',''], ['🚕','vehicle wheels yellow',''], ['🚌','vehicle wheels',''], ['🚓','vehicle wheels','white'],
-  ['🚑','vehicle wheels white','red'], ['🚒','vehicle wheels red',''], ['🚚','vehicle wheels','red'], ['🚜','vehicle wheels','green yellow'],
-  ['🚲','vehicle wheels','red'], ['🛵','vehicle wheels','red'], ['🚂','vehicle wheels','red'], ['🚃','vehicle wheels','green'],
-  ['✈️','vehicle flies','wheels white'], ['🚁','vehicle flies','wheels red'], ['🚀','vehicle flies','white red'],
-  ['⛵','vehicle','white sea summer'], ['🚢','vehicle','sea'], ['🛶','vehicle','brown sea'],
-  ['🎈','flies red','summer'], ['🪁','flies','japan red'],
+  ['🚗','vehicle wheels red',''], ['🚕','vehicle wheels yellow',''], ['🚌','vehicle wheels','yellow'], ['🚓','vehicle wheels','white'],
+  ['🚑','vehicle wheels white','red'], ['🚒','vehicle wheels red',''], ['🚚','vehicle wheels','white green'], ['🚜','vehicle wheels','green yellow'],
+  ['🚲','vehicle wheels',''], ['🛵','vehicle wheels','green'], ['🚂','vehicle wheels','red'], ['🚃','vehicle','wheels green'],
+  ['✈️','vehicle flies','wheels white'], ['🚁','vehicle flies','yellow red'], ['🚀','vehicle flies','white red'],
+  ['⛵','vehicle','white sea summer red'], ['🚢','vehicle','sea'], ['🛶','vehicle','brown sea summer'],
+  ['🎈','flies red','summer'], ['🪁','flies','japan yellow winter'],
   // 花
-  ['🌸','flower pink japan',''], ['🌹','flower red',''], ['🌻','flower yellow summer',''], ['🌷','flower','red pink'],
-  ['🌺','flower','pink red summer'], ['💐','flower','red pink'], ['🌼','flower yellow','white'],
+  ['🌸','flower pink japan',''], ['🌹','flower red',''], ['🌻','flower yellow summer',''], ['🌷','flower pink','red'],
+  ['🌺','flower','pink red summer'], ['💐','flower','red pink purple yellow'], ['🌼','flower','white yellow'],
   // 天気
-  ['☀️','weather','yellow summer red'], ['☁️','weather white',''], ['☔','weather','purple summer'], ['⚡','weather yellow',''],
+  ['☀️','weather','yellow summer red'], ['☁️','weather white',''], ['☔','weather','red yellow summer'], ['⚡','weather yellow','summer'],
   ['🌈','weather',''], ['❄️','weather winter','white'], ['⛄','winter','weather white'], ['🌪️','weather',''],
   // 身につける物
-  ['👕','wear','summer'], ['👖','wear',''], ['👗','wear',''], ['👒','wear','summer yellow'], ['🧢','wear','sport'],
-  ['🎩','wear','purple'], ['🧣','wear winter','red'], ['🧤','wear winter','green'], ['🧦','wear','winter red'],
-  ['👟','wear','sport red'], ['👢','wear','winter brown'], ['👘','wear japan',''], ['🧥','wear','winter brown'],
+  ['👕','wear','summer'], ['👖','wear',''], ['👗','wear','green'], ['👒','wear','summer yellow brown'], ['🧢','wear','sport summer'],
+  ['🎩','wear purple',''], ['🧣','wear winter','red'], ['🧤','wear winter','green'], ['🧦','wear','winter white'],
+  ['👟','wear','sport red'], ['👢','wear','winter yellow weather'], ['👘','wear japan purple',''], ['🧥','wear','winter autumn brown'],
   ['🕶️','wear','summer'], ['🩴','wear','summer japan'],
   // 楽器
-  ['🎸','music',''], ['🎹','music','white'], ['🥁','music','red'], ['🎺','music','yellow'], ['🎻','music','brown'],
+  ['🎸','music',''], ['🎹','music','white red'], ['🥁','music','red'], ['🎺','music','yellow'], ['🎻','music','brown'],
   ['🪕','music','brown'], ['🎷','music','yellow'], ['🪘','music','brown'],
   // 運動の道具
-  ['⚽','sport','white'], ['🏀','sport',''], ['⚾','sport white',''], ['🎾','sport','yellow green'], ['🏐','sport','white'],
-  ['🏈','sport','brown'], ['🎳','sport','white'], ['🏓','sport','red'], ['🥊','sport red',''], ['⛳','sport','red'],
-  ['🎿','sport winter',''], ['⛸️','sport winter','wear'], ['🛹','sport wheels','red'], ['🏸','sport','white'],
+  ['⚽','sport','white'], ['🏀','sport','brown'], ['⚾','sport white',''], ['🎾','sport','yellow green'], ['🏐','sport','white yellow'],
+  ['🏈','sport','brown'], ['🎳','sport','white'], ['🏓','sport','red'], ['🥊','sport red','wear'], ['⛳','sport','red green'],
+  ['🎿','sport winter',''], ['⛸️','sport winter','wear white'], ['🛹','sport wheels','green'], ['🏸','sport','white purple'],
   // 台所の道具
-  ['🍳','kitchen','yellow'], ['🔪','kitchen',''], ['🥄','kitchen',''], ['🍴','kitchen',''], ['🥢','kitchen','japan brown'],
-  ['🫖','kitchen','japan white'], ['🥣','kitchen','white red'], ['🧂','kitchen','white'],
+  ['🍳','kitchen','yellow'], ['🔪','kitchen',''], ['🥄','kitchen',''], ['🍴','kitchen',''], ['🥢','kitchen','japan red'],
+  ['🫖','kitchen','japan drink'], ['🥣','kitchen','yellow'], ['🧂','kitchen','white'],
   // 文房具
-  ['✏️','school','yellow'], ['📏','school','yellow'], ['📐','school',''], ['✂️','school','kitchen red'],
-  ['🖍️','school','red'], ['📎','school',''], ['🎒','school','red'], ['📚','school',''], ['📌','school red',''], ['🖊️','school',''],
+  ['✏️','school','yellow'], ['📏','school',''], ['📐','school',''], ['✂️','school','kitchen'],
+  ['🖍️','school purple',''], ['📎','school',''], ['🎒','school','wear'], ['📚','school',''], ['📌','school red',''], ['🖊️','school',''],
   // 和の物
-  ['🍣','japan','red'], ['🍙','japan','white'], ['🍱','japan',''], ['🎎','japan',''], ['🏯','japan','white'],
-  ['⛩️','japan red',''], ['🎍','japan','winter green'], ['🎏','japan','flies'], ['🎐','japan summer','green'],
-  ['🍘','japan','sweet brown'], ['🍢','japan','winter'], ['🎋','japan','summer green red'],
+  ['🍣','japan','red'], ['🍙','japan','white'], ['🍱','japan','red'], ['🎎','japan',''], ['🏯','japan','white'],
+  ['⛩️','japan red',''], ['🎍','japan','winter green'], ['🎏','japan','flies sea'], ['🎐','japan summer','music'],
+  ['🍘','japan','sweet brown'], ['🍢','japan','winter brown'], ['🎋','japan','summer green'],
   // 季節
-  ['🏖️','summer','red'], ['👙','summer wear','purple'], ['🎆','summer','japan flies'], ['🍁','autumn red',''],
-  ['🍂','autumn brown',''], ['🌰','autumn brown',''], ['🎃','autumn','veg'], ['🎄','winter green',''],
+  ['🏖️','summer',''], ['👙','summer wear',''], ['🎆','summer','japan flies'], ['🍁','autumn red','japan'],
+  ['🍂','autumn brown',''], ['🌰','autumn brown','fruit japan'], ['🎃','autumn','veg'], ['🎄','winter green',''],
   ['🍄','autumn','red veg']
 ];

@@ -149,6 +149,7 @@ body:not(.adult) .tile.shake{animation:shake .4s ease}
 
 <script>/* うごかなかったとき、何が起きたかを 画面に出す（つくり手が 知らせやすいように） */
 window.addEventListener('error',e=>{try{const x=document.getElementById('toast');x.textContent='うまく うごきませんでした：'+(e.message||'')+' '+((e.filename||'').split('/').pop())+':'+(e.lineno||'');x.hidden=false}catch(_){}});</script>
+<script src="pics.js"></script>
 <script src="bank.js"></script>
 <script src="gen.js"></script>
 <script>
@@ -176,7 +177,7 @@ const TEXT={
   copied:'コピーしたよ。メッセージに はりつけてね',shared:'{date}の なかまわけ、ぜんぶ わけられたよ！',
   setSize:'もじの おおきさ',big0:'ふつう',big1:'おおきい',setSnd:'おと',on:'あり',off:'なし',daily:'きょう',practice:'れんしゅう',
   kName:'かげあて',kDesc:'くろい かげを みて、どの えか あてよう。きょうの もんだいは 5もん',kPrac:'れんしゅう（なんかいでも）',
-  credit:'絵: Twemoji © Twitter, Inc and other contributors（CC-BY 4.0）'},
+  credit:'絵: はじまるよ'},
  jaA:{box:'毎日パズル',name:'絵の仲間分け',desc4:'16枚の絵を、4枚ずつ 4つの仲間に分けます。時間制限はありません。',
   today:'今日の問題',todayDone:'今日の問題を見る',prac:'練習（何問でも）',
   solved:'今日の分は 解けました',streak:'{n}日 続けて解いています',soon:'パズルは これから増えていきます',
@@ -199,14 +200,13 @@ const TEXT={
   copied:'Copied. Paste it into a message.',shared:'I solved the {date} Picture Groups!',
   setSize:'Text size',big0:'Normal',big1:'Large',setSnd:'Sound',on:'On',off:'Off',daily:'Today',practice:'Practice',
   kName:'Shadow Match',kDesc:'Look at the black shadow and pick the picture it belongs to. 5 shadows a day.',kPrac:'Practice (as many as you like)',
-  credit:'Pictures: Twemoji © Twitter, Inc and other contributors (CC-BY 4.0)'}
+  credit:'Pictures: Hajimaruyo'}
 };
 const t=(k,v)=>{let s=(S.lang==='ja'&&OTONA&&TEXT.jaA[k]!==undefined)?TEXT.jaA[k]:TEXT[S.lang][k];if(s===undefined)s=TEXT.ja[k];if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 const catName=c=>S.lang==='en'?CATS[c].en:(OTONA?CATS[c].jaA:CATS[c].ja);
 
-/* 絵（Twemoji の SVG） */
-function code(e){let c=Array.from(e).map(x=>x.codePointAt(0).toString(16));if(c.indexOf('200d')<0)c=c.filter(x=>x!=='fe0f');return c.join('-')}
-function img(e){const i=document.createElement('img');i.src='../common/twemoji/'+code(e)+'.svg';i.alt='';i.draggable=false;
+/* 絵（描きおろし。pics.js） */
+function img(e){const i=document.createElement('img');i.src=Pic.url(e);i.alt='';i.draggable=false;
   i.onerror=()=>{const s=document.createElement('span');s.textContent=e;s.style.cssText='font-size:2em;display:block;text-align:center';i.replaceWith(s)};return i}
 
 /* 日付（その人の 地元の日付。みんな 同じ日には 同じ問題） */
@@ -271,7 +271,7 @@ document.querySelectorAll('#gSizes button').forEach(b=>b.onclick=()=>{S.size=+b.
 $('gToday').onclick=()=>{
   const ds=today(),day=S.days[ds];const pz=dailyPuzzle(ds);
   if(day&&day.done){G={pz,mode:'daily',ds,found:day.found,miss:day.miss,hint:day.hint,trail:day.trail,tried:[],sel:[],tiles:[]};showDone();return}
-  const sv=S.play&&S.play.ds===ds&&S.play.ed===(OTONA?'o':'k')?S.play:null;
+  const sv=S.play&&S.play.v===2&&S.play.ds===ds&&S.play.ed===(OTONA?'o':'k')?S.play:null;
   startGame(pz,'daily',ds,sv);
 };
 $('gPrac').onclick=()=>{S.prac=(S.prac||0)+1;save();const seed=Nakama.hash('prac|'+Date.now()+'|'+Math.random());
@@ -286,7 +286,7 @@ function startGame(pz,mode,ds,sv){
   show('play');msg(t('start'));renderPlay();
   window.Count&&Count.ev('open',true); // 数え係: この箱のページは かげあて への入口も兼ねるので、なかまわけの画面に入ったときだけ「開いた」
 }
-function keep(){if(G.mode!=='daily')return;S.play={ds:G.ds,ed:OTONA?'o':'k',found:G.found,miss:G.miss,hint:G.hint,trail:G.trail,tried:G.tried};save()}
+function keep(){if(G.mode!=='daily')return;S.play={v:2,ds:G.ds,ed:OTONA?'o':'k',found:G.found,miss:G.miss,hint:G.hint,trail:G.trail,tried:G.tried};save()}
 function msg(s,cls){const m=$('pMsg');m.textContent=s;m.className='msg'+(cls?' '+cls:'')}
 function basket(gi,i,wrap){const g=G.pz.groups[gi];const d=document.createElement('div');d.className='bk';d.style.background=BK[i%4];
   const nm=document.createElement('div');nm.className='nm';nm.textContent=catName(g.cat);d.appendChild(nm);
