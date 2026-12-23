@@ -309,18 +309,31 @@ const speaking=()=>pending>0;
 function hush(){gen++;try{curSrc&&curSrc.stop()}catch(e){}curSrc=null;try{speechSynthesis.cancel()}catch(e){}}
 
 // ================= え（SVG。100×100 の中に描く） =================
-const C={red:'#f05a4f',orange:'#ff9a3c',yellow:'#ffd23f',green:'#5cc26b',blue:'#4a9df0',purple:'#9b6be8',pink:'#ff8fc2',brown:'#a8714a',white:'#f6f2ea',gray:'#9aa5ad',mint:'#8fe0c4',choco:'#7a4a2e'};
+// 絵の ふちせんは、シールと おなじ こげちゃの 太い線（v0.8〜）。大人版は 墨色で すこし 細く、色も 落ちつかせる
+const LN=OTONA?'#46382F':'#3B2A20',LW=OTONA?3:4,CHK='#F7A1A8';
+const C=OTONA?{red:'#cf5a43',orange:'#de8a3e',yellow:'#ecd272',green:'#7e9e62',blue:'#4a78a8',purple:'#9d78ac',pink:'#e9b0bb',brown:'#6f4c34',white:'#f8f1e2',gray:'#a3a9ad',mint:'#a9cdbd',choco:'#6e4a34'}
+  :{red:'#ee5145',orange:'#ff9238',yellow:'#ffdc48',green:'#6cc25b',blue:'#52a5ee',purple:'#a07fe6',pink:'#ff9cc0',brown:'#a8714a',white:'#fff8ec',gray:'#a6b0ba',mint:'#93e2c8',choco:'#7d4c30'};
 function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=x=>Math.max(0,Math.min(255,Math.round(k<0?x*(1+k):x+(255-x)*k)));return '#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}
-const INK='#3b2f2a';
-const eyesSvg=(t,y,dx=10,cx=50)=>{const L=cx-dx,R=cx+dx;
-  const open=x=>`<circle cx="${x}" cy="${y}" r="4.2" fill="${INK}"/><circle cx="${x+1.4}" cy="${y-1.5}" r="1.4" fill="#fff"/>`;
-  const happy=x=>`<path d="M${x-4.5} ${y+1.5} Q${x} ${y-4.5} ${x+4.5} ${y+1.5}" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-  const big=x=>`<circle cx="${x}" cy="${y}" r="7" fill="#fff" stroke="${INK}" stroke-width="1.6"/><circle cx="${x}" cy="${y+.8}" r="4.2" fill="${INK}"/><circle cx="${x+1.4}" cy="${y-.8}" r="1.4" fill="#fff"/>`;
-  const sleepy=x=>`<path d="M${x-4.5} ${y} H${x+4.5}" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`;
-  if(t==='open')return open(L)+open(R);if(t==='happy')return happy(L)+happy(R);if(t==='wink')return open(L)+happy(R);if(t==='big')return big(L)+big(R);return sleepy(L)+sleepy(R)};
-const starPath=(cx,cy,r,ri=r*.45,n=5)=>{let d='';for(let i=0;i<n*2;i++){const rr=i%2?ri:r,a=-Math.PI/2+i*Math.PI/n;d+=(i?'L':'M')+(cx+Math.cos(a)*rr).toFixed(1)+' '+(cy+Math.sin(a)*rr).toFixed(1)}return d+'Z'};
+const INK=LN;
+// ふちつきの かたち（P: パス、O: だ円、B: 四角、N: 線だけ、D: ふちなしの だ円）
+const ol=(w=LW)=>`stroke="${LN}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+const P=(d,f,w)=>`<path d="${d}" fill="${f}" ${ol(w)}/>`;
+const O=(x,y,rx,ry,f,w,tf='')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${ol(w)}${tf?` transform="${tf}"`:''}/>`;
+const B=(x,y,w,h,r,f,sw)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${ol(sw)}/>`;
+const N=(d,w=LW,c=LN)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const D=(x,y,rx,f,ry=rx)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"/>`;
+const F=(d,f)=>`<path d="${d}" fill="${f}"/>`;
+// め。k は 大きさ、one は 目が1つ（おさかな）
+const eyesSvg=(t,y,dx=13,cx=50,k=1,one=false)=>{const n=v=>+(v*k).toFixed(2);
+  const open=x=>D(x,y,n(4.6),INK,n(5.2))+D(x+n(1.5),y-n(1.8),n(1.7),'#fff');
+  const happy=x=>N(`M${x-n(5.4)} ${y+n(3)} Q${x} ${y-n(8)} ${x+n(5.4)} ${y+n(3)}`,n(3.4));
+  const big=x=>O(x,y,n(8.2),n(8.6),'#fff',n(2.8))+D(x,y+n(1),n(4.6),INK,n(5))+D(x+n(1.6),y-n(.8),n(1.6),'#fff');
+  const sleepy=x=>N(`M${x-n(5.6)} ${y+n(.6)} H${x+n(5.6)}`,n(3.4));
+  const fn={open,happy,big,sleepy}[t];if(one)return fn(cx);const L=cx-dx,R=cx+dx;return t==='wink'?open(L)+happy(R):fn(L)+fn(R)};
+const starPath=(cx,cy,r,ri=r*.48,n=5)=>{let d='';for(let i=0;i<n*2;i++){const rr=i%2?ri:r,a=-Math.PI/2+i*Math.PI/n;d+=(i?'L':'M')+(cx+Math.cos(a)*rr).toFixed(1)+' '+(cy+Math.sin(a)*rr).toFixed(1)}return d+'Z'};
 const heartPath=(cx,cy,r)=>`M${cx} ${cy+r*.85} C${cx-r*1.4} ${cy-r*.1} ${cx-r*.7} ${cy-r*1.2} ${cx} ${cy-r*.45} C${cx+r*.7} ${cy-r*1.2} ${cx+r*1.4} ${cy-r*.1} ${cx} ${cy+r*.85}Z`;
-const flowerSvg=(cx,cy,r,col)=>[0,72,144,216,288].map(a=>`<circle cx="${(cx+Math.cos(a*Math.PI/180)*r*.62).toFixed(1)}" cy="${(cy+Math.sin(a*Math.PI/180)*r*.62).toFixed(1)}" r="${r*.48}" fill="${col}"/>`).join('')+`<circle cx="${cx}" cy="${cy}" r="${r*.38}" fill="#ffd23f"/>`;
+const flowerSvg=(cx,cy,r,col,w=2.4)=>{const g=[0,72,144,216,288].map(a=>[(cx+Math.sin(a*Math.PI/180)*r*.6).toFixed(1),(cy-Math.cos(a*Math.PI/180)*r*.6).toFixed(1)]);
+  return g.map(([x,y])=>O(x,y,r*.46,r*.46,col,w)).join('')+D(cx,cy,r*.5,col)+O(cx,cy,r*.3,r*.3,C.yellow,w*.7)};
 
 // 1つの テーマ = いくつかの「ちがえられる ところ」(params)。lv: どの むずかしさで ちがえるか、cat: 声で言う ちがいの種類、at: 赤まるの場所 [x,y,半径]
 const THEMES=[
@@ -328,271 +341,266 @@ const THEMES=[
  params:{
   kind:{vals:['cat','dog','bear','rabbit','pig'],lv:[1],cat:'Kind',at:()=>[50,52,46]},
   fur:{vals:['orange','brown','gray','pink','yellow','white'],lv:[1,2],cat:'Color',at:()=>[50,58,38]},
-  eyes:{vals:['open','happy','wink','big','sleepy'],lv:[2,3],cat:'Face',at:()=>[50,52,17]},
-  mouth:{vals:['smile','open','tongue'],lv:[3],cat:'Face',at:p=>[50,p.kind==='pig'?76:70,11]},
-  cheek:{vals:[0,1],lv:[3],cat:'Part',at:()=>[50,63,25]},
-  acc:{vals:['none','ribbon','hat','flower'],lv:[2,3],cat:'Part',at:(p,b)=>{const a=p.acc==='none'?b.acc:p.acc;return a==='hat'?[50,15,16]:a==='flower'?[27,27,14]:[73,27,14]}}},
- draw(p){const f=C[p.fur],d=shade(f,-.22),l=shade(f,.55),k=p.kind;let s='';
-  if(k==='cat')s+=`<path d="M22 44 L26 12 L46 30Z M78 44 L74 12 L54 30Z" fill="${f}" stroke="${d}" stroke-width="2"/><path d="M28 34 L29 20 L39 30Z M72 34 L71 20 L61 30Z" fill="#ffb3c8"/>`;
-  if(k==='bear')s+=`<circle cx="26" cy="30" r="12" fill="${f}" stroke="${d}" stroke-width="2"/><circle cx="74" cy="30" r="12" fill="${f}" stroke="${d}" stroke-width="2"/><circle cx="26" cy="30" r="6" fill="${l}"/><circle cx="74" cy="30" r="6" fill="${l}"/>`;
-  if(k==='rabbit')s+=`<ellipse cx="37" cy="18" rx="8" ry="20" fill="${f}" stroke="${d}" stroke-width="2"/><ellipse cx="63" cy="18" rx="8" ry="20" fill="${f}" stroke="${d}" stroke-width="2"/><ellipse cx="37" cy="19" rx="3.6" ry="14" fill="#ffb3c8"/><ellipse cx="63" cy="19" rx="3.6" ry="14" fill="#ffb3c8"/>`;
-  if(k==='pig')s+=`<path d="M24 38 L27 20 L42 30Z M76 38 L73 20 L58 30Z" fill="${f}" stroke="${d}" stroke-width="2"/>`;
-  s+=`<circle cx="50" cy="58" r="31" fill="${f}" stroke="${d}" stroke-width="2.4"/>`;
-  if(k==='dog')s+=`<ellipse cx="20" cy="54" rx="9" ry="19" fill="${d}" transform="rotate(14 20 54)"/><ellipse cx="80" cy="54" rx="9" ry="19" fill="${d}" transform="rotate(-14 80 54)"/>`;
-  if(k==='dog'||k==='bear')s+=`<ellipse cx="50" cy="69" rx="14" ry="10.5" fill="${l}"/>`;
-  if(k==='cat')s+=`<path d="M26 62 H12 M27 67 H13 M74 62 H88 M73 67 H87" stroke="${d}" stroke-width="1.6" stroke-linecap="round"/>`;
-  if(p.cheek)s+=`<ellipse cx="31" cy="66" rx="6" ry="4" fill="#ff6f91" opacity=".55"/><ellipse cx="69" cy="66" rx="6" ry="4" fill="#ff6f91" opacity=".55"/>`;
-  s+=eyesSvg(p.eyes,52);
-  const my=k==='pig'?77:70;
-  if(k==='pig')s+=`<ellipse cx="50" cy="66" rx="10" ry="7" fill="${shade('#ff8fc2',-.08)}" stroke="${d}" stroke-width="1.6"/><ellipse cx="46.5" cy="66" rx="2" ry="2.8" fill="${INK}"/><ellipse cx="53.5" cy="66" rx="2" ry="2.8" fill="${INK}"/>`;
-  else s+=`<ellipse cx="50" cy="63" rx="4.2" ry="3.2" fill="${INK}"/><path d="M50 66 V68" stroke="${INK}" stroke-width="2"/>`;
-  if(p.mouth==='smile')s+=`<path d="M43 ${my-1} Q50 ${my+5} 57 ${my-1}" stroke="${INK}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
-  if(p.mouth==='open')s+=`<path d="M43 ${my-2} Q50 ${my+9} 57 ${my-2}Z" fill="${INK}"/><ellipse cx="50" cy="${my+3}" rx="3.6" ry="2" fill="#ff7b8a"/>`;
-  if(p.mouth==='tongue')s+=`<path d="M43 ${my-1} Q50 ${my+4} 57 ${my-1}" stroke="${INK}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M46.5 ${my+1.5} Q50 ${my+11} 53.5 ${my+1.5}Z" fill="#ff7b8a" stroke="${INK}" stroke-width="1.2"/>`;
-  if(p.acc==='ribbon')s+=`<path d="M73 27 L62 19 L62 35Z M73 27 L84 19 L84 35Z" fill="#f05a4f" stroke="#b83a32" stroke-width="1.4"/><circle cx="73" cy="27" r="4" fill="#ff7a6e" stroke="#b83a32" stroke-width="1.4"/>`;
-  if(p.acc==='hat')s+=`<path d="M38 30 L50 3 L62 30Z" fill="#4a9df0" stroke="#2c6fb8" stroke-width="1.6"/><circle cx="50" cy="4" r="4" fill="#ffd23f"/><path d="M42 21 L58 21" stroke="#ffd23f" stroke-width="3"/>`;
-  if(p.acc==='flower')s+=flowerSvg(27,27,11,'#ff8fc2');
+  eyes:{vals:['open','happy','wink','big','sleepy'],lv:[2,3],cat:'Face',at:()=>[50,53,23]},
+  mouth:{vals:['smile','open','tongue'],lv:[3],cat:'Face',at:p=>[50,p.kind==='pig'?80:74,11]},
+  cheek:{vals:[0,1],lv:[3],cat:'Part',at:()=>[50,65,30]},
+  acc:{vals:['none','ribbon','hat','flower'],lv:[2,3],cat:'Part',at:(p,b)=>{const a=p.acc==='none'?b.acc:p.acc;return a==='hat'?[50,16,17]:a==='flower'?[25,29,15]:[75,28,15]}}},
+ draw(p){const f=C[p.fur],d=shade(f,-.22),l=p.fur==='white'?'#ffe6cf':'#fff6e8',k=p.kind,ear=p.fur==='pink'?'#ffd3e2':'#f9b3bd';let s='';
+  const two=(a,b)=>a+`<g transform="translate(100 0) scale(-1 1)">${b||a}</g>`;
+  if(k==='cat')s+=two(P('M19 50 L21 15 Q22 10 27 13 L48 30Z',f)+F('M26 34 L27.5 21 L38 30Z',ear));
+  if(k==='bear')s+=two(O(24,33,12,12,f)+D(25,34,5.6,l));
+  if(k==='rabbit')s+=two(O(35,21,9.5,19,f)+D(35,22,4,ear,12));
+  if(k==='pig')s+=two(P('M22 46 L23 21 Q24 16 29 18 L46 31Z',f)+F('M28 35 L29 25 L37 31Z',ear));
+  s+=O(50,58,33,31,f);
+  if(k==='dog')s+=two(P('M26 33 C12 31 6 46 8 62 C9 74 20 75 22 65 C24 55 25 45 26 33Z',d));
+  if(k==='cat'||k==='dog'||k==='bear')s+=D(50,71,15,l,11);
+  if(k==='cat')s+=N('M50 30.500 V38 M41.500 32 L43 38.500 M58.500 32 L57 38.500',3.4,d)+N('M22 63 L7 61 M22 69 L8 72 M78 63 L93 61 M78 69 L92 72',2.6);
+  if(p.cheek){const c=p.fur==='pink'?'#ec5583':'#ff7f97';s+=D(27,67,6.4,c,4.6)+D(73,67,6.4,c,4.6)}
+  s+=eyesSvg(p.eyes,53);
+  const my=k==='pig'?79:72;
+  if(k==='pig')s+=O(50,68,11.5,8,shade(p.fur==='pink'?'#ff9cc0':C.pink,p.fur==='pink'?-.12:0),3)+D(46,68,2,INK,3)+D(54,68,2,INK,3);
+  else s+=D(50,65,5,INK,3.8)+D(48.4,63.8,1.5,'#fff',1);
+  if(p.mouth==='smile')s+=k==='pig'?N('M43 80 Q50 86 57 80',3):N('M42.500 71 Q46.500 77 50 71.500 Q53.500 77 57.500 71',3);
+  if(p.mouth==='open')s+=P(`M42 ${my} Q50 ${my+3} 58 ${my} Q56 ${my+10} 50 ${my+10} Q44 ${my+10} 42 ${my}Z`,'#8c2f3a',2.6)+D(50,my+6.6,3.4,'#ff8a96',2.2);
+  if(p.mouth==='tongue')s+=P(`M45 ${my+1.5} Q44.500 ${my+11.5} 50 ${my+11.5} Q55.500 ${my+11.5} 55 ${my+1.5}Z`,'#ff8a96',2.6)+N(`M41 ${my} Q50 ${my+5} 59 ${my}`,3);
+  if(p.acc==='ribbon')s+=P('M75 28 L61 18 Q58 28 61 38Z',C.red,3)+P('M75 28 L89 18 Q92 28 89 38Z',C.red,3)+O(75,28,4.6,5,'#ff8d82',3);
+  if(p.acc==='hat')s+=P('M34 32 L50 5 L66 32 Q50 38 34 32Z',C.blue,3.4)+N('M43 21 Q50 24 57 21',4,C.yellow)+O(50,6,5,5,C.yellow,3);
+  if(p.acc==='flower')s+=flowerSvg(25,29,15,p.fur==='pink'?'#fff':'#ff8fb8');
   return s}},
 {id:'ice',free:true,name:{ja:'アイス',en:'Ice cream'},
  params:{
   n:{vals:[1,2,3],lv:[2,3],cat:'Count',at:()=>[50,32,30]},
-  c1:{vals:['pink','white','choco','mint','yellow','blue'],lv:[1,2],cat:'Color',at:()=>[50,58,18]},
-  c2:{vals:['pink','white','choco','mint','yellow','blue'],lv:[2,3],cat:'Color',at:()=>[50,43,18]},
-  c3:{vals:['pink','white','choco','mint','yellow','blue'],lv:[2,3],cat:'Color',at:()=>[50,28,18]},
+  c1:{vals:['pink','white','choco','mint','yellow','blue'],lv:[1,2],cat:'Color',at:()=>[50,58,20]},
+  c2:{vals:['pink','white','choco','mint','yellow','blue'],lv:[2,3],cat:'Color',at:()=>[50,43,20]},
+  c3:{vals:['pink','white','choco','mint','yellow','blue'],lv:[2,3],cat:'Color',at:()=>[50,28,20]},
   base:{vals:['cone','cup'],lv:[1,2],cat:'Shape',at:()=>[50,80,20]},
-  top:{vals:['none','cherry','star','wafer'],lv:[2,3],cat:'Part',at:p=>[50,[0,42,27,12][p.n],13]},
-  spr:{vals:[0,1],lv:[3],cat:'Part',at:p=>[50,[0,55,40,25][p.n]+2,16]}},
- draw(p){let s='';const ys=[59,44,29];
-  if(p.base==='cone')s+=`<path d="M33 64 L67 64 L50 97Z" fill="#e8b46a" stroke="#b07d3a" stroke-width="2" stroke-linejoin="round"/><path d="M39 64 L56 88 M50 64 L61 79 M61 64 L44 88 M50 64 L39 79" stroke="#b07d3a" stroke-width="1.5"/>`;
-  else s+=`<path d="M30 66 L70 66 L64 96 L36 96Z" fill="#ff6f6f" stroke="#c94545" stroke-width="2" stroke-linejoin="round"/><path d="M45 66 L44 96 M56 66 L57 96" stroke="#fff" stroke-width="4" opacity=".8"/>`;
+  top:{vals:['none','cherry','star','wafer'],lv:[2,3],cat:'Part',at:p=>[50,[0,42,28,15][p.n],14]},
+  spr:{vals:[0,1],lv:[3],cat:'Part',at:p=>[50,[0,58,45,31][p.n]+1,17]}},
+ draw(p){let s='';const ys=[60,46,32],top=ys[p.n-1];
+  if(p.top==='wafer')s+=`<g transform="rotate(20 60 ${top-16})">${B(55,top-31,10,28,2,'#edb86c',3)}${N(`M60 ${top-28} V${top-8}`,2,'#b9793a')}</g>`;
+  if(p.base==='cone')s+=P('M31 63 L69 63 L52 95 Q50 98 48 95Z','#edb86c')+N('M40 66 L56 86 M51 66 L61 78 M60 66 L44 86 M49 66 L39 78',2.4,'#b9793a');
+  else s+=P('M28 65 L72 65 L66 96 L34 96Z',C.red)+F('M42 67 L49 67 L48 94 L43.500 94Z M57 67 L64 67 L60.500 94 L56 94Z','#fff')+P('M28 65 L72 65 L66 96 L34 96Z','none');
   for(let i=0;i<p.n;i++){const col=C[p['c'+(i+1)]],y=ys[i];
-    s+=`<circle cx="50" cy="${y}" r="17" fill="${col}" stroke="${shade(col,-.25)}" stroke-width="2"/><circle cx="43" cy="${y-6}" r="4" fill="#fff" opacity=".55"/>`;
-    if(i===0)s+=`<path d="M34 ${y+7} Q38 ${y+13} 42 ${y+8} Q46 ${y+14} 50 ${y+9} Q54 ${y+14} 58 ${y+8} Q62 ${y+13} 66 ${y+7}" fill="${col}" stroke="${shade(col,-.25)}" stroke-width="2"/>`}
-  const ty=ys[p.n-1];
-  if(p.spr)[[-8,-6,'#f05a4f',30],[4,-10,'#4a9df0',-20],[9,-1,'#5cc26b',60],[-3,2,'#ffd23f',10],[-10,4,'#9b6be8',-50]].forEach(([dx,dy,c,r])=>{s+=`<rect x="${50+dx-3}" y="${ty+dy-1.1}" width="6" height="2.2" rx="1.1" fill="${c}" transform="rotate(${r} ${50+dx} ${ty+dy})"/>`});
-  if(p.top==='cherry')s+=`<path d="M50 ${ty-20} Q53 ${ty-30} 60 ${ty-32}" stroke="#3f8a3a" stroke-width="2" fill="none"/><circle cx="50" cy="${ty-16}" r="6" fill="#e0303a"/><circle cx="48" cy="${ty-18}" r="1.8" fill="#fff"/>`;
-  if(p.top==='star')s+=`<path d="${starPath(50,ty-19,9)}" fill="#ffd23f" stroke="#d9a400" stroke-width="1.6"/>`;
-  if(p.top==='wafer')s+=`<rect x="54" y="${ty-30}" width="8" height="24" rx="2" fill="#e8b46a" stroke="#b07d3a" stroke-width="1.6" transform="rotate(20 58 ${ty-18})"/>`;
+    s+=i?O(50,y,18,17,col):P('M50 41 C61 41 68.500 48 69 58 C75 60 74 69 68 69 Q64 73 60 69 Q55 75 50 69 Q45 75 40 69 Q36 73 32 69 C26 69 25 60 31 58 C31.500 48 39 41 50 41Z',col);
+    s+=N(`M39 ${y-3} Q40.500 ${y-9} 46 ${y-11}`,3.6,p['c'+(i+1)]==='white'?'#eedfc8':shade(col,.6))}
+  if(p.spr)[[-9,2,C.red,30],[1,-7,C.blue,-20],[10,-3,C.green,60],[2,4,C.purple,10],[11,6,C.orange,-50]].forEach(([dx,dy,c,r])=>{s+=`<g transform="rotate(${r} ${50+dx} ${top+dy})"><rect x="${50+dx-3.8}" y="${top+dy-1.9}" width="7.6" height="3.8" rx="1.9" fill="${c}" stroke="#fff" stroke-width="1"/></g>`});
+  if(p.top==='cherry')s+=N(`M50 ${top-21} Q52 ${top-28} 60 ${top-29}`,3)+O(50,top-17,7,6.6,'#e8304a',3)+D(47.6,top-19,1.8,'#fff');
+  if(p.top==='star')s+=P(starPath(50,top-18,10.5),C.yellow,3);
   return s}},
 {id:'car',free:false,name:{ja:'のりもの',en:'Vehicles'},
  params:{
   kind:{vals:['car','bus','truck'],lv:[1],cat:'Kind',at:()=>[50,55,46]},
-  col:{vals:['red','blue','yellow','green','orange','purple'],lv:[1,2],cat:'Color',at:()=>[50,60,36]},
-  win:{vals:[1,2,3],lv:[2,3],cat:'Count',at:p=>p.kind==='truck'?[75,48,14]:[50,40,26]},
-  face:{vals:['none','open','happy'],lv:[2,3],cat:'Face',at:()=>[84,58,12]},
-  top:{vals:['none','flag','light'],lv:[2,3],cat:'Part',at:p=>p.kind==='truck'?[75,20,13]:p.kind==='bus'?[50,16,13]:[50,20,13]},
-  smoke:{vals:[0,1],lv:[3],cat:'Part',at:()=>[9,64,10]},
-  wheel:{vals:['black','gray'],lv:[3],cat:'Color',at:()=>[50,82,40]}},
- draw(p){const f=C[p.col],d=shade(f,-.28);let s='';
-  s+=`<path d="M2 92 H98" stroke="#c9bba8" stroke-width="2" stroke-linecap="round"/>`;
-  if(p.smoke)s+=`<circle cx="10" cy="66" r="5" fill="#cfd6db"/><circle cx="5" cy="59" r="3.6" fill="#dde3e7"/><circle cx="13" cy="57" r="2.8" fill="#e6eaed"/>`;
-  let win=[],roofY,topX=50;
-  if(p.kind==='car'){s+=`<path d="M28 52 Q32 30 42 30 H62 Q70 30 76 52Z" fill="${f}" stroke="${d}" stroke-width="2"/><rect x="12" y="50" width="78" height="28" rx="10" fill="${f}" stroke="${d}" stroke-width="2"/>`;
-    roofY=30;const W=[[[40,64]],[[32,50],[52,70]],[[31,44],[46,58],[60,71]]][p.win-1];win=W.map(([a,b])=>`<rect x="${a}" y="35" width="${b-a-2}" height="14" rx="3" fill="#cfefff" stroke="${d}" stroke-width="1.6"/>`)}
-  if(p.kind==='bus'){s+=`<rect x="8" y="26" width="84" height="52" rx="10" fill="${f}" stroke="${d}" stroke-width="2"/><rect x="8" y="60" width="84" height="5" fill="#fff" opacity=".7"/>`;
-    roofY=26;const n=p.win+1,w=62/n;for(let i=0;i<n;i++)win.push(`<rect x="${(14+i*w).toFixed(1)}" y="33" width="${(w-4).toFixed(1)}" height="18" rx="3" fill="#cfefff" stroke="${d}" stroke-width="1.6"/>`);
-    win.push(`<rect x="78" y="33" width="9" height="22" rx="2" fill="#cfefff" stroke="${d}" stroke-width="1.6"/>`)}
-  if(p.kind==='truck'){s+=`<rect x="6" y="28" width="56" height="44" rx="4" fill="#f3efe6" stroke="#b9ae9e" stroke-width="2"/><path d="M62 38 H80 Q86 38 89 50 L92 60 V78 H62Z" fill="${f}" stroke="${d}" stroke-width="2"/><rect x="6" y="70" width="86" height="8" rx="3" fill="${f}" stroke="${d}" stroke-width="2"/>`;
-    roofY=38;topX=75;const W=[[[67,85]],[[66,75],[77,86]],[[65,71],[72.5,78.5],[80,86]]][p.win-1];win=W.map(([a,b])=>`<rect x="${a}" y="43" width="${b-a}" height="12" rx="2" fill="#cfefff" stroke="${d}" stroke-width="1.6"/>`)}
-  s+=win.join('');
-  if(p.top==='flag')s+=`<path d="M${topX-4} ${roofY} V${roofY-20}" stroke="#7a6e62" stroke-width="2"/><path d="M${topX-4} ${roofY-20} L${topX+10} ${roofY-15} L${topX-4} ${roofY-10}Z" fill="#f05a4f"/>`;
-  if(p.top==='light')s+=`<rect x="${topX-6}" y="${roofY-8}" width="12" height="8" rx="3" fill="#ffd23f" stroke="#d9a400" stroke-width="1.6"/><path d="M${topX-11} ${roofY-12} L${topX-8} ${roofY-9} M${topX+11} ${roofY-12} L${topX+8} ${roofY-9} M${topX} ${roofY-15} V${roofY-11}" stroke="#ffb300" stroke-width="2" stroke-linecap="round"/>`;
-  s+=`<circle cx="88" cy="64" r="3.6" fill="#fff6c4" stroke="${d}" stroke-width="1.4"/>`;
-  if(p.face!=='none')s+=eyesSvg(p.face,58,5,80).replace(/r="4.2"/g,'r="2.8"').replace(/r="1.4"/g,'r=".9"')+`<path d="M78 66 Q82 69 86 66" stroke="${INK}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
-  const wc=p.wheel==='black'?'#3a3a44':'#8a949b';
-  for(const x of p.kind==='bus'?[26,74]:p.kind==='truck'?[24,46,78]:[30,72])s+=`<circle cx="${x}" cy="80" r="9" fill="${wc}"/><circle cx="${x}" cy="80" r="3.5" fill="#e6e6e6"/>`;
+  col:{vals:['red','blue','yellow','green','orange','purple'],lv:[1,2],cat:'Color',at:()=>[54,63,36]},
+  win:{vals:[1,2,3],lv:[2,3],cat:'Count',at:p=>p.kind==='truck'?[78,52,16]:[54,44,28]},
+  face:{vals:['none','open','happy'],lv:[2,3],cat:'Face',at:p=>p.kind==='truck'?[78,66,13]:[78,65,14]},
+  top:{vals:['none','flag','light'],lv:[2,3],cat:'Part',at:p=>p.kind==='truck'?[78,28,15]:p.kind==='bus'?[54,20,15]:[56,24,15]},
+  smoke:{vals:[0,1],lv:[3],cat:'Part',at:()=>[10,67,15]},
+  wheel:{vals:['black','gray'],lv:[3],cat:'Color',at:()=>[54,83,40]}},
+ draw(p){const f=C[p.col],k=p.kind,W='#cfebfc';let s=N('M3 94 H97',3,'#d3c4ae');
+  s+='<g transform="translate(8 7.5) scale(.92)">';
+  const roofY={car:28,bus:24,truck:36}[k],tx={car:52,bus:50,truck:76}[k];
+  if(p.top==='flag')s+=N(`M${tx-5} ${roofY} V${roofY-19}`,3.4)+P(`M${tx-5} ${roofY-20} L${tx+12} ${roofY-14} L${tx-5} ${roofY-8}Z`,p.col==='red'?C.yellow:C.red,3);
+  if(p.top==='light')s+=P(`M${tx-8} ${roofY} V${roofY-5} Q${tx-8} ${roofY-11} ${tx} ${roofY-11} Q${tx+8} ${roofY-11} ${tx+8} ${roofY-5} V${roofY}Z`,p.col==='yellow'?C.orange:C.yellow,3)+N(`M${tx-14} ${roofY-11} L${tx-11} ${roofY-9} M${tx+14} ${roofY-11} L${tx+11} ${roofY-9} M${tx} ${roofY-19} V${roofY-16}`,3,'#f5a524');
+  if(k==='car'){s+=P('M25 53 Q30 28 42 28 H62 Q72 28 79 53Z',f)+B(11,49,80,30,10,f)+N('M19 56 H28',3,shade(f,.5));
+    const w=[[[37,66]],[[35,49],[54,67]],[[34,42.5],[47,57],[61.5,69]]][p.win-1];
+    s+=w.map(([a,b])=>B(a,35,b-a,12,2.5,W,2.8)).join('')}
+  if(k==='bus'){s+=B(8,24,84,55,10,f)+N('M11 72 H20',3,shade(f,.5));const n=p.win+1,w=64/n;
+    for(let i=0;i<n;i++)s+=B(+(14+i*w).toFixed(1),32,+(w-5).toFixed(1),17,2.5,W,2.8);s+=B(79,32,8,17,2.5,W,2.8)}
+  if(k==='truck'){s+=B(6,27,55,46,4,'#fff6e8')+N('M14 38 H40 M14 47 H32',3,'#e3d3ba')+P('M61 36 H79 Q85 36 88 47 L93 60 V79 H61Z',f)+B(6,70,87,9,3,f);
+    const w=[[[67,84]],[[66,73],[78,85]],[[65,69.5],[74,78.5],[83,86.5]]][p.win-1];s+=w.map(([a,b])=>B(a,42,b-a,11,1.8,W,2.6)).join('')}
+  const wc=p.wheel==='black'?'#5b5049':'#c3ccd4';
+  for(const x of k==='bus'?[26,72]:k==='truck'?[22,44,78]:[29,71])s+=O(x,82,10,10,wc)+O(x,82,3.8,3.8,p.wheel==='black'?'#fff':'#6b7680',2.2);
+  s+=O(k==='car'?88:k==='bus'?90:91,k==='truck'?66:62,3.6,3.8,'#ffe98a',2.6);
+  if(p.face!=='none')s+=eyesSvg(p.face,58,6.5,75,.8)+N('M71.500 65.500 Q75 69.500 78.500 65.500',2.4);
+  s+='</g>';if(p.smoke)s+=O(9.5,78,6.5,6,'#fff',3)+O(7,65,4.8,4.5,'#fff',2.8)+O(11,54.5,3.4,3.2,'#fff',2.6); // 車体の うしろの けむり
   return s}},
 {id:'house',free:false,name:{ja:'おうち',en:'Houses'},
  params:{
   roof:{vals:['red','blue','green','brown','purple','orange'],lv:[1,2],cat:'Color',at:()=>[50,34,30]},
   rshape:{vals:['tri','round','flat'],lv:[1,3],cat:'Shape',at:()=>[50,34,30]},
   wall:{vals:['white','yellow','pink','mint'],lv:[2,3],cat:'Color',at:()=>[50,70,30]},
-  win:{vals:[1,2,3],lv:[2,3],cat:'Count',at:()=>[50,62,28]},
-  door:{vals:['brown','red','blue','green'],lv:[3],cat:'Color',at:()=>[50,80,10]},
-  chim:{vals:[0,1],lv:[2,3],cat:'Part',at:()=>[70,24,12]},
-  sky:{vals:['none','sun','moon'],lv:[2,3],cat:'Part',at:()=>[13,13,12]},
-  flower:{vals:[0,1],lv:[3],cat:'Part',at:()=>[86,84,11]}},
- draw(p){const r=C[p.roof],rd=shade(r,-.28),w=C[p.wall],wd=shade(w,-.3);let s='';
-  if(p.sky==='sun')s+=`<circle cx="13" cy="13" r="7" fill="#ffd23f"/>`+[0,45,90,135,180,225,270,315].map(a=>{const c=Math.cos(a*Math.PI/180),n=Math.sin(a*Math.PI/180);return `<path d="M${13+c*10} ${13+n*10} L${13+c*13} ${13+n*13}" stroke="#ffb300" stroke-width="2" stroke-linecap="round"/>`}).join('');
-  if(p.sky==='moon')s+=`<path d="M17 4 A10 10 0 1 0 19 22 A8 8 0 1 1 17 4Z" fill="#ffd23f"/>`;
-  if(p.chim)s+=`<rect x="64" y="${p.rshape==='flat'?30:18}" width="10" height="20" fill="#c9785a" stroke="#8f4f37" stroke-width="1.6"/>`;
-  s+=`<rect x="20" y="48" width="60" height="44" fill="${w}" stroke="${wd}" stroke-width="2"/>`;
-  if(p.rshape==='tri')s+=`<path d="M12 50 L50 16 L88 50Z" fill="${r}" stroke="${rd}" stroke-width="2" stroke-linejoin="round"/>`;
-  if(p.rshape==='round')s+=`<path d="M14 50 Q14 16 50 16 Q86 16 86 50Z" fill="${r}" stroke="${rd}" stroke-width="2"/>`;
-  if(p.rshape==='flat')s+=`<rect x="14" y="38" width="72" height="12" rx="3" fill="${r}" stroke="${rd}" stroke-width="2"/>`;
-  const wn=(x,y)=>`<rect x="${x}" y="${y}" width="13" height="12" rx="2" fill="#cfefff" stroke="${wd}" stroke-width="1.6"/><path d="M${x+6.5} ${y} V${y+12} M${x} ${y+6} H${x+13}" stroke="${wd}" stroke-width="1.2"/>`;
-  s+=[wn(26,56),wn(61,56),wn(26,74)].slice(0,p.win).join('');
-  s+=`<path d="M43 92 V76 Q50 69 57 76 V92Z" fill="${C[p.door]}" stroke="${shade(C[p.door],-.3)}" stroke-width="1.6"/><circle cx="54" cy="84" r="1.4" fill="#ffd23f"/>`;
-  if(p.flower)s+=`<rect x="81" y="86" width="10" height="7" rx="1.5" fill="#c9785a"/>`+flowerSvg(86,80,6,'#f05a4f');
-  s+=`<path d="M4 92 H96" stroke="#7fbf6a" stroke-width="3" stroke-linecap="round"/>`;
+  win:{vals:[1,2,3],lv:[2,3],cat:'Count',at:()=>[50,65,29]},
+  door:{vals:['brown','red','blue','green'],lv:[3],cat:'Color',at:()=>[50,81,13]},
+  chim:{vals:[0,1],lv:[2,3],cat:'Part',at:()=>[71,24,13]},
+  sky:{vals:['none','sun','moon'],lv:[2,3],cat:'Part',at:()=>[14,14,14]},
+  flower:{vals:[0,1],lv:[3],cat:'Part',at:()=>[90,82,12]}},
+ draw(p){const r=C[p.roof],w=C[p.wall];let s='';
+  if(p.sky==='sun')s+=[0,45,90,135,180,225,270,315].map(a=>{const c=Math.cos(a*Math.PI/180),n=Math.sin(a*Math.PI/180);return N(`M${(14+c*10.5).toFixed(1)} ${(14+n*10.5).toFixed(1)} L${(14+c*12.5).toFixed(1)} ${(14+n*12.5).toFixed(1)}`,2.8,C.orange)}).join('')+O(14,14,7,7,C.yellow,2.8);
+  if(p.sky==='moon')s+=P('M13 3 A9 9 0 1 0 21 15 A7.600 7.600 0 0 1 13 3Z',C.yellow,2.8);
+  if(p.chim)s+=B(65,p.rshape==='flat'?22:16,12,22,1.5,'#d08a68',3)+B(63,p.rshape==='flat'?19:13,16,6,1.5,'#d08a68',3);
+  s+=B(19,46,62,48,2,w);
+  if(p.rshape==='tri')s+=P('M9 51 L47 16 Q50 13 53 16 L91 51Z',r)+N('M31 41 L43 30',3.4,shade(r,.4));
+  if(p.rshape==='round')s+=P('M11 51 Q12 15 50 15 Q88 15 89 51Z',r)+N('M22 40 Q26 27 40 23',3.4,shade(r,.4));
+  if(p.rshape==='flat')s+=B(11,36,78,15,4,r)+N('M18 42 H34',3.4,shade(r,.4));
+  const wn=(x,y)=>B(x,y,13,12,1.5,'#cfebfc',2.8)+N(`M${x+6.5} ${y} V${y+12} M${x} ${y+6} H${x+13}`,1.8);
+  s+=[wn(25,57),wn(62,57),wn(25,75)].slice(0,p.win).join('');
+  s+=P('M42.500 94 V77 Q42.500 69 50 69 Q57.500 69 57.500 77 V94Z',C[p.door],3)+D(54,83,1.6,C.yellow);
+  s+=N('M3 95 H97',4,OTONA?'#8fa65a':'#7cc95f');
+  if(p.flower)s+=P('M84 87 H96 L94.500 96 H85.500Z','#d08a68',2.6)+flowerSvg(90,80,9.5,p.wall==='pink'?C.red:'#ff8fb8',2);
   return s}},
 {id:'robot',free:false,name:{ja:'ロボット',en:'Robots'},
  params:{
   col:{vals:['blue','red','green','yellow','purple','gray'],lv:[1,2],cat:'Color',at:()=>[50,62,30]},
-  head:{vals:['square','round'],lv:[1,2],cat:'Shape',at:()=>[50,30,18]},
-  eyes:{vals:[1,2,3],lv:[2,3],cat:'Count',at:()=>[50,30,14]},
-  ant:{vals:['ball','star','none'],lv:[2,3],cat:'Shape',at:()=>[50,7,9]},
+  head:{vals:['square','round'],lv:[1,2],cat:'Shape',at:()=>[50,30,22]},
+  eyes:{vals:[1,2,3],lv:[2,3],cat:'Count',at:()=>[50,28,18]},
+  ant:{vals:['ball','star','none'],lv:[2,3],cat:'Shape',at:()=>[50,8,11]},
   arms:{vals:['down','up','wave'],lv:[2,3],cat:'Shape',at:()=>[50,62,44]},
-  btn:{vals:[1,2,3],lv:[3],cat:'Count',at:()=>[50,66,12]},
-  mouth:{vals:['smile','grid','o'],lv:[3],cat:'Face',at:()=>[50,38,8]}},
- draw(p){const f=C[p.col],d=shade(f,-.3),l=shade(f,.5);let s='';
-  const arm=(side,t)=>{const x=side<0?28:72,sx=side;const end=t==='down'?[x+sx*10,80]:t==='up'?[x+sx*12,40]:(side<0?[x-12,40]:[x+14,72]);
-    return `<path d="M${x} 56 L${end[0]} ${end[1]}" stroke="${d}" stroke-width="5" stroke-linecap="round"/><circle cx="${end[0]}" cy="${end[1]}" r="4.5" fill="${l}" stroke="${d}" stroke-width="1.6"/>`};
-  s+=arm(-1,p.arms)+arm(1,p.arms);
-  s+=`<rect x="36" y="84" width="9" height="12" rx="2" fill="${d}"/><rect x="55" y="84" width="9" height="12" rx="2" fill="${d}"/>`;
-  s+=`<rect x="28" y="48" width="44" height="38" rx="7" fill="${f}" stroke="${d}" stroke-width="2"/><rect x="38" y="56" width="24" height="22" rx="4" fill="${l}"/>`;
-  s+=[[67],[61,71],[58,66,74]][p.btn-1].map((y,i)=>`<circle cx="50" cy="${y}" r="3" fill="${['#f05a4f','#ffd23f','#5cc26b'][i]}"/>`).join('');
-  if(p.ant!=='none')s+=`<path d="M50 16 V8" stroke="${d}" stroke-width="2.4"/>`+(p.ant==='ball'?`<circle cx="50" cy="6" r="4.5" fill="#f05a4f"/>`:`<path d="${starPath(50,6,6.5)}" fill="#ffd23f" stroke="#d9a400" stroke-width="1.2"/>`);
-  s+=p.head==='square'?`<rect x="32" y="16" width="36" height="28" rx="6" fill="${f}" stroke="${d}" stroke-width="2"/>`:`<ellipse cx="50" cy="30" rx="20" ry="15" fill="${f}" stroke="${d}" stroke-width="2"/>`;
-  s+=[[50],[42,58],[38,50,62]][p.eyes-1].map(x=>`<circle cx="${x}" cy="28" r="4.2" fill="#fff" stroke="${d}" stroke-width="1.2"/><circle cx="${x}" cy="28" r="2.2" fill="${INK}"/>`).join('');
-  if(p.mouth==='smile')s+=`<path d="M44 36 Q50 41 56 36" stroke="${INK}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-  if(p.mouth==='grid')s+=`<rect x="42" y="35" width="16" height="5" fill="#fff" stroke="${INK}" stroke-width="1.2"/><path d="M46 35 V40 M50 35 V40 M54 35 V40" stroke="${INK}" stroke-width="1"/>`;
-  if(p.mouth==='o')s+=`<circle cx="50" cy="38" r="2.8" fill="${INK}"/>`;
+  btn:{vals:[1,2,3],lv:[3],cat:'Count',at:()=>[50,68,14]},
+  mouth:{vals:['smile','grid','o'],lv:[3],cat:'Face',at:()=>[50,38.5,10]}},
+ draw(p){const f=C[p.col],l=shade(f,.62),d=shade(f,-.2);let s='';
+  const arm=(side,t)=>{const x=side<0?30:70;const e=t==='down'?[x+side*13,80]:t==='up'?[x+side*15,40]:(side<0?[x-15,40]:[x+17,72]);
+    return N(`M${x} 58 L${e[0]} ${e[1]}`,9.5)+N(`M${x} 58 L${e[0]} ${e[1]}`,3.6,d)+O(e[0],e[1],5.6,5.6,l,3)};
+  s+=arm(-1,p.arms)+arm(1,p.arms)+B(33,82,13,14,3,d,3.4)+B(54,82,13,14,3,d,3.4);
+  s+=B(27,48,46,39,8,f)+B(37,54,26,27,4,'#fff6e8',2.8);
+  s+=[[67.5],[62,73],[59.5,67.5,75.5]][p.btn-1].map((y,i)=>O(50,y,3.1,2.9,[C.red,C.yellow,C.green][i],2)).join('');
+  if(p.ant!=='none')s+=N('M50 17 V10',3.4)+(p.ant==='ball'?O(50,7.5,5.2,5.2,p.col==='red'?C.yellow:C.red,3):P(starPath(50,8,8),p.col==='yellow'?C.orange:C.yellow,2.6));
+  s+=p.head==='square'?B(29,15,42,31,6,f):O(50,30.5,23,16.5,f);
+  s+=[[50],[41,59],[37.5,50,62.5]][p.eyes-1].map(x=>O(x,27,5,5,'#fff',2.4)+D(x,27.4,2.6,INK)).join('');
+  if(p.mouth==='smile')s+=N('M43 36.500 Q50 43 57 36.500',3);
+  if(p.mouth==='grid')s+=B(41,35.5,18,6.5,1,'#fff',2)+N('M47 36 V41.500 M53 36 V41.500',1.7);
+  if(p.mouth==='o')s+=O(50,38.8,3.8,3.8,'#8c2f3a',2);
   return s}},
 {id:'fish',free:false,name:{ja:'おさかな',en:'Fish'},
  params:{
   kind:{vals:['round','long','puffer'],lv:[1],cat:'Kind',at:()=>[48,52,42]},
   col:{vals:['orange','blue','yellow','pink','green','purple'],lv:[1,2],cat:'Color',at:()=>[45,52,30]},
-  stripe:{vals:[0,1,2],lv:[2,3],cat:'Count',at:()=>[46,52,22]},
-  eyes:{vals:['open','happy','big','sleepy'],lv:[2,3],cat:'Face',at:()=>[28,46,10]},
-  tail:{vals:['orange','blue','yellow','pink','green','purple'],lv:[3],cat:'Color',at:()=>[86,52,13]},
-  bub:{vals:[0,1],lv:[2,3],cat:'Part',at:()=>[14,20,13]},
-  weed:{vals:[0,1],lv:[3],cat:'Part',at:()=>[86,84,12]}},
- draw(p){const f=C[p.col],d=shade(f,-.28),t=C[p.tail],td=shade(t,-.28);let s='';
-  s+=`<path d="M4 94 H96" stroke="#e8d8b4" stroke-width="4" stroke-linecap="round"/>`;
-  if(p.weed)s+=`<path d="M84 94 Q78 84 85 76 Q92 68 86 60 M90 94 Q95 86 90 80" stroke="#3fa35b" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-  const bx=p.kind==='long'?[16,74,18]:p.kind==='puffer'?[18,72,26]:[20,70,24];
-  s+=`<path d="M${bx[1]-4} 52 L90 36 Q86 52 90 68Z" fill="${t}" stroke="${td}" stroke-width="2" stroke-linejoin="round"/>`;
-  s+=`<path d="M40 ${52-bx[2]+2} Q48 ${52-bx[2]-10} 58 ${52-bx[2]+3}Z" fill="${t}" stroke="${td}" stroke-width="1.6"/>`;
-  s+=`<ellipse cx="${(bx[0]+bx[1])/2}" cy="52" rx="${(bx[1]-bx[0])/2}" ry="${bx[2]}" fill="${f}" stroke="${d}" stroke-width="2.4"/>`;
-  if(p.kind==='puffer')for(const [x,y] of [[30,30],[45,26],[60,30],[30,74],[45,78],[60,74],[22,40],[22,64]])s+=`<path d="M${x} ${y} l2 ${y<52?-5:5} l2 ${y<52?5:-5}Z" fill="${d}"/>`;
-  const cx=(bx[0]+bx[1])/2;
-  for(let i=0;i<p.stripe;i++){const x=cx+4+i*10;s+=`<path d="M${x} ${52-bx[2]*.85} Q${x+5} 52 ${x} ${52+bx[2]*.85}" stroke="${shade(f,.55)}" stroke-width="5" fill="none" stroke-linecap="round"/>`}
-  s+=eyesSvg(p.eyes,46,0,bx[0]+10);
-  s+=`<path d="M${bx[0]+2} 58 Q${bx[0]+6} 61 ${bx[0]+9} 58" stroke="${INK}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-  if(p.bub)s+=`<circle cx="14" cy="26" r="5" fill="#d8f1ff" stroke="#8cc8ec" stroke-width="1.4"/><circle cx="9" cy="14" r="3.4" fill="#d8f1ff" stroke="#8cc8ec" stroke-width="1.2"/><circle cx="17" cy="9" r="2.4" fill="#d8f1ff" stroke="#8cc8ec" stroke-width="1"/>`;
+  stripe:{vals:[0,1,2],lv:[2,3],cat:'Count',at:()=>[55,52,20]},
+  eyes:{vals:['open','happy','big','sleepy'],lv:[2,3],cat:'Face',at:p=>[p.kind==='long'?28:31,46,12]},
+  tail:{vals:['orange','blue','yellow','pink','green','purple'],lv:[3],cat:'Color',at:()=>[84,52,15]},
+  bub:{vals:[0,1],lv:[2,3],cat:'Part',at:()=>[13,17,14]},
+  weed:{vals:[0,1],lv:[3],cat:'Part',at:()=>[89,80,14]}},
+ draw(p){const f=C[p.col],t=C[p.tail],k=p.kind;let s=N('M3 95 H97',4,'#ead9b4');
+  if(p.weed)s+=['M86 94 Q79 86 86 79 Q92 72 86 64','M93 94 Q98 87 93 81'].map(d=>N(d,7)+N(d,2.6,C.green)).join('');
+  const [x0,x1,ry]=k==='long'?[13,76,18]:k==='puffer'?[15,74,28]:[17,73,25],cx=(x0+x1)/2,rx=(x1-x0)/2;
+  s+=P(`M${x1-5} 52 L87 35 Q94 35 92 42 Q89 52 92 62 Q94 69 87 69Z`,t);
+  s+=P(`M${cx-8} ${52-ry+3} Q${cx-2} ${52-ry-11} ${cx+13} ${52-ry-6} L${cx+15} ${52-ry+7}Z`,t);
+  if(k==='puffer')s+=[[26,31,-35],[37,24,-15],[62,26,25],[70,34,50],[26,73,215],[37,80,195],[52,80,175],[65,75,145]].map(([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a})">${P('M-3.500 3 L0 -5 L3.500 3Z',f,3)}</g>`).join('');
+  s+=O(cx,52,rx,ry,f);
+  s+=`<clipPath id="fb-${k}"><ellipse cx="${cx}" cy="52" rx="${rx-LW/2}" ry="${ry-LW/2}"/></clipPath><g clip-path="url(#fb-${k})">${D(cx,52+ry,rx*.95,shade(f,.6),ry*.62)}`;
+  for(let i=0;i<p.stripe;i++){const x=cx+3+i*12;s+=N(`M${x} ${52-ry} Q${x+7} 52 ${x} ${52+ry}`,6,'#fff')+N(`M${x-3} ${52-ry} Q${x+4} 52 ${x-3} ${52+ry} M${x+3} ${52-ry} Q${x+10} 52 ${x+3} ${52+ry}`,1.6)}
+  s+='</g>'+O(cx,52,rx,ry,'none')+eyesSvg(p.eyes,46,0,x0+15,1.12,true)+D(x0+20,58,4,CHK,2.8)+N(`M${x0+4} 58 Q${x0+8} 62 ${x0+12} 59`,2.8);
+  if(p.bub)s+=O(14,24,5.4,5.4,'#dff3ff',2.6)+O(8,12,3.8,3.8,'#dff3ff',2.4)+O(19,9,2.8,2.8,'#dff3ff',2.2);
   return s}},
 {id:'bug',free:false,name:{ja:'むし',en:'Bugs'},
  params:{
   kind:{vals:['lady','bfly','bee'],lv:[1],cat:'Kind',at:()=>[50,56,42]},
   col:{vals:['red','yellow','blue','pink','orange','green'],lv:[1,2],cat:'Color',at:()=>[50,60,34]},
-  dots:{vals:[1,2,3],lv:[2,3],cat:'Count',at:()=>[50,62,26]},
-  eyes:{vals:['open','happy','big','sleepy'],lv:[2,3],cat:'Face',at:p=>[50,p.kind==='bfly'?26:30,12]},
-  ant:{vals:['curl','ball'],lv:[3],cat:'Shape',at:()=>[50,8,14]},
-  flower:{vals:[0,1],lv:[2,3],cat:'Part',at:()=>[14,86,12]}},
- draw(p){const f=C[p.col],d=shade(f,-.3);let s='';
-  if(p.flower)s+=`<path d="M14 98 V86" stroke="#3fa35b" stroke-width="2.4"/>`+flowerSvg(14,84,8,'#ff8fc2');
-  const ant=(x,dir)=>p.ant==='curl'?`<path d="M${50+dir*4} 20 Q${50+dir*10} 6 ${50+dir*16} 10 Q${50+dir*19} 14 ${50+dir*15} 15" stroke="${INK}" stroke-width="2" fill="none" stroke-linecap="round"/>`:`<path d="M${50+dir*4} 20 L${50+dir*12} 8" stroke="${INK}" stroke-width="2"/><circle cx="${50+dir*12}" cy="8" r="3.4" fill="${INK}"/>`;
-  s+=ant(0,-1)+ant(0,1);
-  if(p.kind==='lady'){s+=`<circle cx="50" cy="30" r="13" fill="${INK}"/><ellipse cx="50" cy="62" rx="32" ry="30" fill="${f}" stroke="${d}" stroke-width="2.4"/><path d="M50 33 V92" stroke="${INK}" stroke-width="2.4"/>`;
-    const P=[[[36,58]],[[34,50],[38,74]],[[32,48],[40,62],[33,78]]][p.dots-1];P.forEach(([x,y])=>{s+=`<circle cx="${x}" cy="${y}" r="5.5" fill="${INK}"/><circle cx="${100-x}" cy="${y}" r="5.5" fill="${INK}"/>`});
-    s+=`<circle cx="50" cy="30" r="12" fill="#f6e7d6"/>`}
-  if(p.kind==='bfly'){const w=(dir)=>`<path d="M50 50 Q${50+dir*44} 10 ${50+dir*42} 46 Q${50+dir*40} 56 50 56Z" fill="${f}" stroke="${d}" stroke-width="2"/><path d="M50 58 Q${50+dir*36} 60 ${50+dir*30} 86 Q${50+dir*14} 90 50 64Z" fill="${shade(f,.35)}" stroke="${d}" stroke-width="2"/>`;
-    s+=w(-1)+w(1);const P=[[[30,38]],[[28,36],[32,72]],[[26,32],[34,46],[32,74]]][p.dots-1];P.forEach(([x,y])=>{s+=`<circle cx="${x}" cy="${y}" r="5" fill="#fff" opacity=".85"/><circle cx="${100-x}" cy="${y}" r="5" fill="#fff" opacity=".85"/>`});
-    s+=`<ellipse cx="50" cy="62" rx="5" ry="22" fill="${INK}"/><circle cx="50" cy="28" r="11" fill="#f6e7d6" stroke="${INK}" stroke-width="2"/>`}
-  if(p.kind==='bee'){s+=`<ellipse cx="34" cy="40" rx="13" ry="9" fill="#e8f6ff" stroke="#9cc8e4" stroke-width="1.6" transform="rotate(-30 34 40)"/><ellipse cx="66" cy="40" rx="13" ry="9" fill="#e8f6ff" stroke="#9cc8e4" stroke-width="1.6" transform="rotate(30 66 40)"/>`;
-    s+=`<ellipse cx="50" cy="64" rx="24" ry="26" fill="${f}" stroke="${d}" stroke-width="2.4"/>`;
-    const Y=[[66],[58,74],[54,66,78]][p.dots-1];Y.forEach(y=>{s+=`<path d="M${50-Math.sqrt(Math.max(0,1-((y-64)/26)**2))*23} ${y} H${50+Math.sqrt(Math.max(0,1-((y-64)/26)**2))*23}" stroke="${INK}" stroke-width="5"/>`});
-    s+=`<path d="M50 90 L50 97" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="30" r="13" fill="#f6e7d6" stroke="${INK}" stroke-width="2"/>`}
-  const ey=p.kind==='bfly'?26:p.kind==='bee'?28:29;
-  s+=eyesSvg(p.eyes,ey,5,50).replace(/r="4.2"/g,'r="2.8"').replace(/r="1.4"/g,'r=".9"').replace(/r="7"/g,'r="4.4"');
-  s+=`<path d="M46 ${ey+6} Q50 ${ey+9} 54 ${ey+6}" stroke="${INK}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+  dots:{vals:[1,2,3],lv:[2,3],cat:'Count',at:()=>[50,62,28]},
+  eyes:{vals:['open','happy','big','sleepy'],lv:[2,3],cat:'Face',at:()=>[50,28,15]},
+  ant:{vals:['curl','ball'],lv:[3],cat:'Shape',at:()=>[50,9,17]},
+  flower:{vals:[0,1],lv:[2,3],cat:'Part',at:()=>[12,86,13]}},
+ draw(p){const f=C[p.col],k=p.kind;let s='';
+  if(p.flower)s+=N('M12 97 V86',3.4,'#5fae4c')+flowerSvg(12,83,11,p.col==='pink'?C.yellow:'#ff8fb8',2.2);
+  s+=[-1,1].map(d=>p.ant==='curl'?N(`M${50+d*5} 20 Q${50+d*8} 5 ${50+d*16} 6 Q${50+d*22} 8 ${50+d*18} 13`,3):N(`M${50+d*5} 20 L${50+d*13} 8`,3)+O(50+d*13.5,7.5,3.8,3.8,p.col==='red'?C.yellow:C.red,2.4)).join('');
+  if(k==='lady'){s+=N('M22 54 L11 49 M19 68 L8 69 M78 54 L89 49 M81 68 L92 69',3.6)+O(50,64,32,29,f)+N('M50 36 V92',3.4);
+    const q=[[[35,63]],[[34,54],[36,76]],[[37,51],[29,65],[37,79]]][p.dots-1];s+=q.map(([x,y])=>D(x,y,5.2,INK)+D(100-x,y,5.2,INK)).join('')}
+  if(k==='bfly'){const w=d=>P(`M50 48 C${50+d*14} 16 ${50+d*46} 18 ${50+d*43} 42 C${50+d*42} 56 ${50+d*22} 60 50 56Z`,f)+P(`M50 57 C${50+d*22} 56 ${50+d*38} 64 ${50+d*33} 78 C${50+d*28} 92 ${50+d*12} 88 50 68Z`,shade(f,.42));
+    s+=w(-1)+w(1);const q=[[[25,39]],[[25,38],[31,73]],[[18,36],[31,41],[31,73]]][p.dots-1];s+=q.map(([x,y])=>O(x,y,4.6,4.6,'#fff',2.2)+O(100-x,y,4.6,4.6,'#fff',2.2)).join('');
+    s+=O(50,64,6,24,'#8a5a3c',3.4)}
+  if(k==='bee'){s+=O(25,48,16,11,'#dff3ff',3.2,'rotate(24 25 48)')+O(75,48,16,11,'#dff3ff',3.2,'rotate(-24 75 48)')+P('M46 90 L50 98 L54 90Z',INK,3)+O(50,66,25,26,f);
+    const q=[[68],[60,76],[56,68,80]][p.dots-1];s+=q.map(y=>{const h=(Math.sqrt(1-((y-66)/26)**2)*24.5).toFixed(1);return `<path d="M${(50-h).toFixed(1)} ${y} H${(50+ +h).toFixed(1)}" stroke="${INK}" stroke-width="6"/>`}).join('')}
+  s+=O(50,29,16.5,14.5,'#ffe9cf',3.4)+D(38.5,33.5,2.8,CHK,2)+D(61.5,33.5,2.8,CHK,2)+eyesSvg(p.eyes,28,7,50,.74)+N('M46.500 35 Q50 38.500 53.500 35',2.4);
   return s}},
 {id:'clothes',free:false,name:{ja:'おようふく',en:'Clothes'},
  params:{
   kind:{vals:['shirt','dress','coat'],lv:[1],cat:'Kind',at:()=>[50,54,44]},
   col:{vals:['red','blue','yellow','green','pink','purple'],lv:[1,2],cat:'Color',at:()=>[50,60,32]},
-  pat:{vals:['plain','stripe','dot'],lv:[2,3],cat:'Part',at:()=>[50,66,24]},
-  mark:{vals:['none','star','heart'],lv:[2,3],cat:'Shape',at:()=>[50,48,11]},
-  btn:{vals:[0,2,3],lv:[3],cat:'Count',at:()=>[50,62,16]},
-  pocket:{vals:[0,1],lv:[2,3],cat:'Part',at:()=>[66,74,10]}},
- draw(p){const f=C[p.col],d=shade(f,-.3),l=shade(f,.6);let s='',body;
-  if(p.kind==='shirt')body='M30 16 L42 12 Q50 20 58 12 L70 16 L92 32 L82 46 L72 40 L72 92 L28 92 L28 40 L18 46 L8 32Z';
-  if(p.kind==='dress')body='M36 14 L44 12 Q50 18 56 12 L64 14 L66 40 L88 92 L12 92 L34 40Z';
-  if(p.kind==='coat')body='M32 12 L44 10 L50 22 L56 10 L68 12 L90 30 L88 92 L74 92 L72 44 L72 94 L28 94 L28 44 L26 92 L12 92 L10 30Z';
-  s+=`<defs><clipPath id="cl-${p.kind}"><path d="${body}"/></clipPath></defs><path d="${body}" fill="${f}" stroke="${d}" stroke-width="2.4" stroke-linejoin="round"/>`;
-  if(p.pat==='stripe')s+=`<g clip-path="url(#cl-${p.kind})">${[30,44,58,72,86].map(y=>`<rect x="0" y="${y}" width="100" height="6" fill="${l}"/>`).join('')}</g>`;
-  if(p.pat==='dot')s+=`<g clip-path="url(#cl-${p.kind})">${[[22,34],[40,30],[62,34],[80,38],[32,52],[52,58],[70,54],[26,74],[44,80],[64,76],[80,84]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.2" fill="${l}"/>`).join('')}</g>`;
-  s+=`<path d="${body}" fill="none" stroke="${d}" stroke-width="2.4" stroke-linejoin="round"/>`;
-  if(p.mark==='star')s+=`<path d="${starPath(50,48,9)}" fill="#ffd23f" stroke="#d9a400" stroke-width="1.4"/>`;
-  if(p.mark==='heart')s+=`<path d="${heartPath(50,49,8)}" fill="#ff6f91" stroke="#d94870" stroke-width="1.4"/>`;
-  [[],[],[56,70],[56,66,76]][p.btn].forEach(y=>{s+=`<circle cx="50" cy="${y}" r="3" fill="#fff" stroke="${d}" stroke-width="1.4"/>`});
-  if(p.pocket)s+=`<path d="M60 68 H72 V78 Q66 82 60 78Z" fill="${shade(f,-.12)}" stroke="${d}" stroke-width="1.6"/>`;
+  pat:{vals:['plain','stripe','dot'],lv:[2,3],cat:'Part',at:()=>[50,66,26]},
+  mark:{vals:['none','star','heart'],lv:[2,3],cat:'Shape',at:()=>[50,42,14]},
+  btn:{vals:[0,2,3],lv:[3],cat:'Count',at:()=>[50,72,17]},
+  pocket:{vals:[0,1],lv:[2,3],cat:'Part',at:()=>[65,75,12]}},
+ draw(p){const f=C[p.col],l=shade(f,.62),k=p.kind;
+  const body={shirt:'M34 11 Q50 25 66 11 L93 28 L83 46 L74 41 L74 93 L26 93 L26 41 L17 46 L7 28Z',
+    dress:'M33 11 L41 11 Q50 23 59 11 L67 11 L68 41 L91 86 Q50 101 9 86 L32 41Z',
+    coat:'M35 9 L50 20 L65 9 Q83 14 86 28 L93 74 L80 77 L75 52 L76 95 L24 95 L25 52 L20 77 L7 74 L14 28 Q17 14 35 9Z'}[k];
+  let s=`<defs><clipPath id="cl-${k}"><path d="${body}"/></clipPath></defs>${F(body,f)}<g clip-path="url(#cl-${k})">`;
+  if(p.pat==='stripe')s+=[27,43,59,75,91].map(y=>`<rect x="0" y="${y}" width="100" height="7" fill="${l}"/>`).join('');
+  if(p.pat==='dot')s+=[[16,30],[31,26],[69,26],[84,30],[31,42],[70,43],[38,57],[63,56],[31,70],[38,85],[64,88],[78,82],[20,84],[87,64],[13,64]].map(([x,y])=>D(x,y,3.8,l)).join('');
+  s+='</g>'+P(body,'none');
+  if(k==='coat')s+=P('M35 9 L29 24 L44 31 L50 20Z M65 9 L71 24 L56 31 L50 20Z',l,3)+N('M50 21 V94',2.6);
+  if(k==='dress')s+=N('M32.500 42 Q50 49 67.500 42',5.6)+N('M33.500 42.600 Q50 49 66.500 42.600',2,'#fff');
+  if(p.mark==='star')s+=P(starPath(50,43,12),p.col==='yellow'?C.orange:C.yellow,3);
+  if(p.mark==='heart')s+=P(heartPath(50,44,11),p.col==='red'||p.col==='pink'?'#fff':'#ff7f9f',3);
+  s+=[[],[],[65,79],[61,72,83]][p.btn].map(y=>O(50,y,3.8,3.8,'#fff',2.4)).join('');
+  if(p.pocket)s+=P('M58 68 H72 V79 Q72 84 65 84 Q58 84 58 79Z',shade(f,-.14),3)+N('M58.500 72.500 H71.500',2.2);
   return s}},
 {id:'shape',free:false,name:{ja:'かたち',en:'Shapes'},
- params:Object.fromEntries([0,1,2].flatMap(i=>{const at=()=>[[50,28,20],[27,70,20],[73,70,20]][i];return [
+ params:Object.fromEntries([0,1,2].flatMap(i=>{const at=()=>[[50,28,22],[27,71,22],[73,71,22]][i];return [
   ['s'+i,{vals:['circle','square','triangle','star','heart'],lv:[1,2,3],cat:'Shape',at}],
   ['k'+i,{vals:['red','blue','yellow','green','purple','orange'],lv:[1,2,3],cat:'Color',at}]]})),
- draw(p){let s='';[[50,28],[27,70],[73,70]].forEach(([x,y],i)=>{const f=C[p['k'+i]],d=shade(f,-.3),t=p['s'+i],r=17;
-  const st=`fill="${f}" stroke="${d}" stroke-width="2.4" stroke-linejoin="round"`;
-  if(t==='circle')s+=`<circle cx="${x}" cy="${y}" r="${r}" ${st}/>`;
-  if(t==='square')s+=`<rect x="${x-r*.9}" y="${y-r*.9}" width="${r*1.8}" height="${r*1.8}" rx="3" ${st}/>`;
-  if(t==='triangle')s+=`<path d="M${x} ${y-r} L${x+r*1.05} ${y+r*.8} L${x-r*1.05} ${y+r*.8}Z" ${st}/>`;
-  if(t==='star')s+=`<path d="${starPath(x,y+1,r*1.12)}" ${st}/>`;
-  if(t==='heart')s+=`<path d="${heartPath(x,y+1,r)}" ${st}/>`});return s}}
+ draw(p){let s='';[[50,28],[27,71],[73,71]].forEach(([x,y],i)=>{const f=C[p['k'+i]],t=p['s'+i],r=18;
+  if(t==='circle')s+=O(x,y,r,r,f);
+  if(t==='square')s+=B(x-r*.9,y-r*.9,r*1.8,r*1.8,3,f);
+  if(t==='triangle')s+=P(`M${x} ${y-r} L${x+r*1.08} ${y+r*.84} L${x-r*1.08} ${y+r*.84}Z`,f);
+  if(t==='star')s+=P(starPath(x,y+1,r*1.12),f);
+  if(t==='heart')s+=P(heartPath(x,y+1,r*1.06),f);
+  const h={circle:[-10,-3,-3,-10],square:[-10,-3,-10,-9],triangle:[-8,6,-3,-3],star:[-8,-2,-3,-3],heart:[-10,-3,-7,-8]}[t];s+=N(`M${x+h[0]} ${y+h[1]} Q${x+h[0]+1} ${y+h[3]+1} ${x+h[2]} ${y+h[3]}`,3,shade(f,.6))});return s}}
 ];
 // おとな版の 絵（湯のみ・一輪挿し・お団子）。顔は 描かない
-const OC={indigo:'#3d5a8a',green:'#6f8f4e',brown:'#8a5a3c',white:'#efe9dc',red:'#b4533a',pink:'#e9a0b4',yellow:'#e8c24a',purple:'#8b6bb0',crimson:'#c8453b'};
+const OC={indigo:'#3f5f86',green:'#7e9e62',brown:'#6f4a30',white:'#f8f1e2',red:'#cf5a43',pink:'#e7a4b2',yellow:'#e6c25a',purple:'#8c7ba6',crimson:'#bd4440'};
 const O_THEMES=[
 {id:'yunomi',free:true,name:{ja:'湯のみ',en:'Teacups'},
  params:{
   col:{vals:['indigo','green','brown','white','red'],lv:[1,2],cat:'Color',at:()=>[50,62,26]},
   shape:{vals:['tall','wide'],lv:[1,2],cat:'Shape',at:()=>[50,62,30]},
-  pat:{vals:['none','dots','lines','wave'],lv:[2,3],cat:'Part',at:()=>[50,64,18]},
-  steam:{vals:[0,1],lv:[3],cat:'Part',at:p=>[50,p.shape==='tall'?18:28,14]},
-  saucer:{vals:['none','wood'],lv:[2,3],cat:'Part',at:()=>[50,90,24]},
-  rim:{vals:[0,1],lv:[3],cat:'Color',at:p=>[50,p.shape==='tall'?38:50,18]}},
- draw(p){const c=OC[p.col],d=shade(c,-.3),l=p.col==='white'?'#8a7f70':'#f3ead8';let s='';const T=p.shape==='tall';
-  const top=T?34:46,xl=T?34:26,xr=T?66:74,bl=T?37:32,br=T?63:68;
-  if(p.saucer==='wood')s+=`<ellipse cx="50" cy="89" rx="36" ry="7" fill="#a0703f" stroke="#6e4a28" stroke-width="2"/>`;
-  s+=`<path d="M${xl} ${top} L${xr} ${top} L${br} 85 Q50 90 ${bl} 85Z" fill="${c}" stroke="${d}" stroke-width="2" stroke-linejoin="round"/>`;
-  s+=`<ellipse cx="50" cy="${top}" rx="${(xr-xl)/2}" ry="4.5" fill="#9bb07a" stroke="${d}" stroke-width="2"/>`;
-  if(p.rim)s+=`<path d="M${xl+.6} ${top+5} L${xr-.6} ${top+5}" stroke="${l}" stroke-width="3.5"/>`;
-  const y0=top+12,y1=80;
-  if(p.pat==='dots')for(let y=y0+2;y<y1;y+=11)for(let x=(T?41:35);x<(T?62:68);x+=10)s+=`<circle cx="${x+((y/11|0)%2)*5}" cy="${y}" r="2.4" fill="${l}"/>`;
-  if(p.pat==='lines')for(let y=y0+2;y<y1;y+=9)s+=`<path d="M${xl+4} ${y} L${xr-4} ${y}" stroke="${l}" stroke-width="2"/>`;
-  if(p.pat==='wave')for(let y=y0+4;y<y1;y+=12){let d2=`M${xl+5} ${y}`;for(let x=xl+5;x<xr-6;x+=8)d2+=` q2 -4 4 0 q2 4 4 0`;s+=`<path d="${d2}" stroke="${l}" stroke-width="2" fill="none"/>`}
-  if(p.steam)s+=[44,56].map(x=>`<path d="M${x} ${top-6} q-4 -6 0 -12 q4 -6 0 -12" stroke="#b9b0a3" stroke-width="2.6" fill="none" stroke-linecap="round"/>`).join('');
+  pat:{vals:['none','dots','lines','wave'],lv:[2,3],cat:'Part',at:()=>[50,66,20]},
+  steam:{vals:[0,1],lv:[3],cat:'Part',at:p=>[50,p.shape==='tall'?15:26,14]},
+  saucer:{vals:['none','wood'],lv:[2,3],cat:'Part',at:()=>[50,89,26]},
+  rim:{vals:[0,1],lv:[3],cat:'Color',at:p=>[50,p.shape==='tall'?42:54,20]}},
+ draw(p){const c=OC[p.col],l=p.col==='white'?'#5b7fa8':'#f8f1e2',T=p.shape==='tall';let s='';
+  const top=T?34:46,w=T?19:27,b=T?15:20;
+  if(p.saucer==='wood')s+=O(50,88,38,8,'#a57f56')+D(50,86.5,27,'#8a6744',4.4);
+  s+=P(`M${50-w} ${top} L${50+w} ${top} C${50+w} ${top+22} ${50+b+3} 78 ${50+b} 86 Q50 91 ${50-b} 86 C${50-b-3} 78 ${50-w} ${top+22} ${50-w} ${top}Z`,c);
+  const e=y=>w-(w-b)*Math.max(0,(y-top)/(86-top))**1.5-2; // その高さでの 半分の はば
+  if(p.rim){const h=e(top+8);s+=`<path d="M${(50-h).toFixed(1)} ${top+8} Q50 ${top+13} ${(50+h).toFixed(1)} ${top+8}" stroke="${l}" stroke-width="4.4" fill="none"/>`}
+  const y0=top+19;
+  if(p.pat==='dots')[0,1,2].filter(i=>y0+i*11<82).forEach(i=>{const y=y0+i*11,n=T?(i%2?2:3):(i%2?4:3);for(let j=0;j<n;j++)s+=D(50+(j-(n-1)/2)*11,y,2.9,l)});
+  if(p.pat==='lines')for(let y=y0;y<82;y+=9){const h=e(y)-2;s+=N(`M${(50-h).toFixed(1)} ${y-1} Q50 ${y+3} ${(50+h).toFixed(1)} ${y-1}`,2.6,l)}
+  if(p.pat==='wave')for(let y=y0+1;y<82;y+=11){const n=T?3:4;s+=N(`M${50-n*4} ${y}`+' q2 -5 4 0 q2 5 4 0'.repeat(n),2.6,l)}
+  s+=O(50,top,w,T?5.6:6.6,'#f8f1e2')+D(50,top+.8,w-4.6,'#a3b56b',T?3.2:4);
+  if(p.steam)s+=[43,57].map(x=>N(`M${x} ${top-10} q-5 -5 0 -10 q5 -5 0 -10`,3,'#b9afa2')).join('');
   return s}},
 {id:'hana',free:true,name:{ja:'一輪挿し',en:'Flower vase'},
  params:{
-  col:{vals:['crimson','pink','yellow','white','purple'],lv:[1,2],cat:'Color',at:()=>[50,24,20]},
-  pet:{vals:[5,6,8],lv:[2,3],cat:'Count',at:()=>[50,24,20]},
-  leaf:{vals:[1,2],lv:[2,3],cat:'Count',at:()=>[50,48,16]},
-  vase:{vals:['round','tall'],lv:[1,2],cat:'Shape',at:()=>[50,80,20]},
-  vcol:{vals:['indigo','brown','white'],lv:[2,3],cat:'Color',at:()=>[50,82,18]},
-  center:{vals:['yellow','brown'],lv:[3],cat:'Color',at:()=>[50,24,8]}},
- draw(p){let s='';const c=OC[p.col],v=OC[p.vcol];
-  s+=`<path d="M50 64 L50 30" stroke="#5d7a3f" stroke-width="3"/>`;
-  s+=`<ellipse cx="58" cy="48" rx="8" ry="3.6" fill="#6f8f4e" transform="rotate(-30 58 48)"/>`;
-  if(p.leaf===2)s+=`<ellipse cx="42" cy="54" rx="8" ry="3.6" fill="#6f8f4e" transform="rotate(30 42 54)"/>`;
-  for(let i=0;i<p.pet;i++){const a=-Math.PI/2+i*2*Math.PI/p.pet;s+=`<ellipse cx="${(50+Math.cos(a)*10).toFixed(1)}" cy="${(24+Math.sin(a)*10).toFixed(1)}" rx="7" ry="4.6" fill="${c}" stroke="${shade(c,-.25)}" stroke-width="1.4" transform="rotate(${(a*180/Math.PI).toFixed(0)} ${(50+Math.cos(a)*10).toFixed(1)} ${(24+Math.sin(a)*10).toFixed(1)})"/>`}
-  s+=`<circle cx="50" cy="24" r="4.6" fill="${p.center==='yellow'?'#e8b23a':'#6e4a28'}"/>`;
-  if(p.vase==='round')s+=`<rect x="45" y="60" width="10" height="10" fill="${v}" stroke="${shade(v,-.3)}" stroke-width="2"/><circle cx="50" cy="81" r="16" fill="${v}" stroke="${shade(v,-.3)}" stroke-width="2"/>`;
-  else s+=`<path d="M42 60 L58 60 L63 96 L37 96Z" fill="${v}" stroke="${shade(v,-.3)}" stroke-width="2" stroke-linejoin="round"/>`;
+  col:{vals:['crimson','pink','yellow','white','purple'],lv:[1,2],cat:'Color',at:()=>[50,24,23]},
+  pet:{vals:[5,6,8],lv:[2,3],cat:'Count',at:()=>[50,24,23]},
+  leaf:{vals:[1,2],lv:[2,3],cat:'Count',at:()=>[50,52,18]},
+  vase:{vals:['round','tall'],lv:[1,2],cat:'Shape',at:()=>[50,80,21]},
+  vcol:{vals:['indigo','brown','white'],lv:[2,3],cat:'Color',at:()=>[50,82,19]},
+  center:{vals:['yellow','brown'],lv:[3],cat:'Color',at:()=>[50,24,10]}},
+ draw(p){let s='';const c=OC[p.col],v=OC[p.vcol],lf=(x,y,m)=>`<g transform="translate(${x} ${y}) scale(${m} 1) rotate(-28)">${P('M0 0 C5 -8 15 -8 21 0 C15 6 5 6 0 0Z','#7e9e62',2.6)}${N('M4 0 H15',1.6,'#4f6b45')}</g>`;
+  s+=N('M50 64 V30',6)+N('M50 64 V30',2.4,'#7e9e62')+lf(51,53,1)+(p.leaf===2?lf(49,58,-1):'');
+  const n=p.pet,rw=n===5?7.6:n===6?6.6:5.2;
+  for(let i=0;i<n;i++)s+=`<g transform="rotate(${(i*360/n).toFixed(1)} 50 24)">${O(50,12.8,rw,9.4,c,2.6)}</g>`;
+  s+=O(50,24,7,7,p.center==='yellow'?(p.col==='yellow'?'#fbf0c4':'#f0c850'):'#5e3b25',2.4);
+  if(p.vase==='round')s+=P('M43 61 H57 L55.500 67 C66 69 69 76 68 83 C67 91 61 96 56 96 H44 C39 96 33 91 32 83 C31 76 34 69 44.500 67Z',v)+N('M38.500 79 Q39 75 43 73',3,shade(v,.5));
+  else s+=P('M41 61 H59 L57 67 L62 92 Q62 96 58 96 H42 Q38 96 38 92 L43 67Z',v)+N('M44.500 72 L42.800 82',3,shade(v,.5));
   return s}},
 {id:'dango',free:false,name:{ja:'お団子',en:'Dango'},
  params:{
-  style:{vals:['hanami','mitarashi','anko','plain'],lv:[1,2],cat:'Color',at:()=>[50,50,30]},
-  n:{vals:[3,4],lv:[2,3],cat:'Count',at:()=>[50,50,32]},
-  plate:{vals:['none','round','leaf'],lv:[2,3],cat:'Part',at:()=>[50,88,30]},
-  goma:{vals:[0,1],lv:[3],cat:'Part',at:()=>[50,50,16]}},
+  style:{vals:['hanami','mitarashi','anko','plain'],lv:[1,2],cat:'Color',at:()=>[50,50,32]},
+  n:{vals:[3,4],lv:[2,3],cat:'Count',at:()=>[50,50,34]},
+  plate:{vals:['none','round','leaf'],lv:[2,3],cat:'Part',at:()=>[50,88,32]},
+  goma:{vals:[0,1],lv:[3],cat:'Part',at:()=>[50,50,18]}},
  draw(p){let s='';
-  if(p.plate==='round')s+=`<ellipse cx="50" cy="88" rx="38" ry="8" fill="#e9e2d4" stroke="#b9ad94" stroke-width="2"/>`;
-  if(p.plate==='leaf')s+=`<path d="M12 90 Q50 70 88 90 Q50 100 12 90Z" fill="#6f8f4e" stroke="#4d6b35" stroke-width="2"/><path d="M16 90 L84 90" stroke="#4d6b35" stroke-width="1.4"/>`;
-  s+=`<path d="M50 6 L50 94" stroke="#c9a77a" stroke-width="3.4" stroke-linecap="round"/>`;
-  const ys=p.n===3?[28,50,72]:[22,41,60,79],r=p.n===3?11:9.5;
-  ys.forEach((y,i)=>{let col='#f6f1e6';if(p.style==='hanami')col=['#f2a7b8','#f6f1e6','#8fbf6a',' #f2a7b8'.trim()][i%3];
-    s+=`<circle cx="50" cy="${y}" r="${r}" fill="${col}" stroke="#b9ad94" stroke-width="1.6"/>`;
-    if(p.style==='mitarashi')s+=`<path d="M${50-r} ${y} A${r} ${r} 0 0 1 ${50+r} ${y} Q50 ${y+4} ${50-r} ${y}Z" fill="#b9792f" opacity=".85"/>`;
-    if(p.style==='anko')s+=`<path d="M${50-r} ${y+1} A${r} ${r} 0 0 1 ${50+r} ${y+1} Q50 ${y+6} ${50-r} ${y+1}Z" fill="#5a3326"/>`;
-    if(p.goma)[[-4,-3],[3,-5],[1,3],[-3,4]].forEach(([dx,dy])=>{s+=`<ellipse cx="${50+dx}" cy="${y+dy}" rx="1.2" ry=".7" fill="#2b2622"/>`});
-    s+=`<circle cx="${50-r*.4}" cy="${y-r*.45}" r="${r*.22}" fill="#fff" opacity=".5"/>`});
+  if(p.plate==='round')s+=O(50,88,42,8.5,'#5b7fa8')+D(50,86.5,31,'#a9bfd2',4.6);
+  if(p.plate==='leaf')s+=P('M8 89 Q48 68 92 88 Q52 104 8 89Z','#7e9e62')+N('M16 89 Q50 85 82 88',2,'#4f6b45');
+  s+=N('M50 5 V95',6.4)+N('M50 5 V95',2.2,'#d9b783');
+  const ys=p.n===3?[25,48,71]:[20,38.5,57,75.5],rx=p.n===3?14:12,ry=p.n===3?12.4:10;
+  ys.forEach((y,i)=>{const col=p.style==='hanami'?['#efb9c3','#fbf5e8','#a3b56b','#efb9c3'][i]:'#fbf5e8';
+    s+=O(50,y,rx,ry,col);
+    const cap=(c,h)=>P(`M${50-rx} ${y} A${rx} ${ry} 0 0 1 ${50+rx} ${y} Q${50+rx*.6} ${y+h+3} ${50+rx*.2} ${y+h-1} Q${50-rx*.3} ${y+h+4} ${50-rx*.6} ${y+h} Q${50-rx*.9} ${y+h} ${50-rx} ${y}Z`,c,2.4);
+    if(p.style==='mitarashi')s+=cap('#c98a3c',3);
+    if(p.style==='anko')s+=cap('#6a4238',4);
+    if(p.goma)[[2,-4,20],[7,0,-30],[-1,2,40],[4,5,0],[-6,4,-20]].forEach(([dx,dy,a])=>{s+=`<ellipse cx="${50+dx}" cy="${y+dy}" rx="1.9" ry="1.2" fill="${p.style==='anko'?'#fff3d6':'#2b2622'}" transform="rotate(${a} ${50+dx} ${y+dy})"/>`});
+    s+=N(`M${50-rx*.62} ${y-ry*.15} Q${50-rx*.55} ${y-ry*.6} ${50-rx*.15} ${y-ry*.66}`,2.4,'#fff')});
   return s}}
 ];
 if(OTONA){const keep=['house','shape'];const k=THEMES.filter(t=>keep.includes(t.id)).map(t=>Object.assign({},t,{free:false,name:t.id==='house'?{ja:'家',en:'Houses'}:t.name}));THEMES.length=0;THEMES.push(...O_THEMES,...k)}
 const TH=id=>THEMES.find(t=>t.id===id);
-function svgOf(th,p){return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${th.draw(p)}</svg>`}
+// 切りぬき（clipPath）の id は 絵ごとに べつに する（おなじ id が かくれた ホームに あると、もようが ふくの そとに はみ出す）
+let clipN=0;
+function svgOf(th,p){const k=++clipN;return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${th.draw(p).replace(/(id="|url\(#)(cl|fb)-/g,`$1$2${k}-`)}</svg>`}
 function randParams(th){const p={};for(const[k,v]of Object.entries(th.params))p[k]=pick(v.vals);
   // ice: 1-scoop has no 2nd/3rd colour; avoid same colours next to each other so scoops read clearly
   if(th.id==='ice'){p.n=pick([1,2,2,3]);while(p.c2===p.c1)p.c2=pick(th.params.c2.vals);while(p.c3===p.c2)p.c3=pick(th.params.c3.vals)}
