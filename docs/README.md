@@ -16,7 +16,7 @@
 | ぬけぬけリング | 1人用の連鎖パズル | v0.7 | [公開ページ](https://games.hajimaruyo.com/nukenuke-ring/) | [nukenuke-ring.md](nukenuke-ring.md) |
 | ラスト・ツー | 最後の2人の表情の読み合い | v1.5 | [公開ページ](https://games.hajimaruyo.com/) | [last-two.md](last-two.md) |
 | まちがいさがし | 幼児向け、写真でも遊べる（題材8つ・間違い11種類、年れい別） | v0.9 | [公開ページ](https://games.hajimaruyo.com/machigai/) | [machigai.md](machigai.md) |
-| 都道府県パズル | 都道府県（47）と アメリカの州（50）の形をはめる。地図とことば（日本語・English）を えらべる、こどもステージつき | v0.7 | [公開ページ](https://games.hajimaruyo.com/todofuken/)（アメリカは [?map=us](https://games.hajimaruyo.com/todofuken/?map=us)） | [todofuken.md](todofuken.md)・[usa-states.md](usa-states.md) |
+| 都道府県パズル | 都道府県（47）と アメリカの州（50）の形をはめる。地図とことば（日本語・English）を えらべる、こどもステージつき | v0.9 | [公開ページ](https://games.hajimaruyo.com/todofuken/)（アメリカは [?map=us](https://games.hajimaruyo.com/todofuken/?map=us)） | [todofuken.md](todofuken.md)・[usa-states.md](usa-states.md) |
 | アメリカ 州パズル | 都道府県パズルの英語・アメリカ版。50州の形をはめる（こどもステージ15こ・シールずかん） | v0.1 | [かくしURL](https://games.hajimaruyo.com/try-a985755ea1ec1719/) | [usa-states.md](usa-states.md) |
 | キャンピングカー世界一周 | 放置型の車窓の旅 | テレビ（Fire TV）向けの画面（11/15）まで | [公開ページ](https://games.hajimaruyo.com/camper/) | [camper.md](camper.md) |
 | 大人のぬけぬけリング | 同じ問題を 明るい色・大きな札・漢字の色名で。ゆれ・ふるえ・紙ふぶきなし | 12/13 | [かくしURL](https://games.hajimaruyo.com/try-2718d59781e177ac/) | [nukenuke-ring.md](nukenuke-ring.md)・[otona.md](otona.md) |
@@ -167,7 +167,8 @@
 71. **2026-12-21** HQ 経由で つくり手の了解のもと、数え係を直した：えの なかまわけ・かげあて（大人版も）に日本語の名前、なかまわけの「開いた」は遊ぶ画面に入ったときだけ数える（箱の入口と兼ねていたため、始めた が0に見えていた。数え漏れではなかった）→ [count.md](count.md)
 72. **2026-12-22** ゆびで めいろ の 主役・ゴール・ひろうもの 18こを、絵文字から 描いた絵に 描き直し（Opus 5.6）。12/23 つくり手が 見比べて「はちみつだけ直して公開」→ はちみつを 描き直した（公開は PR #222 のマージ後）。[meiro.md](meiro.md)
 73. **2026-12-23** めいろ v0.8 を 公開（PR #222）。つづけて もういいかい？ かくれんぼ の 絵 80こを 描きおろしに（Opus 5.6、v0.7。同じ日に 公開、PR #223）。絵は `common/art/` に 置き、ほかの ゲームと 使い回す。[kakurenbo.md](kakurenbo.md)
-74. **2026-12-23** 都道府県パズル の 日本の 名物47こを 描きおろしの絵に。名物を 2つ 替えた（和歌山＝うめ、熊本＝すいか）（v0.9。公開は PR の マージ後）。[todofuken.md](todofuken.md)
+74. **2026-12-23** 都道府県パズル の 日本の 名物47こを 描きおろしの絵に。名物を 2つ 替えた（和歌山＝うめ、熊本＝すいか）（v0.9。同じ日に 公開、PR #224）。[todofuken.md](todofuken.md)
+75. **2026-12-23** ちいさな おうこく の 小物86こを 描きおろしの絵に（v0.8。公開は PR の マージ後）。[oukoku.md](oukoku.md)
 
 ## お金の方針（2026-10-23 決定）
 

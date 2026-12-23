@@ -13,7 +13,12 @@
     '🌳': 'tree', '🌲': 'conifer', '🪨': 'rock', '🍄': 'mushroom', '🪵': 'log', '🛋': 'sofa', '🪴': 'plant', '📦': 'box', '🛏': 'bed', '🧺': 'basket', '🪑': 'chair', '🎁': 'gift', '🗄': 'cabinet',
     '⛱': 'parasol', '🌴': 'palm', '🪸': 'coral', '🛟': 'ring', '🏰': 'sandcastle', '🪣': 'bucket', '⛄': 'snowman', '⛺': 'tent', '🛷': 'sled', '🎄': 'xmastree',
     '☁': 'cloud', '☀': 'sun', '🐦': 'bird', '🖼': 'picture', '🪟': 'window', '🕰': 'clock', '⛵': 'sailboat', '🏔': 'mountain', '🏖': 'beach', '🏅': 'medal',
-    '🦋': 'butterfly', '🐞': 'ladybug', '🐛': 'caterpillar', '🐌': 'snail', '🍂': 'leaf', '🌸': 'blossom'
+    '🦋': 'butterfly', '🐞': 'ladybug', '🐛': 'caterpillar', '🐌': 'snail', '🍂': 'leaf', '🌸': 'blossom',
+    '🐲': 'dragon', '🐤': 'chick', '🦝': 'tanuki', '🦢': 'swan', '🐬': 'dolphin', '🦒': 'giraffe', '🐚': 'shell', '🌊': 'wave', '⭐': 'star', '🐟': 'fish', '🦐': 'shrimp',
+    '🍎': 'm_apple', '🍌': 'banana', '🍇': 'm_grape', '🍓': 'strawberry', '🍊': 'm_mikan', '🍑': 'm_peach', '🍒': 'm_cherry', '🍫': 'choco', '🥝': 'kiwi', '🍩': 'donut', '🌰': 'acorn',
+    '⚽': 'ball', '🚗': 'car', '🎈': 'toyballoon', '🧩': 'puzzle', '🎲': 'dice', '✈': 'airplane', '🌵': 'cactus', '🔔': 'bell', '🕯': 'candle',
+    '🥶': 'd_cold', '😷': 'd_throat', '🥱': 'd_sleepy', '🤤': 'd_hungry', '🤧': 'd_sneezy', '🧣': 'scarf', '🍵': 'tea', '🧻': 'tissue', '👓': 'glasses', '🔑': 'key', '🎩': 'tophat', '🧶': 'yarn', '✉': 'envelope', '📬': 'postbox',
+    '🌱': 'sprout', '🌿': 'herb', '🌷': 'tulip', '🌹': 'rose', '🌼': 'daisy', '🌺': 'hibiscus', '💧': 'drop', '❤': 'heart', '💖': 'heart', '🍀': 'clover'
   }/*END*/;
   var id = function (e) { return MAP[String(e).replace(/\uFE0F/g, '')] || ''; };
   window.Art = { byId: function (k) { return base + k + '.svg?v=' + V; }, id: id, has: function (e) { return !!id(e); }, url: function (e) { var k = id(e); return k ? base + k + '.svg?v=' + V : ''; } };
