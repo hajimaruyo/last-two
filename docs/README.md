@@ -16,7 +16,7 @@
 | ぬけぬけリング | 1人用の連鎖パズル | v0.7 | [公開ページ](https://games.hajimaruyo.com/nukenuke-ring/) | [nukenuke-ring.md](nukenuke-ring.md) |
 | ラスト・ツー | 最後の2人の表情の読み合い | v1.5 | [公開ページ](https://games.hajimaruyo.com/) | [last-two.md](last-two.md) |
 | まちがいさがし | 幼児向け、写真でも遊べる（題材8つ・間違い11種類、年れい別） | v0.9 | [公開ページ](https://games.hajimaruyo.com/machigai/) | [machigai.md](machigai.md) |
-| 都道府県パズル | 都道府県（47）と アメリカの州（50）の形をはめる。地図とことば（日本語・English）を えらべる、こどもステージつき | v0.9 | [公開ページ](https://games.hajimaruyo.com/todofuken/)（アメリカは [?map=us](https://games.hajimaruyo.com/todofuken/?map=us)） | [todofuken.md](todofuken.md)・[usa-states.md](usa-states.md) |
+| 都道府県パズル | 都道府県（47）と アメリカの州（50）の形をはめる。地図とことば（日本語・English）を えらべる、こどもステージつき | v0.10 | [公開ページ](https://games.hajimaruyo.com/todofuken/)（アメリカは [?map=us](https://games.hajimaruyo.com/todofuken/?map=us)） | [todofuken.md](todofuken.md)・[usa-states.md](usa-states.md) |
 | アメリカ 州パズル | 都道府県パズルの英語・アメリカ版。50州の形をはめる（こどもステージ15こ・シールずかん） | v0.1 | [かくしURL](https://games.hajimaruyo.com/try-a985755ea1ec1719/) | [usa-states.md](usa-states.md) |
 | キャンピングカー世界一周 | 放置型の車窓の旅 | テレビ（Fire TV）向けの画面（11/15）まで | [公開ページ](https://games.hajimaruyo.com/camper/) | [camper.md](camper.md) |
 | 大人のぬけぬけリング | 同じ問題を 明るい色・大きな札・漢字の色名で。ゆれ・ふるえ・紙ふぶきなし | 12/13 | [かくしURL](https://games.hajimaruyo.com/try-2718d59781e177ac/) | [nukenuke-ring.md](nukenuke-ring.md)・[otona.md](otona.md) |
@@ -39,7 +39,7 @@
 | 大人の都道府県パズル | 高齢の方向けの都道府県（アメリカの州も）パズル。時間を出さない、旅の思い出帳 | v0.8 | [かくしURL](https://games.hajimaruyo.com/try-7d002db5a76366e2/) | [todofuken.md](todofuken.md)・[otona.md](otona.md) |
 | ふくわらい | 幼児向け、写真の顔でも遊べる福笑い（目かくしモードつき、まぜこぜ顔） | v0.6 | [公開ページ](https://games.hajimaruyo.com/fukuwarai/) | [fukuwarai.md](fukuwarai.md) |
 | もういいかい？ かくれんぼ | 幼児向け、さがす・おうちの写真・自分がかくれる の3つの遊び | v0.7 | [公開ページ](https://games.hajimaruyo.com/kakurenbo/) | [kakurenbo.md](kakurenbo.md) |
-| ちいさな おうこく | プリンセス・王子・騎士・侍になって村のおねがいをかなえる、3つのステージ、着せかえと肖像画つき | v0.7 | [公開ページ](https://games.hajimaruyo.com/oukoku/) | [oukoku.md](oukoku.md) |
+| ちいさな おうこく | プリンセス・王子・騎士・侍になって村のおねがいをかなえる、3つのステージ、着せかえと肖像画つき | v0.8 | [公開ページ](https://games.hajimaruyo.com/oukoku/) | [oukoku.md](oukoku.md) |
 | けずって なにかな？ | 幼児向け、スクラッチをけずって当てる＋ずかん | v0.8（答えの絵を描き直し、マージ待ち） | [公開ページ](https://games.hajimaruyo.com/kezuri/) | [kezuri.md](kezuri.md) |
 | ふしぎな いきもの ずかん | プログラムで描いた生きものと なかよくなって集め、2ひきから子どもを生む。あげた ごはんで 色も形も かわる | v0.6 | [公開ページ](https://games.hajimaruyo.com/ikimono/) | [ikimono.md](ikimono.md) |
 | ひらがな あそび | 幼児が字を読めるようになる（しゃぼんだま・なまえ・どうぶつ・かるた）。ひらがな・ABC（日本語の案内）・ABC（英語）の3コース。がぎぐ・きゃ・カタカナ・小文字の段階も | v0.4 | [かくしURL](https://games.hajimaruyo.com/try-c73775bbf6bb9c41/)（いりぐちにも ためし版として のせている） | [hiragana.md](hiragana.md) |
@@ -168,8 +168,9 @@
 72. **2026-12-22** ゆびで めいろ の 主役・ゴール・ひろうもの 18こを、絵文字から 描いた絵に 描き直し（Opus 5.6）。12/23 つくり手が 見比べて「はちみつだけ直して公開」→ はちみつを 描き直した（公開は PR #222 のマージ後）。[meiro.md](meiro.md)
 73. **2026-12-23** めいろ v0.8 を 公開（PR #222）。つづけて もういいかい？ かくれんぼ の 絵 80こを 描きおろしに（Opus 5.6、v0.7。同じ日に 公開、PR #223）。絵は `common/art/` に 置き、ほかの ゲームと 使い回す。[kakurenbo.md](kakurenbo.md)
 74. **2026-12-23** 都道府県パズル の 日本の 名物47こを 描きおろしの絵に。名物を 2つ 替えた（和歌山＝うめ、熊本＝すいか）（v0.9。同じ日に 公開、PR #224）。[todofuken.md](todofuken.md)
-75. **2026-12-23** ちいさな おうこく の 小物86こを 描きおろしの絵に（v0.8。公開は PR の マージ後）。[oukoku.md](oukoku.md)
+75. **2026-12-23** ちいさな おうこく の 小物86こを 描きおろしの絵に（v0.8。同じ日に 公開、PR #225）。[oukoku.md](oukoku.md)
 76. **2026-12-23** つくり手「同じゲームの他の声についても、他のゲームの声についても直すといいのではないか」→ 全ゲームの 日本語の 声 約1,300の 読みを 点検（作り方は もう 全部 VOICEVOX で、作りなおすだけでは 変わらない）。まちがいの 一覧は [voice-ja.md](voice-ja.md)。1ゲームずつ 直す。まず 都道府県パズルの「お米」（「おべえ」と 読まれていた）。[todofuken.md](todofuken.md)
+77. **2026-12-23** つくり手「進めてください。」→ 都道府県パズルの アメリカ50州の 名物も 描きおろしの絵に（v0.10。公開は PR の マージ後）。名物の 事実も 点検し、フロリダは オレンジから わにに。[usa-states.md](usa-states.md)
 
 ## お金の方針（2026-10-23 決定）
 
