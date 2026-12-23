@@ -37,6 +37,7 @@ for(const w of W){L.ja['w_'+w.id]=w.v;L.en['w_'+w.id]=w.en.charAt(0).toUpperCase
 for(const s of jaEnds){const K=h2k(s);L.ja['q_'+s]=`${K} から はじまる ことばは どれかな？`;L.ja['a_q_'+s]=`${K}で始まる言葉は、どれでしょう。`}
 // AI の声を作るときだけ使う 読み方（アクセント記号つきカナ。「カから」が 平らに なるのを ふせぐ）
 const VV={};for(const s of jaEnds){const K=h2k(s);VV['q_'+s]=`@${K}'カラ/ハジマル'/コトバ'ワ/ド'レカナ？`;VV['a_q_'+s]=`@${K}'デ/ハジマル'/コトバ'ワ、ド'レデショオ`}
+VV.ng='ちがうみたい。もう一度 さがしてね。';  // 2026-12-23「もう いちど」だと「いちどさが・してね」と 切れる
 window.SHIRI_VV=VV;
 for(const s of enEnds){L.en['q_'+s]=`Which word starts with ${s.toUpperCase()}?`;L.en['a_q_'+s]=`Which word begins with ${s.toUpperCase()}?`}
 window.SHIRI_LINES=L;
