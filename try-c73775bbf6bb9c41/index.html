@@ -74,6 +74,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .slot.fix{border-style:solid;color:var(--ink)}
 @keyframes glow{to{box-shadow:0 0 0 6px rgba(255,122,89,.3)}}
 .center{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding-block:8px}
+.ei{width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.22em;-webkit-user-drag:none}
 .who{font-size:4rem;text-align:center;line-height:1}
 .silh{font-size:7.5rem;text-align:center;line-height:1.1;transition:filter .6s,transform .6s}
 .silh.dark{filter:brightness(0) opacity(.22)}
@@ -86,6 +87,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .kcard{aspect-ratio:3/4;max-width:100%;border-radius:12px;border:3px solid #d9b98a;background:#fffaf0;color:#2a2a2a;cursor:pointer;
   display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 3px 0 #d9b98a;padding:0}
 .kcard .e{font-size:2.3rem;line-height:1}
+.kcard .e .ei{width:1.55em;height:1.55em;vertical-align:top;margin-top:.35em}
 .kcard .l{position:absolute;top:4px;left:5px;width:1.6em;height:1.6em;line-height:1.6em;border-radius:50%;background:#c0392b;color:#fff;font-size:1.2rem;font-weight:900;text-align:center}
 .kcard.taken{visibility:hidden}
 .kcard.no{animation:no .4s}
@@ -190,10 +192,10 @@ html.otona .panel p{font-size:1rem}
   <h1 class="logo" id="logo"></h1>
   <div class="seg" id="sets" role="group" aria-label="letters"></div>
   <div class="modes">
-    <button class="mode m1" data-mode="shabon"><span class="ic">🫧</span><span data-t="m1"></span><small data-t="m1s"></small></button>
-    <button class="mode m2" data-mode="namae"><span class="ic">🧒</span><span data-t="m2"></span><small data-t="m2s"></small></button>
-    <button class="mode m3" data-mode="doubutsu"><span class="ic">🐾</span><span data-t="m3"></span><small data-t="m3s"></small></button>
-    <button class="mode m4" data-mode="karuta"><span class="ic">🎴</span><span data-t="m4"></span><small data-t="m4s"></small></button>
+    <button class="mode m1" data-mode="shabon"><span class="ic"></span><span data-t="m1"></span><small data-t="m1s"></small></button>
+    <button class="mode m2" data-mode="namae"><span class="ic"></span><span data-t="m2"></span><small data-t="m2s"></small></button>
+    <button class="mode m3" data-mode="doubutsu"><span class="ic"></span><span data-t="m3"></span><small data-t="m3s"></small></button>
+    <button class="mode m4" data-mode="karuta"><span class="ic"></span><span data-t="m4"></span><small data-t="m4s"></small></button>
   </div>
   <div class="homebar">
     <button class="btn sub" id="btnZukan" data-t="zukan"></button>
@@ -258,6 +260,7 @@ html.otona .panel p{font-size:1rem}
 </section>
 
 <script src="../common/kakin.js"></script>
+<script src="../common/art.js"></script>
 <script src="../common/cue.js"></script>
 <script>
 (()=>{
@@ -317,20 +320,22 @@ function setOf(ch){for(const st of allSets())if(st.letters.includes(ch))return s
 // ことばを 字の まとまりに わける（きゃ は 1つ）
 function tok(w){const out=[],a=[...w];for(let i=0;i<a.length;i++){const two=a[i]+(a[i+1]||'');if(a[i+1]&&YOUON.includes(two)){out.push(two);i++}else out.push(a[i])}return out}
 const two=k=>[...k].length>1?' two':'';
+// 絵: @ のあとに id は 描いた絵 ../common/art/<id>.svg（tools/make_app.cjs が この しるしを 読んで オフラインの 一覧に 入れる）
+const pic=e=>e[0]==='@'?`<img class="ei" alt="" draggable="false" src="${Art.byId(e.slice(1))}">`:e;
 const ANIMALS={
-  ja:[['inu','いぬ','🐶','わんわん'],['neko','ねこ','🐱','にゃーん'],['usi','うし','🐮','もー'],['saru','さる','🐵','うきき'],['kame','かめ','🐢','のっそり'],['tako','たこ','🐙','にょろにょろ'],
-    ['kuma','くま','🐻','がおー'],['uma','うま','🐴','ひひーん'],['kani','かに','🦀','ちょきちょき'],['tori','とり','🐦','ぴよぴよ'],['ari','あり','🐜','てくてく'],['hati','はち','🐝','ぶんぶん'],
-    ['ika','いか','🦑','すいすい'],['wani','わに','🐊','がぶっ'],['sika','しか','🦌','ぴょーん'],['risu','りす','🐿️','かりかり'],['kitune','きつね','🦊','こんこん'],['hebi','へび','🐍','しゅるしゅる'],
-    ['koara','こあら','🐨','すやすや'],['iruka','いるか','🐬','きゅいきゅい'],['hiyoko','ひよこ','🐤','ぴよぴよ'],['kaeru','かえる','🐸','けろけろ'],['usagi','うさぎ','🐰','ぴょんぴょん'],
-    ['kirin','きりん','🦒','もぐもぐ'],['sakana','さかな','🐟','すいすい'],['raion','らいおん','🦁','がおー'],['fukurou','ふくろう','🦉','ほーほー'],
+  ja:[['inu','いぬ','@dog','わんわん'],['neko','ねこ','@cat','にゃーん'],['usi','うし','@u_cow','もー'],['saru','さる','@monkey','うきき'],['kame','かめ','@turtle','のっそり'],['tako','たこ','@octopus','にょろにょろ'],
+    ['kuma','くま','@bear','がおー'],['uma','うま','@u_horse','ひひーん'],['kani','かに','@crab','ちょきちょき'],['tori','とり','@bird','ぴよぴよ'],['ari','あり','@h_ant','てくてく'],['hati','はち','@bee','ぶんぶん'],
+    ['ika','いか','@m_squid','すいすい'],['wani','わに','@u_gator','がぶっ'],['sika','しか','@deer','ぴょーん'],['risu','りす','@squirrel','かりかり'],['kitune','きつね','@fox','こんこん'],['hebi','へび','@h_snake','しゅるしゅる'],
+    ['koara','こあら','@koala','すやすや'],['iruka','いるか','@dolphin','きゅいきゅい'],['hiyoko','ひよこ','@chick','ぴよぴよ'],['kaeru','かえる','@frog','けろけろ'],['usagi','うさぎ','@rabbit','ぴょんぴょん'],
+    ['kirin','きりん','@giraffe','もぐもぐ'],['sakana','さかな','@fish','すいすい'],['raion','らいおん','@lion','がおー'],['fukurou','ふくろう','@owl','ほーほー'],
     // v0.4: がぎぐ・きゃ の ある どうぶつ
-    ['zou','ぞう','🐘','ぱおーん'],['buta','ぶた','🐷','ぶーぶー'],['gorira','ごりら','🦍','うほうほ'],['pengin','ぺんぎん','🐧','よちよち'],['rakuda','らくだ','🐫','のしのし'],
-    ['tokage','とかげ','🦎','ちょろちょろ'],['kingyo','きんぎょ','🐠','ひらひら'],['hyou','ひょう','🐆','がるる'],['tyoutyo','ちょうちょ','🦋','ひらひら'],['kyouryuu','きょうりゅう','🦖','がおー']],
-  en:[['dog','DOG','🐶','Woof woof!'],['cat','CAT','🐱','Meow!'],['cow','COW','🐮','Moo!'],['pig','PIG','🐷','Oink oink!'],['fox','FOX','🦊','Yip yip!'],['hen','HEN','🐔','Cluck cluck!'],
-    ['bee','BEE','🐝','Buzz buzz!'],['owl','OWL','🦉','Hoo hoo!'],['ant','ANT','🐜','March march!'],['bat','BAT','🦇','Flap flap!'],['yak','YAK','🐂','Grunt!'],['emu','EMU','🐦','Boom boom!'],
-    ['duck','DUCK','🦆','Quack quack!'],['frog','FROG','🐸','Ribbit!'],['bear','BEAR','🐻','Grr!'],['lion','LION','🦁','Roar!'],['fish','FISH','🐟','Splash!'],['goat','GOAT','🐐','Maa!'],
-    ['seal','SEAL','🦭','Arf arf!'],['crab','CRAB','🦀','Snip snip!'],['wolf','WOLF','🐺','Awoo!'],['deer','DEER','🦌','Hop!'],['mouse','MOUSE','🐭','Squeak!'],['snake','SNAKE','🐍','Hiss!'],
-    ['horse','HORSE','🐴','Neigh!'],['sheep','SHEEP','🐑','Baa!'],['tiger','TIGER','🐯','Roar!']],
+    ['zou','ぞう','@elephant','ぱおーん'],['buta','ぶた','@pig','ぶーぶー'],['gorira','ごりら','@h_gorilla','うほうほ'],['pengin','ぺんぎん','@penguin','よちよち'],['rakuda','らくだ','@h_camel','のしのし'],
+    ['tokage','とかげ','@h_lizard','ちょろちょろ'],['kingyo','きんぎょ','@h_goldfish','ひらひら'],['hyou','ひょう','@h_leopard','がるる'],['tyoutyo','ちょうちょ','@butterfly','ひらひら'],['kyouryuu','きょうりゅう','@trex','がおー']],
+  en:[['dog','DOG','@dog','Woof woof!'],['cat','CAT','@cat','Meow!'],['cow','COW','@u_cow','Moo!'],['pig','PIG','@pig','Oink oink!'],['fox','FOX','@fox','Yip yip!'],['hen','HEN','@h_hen','Cluck cluck!'],
+    ['bee','BEE','@bee','Buzz buzz!'],['owl','OWL','@owl','Hoo hoo!'],['ant','ANT','@h_ant','March march!'],['bat','BAT','@h_bat','Flap flap!'],['yak','YAK','@h_yak','Grunt!'],['emu','EMU','@h_emu','Boom boom!'],
+    ['duck','DUCK','@h_duck','Quack quack!'],['frog','FROG','@frog','Ribbit!'],['bear','BEAR','@bear','Grr!'],['lion','LION','@lion','Roar!'],['fish','FISH','@fish','Splash!'],['goat','GOAT','@h_goat','Maa!'],
+    ['seal','SEAL','@seal','Arf arf!'],['crab','CRAB','@crab','Snip snip!'],['wolf','WOLF','@wolf','Awoo!'],['deer','DEER','@deer','Hop!'],['mouse','MOUSE','@mouse','Squeak!'],['snake','SNAKE','@h_snake','Hiss!'],
+    ['horse','HORSE','@u_horse','Neigh!'],['sheep','SHEEP','@h_sheep','Baa!'],['tiger','TIGER','@h_tiger','Roar!']],
 };
 // ABC（にほんご）コースで 英語の ことばの下に出す 日本語の いみ
 const JA_MEAN={dog:'いぬ',cat:'ねこ',cow:'うし',pig:'ぶた',fox:'きつね',hen:'にわとり',bee:'はち',owl:'ふくろう',ant:'あり',bat:'こうもり',yak:'ヤク',emu:'エミュー',
@@ -340,41 +345,41 @@ const JA_MEAN={dog:'いぬ',cat:'ねこ',cow:'うし',pig:'ぶた',fox:'きつ�
 };
 const FREE_ANIMALS=6;
 const FAMILY={
-  ja:[['kaa','おかあさん','👩'],['tou','おとうさん','👨'],['nii','おにいさん','👦'],['nee','おねえさん','👧'],['imo','いもうと','👧'],['oto','おとうと','👦']],
-  en:[['mom','MOM','👩'],['dad','DAD','👨'],['baby','BABY','👶'],['nana','NANA','👵'],['papa','PAPA','👴'],['sis','SIS','👧']],
+  ja:[['kaa','おかあさん','@h_mom'],['tou','おとうさん','@h_dad'],['nii','おにいさん','@h_nii'],['nee','おねえさん','@h_nee'],['imo','いもうと','@h_imo'],['oto','おとうと','@h_oto']],
+  en:[['mom','MOM','@h_mom'],['dad','DAD','@h_dad'],['baby','BABY','@h_baby'],['nana','NANA','@h_nana'],['papa','PAPA','@h_papa'],['sis','SIS','@h_nee']],
 };
 const FUDA={
-  ja:[['あ','🦆','あひるが よちよち おさんぽだ'],['い','🐶','いぬの おまわりさん わんと なく'],['う','🐰','うさぎが ぴょんと とびはねる'],['え','✏️','えんぴつ もって おえかきしよう'],
-    ['お','👹','おにが そとから のぞいてる'],['か','☂️','かさを さしたら あめ ぽつぽつ'],['き','🦒','きりんの くびは ながいなあ'],['く','🐻','くまさん はちみつ だいすきだ'],
-    ['け','🍰','けーきに いちご のせましょう'],['こ','🐨','こあらは きのうえ おひるね ちゅう'],['さ','🐟','さかなが すいすい およいでる'],['す','🍉','すいかを わったら たねが いっぱい'],
-    ['た','🐙','たこさん あしが はっぽんだ'],['つ','🌙','つきが まあるく ひかってる'],['と','🍅','とまとは まっかで おいしいな'],['に','🥕','にんじん ぽりぽり うさぎさん'],
-    ['ね','🐱','ねこが こたつで まるくなる'],['は','🐝','はちが ぶんぶん はなのうえ'],['ふ','🎈','ふうせん ふわふわ そらたかく'],['み','🍊','みかんを むいて はんぶんこ'],
-    ['め','👓','めがねを かけて しんぶん よむ'],['や','⛰️','やまの うえから やっほー'],['ゆ','⛄','ゆきだるま つくって あそぼうよ'],['り','🍎','りんごが あかく みのったよ']],
-  en:[['A','🍎','A is for apple.'],['B','🐻','B is for bear.'],['C','🐱','C is for cat.'],['D','🐶','D is for dog.'],['E','🐘','E is for elephant.'],['F','🐟','F is for fish.'],
-    ['G','🍇','G is for grapes.'],['H','🎩','H is for hat.'],['I','🍦','I is for ice cream.'],['J','🧃','J is for juice.'],['K','🪁','K is for kite.'],['L','🦁','L is for lion.'],
-    ['M','🌙','M is for moon.'],['N','👃','N is for nose.'],['O','🐙','O is for octopus.'],['P','🐷','P is for pig.'],['Q','👑','Q is for queen.'],['R','🌈','R is for rainbow.'],
-    ['S','☀️','S is for sun.'],['T','🐢','T is for turtle.'],['U','☂️','U is for umbrella.'],['V','🎻','V is for violin.'],['W','🐋','W is for whale.'],['Y','🪀','Y is for yo-yo.']],
+  ja:[['あ','@h_duck','あひるが よちよち おさんぽだ'],['い','@dog','いぬの おまわりさん わんと なく'],['う','@rabbit','うさぎが ぴょんと とびはねる'],['え','@h_pencil','えんぴつ もって おえかきしよう'],
+    ['お','@h_oni','おにが そとから のぞいてる'],['か','@h_umbrella','かさを さしたら あめ ぽつぽつ'],['き','@giraffe','きりんの くびは ながいなあ'],['く','@bear','くまさん はちみつ だいすきだ'],
+    ['け','@a_cake','けーきに いちご のせましょう'],['こ','@koala','こあらは きのうえ おひるね ちゅう'],['さ','@fish','さかなが すいすい およいでる'],['す','@m_suika','すいかを わったら たねが いっぱい'],
+    ['た','@octopus','たこさん あしが はっぽんだ'],['つ','@h_fullmoon','つきが まあるく ひかってる'],['と','@h_tomato','とまとは まっかで おいしいな'],['に','@carrot','にんじん ぽりぽり うさぎさん'],
+    ['ね','@cat','ねこが こたつで まるくなる'],['は','@bee','はちが ぶんぶん はなのうえ'],['ふ','@toyballoon','ふうせん ふわふわ そらたかく'],['み','@m_mikan','みかんを むいて はんぶんこ'],
+    ['め','@glasses','めがねを かけて しんぶん よむ'],['や','@mountain','やまの うえから やっほー'],['ゆ','@snowman','ゆきだるま つくって あそぼうよ'],['り','@m_apple','りんごが あかく みのったよ']],
+  en:[['A','@m_apple','A is for apple.'],['B','@bear','B is for bear.'],['C','@cat','C is for cat.'],['D','@dog','D is for dog.'],['E','@elephant','E is for elephant.'],['F','@fish','F is for fish.'],
+    ['G','@m_grape','G is for grapes.'],['H','@tophat','H is for hat.'],['I','@a_ice','I is for ice cream.'],['J','@a_juice','J is for juice.'],['K','@h_kite','K is for kite.'],['L','@lion','L is for lion.'],
+    ['M','@moon','M is for moon.'],['N','@h_nose','N is for nose.'],['O','@octopus','O is for octopus.'],['P','@pig','P is for pig.'],['Q','@h_queen','Q is for queen.'],['R','@h_rainbow','R is for rainbow.'],
+    ['S','@sun','S is for sun.'],['T','@turtle','T is for turtle.'],['U','@h_umbrella','U is for umbrella.'],['V','@h_violin','V is for violin.'],['W','@whale','W is for whale.'],['Y','@h_yoyo','Y is for yo-yo.']],
 };
 // ---- 大人の文字あそび：ことば作り の ことば と、ことわざ かるた
 // [id, ひらがな, 絵, ひとこと, 漢字]。さいしょの 6語は むりょう
-const O_WORDS=[['sakura','さくら','🌸','春に 咲く 花','桜'],['mikan','みかん','🍊','冬は こたつで','蜜柑'],['ocha','おちゃ','🍵','ほっと ひと息','お茶'],
-  ['dango','だんご','🍡','花より だんご','団子'],['tsuki','つき','🌕','秋の お月見','月'],['kasa','かさ','☂️','雨の 日の おともに','傘'],
-  ['momiji','もみじ','🍁','秋の 山を 染める','紅葉'],['fujisan','ふじさん','🗻','日本一の 山','富士山'],['furin','ふうりん','🎐','夏の 涼しい 音','風鈴'],
-  ['koinobori','こいのぼり','🎏','五月の 空を 泳ぐ','鯉のぼり'],['suika','すいか','🍉','夏の 縁側で','西瓜'],['onigiri','おにぎり','🍙','お弁当の 定番','お握り'],
-  ['sushi','すし','🍣','お祝いの ごちそう','寿司'],['tenpura','てんぷら','🍤','揚げたてが いちばん','天ぷら'],['oden','おでん','🍢','寒い 日に うれしい','おでん'],
-  ['hanabi','はなび','🎆','夏の 夜空に','花火'],['yukidaruma','ゆきだるま','⛄','雪の 日の あそび','雪だるま'],['tanuki','たぬき','🦝','里山の 動物','狸'],
-  ['kame','かめ','🐢','鶴は 千年、亀は 万年','亀'],['kuri','くり','🌰','秋の 味覚','栗'],['budou','ぶどう','🍇','秋の 実り','葡萄'],
-  ['tamago','たまご','🥚','朝ごはんの 卵焼き','卵'],['kimono','きもの','👘','晴れの 日の 装い','着物'],['densha','でんしゃ','🚃','旅の はじまり','電車'],
-  ['megane','めがね','👓','手元を 見る ときに','眼鏡'],['shinbun','しんぶん','📰','朝の 楽しみ','新聞'],['tegami','てがみ','✉️','遠くの 家族へ','手紙'],
-  ['himawari','ひまわり','🌻','夏の 太陽の 花','向日葵'],['niji','にじ','🌈','雨上がりの 空に','虹'],['kabocha','かぼちゃ','🎃','冬至に 食べる','南瓜'],
-  ['tokei','とけい','🕰️','時を 刻む','時計'],['hikouki','ひこうき','✈️','空の 旅','飛行機']];
+const O_WORDS=[['sakura','さくら','@blossom','春に 咲く 花','桜'],['mikan','みかん','@m_mikan','冬は こたつで','蜜柑'],['ocha','おちゃ','@tea','ほっと ひと息','お茶'],
+  ['dango','だんご','@w_dango','花より だんご','団子'],['tsuki','つき','@w_mangetsu','秋の お月見','月'],['kasa','かさ','@h_umbrella','雨の 日の おともに','傘'],
+  ['momiji','もみじ','@w_momiji','秋の 山を 染める','紅葉'],['fujisan','ふじさん','@m_fuji','日本一の 山','富士山'],['furin','ふうりん','@w_furin','夏の 涼しい 音','風鈴'],
+  ['koinobori','こいのぼり','@w_koinobori','五月の 空を 泳ぐ','鯉のぼり'],['suika','すいか','@m_suika','夏の 縁側で','西瓜'],['onigiri','おにぎり','@w_onigiri','お弁当の 定番','お握り'],
+  ['sushi','すし','@o_sushi','お祝いの ごちそう','寿司'],['tenpura','てんぷら','@o_tenpura','揚げたてが いちばん','天ぷら'],['oden','おでん','@o_oden','寒い 日に うれしい','おでん'],
+  ['hanabi','はなび','@o_hanabi','夏の 夜空に','花火'],['yukidaruma','ゆきだるま','@snowman','雪の 日の あそび','雪だるま'],['tanuki','たぬき','@tanuki','里山の 動物','狸'],
+  ['kame','かめ','@turtle','鶴は 千年、亀は 万年','亀'],['kuri','くり','@o_kuri','秋の 味覚','栗'],['budou','ぶどう','@m_grape','秋の 実り','葡萄'],
+  ['tamago','たまご','@o_tamago','朝ごはんの 卵焼き','卵'],['kimono','きもの','@o_kimono','晴れの 日の 装い','着物'],['densha','でんしゃ','@o_densha','旅の はじまり','電車'],
+  ['megane','めがね','@glasses','手元を 見る ときに','眼鏡'],['shinbun','しんぶん','@o_shinbun','朝の 楽しみ','新聞'],['tegami','てがみ','@envelope','遠くの 家族へ','手紙'],
+  ['himawari','ひまわり','@sunflower','夏の 太陽の 花','向日葵'],['niji','にじ','@h_rainbow','雨上がりの 空に','虹'],['kabocha','かぼちゃ','@o_kabocha','冬至に 食べる','南瓜'],
+  ['tokei','とけい','@clock','時を 刻む','時計'],['hikouki','ひこうき','@airplane','空の 旅','飛行機']];
 // ことわざ（昔から 伝わる ことば）。[頭の字, 絵, 読み札]
-const O_FUDA=[['あ','🌧️','雨降って 地固まる'],['い','🚶','急がば 回れ'],['う','🐴','馬の耳に 念仏'],['え','🦐','海老で 鯛を釣る'],['お','👹','鬼に 金棒'],
-  ['か','👂','壁に耳あり 障子に目あり'],['き','👀','聞いて極楽 見て地獄'],['く','👄','口は 災いの元'],['け','🩹','怪我の 功名'],['こ','🦯','転ばぬ先の 杖'],
-  ['さ','🐵','猿も 木から落ちる'],['し','🙏','知らぬが 仏'],['す','🎨','好きこそ 物の上手なれ'],['た','🧳','旅は道連れ 世は情け'],['ち','⛰️','塵も積もれば 山となる'],
-  ['つ','🌕','月と すっぽん'],['と','🦝','取らぬ狸の 皮算用'],['な','🐝','泣きっ面に 蜂'],['に','💧','二階から 目薬'],['ぬ','🔨','糠に 釘'],
-  ['ね','🐱','猫に 小判'],['の','💪','暖簾に 腕押し'],['は','🍡','花より 団子'],['ほ','😌','仏の顔も 三度まで'],['ま','🌱','蒔かぬ種は 生えぬ'],
-  ['み','📅','三日坊主'],['め','👁️','目は 口ほどに 物を言う'],['も','🍘','餅は 餅屋'],['や','🔥','焼け石に 水'],['ゆ','⚠️','油断 大敵'],['わ','😊','笑う門には 福来る']];
+const O_FUDA=[['あ','@o_rain','雨降って 地固まる'],['い','@o_walk','急がば 回れ'],['う','@u_horse','馬の耳に 念仏'],['え','@shrimp','海老で 鯛を釣る'],['お','@h_oni','鬼に 金棒'],
+  ['か','@o_ear','壁に耳あり 障子に目あり'],['き','@a_eyes','聞いて極楽 見て地獄'],['く','@o_mouth','口は 災いの元'],['け','@o_bandage','怪我の 功名'],['こ','@o_cane','転ばぬ先の 杖'],
+  ['さ','@monkey','猿も 木から落ちる'],['し','@o_hotoke','知らぬが 仏'],['す','@o_palette','好きこそ 物の上手なれ'],['た','@o_trunk','旅は道連れ 世は情け'],['ち','@mountain','塵も積もれば 山となる'],
+  ['つ','@w_mangetsu','月と すっぽん'],['と','@tanuki','取らぬ狸の 皮算用'],['な','@bee','泣きっ面に 蜂'],['に','@o_eyedrop','二階から 目薬'],['ぬ','@o_hammer','糠に 釘'],
+  ['ね','@cat','猫に 小判'],['の','@o_noren','暖簾に 腕押し'],['は','@w_dango','花より 団子'],['ほ','@o_hotokekao','仏の顔も 三度まで'],['ま','@sprout','蒔かぬ種は 生えぬ'],
+  ['み','@o_calendar','三日坊主'],['め','@o_eye','目は 口ほどに 物を言う'],['も','@o_mochi','餅は 餅屋'],['や','@o_hotstone','焼け石に 水'],['ゆ','@o_caution','油断 大敵'],['わ','@o_laugh','笑う門には 福来る']];
 const O_KANJI={};
 if(OTONA){ANIMALS.ja=O_WORDS.map(([id,w,e,h,k])=>{O_KANJI[id]=k;return [id,w,e,h]});FUDA.ja=O_FUDA}
 // ---- voice lines: key -> text. ja も en も、AI の声は voice/<声>/<key>.mp3（作り方は docs/hiragana.md）
@@ -638,17 +643,17 @@ async function tap1(b){audio();if(S1.lock||b.gone)return;const r=run;
 // ================= ② なまえ =================
 let S2={words:[],wi:0,ci:0,lock:true};
 function startNamae(){const nm=S.name[COURSE];
-  if(!nm){$('score').textContent='🧒';
-    $('stage').innerHTML=`<div class="namebox center"><div class="who">🧒</div><p>${T().nameQ}</p><input id="nmIn" maxlength="8" aria-label="name"><button class="btn big" id="nmGo">${T().start}</button><p>${T().nameNote}</p></div>`;
+  if(!nm){$('score').innerHTML=pic('@h_kid');
+    $('stage').innerHTML=`<div class="namebox center"><div class="who">${pic('@h_kid')}</div><p>${T().nameQ}</p><input id="nmIn" maxlength="8" aria-label="name"><button class="btn big" id="nmGo">${T().start}</button><p>${T().nameNote}</p></div>`;
     $('nmGo').onclick=()=>{const v=SC().norm($('nmIn').value.trim());if(!v||!SC().valid.test(v)){$('nmIn').focus();shake($('nmIn'));return}S.name[COURSE]=v;save();startNamae()};return}
   const f=SC().form;
-  S2.words=[[f(nm),'🧒',null],...(Kakin.full()?FAMILY[SCR].map(([id,w,e])=>[f(w),e,'f_'+id]):[])];S2.wi=0;
+  S2.words=[[f(nm),'@h_kid',null],...(Kakin.full()?FAMILY[SCR].map(([id,w,e])=>[f(w),e,'f_'+id]):[])];S2.wi=0;
   getRec().then(b=>S2.rec=b);
   $('stage').innerHTML=`<div class="center"><div class="who" id="face"></div><div class="slots" id="slots"></div><div class="ask" id="ask"></div><div class="tiles" id="tiles"></div></div>`;
   prep(['name0','yometa','next',...tok(f(nm)).map(letterKey).filter(Boolean)]);
   word2(run,true)}
 async function word2(r,first){if(r!==run)return;const [w,e,vk]=S2.words[S2.wi];S2.ci=0;S2.lock=true;
-  $('face').textContent=e;$('score').textContent=e+' '+w+(vk?mean(vk.slice(2)):'');
+  $('face').innerHTML=pic(e);$('score').innerHTML=pic(e)+' ';$('score').append(w+(vk?mean(vk.slice(2)):''));
   $('slots').innerHTML=tok(w).map(c=>`<div class="slot${two(c)}${letterKey(c)?'':' fix'}">${letterKey(c)?'':c}</div>`).join('');
   $('tiles').innerHTML='';$('ask').textContent='';
   if(vk)prep([vk]);
@@ -695,7 +700,7 @@ function startAnimal(){const list=ANIMALS[SCR];const st=SC();
 function curAnimal(){return ANIMALS[SCR][S3.order[S3.ai%S3.order.length]]}
 async function animal3(r){if(r!==run)return;const [id,w,e,h]=curAnimal();S3.ci=0;S3.lock=true;S3.miss=0;
   $('score').textContent=T().animalsN(S.zukan[COURSE].length);
-  const sl=$('silh');sl.textContent=e;sl.className=OTONA?'silh':'silh dark';if(OTONA)$('ohint').textContent='「'+h+'」';
+  const sl=$('silh');sl.innerHTML=pic(e);sl.className=OTONA?'silh':'silh dark';if(OTONA)$('ohint').textContent='「'+h+'」';
   const u=tok(SC().form(w));
   $('slots').innerHTML=u.map(c=>`<div class="slot${two(c)}"></div>`).join('');$('tiles').innerHTML='';$('ask').textContent=T().askWho;
   prep(['an_'+id,...u.map(letterKey)]);
@@ -736,17 +741,17 @@ function stopHand(){clearTimeout(S4.t1);clearTimeout(S4.t2);if(hand){hand.hidden
 function startKaruta(){S4.sc=0;S4.so=0;
   if(S4.mode==='robo'&&!Kakin.full())S4.mode='oya';
   $('stage').innerHTML=`<div class="segrow"><div class="seg"><button id="mOya">${T().oya}</button><button id="mRobo">${T().robo}${Kakin.full()?'':' 🔒'}</button></div></div><div class="yomi" id="yomi"></div><div class="kgrid" id="grid"></div><div class="scores"><div>${T().kid}<b id="sc">0</b></div><div>${S4.mode==='robo'?T().oppR:T().opp}<b id="so">0</b></div></div>`;
-  $('score').textContent='🎴';
+  $('score').innerHTML=pic('@h_karuta');
   const setM=m=>{S4.mode=m;$('mOya').setAttribute('aria-pressed',m==='oya');$('mRobo').setAttribute('aria-pressed',m==='robo')};
 setM(S4.mode);
   $('mOya').onclick=()=>{if(S4.mode==='oya')return;setM('oya');startMode('karuta')};
   $('mRobo').onclick=()=>{if(!Kakin.full()){Kakin.ask();return}if(S4.mode==='robo')return;setM('robo');startMode('karuta')};
-  hand=document.createElement('div');hand.className='hand';hand.textContent='🤖';hand.hidden=true;
+  hand=document.createElement('div');hand.className='hand';hand.innerHTML=pic('@robot');hand.hidden=true;
   const n=innerWidth<520?9:12;const picked=[];
   for(const f of shuffle(FUDA[SCR].map((f,i)=>[...f,i]))){if(picked.length>=n)break;if(picked.some(p=>sim(p[0],f[0])))continue;picked.push(f)}
   S4.cards=picked.map(f=>({f,taken:false}));
   const g=$('grid');g.appendChild(hand);
-  S4.cards.forEach(c=>{const b=document.createElement('button');b.className='kcard';c.lb=(SC().id==='kata'||SC().id==='lower')?SC().form(c.f[0]):c.f[0];b.innerHTML=`<span class="l">${c.lb}</span><span class="e">${c.f[1]}</span>`;b.setAttribute('aria-label',c.lb);
+  S4.cards.forEach(c=>{const b=document.createElement('button');b.className='kcard';c.lb=(SC().id==='kata'||SC().id==='lower')?SC().form(c.f[0]):c.f[0];b.innerHTML=`<span class="l">${c.lb}</span><span class="e">${pic(c.f[1])}</span>`;b.setAttribute('aria-label',c.lb);
     b.onpointerdown=e=>{e.preventDefault();tap4(c,b)};c.el=b;g.appendChild(b)});
   prep(['ready','took0','took1','robo_took','par_took','kid_win','par_win','robo_win','draw','again']);
   const r=run;say('ready').then(()=>next4(r))}
@@ -791,7 +796,7 @@ function openZukan(){run++;hush();show('zukan');const t=T();const st=SC();
   $('zLetters').style.display=OTONA?'none':'block';if(OTONA){document.querySelector('[data-t="zLetters"]').hidden=true;$('zCount').textContent=t.progWords(S.zukan[COURSE].length,ANIMALS.ja.length)}
   $('zLetters').onclick=e=>{const b=e.target.closest('.zk');if(!b||!b.dataset.k)return;audio();if(!setOpen(setOf(b.dataset.k))){Kakin.ask();return}if(!speaking()){const k=letterKey(b.dataset.k);prep([k]);say(k)}};
   const z=S.zukan[COURSE];
-  $('zAnimals').innerHTML=ANIMALS[SCR].map((a,i)=>{const got=z.includes(a[0]);return `<button class="${got?'':'dark'}" data-i="${i}" aria-label="${got?a[1]:'?'}"><span>${a[2]}</span>${OTONA&&got?'<small>'+a[1]+'</small>':''}${animalOpen(i)?'':'<span class="lock">🔒</span>'}</button>`}).join('');
+  $('zAnimals').innerHTML=ANIMALS[SCR].map((a,i)=>{const got=z.includes(a[0]);return `<button class="${got?'':'dark'}" data-i="${i}" aria-label="${got?a[1]:'?'}"><span>${pic(a[2])}</span>${OTONA&&got?'<small>'+a[1]+'</small>':''}${animalOpen(i)?'':'<span class="lock">🔒</span>'}</button>`}).join('');
   $('zAnimals').onclick=e=>{const b=e.target.closest('button');if(!b)return;audio();const i=+b.dataset.i;if(!animalOpen(i)){Kakin.ask();return}
     const a=ANIMALS[SCR][i];if(z.includes(a[0])&&!speaking()){prep(['an_'+a[0]]);say('an_'+a[0])}}}
 $('btnZukan').onclick=()=>{audio();sfx.tap();openZukan()};
@@ -857,7 +862,7 @@ function setupKakin(){if(!window.Kakin||!Kakin.setup)return;const g=OTONA?'hirag
   $('kkSlot').innerHTML='';$('kkSlot').appendChild(Kakin.parentButton())}
 if(window.Kakin)setupKakin();else window.Kakin={full:()=>false,ask:()=>{},open:()=>{}};
 
-if(OTONA)document.querySelector('.m3 .ic').textContent='✏️';
+[['.m1','@h_bubbles'],['.m2','@h_kid'],['.m3',OTONA?'@h_pencil':'@h_paw'],['.m4','@h_karuta']].forEach(([m,e])=>{document.querySelector(m+' .ic').innerHTML=pic(e)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
 renderHome();
 })();
