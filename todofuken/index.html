@@ -311,7 +311,7 @@ const US_DATA = {
  "Alabama":["AL","🚀","rockets","アラバマ","ロケット"],"Alaska":["AK","🐻","bears","アラスカ","くま"],"Arizona":["AZ","🌵","cactus","アリゾナ","サボテン"],
  "Arkansas":["AR","💎","diamonds","アーカンソー","ダイヤモンド"],"California":["CA","🌉","the Golden Gate Bridge","カリフォルニア","ゴールデンゲートブリッジ"],
  "Colorado":["CO","🏔️","the Rocky Mountains","コロラド","ロッキーさんみゃく"],"Connecticut":["CT","⚓","submarines","コネチカット","せんすいかん"],
- "Delaware":["DE","🐔","blue hen chickens","デラウェア","にわとり"],"Florida":["FL","🍊","oranges","フロリダ","オレンジ"],"Georgia":["GA","🍑","peaches","ジョージア","もも"],
+ "Delaware":["DE","🐔","blue hen chickens","デラウェア","にわとり"],"Florida":["FL","🐊","alligators","フロリダ","わに"],"Georgia":["GA","🍑","peaches","ジョージア","もも"],
  "Hawaii":["HI","🌺","flowers","ハワイ","ハイビスカス"],"Idaho":["ID","🥔","potatoes","アイダホ","じゃがいも"],"Illinois":["IL","🏙️","tall buildings","イリノイ","たかい ビル"],
  "Indiana":["IN","🏎️","race cars","インディアナ","レースカー"],"Iowa":["IA","🌽","corn","アイオワ","とうもろこし"],"Kansas":["KS","🌻","sunflowers","カンザス","ひまわり"],
  "Kentucky":["KY","🐎","horses","ケンタッキー","うま"],"Louisiana":["LA","🎺","jazz music","ルイジアナ","ジャズ"],"Maine":["ME","🦞","lobsters","メーン","ロブスター"],
@@ -330,7 +330,7 @@ const US_DATA = {
 };
 const US_ID = {}; US_SHAPES.forEach((s,i)=>US_ID[US_DATA[s.name][0]]=i+1);
 // 名物の 描いた絵（v0.10〜）。州の 番号ではなく 略号で
-const US_ART = "AL:rocket AK:bear AZ:u_saguaro AR:u_diamond CA:u_bridge CO:mountain CT:u_submarine DE:u_bluehen FL:m_mikan GA:m_peach HI:u_hibiscus ID:u_potato IL:u_towers IN:u_racecar IA:u_corn KS:sunflower KY:u_horse LA:u_trumpet ME:u_lobster MD:crab MA:u_turkey MI:car MN:u_canoe MS:u_blues MO:u_mule MT:bison NE:u_cow NV:u_desert NH:leaf NJ:beach NM:u_balloon NY:u_liberty NC:u_flyer ND:u_tractor OH:u_coaster OK:u_wheat OR:u_forest PA:u_libertybell RI:sailboat SC:u_seaturtle SD:u_rushmore TN:u_country TX:u_cowboy UT:u_ski VT:u_syrup VA:u_dogwood WA:m_apple WV:u_river WI:u_cheese WY:u_geyser".split(" ");
+const US_ART = "AL:rocket AK:bear AZ:u_saguaro AR:u_diamond CA:u_bridge CO:mountain CT:u_submarine DE:u_bluehen FL:u_gator GA:m_peach HI:u_hibiscus ID:u_potato IL:u_towers IN:u_racecar IA:u_corn KS:sunflower KY:u_horse LA:u_trumpet ME:u_lobster MD:crab MA:u_turkey MI:car MN:u_canoe MS:u_blues MO:u_mule MT:bison NE:u_cow NV:u_desert NH:leaf NJ:beach NM:u_balloon NY:u_liberty NC:u_flyer ND:u_tractor OH:u_coaster OK:u_wheat OR:u_forest PA:u_libertybell RI:sailboat SC:u_seaturtle SD:u_rushmore TN:u_country TX:u_cowboy UT:u_ski VT:u_syrup VA:u_dogwood WA:m_apple WV:u_river WI:u_cheese WY:u_geyser".split(" ");
 const US_ART_ID = {}; US_ART.forEach(x=>{ const [a,k]=x.split(":"); US_ART_ID[US_ID[a]]=k; });
 const usIds = s => s.split(" ").map(a=>US_ID[a]);
 const US_REGIONS = [
