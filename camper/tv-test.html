@@ -4903,8 +4903,11 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 // 本物の写真（ウィキペディアの記事の写真のうち、自由に使える決まりのもの）。一度見つけたものは端末に覚えておく
 // 2026-12-24〜: 有料版でも使えるよう、決まり（ライセンス）を1枚ずつ確かめ、撮った人と決まりを必ず出す。
 //   使うのは パブリックドメイン・CC0・CC BY・CC BY-SA だけ。人物や商標などの注意書き（Restrictions）があるものは使わない。
-const IMGK = EN ? 'camper-img2-en' : 'camper-img2';
-try { localStorage.removeItem('camper-img'); localStorage.removeItem('camper-img-en'); } catch (e) { } // 作者名を持たない前の覚えは捨てる
+//   2026-12-24 つくり手の画面で ボルドーに紋章、におい袋に関係のない写真 → 写真（JPEG）だけにし、紋章・旗・地図などの名前のファイルは使わない。
+//   さがした記事（検索）は、記事の題名が さがす言葉と重なるときだけ使う（関係のない写真や事故の写真が出ないように）。
+const IMGK = EN ? 'camper-img3-en' : 'camper-img3';
+try { ['camper-img', 'camper-img-en', 'camper-img2', 'camper-img2-en'].forEach(k => localStorage.removeItem(k)); } catch (e) { } // 前の覚えは捨てる
+const IMG_NG = /coat[ _-]?of[ _-]?arms|blason|wappen|escudo|stemma|herb[ _]|emblem|insignia|seal[ _]of|flag|bandera|drapeau|map|karte|carte|locator|location|logo|signature|diagram|chart|紋章|旗|地図|位置図|ロゴ/i;
 let IMGC = (() => { try { return JSON.parse(localStorage.getItem(IMGK) || '{}'); } catch (e) { return {}; } })();
 const imgQ = [], imgWait = {}; let imgBusy = 0;
 function saveImgC() { try { const k = Object.keys(IMGC); if (k.length > 400) k.slice(0, k.length - 400).forEach(x => delete IMGC[x]); localStorage.setItem(IMGK, JSON.stringify(IMGC)); } catch (e) { } }
@@ -4917,9 +4920,9 @@ async function wikiImg(q) {
   // 記事の写真（候補）→ 1枚ずつ 決まりと作者を確かめる
   const cands = j => { const ps = j && j.query && j.query.pages; if (!ps) return []; return Object.values(ps).sort((a, b) => (a.index || 0) - (b.index || 0)).filter(x => x.pageimage).map(x => ({ t: x.title, f: x.pageimage })); };
   const check = async c => {
-    const j = await get('&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=640&iiextmetadatafilter=Artist|Credit|LicenseShortName|LicenseUrl|Restrictions&titles=' + enc('File:' + c.f));
+    const j = await get('&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=640&iiextmetadatafilter=Artist|Credit|LicenseShortName|LicenseUrl|Restrictions&titles=' + enc('File:' + c.f));
     const pg = j && j.query && j.query.pages && Object.values(j.query.pages)[0], ii = pg && pg.imageinfo && pg.imageinfo[0];
-    if (!ii || !ii.thumburl) return null;
+    if (!ii || !ii.thumburl || ii.mime !== 'image/jpeg' || IMG_NG.test(c.f)) return null; // 写真だけ（絵・紋章・旗・地図は SVG/PNG が多い）
     const m = ii.extmetadata || {}, v = k => (m[k] && m[k].value) || '';
     const l = plain(v('LicenseShortName')); if (!IMG_LIC.test(l) || plain(v('Restrictions'))) return null;
     const pd = /^(public domain|pd|cc0)/i.test(l);
@@ -4931,7 +4934,8 @@ async function wikiImg(q) {
     const pi = '&prop=pageimages&piprop=name&pilicense=free';
     let cs = cands(await get(pi + '&titles=' + enc(q)));
     for (const c of cs) { const r = await check(c); if (r) return r; }
-    cs = cands(await get(pi + '&generator=search&gsrlimit=3&gsrsearch=' + enc(q)));
+    const nz = t => String(t).toLowerCase().replace(/[\s・()（）,、'"-]/g, ''), nq = nz(q);
+    cs = cands(await get(pi + '&generator=search&gsrlimit=3&gsrsearch=' + enc(q))).filter(c => { const t = nz(c.t); return t.length >= 2 && (t.includes(nq) || nq.includes(t)); });
     for (const c of cs) { const r = await check(c); if (r) return r; }
     return 0;
   } catch (e) { return null; } // 通信できないときは覚えずに、次の機会にまた探す
