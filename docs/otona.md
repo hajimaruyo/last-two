@@ -36,7 +36,7 @@
 |---|---|---|---|
 | 大人のめいろ | v0.7。参道・温泉・富士山・島・縁側・野の花の 旅の題材、大きさ4段階、急かさない | https://games.hajimaruyo.com/try-f9d2ec8db2baaf2c/ | [meiro.md](meiro.md) |
 | 大人の同じ？違う？ | v0.8（集めた品と問題の絵を描きおろし、12/23）。湯のみ・一輪挿し・お団子など 和の絵で 同じ絵・違う絵・違う動きを選ぶ | https://games.hajimaruyo.com/try-1395a75e5416d3b0/ | [onaji.md](onaji.md) |
-| 大人の削って何かな | v0.9。和の物・季節・食べ物・乗り物の絵（新しく描いた12枚）と ご家族の写真 | https://games.hajimaruyo.com/try-e4daa9050c05eb9e/ | [kezuri.md](kezuri.md) |
+| 大人の削って何かな | v0.10（公開は確認待ち）。和の物・季節・食べ物・乗り物の絵（32枚、落ちついた色で描き直し）と ご家族の写真 | https://games.hajimaruyo.com/try-e4daa9050c05eb9e/ | [kezuri.md](kezuri.md) |
 | 大人のあみだくじ | v0.6。松竹梅などの駒を 同じ字の札へ、どこに着くか当てる、みんなで くじ引き（お茶菓子・お当番） | https://games.hajimaruyo.com/try-a568643c61fe0b87/ | [amida.md](amida.md) |
 | 大人の文字あそび | v0.6（絵は 自前の 絵）。ひらがな あそびの うち「ことば作り」（絵から ことばを思い出す、32語）と「ことわざ かるた」（31枚）だけ。病気に効くとは うたわない | https://games.hajimaruyo.com/try-ca299132d6e117ba/ | [hiragana.md](hiragana.md) |
 
