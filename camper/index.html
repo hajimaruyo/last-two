@@ -208,7 +208,7 @@ body.full #toasts{top:auto;bottom:calc(70px + env(safe-area-inset-bottom))}
 .em .pic{height:1.8em;width:1.8em;vertical-align:middle}.big-em .pic{height:1.35em;width:1.35em;vertical-align:middle}
 #sill .pic{display:block;height:1.4em;width:1.4em;margin:0 -.2em}#sill.many>span .pic{height:1.18em;width:1.18em;margin:0 -.09em}#silltip .pic{display:inline-block;height:1.5em;width:1.5em;margin:0;vertical-align:-.38em}
 .toast .pic{filter:drop-shadow(0 0 1px #fff8e6) drop-shadow(0 0 1px #fff8e6)}
-.palgift .pic{height:2.6em;width:2.6em}
+.eve .pic{height:1.7em;width:1.7em}.palgift .pic{height:2.6em;width:2.6em}
 .big-em{font-size:84px;line-height:1.1;filter:drop-shadow(0 6px 8px rgba(0,0,0,.15));animation:pop .6s ease both}
 .phrase{background:var(--wall);border-radius:14px;padding:12px 14px;margin:8px 0}.phrase small{display:block;font-size:12px;color:var(--ink2)}
 .phrase b{display:block;font-size:24px}.phrase span{display:block;font-size:14px;color:var(--accent);font-weight:700}
@@ -3856,7 +3856,7 @@ function found(id, away) {
   const D = DEX[id]; if (!D) return;
   const e = st.dex[id] || (st.dex[id] = { n: 0, first: Date.now(), place: placeName() });
   e.n++; save();
-  if (!away) toast(`${D[0]} ${D[1]}!` + (e.n === 1 ? `<small>${J('図鑑にのりました', 'Added to your field guide')}</small>` : ''));
+  if (!away) toast(`${dexPic(id)} ${D[1]}!` + (e.n === 1 ? `<small>${J('図鑑にのりました', 'Added to your field guide')}</small>` : ''));
 }
 function seaY(hz, d) { return hz + (H * .78 - hz) * d ** 1.3; }
 function drawSeaEvents(hz, sc) {
@@ -4022,6 +4022,15 @@ const SPOT_ART = { '浅草寺と雷門': 's_kaminari', '東京スカイツリー
 const pic = (id, e) => id && window.Art ? `<img class="pic" src="${Art.byId(id)}" data-e="${e}" alt="" draggable="false">` : e;
 const giftPic = (name, e) => pic(GIFT_ART[name], e), foodPic = (name, e) => pic(FOOD_ART[name], e), spotPic = (name, e) => pic(SPOT_ART[name], e), findPic = id => pic(FIND_ART[id], FINDS[id][0]), craftPic = id => pic(CRAFT_ART[id], CRAFTS[id][0]), palPic = id => pic(PAL_ART[id], PALS[id].gift[0]), sillPic = e => pic(SILL_ART[e], e);
 const actPic = a => a.kind === 'gift' ? giftPic(a.item[1], a.e) : a.kind === 'food' ? foodPic(a.item[1], a.e) : spotPic(a.item[1], a.e);
+// 図鑑・ご当地もの・お祭りの絵。表にないものは「y_＋id」（お祭りは y_fe_、季節の便りは y_na_）
+const DEX_ART = { dolphin: 'y_dolphins', whale: 'y_humpback', turtle: 'u_seaturtle', otter: 'y_otterfloat', rainbow: 'h_rainbow', aurora: 's_aurora2', deer: 'deer', penguin: 'penguin', seal: 'seal', bison: 'bison', eagle: 'p_eagle', balloon: 'u_balloon', train: 'o_densha' };
+const LOCAL_ART = { yellowcab: 'p_taxi', schoolbus: 'k_bus', dogsled: 'c_dogsled', tram: 's_tram28', bamboo: 's_chikurin', saguaro: 'u_saguaro', koinobori: 'p_koinobori', market: 's_ichiba', nightmarket: 's_yatai', tea: 's_teafield', cowboy: 'u_cowboy' };
+const FEST_ART = { tanabata: 'm_tanabata', venice: 'c_venmask', santa: 's_santamura', tango: 's_tangoshow', heiva: 's_tahitidance', icebergs: 's_icefjord', lavender: 'y_lavender', fuji: 'm_fuji', uyuni: 's_reflect', whales2: 's_rightwhale', penguins: 's_gentoo' };
+const dexPic = id => pic(DEX_ART[id] || 'y_' + id, DEX[id][0]), localPic = id => pic(LOCAL_ART[id] || 'y_' + id, LOCAL[id][0]);
+const skyArt = (key, e) => { const [k, id] = String(key || '').split(':'); if (k === 'fe') { const f = ALLF.find(v => v[0] === id); return f && (FEST_ART[id] || (isNat(f) ? 'y_na_' : 'y_fe_') + id); } return k === 'su' ? 'h_fullmoon' : { '🌠': 'y_shootingstar', '🌕': 'y_lunar', '🌑': 'y_solar' }[e]; };
+const skyPic = (key, e) => pic(skyArt(key, e), e); // key は fe:お祭り、sh:流星群、lu:月食、so:日食、su:スーパームーン
+// 窓の外のものを さわったときの説明につける絵
+const hitArt = key => { const [k, a] = key.split(':'); return k === 'D' && DEX[a] ? DEX_ART[a] || 'y_' + a : (k === 'L' || k === 'C') && LOCAL[a] ? LOCAL_ART[a] || 'y_' + a : k === 'S' && LOCAL['ship_' + a] ? 'y_ship_' + a : k === 'T' ? 'o_densha' : null; };
 document.addEventListener('error', e => { const t = e.target; if (t && t.classList && t.classList.contains('pic')) t.replaceWith(t.dataset.e); }, true);
 // 車窓（canvas）に描くとき用。いちど小さな画像にしておいて使い回す。まだ読めていないときは null
 const ART_CV = {};
@@ -4199,7 +4208,7 @@ function showIntro() {
 function showWelcome(hours, km, res, sights) {
   const towns = res.passed.map(p => `<span class="chip">${p.sea ? '⚓' : '📍'} ${tr(p.name)}</span>`).join('');
   const forks = res.forks.map(f => `<p>🔀 ${J(`${f.at}の分かれ道で、運転手が「<b>${LEG[f.id].name}</b>」を選びました。`, `At the fork in ${tr(f.at)}, the driver chose <b>${LEG[f.id].name}</b>.`)}</p>`).join('');
-  const sg = Object.entries(sights).map(([id, n]) => `<span class="chip">${DEX[id][0]} ${DEX[id][1]}${n > 1 ? ' ×' + n : ''}</span>`).join('');
+  const sg = Object.entries(sights).map(([id, n]) => `<span class="chip">${dexPic(id)} ${DEX[id][1]}${n > 1 ? ' ×' + n : ''}</span>`).join('');
   modal(`<h2>${J('おかえりなさい！', 'Welcome back!')}</h2>
    <p class="big-num">${J(`前回から <b>${durText(hours)}</b><br>キャンピングカーは <b>${fmt(km)}km</b> 進みました`, `In the <b>${durText(hours)}</b> since your last visit,<br>the van drove <b>${fmt(km)} km</b>`)}</p>
    ${towns ? `<h3>${J('通った町', 'Towns passed')} (${res.passed.length})</h3><div class="chips">${res.passed.length > 30 ? res.passed.slice(-30).map(p => `<span class="chip">${tr(p.name)}</span>`).join('') : towns}</div>` : ''}
@@ -4396,7 +4405,7 @@ function showMap(zoom, ctr, w) {
 function showRecord(tab = 'dex') {
   const tabs = EN ? [['dex', '📖 Wildlife'], ['find', '🐚 Finds'], ['lm', '🏛 Sights'], ['stamp', '📍 Towns'], ['spot', '🗺 Visits'], ['food', '🍽 Food'], ['gift', '🎁 Souvenirs'], ['words', '💬 Words'], ['sky', '🌠 Sky & festivals'], ['local', '🧭 Local finds'], ['data', '📊 Stats']] : [['dex', '📖 図鑑'], ['find', '🐚 ひろいもの'], ['lm', '🏛 名所'], ['stamp', '📍 町'], ['spot', '🗺 観光'], ['food', '🍽 グルメ'], ['gift', '🎁 おみやげ'], ['words', '💬 ことば'], ['sky', '🌠 そら・お祭り'], ['local', '🧭 ご当地もの'], ['data', '📊 記録']];
   let body = '';
-  if (tab === 'dex') { const ids = Object.keys(DEX); body = `<p class="note">${J(`${Object.keys(st.dex).length} / ${ids.length} 種類を見つけました`, `Found ${Object.keys(st.dex).length} of ${ids.length}`)}</p><div class="grid">${ids.map(id => { const e = st.dex[id], D = DEX[id]; return e ? `<div class="card"><div class="em">${D[0]}</div><b>${D[1]}</b><small>${D[2]}</small><small class="m">${J(`${e.n}回・はじめて：${e.place || ''}`, `×${e.n} · first seen: ${tr(e.place || '')}`)}</small></div>` : `<div class="card no"><div class="em">？</div><b>？？？</b></div>`; }).join('')}</div>`; }
+  if (tab === 'dex') { const ids = Object.keys(DEX); body = `<p class="note">${J(`${Object.keys(st.dex).length} / ${ids.length} 種類を見つけました`, `Found ${Object.keys(st.dex).length} of ${ids.length}`)}</p><div class="grid">${ids.map(id => { const e = st.dex[id], D = DEX[id]; return e ? `<div class="card"><div class="em">${dexPic(id)}</div><b>${D[1]}</b><small>${D[2]}</small><small class="m">${J(`${e.n}回・はじめて：${e.place || ''}`, `×${e.n} · first seen: ${tr(e.place || '')}`)}</small></div>` : `<div class="card no"><div class="em">？</div><b>？？？</b></div>`; }).join('')}</div>`; }
   if (tab === 'lm') { body = `<p class="note">${J('窓から見えた名所', 'Sights seen from the window')} ${ALL_LM.filter(l => st.lm[l.key]).length} / ${ALL_LM.length}<br><small>${J('アプリを開いているときに、近くを通ると記録されます', 'Recorded when you pass nearby with the app open')}</small></p><div class="list">${ALL_LM.map(l => `<div class="${st.lm[l.key] ? '' : 'no'}">${st.lm[l.key] ? '✅' : '⬜'} ${st.lm[l.key] ? tr(l.name) : '???'}<small>${tr(l.key)}</small></div>`).join('')}</div>`; }
   if (tab === 'stamp') { const names = new Set(); for (const id in LEGS) for (const s of LEGS[id].stops) names.add(s[0]); const arr = [...names]; body = `<p class="note">${J('通った町', 'Towns visited')} ${arr.filter(n => st.stamps[n]).length} / ${arr.length}</p><div class="stamps">${arr.map(n => `<div class="stamp ${st.stamps[n] ? '' : 'no'}" ${st.stamps[n] ? `data-fact="${n}"` : ''}>${st.stamps[n] ? tr(n) : '?'}${st.stamps[n] > 1 ? `<small>×${st.stamps[n]}</small>` : ''}</div>`).join('')}</div><p class="note"><small>${J('町をタッチすると豆知識が読めます', 'Tap a town to read a fun fact')}</small></p>`; }
   const empty = t => `<p class="note">${t}</p>`;
@@ -5742,7 +5751,7 @@ function upcoming() {
     items.push({ ev, t: g, e: '🌑', ph: [e[11] === 'A' ? J('金環日食', 'Annular solar eclipse') : J('皆既日食', 'Solar eclipse'), ''], links: wikiA(eclWiki(g, true)) + eclMap(e), name: e[11] === 'T' ? J('皆既日食', 'Total solar eclipse') : e[11] === 'A' ? J('金環日食', 'Annular solar eclipse') : J('部分日食', 'Partial solar eclipse'), when: `${fmtWhen(g)}${J('ごろ', '')}・${inDays(g)}`, desc: J(`見える地域：${e[12][0]}。その時間にその近くを走っていれば、窓の外が欠けた太陽で暗くなります。`, `Visible from ${e[12][1]}. If you're nearby at that time, the light outside will dim.`), res, tip });
   }
   // スーパームーン
-  for (const t of fullMoons(now - 864e5, end)) if (isSuper(t)) items.push({ t, e: '🌕', name: J('スーパームーン', 'Supermoon'), ph: [J('スーパームーン', 'Supermoon'), ''], links: wikiA(J('スーパームーン', 'Supermoon')), when: `${fmtWhen(t)}・${inDays(t)}`, desc: J(`いつもより大きく明るい満月（地球から約${fmt(Math.round(moonDist(t) / 1000) * 1000)}km）。`, `A bigger, brighter full moon, about ${fmt(Math.round(moonDist(t) / 1000) * 1000)} km away.`), res: [{ v: 3, t: J('晴れていれば、どこでも見られます', 'Visible anywhere if clear'), leg: '' }] });
+  for (const t of fullMoons(now - 864e5, end)) if (isSuper(t)) items.push({ key: 'su', t, e: '🌕', name: J('スーパームーン', 'Supermoon'), ph: [J('スーパームーン', 'Supermoon'), ''], links: wikiA(J('スーパームーン', 'Supermoon')), when: `${fmtWhen(t)}・${inDays(t)}`, desc: J(`いつもより大きく明るい満月（地球から約${fmt(Math.round(moonDist(t) / 1000) * 1000)}km）。`, `A bigger, brighter full moon, about ${fmt(Math.round(moonDist(t) / 1000) * 1000)} km away.`), res: [{ v: 3, t: J('晴れていれば、どこでも見られます', 'Visible anywhere if clear'), leg: '' }] });
   // お祭り
   const today = localDn(now, 9);
   for (const f of ALLF) {
@@ -5767,8 +5776,8 @@ function nextBig(after) { // 案内期間より先の大きな天体ショー
   return [s && J(`🌑 ${fmtDay(Math.floor(solarMax(s) / 864e5))}　${s[11] === 'T' ? '皆既日食' : '金環日食'}（${s[12][0]}）`, `🌑 ${fmtDay(Math.floor(solarMax(s) / 864e5))}: ${s[11] === 'T' ? 'total' : 'annular'} solar eclipse (${s[12][1]})`), l && J(`🌕 ${fmtDay(Math.floor(lunarMax(l) / 864e5))}　皆既月食（月が出ている場所ならどこでも）`, `🌕 ${fmtDay(Math.floor(lunarMax(l) / 864e5))}: total lunar eclipse (anywhere the moon is up)`)].filter(Boolean);
 }
 function skyLogHtml() {
-  const v = Object.values(st.sky || {}).sort((a, b) => b.at - a.at);
-  return v.length ? `<div class="grid">${v.map(e => `<div class="card"><div class="em">${e.e}</div><b>${EN ? e.en : e.ja}</b><small class="m">${fdDate(e.at)}${J('・', ' · ')}${placeText(e.where)}</small><span class="ilinks">${wikiA((EN ? e.en : e.ja).replace(/[（(].*$/, '').trim())}</span></div>`).join('')}</div>` : `<p class="note">${J('まだありません。流星群・月食・日食・スーパームーンを窓から見たり、お祭りの町を通ったりすると記録されます。', 'Nothing yet. Meteor showers, eclipses, supermoons and festivals you see are recorded here.')}</p>`;
+  const v = Object.entries(st.sky || {}).map(([key, e]) => ({ key, ...e })).sort((a, b) => b.at - a.at);
+  return v.length ? `<div class="grid">${v.map(e => `<div class="card"><div class="em">${skyPic(e.key, e.e)}</div><b>${EN ? e.en : e.ja}</b><small class="m">${fdDate(e.at)}${J('・', ' · ')}${placeText(e.where)}</small><span class="ilinks">${wikiA((EN ? e.en : e.ja).replace(/[（(].*$/, '').trim())}</span></div>`).join('')}</div>` : `<p class="note">${J('まだありません。流星群・月食・日食・スーパームーンを窓から見たり、お祭りの町を通ったりすると記録されます。', 'Nothing yet. Meteor showers, eclipses, supermoons and festivals you see are recorded here.')}</p>`;
 }
 /* ----- イベントに間に合うプラン ----- */
 let EVITEMS = [];
@@ -5793,7 +5802,7 @@ function planForks(ch, uptoKm) { // プランで通る分かれ道（いまの�
 function showPlan(i) {
   const it = EVITEMS[i]; if (!it) return;
   const pl = findPlan(it);
-  if (!pl) { modal(`<h2>${it.e} ${it.name}</h2><p>${J('ざんねん、どのルート・どの速さでも間に合うプランが見つかりませんでした。', 'Sorry, no route or speed gets you there in time.')}</p><button class="big ghost" id="pl-back">${J('もどる', 'Back')}</button>`); $('#pl-back').onclick = () => showEvents(); return; }
+  if (!pl) { modal(`<h2>${skyPic(it.key, it.e)} ${it.name}</h2><p>${J('ざんねん、どのルート・どの速さでも間に合うプランが見つかりませんでした。', 'Sorry, no route or speed gets you there in time.')}</p><button class="big ghost" id="pl-back">${J('もどる', 'Back')}</button>`); $('#pl-back').onclick = () => showEvents(); return; }
   const r = pl.r, upto = r.km != null ? r.km : projKm(r.t, pl.sp, 1), forks = planForks(pl.ch, upto);
   const steps = [];
   if (st.parked) steps.push(`▶ ${J(`いま${st.parked}を出発すると`, `If you leave ${tr(st.parked)} now`)}`);
@@ -5803,7 +5812,7 @@ function showPlan(i) {
   steps.push(`🚐 ${J(`速さ：時速<b>${pl.sp}</b>km`, `Speed: <b>${pl.sp}</b> km/h`)}${pl.sp === st.speed ? J('（いまのまま）', ' (no change)') : J(`（いまは時速${st.speed}km）`, ` (now ${st.speed} km/h)`)}`);
   if (it.city) steps.push(`📍 ${J(`<b>${tr(it.city)}</b>に <b>${fmtWhen(r.ta)}</b>ごろ到着。`, `Arrive in <b>${tr(it.city)}</b> around <b>${fmtWhen(r.ta)}</b>. `)}${r.v === 3 ? J(`ちょうど${it.nat ? '見ごろ' : 'お祭り'}の期間です。町に停車します`, 'It\'s on then. The van will park there') : J(`${it.nat ? '見ごろ' : 'お祭り'}（${fmtDay(r.r[0])}から）まで町に停車して待ちます`, `The van will park and wait until ${fmtDay(r.r[0])}`)}`);
   else steps.push(`🔭 ${J(`<b>${fmtWhen(r.t)}</b>ごろ、<b>${placeAtP(r.p)}</b>のあたりで見られます`, `Around <b>${fmtWhen(r.t)}</b>, near <b>${placeAtP(r.p)}</b>`)}${r.r ? J(`（${r.r.total ? '皆既日食' : r.r.annular ? '金環日食' : `太陽の${Math.round(r.r.f * 100)}%がかくれる`}）`, ` (${r.r.total ? 'total eclipse' : r.r.annular ? 'annular eclipse' : `${Math.round(r.r.f * 100)}% covered`})`) : ''}`);
-  modal(`<h2>🧭 ${J('間に合うプラン', 'Plan to get there')}</h2><div class="evc${it.city ? ' fest' : ''}"><div class="eve">${it.e}</div><div><b>${it.name}</b><small>${it.when}</small></div></div>
+  modal(`<h2>🧭 ${J('間に合うプラン', 'Plan to get there')}</h2><div class="evc${it.city ? ' fest' : ''}"><div class="eve">${skyPic(it.key, it.e)}</div><div><b>${it.name}</b><small>${it.when}</small></div></div>
     <ol class="plan">${steps.map(t => `<li>${t}</li>`).join('')}</ol>
     <p class="note"><small>${J('途中で速さを変えたり、ほかの町で止まったりすると、到着がずれます。', 'Changing speed or stopping in other towns will shift the arrival.')}</small></p>
     <button class="big" id="pl-ok">${J('このプランにする', 'Use this plan')}</button><button class="big ghost" id="pl-back">${J('もどる', 'Back')}</button>`);
@@ -5812,7 +5821,7 @@ function showPlan(i) {
     tick();
     for (const f of forks) { st.choices[f.key] = f.id; if (st.auto) delete st.auto[f.key]; }
     st.speed = pl.sp;
-    st.plan = { e: it.e, name: it.name, city: it.city || null, km: it.city ? r.km : null, t: it.city ? r.ta : r.t, end: it.city ? (r.r[1] + 1) * 864e5 - cityTz(it.city) * 36e5 : r.t + 6 * 36e5 };
+    st.plan = { key: it.key, e: it.e, name: it.name, city: it.city || null, km: it.city ? r.km : null, t: it.city ? r.ta : r.t, end: it.city ? (r.r[1] + 1) * 864e5 - cityTz(it.city) * 36e5 : r.t + 6 * 36e5 };
     save(); S.tiles.clear(); updateHud(); closeModal();
     toast(`🧭 ${J(`プランを決めました：${it.name}`, `Plan set: ${it.name}`)}<small>${it.city ? J(`${tr(it.city)}に${fmtWhen(r.ta)}ごろ到着`, `Arriving in ${tr(it.city)} around ${fmtWhen(r.ta)}`) : J(`${fmtWhen(r.t)}ごろ ${placeAtP(r.p)}のあたり`, `Around ${fmtWhen(r.t)} near ${placeAtP(r.p)}`)}</small>`, 5000);
   };
@@ -5820,14 +5829,14 @@ function showPlan(i) {
 function planNote() {
   const p = st.plan; if (!p) return '';
   const eta = p.km != null ? Date.now() + Math.max(0, p.km - st.km) / st.speed * 36e5 : p.t;
-  return `<br><small>🧭 ${J(`予定：${p.e}${p.name}`, `Plan: ${p.e} ${p.name}`)}${p.city ? J(`（${tr(p.city)}に${fmtWhen(eta)}ごろ）`, ` (${tr(p.city)} around ${fmtWhen(eta)})`) : J(`（${fmtWhen(p.t)}ごろ）`, ` (around ${fmtWhen(p.t)})`)}</small>`;
+  return `<br><small>🧭 ${J(`予定：${skyPic(p.key, p.e)}${p.name}`, `Plan: ${skyPic(p.key, p.e)} ${p.name}`)}${p.city ? J(`（${tr(p.city)}に${fmtWhen(eta)}ごろ）`, ` (${tr(p.city)} around ${fmtWhen(eta)})`) : J(`（${fmtWhen(p.t)}ごろ）`, ` (around ${fmtWhen(p.t)})`)}</small>`;
 }
 function showEvents(tab = 'next') {
   let body = '';
   if (tab === 'next') {
     const { items, days } = upcoming(); EVITEMS = items;
     body = `${st.plan ? `<div class="evc plancur"><div class="eve">🧭</div><div><b>${J('いまのプラン', 'Current plan')}</b><small>${planNote().replace(/^<br><small>|<\/small>$/g, '')}</small><button class="mini" id="pl-cancel">${J('プランをやめる', 'Cancel plan')}</button></div></div>` : ''}<p class="note">${J(`いまの速さ（時速${st.speed}km）で世界を1周するのに約${Math.round(roughLap() / (st.speed * 24))}日。少し余裕をみて、<b>${Math.round(days)}日先</b>までのできごとを案内します。`, `At ${st.speed} km/h a lap takes about ${Math.round(roughLap() / (st.speed * 24))} days. Here is what's coming in the next <b>${Math.round(days)} days</b>.`)}${st.stopMode && st.stopMode !== 'none' ? `<br><small>${J('町で停車すると、予定より遅れます', 'Stopping in towns will delay these estimates')}</small>` : ''}</p>
-      ${items.length ? items.map(x => `<div class="evc${x.nat ? ' nat' : x.fest ? ' fest' : ''}"><div class="eve">${x.e}</div><div><b>${x.name}</b><small>${x.when}</small><p>${x.desc}</p>${(x.res || []).length ? summarize(x.res) : ''}${x.tip || ''}${x.ph ? phBox(x.ph[0], x.ph[1], 'ev') : ''}${x.links ? `<span class="ilinks">${x.links}</span>` : ''}${x.ev ? `<button class="mini planb" data-plan="${EVITEMS.indexOf(x)}">🧭 ${J('間に合うプランを見る', 'Plan to get there')}</button>` : ''}</div></div>`).join('') : `<p class="note">${J('この期間には、大きなできごとはありません。', 'Nothing big in this period.')}</p>`}
+      ${items.length ? items.map(x => `<div class="evc${x.nat ? ' nat' : x.fest ? ' fest' : ''}"><div class="eve">${skyPic(x.key, x.e)}</div><div><b>${x.name}</b><small>${x.when}</small><p>${x.desc}</p>${(x.res || []).length ? summarize(x.res) : ''}${x.tip || ''}${x.ph ? phBox(x.ph[0], x.ph[1], 'ev') : ''}${x.links ? `<span class="ilinks">${x.links}</span>` : ''}${x.ev ? `<button class="mini planb" data-plan="${EVITEMS.indexOf(x)}">🧭 ${J('間に合うプランを見る', 'Plan to get there')}</button>` : ''}</div></div>`).join('') : `<p class="note">${J('この期間には、大きなできごとはありません。', 'Nothing big in this period.')}</p>`}
       ${constSection()}
       ${(() => { const nb = nextBig(Date.now() + days * 864e5); return nb.length ? `<h3>${J('その先の大きな天体ショー', 'Big sky shows further ahead')}</h3>${nb.map(t => `<p class="note">${t}</p>`).join('')}` : ''; })()}
       <p class="note"><small>${J('日食・月食の時刻は EclipseWise（Fred Espenak）の予報をもとにしています。お祭りや季節のできごとの日にちは例年の目安です。', 'Eclipse predictions by Fred Espenak, EclipseWise.com. Festival and seasonal dates are typical dates.')}</small></p>`;
@@ -5841,7 +5850,7 @@ function showEvents(tab = 'next') {
 function skyRecord(key, e, ja, en) {
   st.sky = st.sky || {}; if (st.sky[key] || st.preview) return false;
   st.sky[key] = { e, ja, en, at: Date.now(), where: placeKey() }; save();
-  toast(`${e} <b>${EN ? en : ja}</b><small>${J('「これからのできごと」の「見たもの」にのりました', 'Added to your sky & festival log')}</small>`, 5000);
+  toast(`${skyPic(key, e)} <b>${EN ? en : ja}</b><small>${J('「これからのできごと」の「見たもの」にのりました', 'Added to your sky & festival log')}</small>`, 5000);
   return true;
 }
 
@@ -5893,7 +5902,7 @@ function skyCheck() {
   S.LE = lunarAt(ms);
   S.SE = solarNow(P.ll[0], P.ll[1], ms);
   const f = festNow(P, ms);
-  if (f !== S.fest) { S.fest = f; if (f) { const d = localDn(ms, cityTz(f[1])); skyRecord(`fe:${f[0]}:${new Date(d * 864e5).getUTCFullYear()}`, f[2], isNat(f) ? f[3] : `${f[3]}（${f[1]}）`, isNat(f) ? f[4] : `${f[4]} (${tr(f[1])})`) || toast(`${f[2]} ${isNat(f) ? J(`いまは <b>${f[3]}</b> の季節です`, `It's the season: <b>${f[4]}</b>`) : J(`${tr(f[1])}では <b>${f[3]}</b> をやっています！`, `<b>${f[4]}</b> is on in ${tr(f[1])}!`)}`, 4500); } }
+  if (f !== S.fest) { S.fest = f; if (f) { const d = localDn(ms, cityTz(f[1])); skyRecord(`fe:${f[0]}:${new Date(d * 864e5).getUTCFullYear()}`, f[2], isNat(f) ? f[3] : `${f[3]}（${f[1]}）`, isNat(f) ? f[4] : `${f[4]} (${tr(f[1])})`) || toast(`${skyPic('fe:' + f[0], f[2])} ${isNat(f) ? J(`いまは <b>${f[3]}</b> の季節です`, `It's the season: <b>${f[4]}</b>`) : J(`${tr(f[1])}では <b>${f[3]}</b> をやっています！`, `<b>${f[4]}</b> is on in ${tr(f[1])}!`)}`, 4500); } }
   const MV = S.MV;
   if (S.SE && S.SE.f > .03 && sunAlt(P.ll[0], P.ll[1], ms) > 0) skyRecord(`so:${S.SE.e[0]}`, '🌑', S.SE.total ? '皆既日食' : S.SE.annular ? '金環日食' : '部分日食', S.SE.total ? 'Total solar eclipse' : S.SE.annular ? 'Annular solar eclipse' : 'Partial solar eclipse');
   if (S.LE && MV && MV.alt > 0 && (S.LE.um > 0 || S.LE.pd > .3)) { const k = lunarKind(S.LE.e); skyRecord(`lu:${S.LE.e[0].slice(0, 10)}`, '🌕', k === 'total' ? '皆既月食' : k === 'partial' ? '部分月食' : '半影月食', k === 'total' ? 'Total lunar eclipse' : k === 'partial' ? 'Partial lunar eclipse' : 'Penumbral lunar eclipse'); }
@@ -5907,7 +5916,7 @@ function eventSoon() {
   for (const e of LUNAR) { const g = lunarMax(e); if (g > now && g < now + 36 * 36e5 && e[1] > 0) hits.push([`lu:${e[0]}`, '🌕', J(`${fmtWhen(g)}ごろ 月食`, `Lunar eclipse around ${fmtWhen(g)}`), J('月が出ていれば窓から見られます', 'Watch from the window if the moon is up')]); }
   for (const e of SOLAR) { const g = solarMax(e); if (g > now && g < now + 36 * 36e5) hits.push([`so:${e[0]}`, '🌑', J(`${fmtWhen(g)}ごろ 日食`, `Solar eclipse around ${fmtWhen(g)}`), J(`見える地域：${e[12][0]}`, `Visible from ${e[12][1]}`)]); }
   const canNote = NOTIFY && document.hidden && NOTE_OK && Notification.permission === 'granted';
-  for (const [k, e, t, b] of hits) { if (canNote) notify('ev:' + k, `${e} ${t}`, b); if (!S.evToast) S.evToast = new Set(); if (!document.hidden && !S.evToast.has(k)) { S.evToast.add(k); toast(`${e} ${t}<small>${b}</small>`, 5000); } }
+  for (const [k, e, t, b] of hits) { if (canNote) notify('ev:' + k, `${e} ${t}`, b); if (!S.evToast) S.evToast = new Set(); if (!document.hidden && !S.evToast.has(k)) { S.evToast.add(k); toast(`${skyPic(k, e)} ${t}<small>${b}</small>`, 5000); } }
 }
 setInterval(eventSoon, 20 * 6e4);
 setTimeout(eventSoon, 5000);
@@ -6067,11 +6076,11 @@ function seeLocal(id) {
   if (st.local[id]) return;
   st.local[id] = { at: Date.now(), where: placeKey() }; save();
   const L0 = LOCAL[id];
-  toast(`${L0[0]} <b>${locName(id)}</b><small>${EN ? L0[4] : L0[3]}<br>${J('記録の「ご当地もの」にのりました', 'Added to “Local finds” in your log')}</small>`, 6500);
+  toast(`${localPic(id)} <b>${locName(id)}</b><small>${EN ? L0[4] : L0[3]}<br>${J('記録の「ご当地もの」にのりました', 'Added to “Local finds” in your log')}</small>`, 6500);
 }
 function localLogHtml() {
   const ids = Object.keys(LOCAL), seen = ids.filter(k => (st.local || {})[k]);
-  return `<p class="note">${J(`見つけたご当地もの ${seen.length} / ${ids.length}`, `Local finds ${seen.length} / ${ids.length}`)}<br><small>${J('その土地ならではの乗りもの・家や木・音・空・くらしの時間。はじめて出会うと記録されます', 'Local vehicles, houses and trees, sounds, skies and daily life, recorded the first time you meet them')}</small></p><div class="grid">${ids.map(k => { const e = (st.local || {})[k], L0 = LOCAL[k]; return e ? `<div class="card"><div class="em">${L0[0]}</div><b>${locName(k)}</b><small>${EN ? L0[4] : L0[3]}</small><small class="m">${fdDate(e.at)}${J('・', ' · ')}${placeText(e.where)}</small><span class="ilinks">${wikiA(EN ? L0[6] : L0[5])}</span></div>` : `<div class="card no"><div class="em">？</div><b>？？？</b></div>`; }).join('')}</div>`;
+  return `<p class="note">${J(`見つけたご当地もの ${seen.length} / ${ids.length}`, `Local finds ${seen.length} / ${ids.length}`)}<br><small>${J('その土地ならではの乗りもの・家や木・音・空・くらしの時間。はじめて出会うと記録されます', 'Local vehicles, houses and trees, sounds, skies and daily life, recorded the first time you meet them')}</small></p><div class="grid">${ids.map(k => { const e = (st.local || {})[k], L0 = LOCAL[k]; return e ? `<div class="card"><div class="em">${localPic(k)}</div><b>${locName(k)}</b><small>${EN ? L0[4] : L0[3]}</small><small class="m">${fdDate(e.at)}${J('・', ' · ')}${placeText(e.where)}</small><span class="ilinks">${wikiA(EN ? L0[6] : L0[5])}</span></div>` : `<div class="card no"><div class="em">？</div><b>？？？</b></div>`; }).join('')}</div>`;
 }
 
 /* ----- 1 乗りもの ----- */
@@ -6434,9 +6443,9 @@ function drawSignTip() { // いちばん手前に説明の吹き出しを描く�
   if (!h && S.mouse) { const [mx, my] = S.mouse; h = hits.filter(q => mx > q[0] - 6 && mx < q[2] + 6 && my > q[1] - 6 && my < q[3] + 6).sort((u, v) => (u[2] - u[0]) * (u[3] - u[1]) - (v[2] - v[0]) * (v[3] - v[1]))[0] || null; }
   const cv0 = document.getElementById('cv'); if (cv0) { const cur = h ? 'help' : ''; if (cv0.style.cursor !== cur) cv0.style.cursor = cur; }
   if (!h) return; const tx0 = hitText2(h[4]) || hitText(h[4]); if (!tx0) return;
-  const tx = [tx0[0], tx0[1]], hint = S.mouse && !(S.pin && S.pin.touch) ? J('クリックで くわしく', 'Click for more') : J('もう一度タップで くわしく', 'Tap again for more');
+  const art = artCanvas(hitArt(h[4])), tx = [art ? tx0[0].replace(/^\S+\s/, '') : tx0[0], tx0[1]], hint = S.mouse && !(S.pin && S.pin.touch) ? J('クリックで くわしく', 'Click for more') : J('もう一度タップで くわしく', 'Tap again for more');
   const fs = clamp(Math.min(W, H) / 38, 11, 15), maxW = Math.min(W * .7, 320);
-  c.font = `700 ${fs}px sans-serif`; const w1 = c.measureText(tx[0]).width;
+  const iw = art ? fs * 1.7 : 0; c.font = `700 ${fs}px sans-serif`; const w1 = c.measureText(tx[0]).width + iw;
   c.font = `${fs * .85}px sans-serif`; const lines = wrapTxt(tx[1], maxW), w2 = Math.max(c.measureText(hint).width, ...lines.map(l => c.measureText(l).width));
   const bw = Math.min(Math.max(w1, w2), maxW) + 22, bh = fs * 1.5 + (lines.length + 1) * fs * 1.15 + 12;
   const isField = h[4][0] === 'C', fp = (S.pin && S.pin.pt) || S.mouse, ax = isField && fp ? fp[0] : (h[0] + h[2]) / 2, ay = isField && fp ? fp[1] - 10 : h[1] - 4;
@@ -6444,7 +6453,7 @@ function drawSignTip() { // いちばん手前に説明の吹き出しを描く�
   c.fillStyle = 'rgba(255,252,244,.96)'; c.strokeStyle = 'rgba(80,60,40,.35)'; c.lineWidth = 1;
   c.beginPath(); c.roundRect ? c.roundRect(bx, by, bw, bh, 8) : c.rect(bx, by, bw, bh); c.fill(); c.stroke();
   if (by < ay) { c.beginPath(); c.moveTo(ax - 6, by + bh); c.lineTo(ax, by + bh + 7); c.lineTo(ax + 6, by + bh); c.fill(); }
-  c.textAlign = 'left'; c.fillStyle = '#4a3a2a'; c.font = `700 ${fs}px sans-serif`; c.fillText(tx[0], bx + 11, by + 6 + fs);
+  c.textAlign = 'left'; c.fillStyle = '#4a3a2a'; c.font = `700 ${fs}px sans-serif`; c.fillText(tx[0], bx + 11 + iw, by + 6 + fs); if (art) c.drawImage(art, bx + 9, by + 4, fs * 1.5, fs * 1.5);
   c.fillStyle = '#6f5f4b'; c.font = `${fs * .85}px sans-serif`; lines.forEach((l, i) => c.fillText(l, bx + 11, by + 8 + fs * 1.5 + i * fs * 1.15 + fs * .7));
   c.fillStyle = '#b07a3a'; c.fillText(hint, bx + 11, by + 8 + fs * 1.5 + lines.length * fs * 1.15 + fs * .7);
 }
@@ -6704,7 +6713,7 @@ function stormCheck(W8) {
     else if (lat < 0) kind = m >= 11 || m <= 4 ? (lon > -140 && lon < -20 ? null : 'cyclone') : null;
   }
   S.storm = { kind, w };
-  if (kind && !S.stormSaid) { S.stormSaid = 1; const L0 = LOCAL[kind]; if ((st.local || {})[kind]) toast(`🌀 <b>${J(`${L0[1]}が来ています`, `A ${L0[2].toLowerCase()} is passing`)}</b><small>${J(`風速 ${Math.round(w)} km/h。景色が大きくゆれています`, `Wind ${Math.round(w)} km/h — the scenery is shaking`)}</small>`, 5000); else seeLocal(kind); }
+  if (kind && !S.stormSaid) { S.stormSaid = 1; const L0 = LOCAL[kind]; if ((st.local || {})[kind]) toast(`${localPic(kind)} <b>${J(`${L0[1]}が来ています`, `A ${L0[2].toLowerCase()} is passing`)}</b><small>${J(`風速 ${Math.round(w)} km/h。景色が大きくゆれています`, `Wind ${Math.round(w)} km/h — the scenery is shaking`)}</small>`, 5000); else seeLocal(kind); }
 }
 function bendOf(p) {
   if (!S.storm || !/^(tree|conifer|pine|palm|bush|bamboo|cypress|birch|eucalyptus|acacia|olive)$/.test(p.type)) return 0;
@@ -6779,8 +6788,8 @@ function infoQuery(key) {
 }
 function openInfo(key) {
   const tx = hitText(key) || hitText2(key); if (!tx) return; const q = infoQuery(key);
-  S.pin = null;
-  modal(`<h2>${tx[0]}</h2><p>${tx[1]}</p>${q ? `<p class="ilinks">${wikiA(q)}</p>` : ''}<button class="big ghost" data-close>${J('とじる', 'Close')}</button>`, 'info');
+  S.pin = null; const art = hitArt(key), h2 = art ? tx[0].replace(/^(\S+)\s/, (m, e) => pic(art, e) + ' ') : tx[0];
+  modal(`<h2>${h2}</h2><p>${tx[1]}</p>${q ? `<p class="ilinks">${wikiA(q)}</p>` : ''}<button class="big ghost" data-close>${J('とじる', 'Close')}</button>`, 'info');
 }
 
 /* 海の生きものの形 */

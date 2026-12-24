@@ -18,7 +18,7 @@
 | まちがいさがし | 幼児向け、写真でも遊べる（題材8つ・間違い11種類、年れい別） | v1.3（シールの絵を描きおろしに、問題の絵に太いふち） | [公開ページ](https://games.hajimaruyo.com/machigai/) | [machigai.md](machigai.md) |
 | 都道府県パズル | 都道府県（47）と アメリカの州（50）の形をはめる。地図とことば（日本語・English）を えらべる、こどもステージつき | v0.12 | [公開ページ](https://games.hajimaruyo.com/todofuken/)（アメリカは [?map=us](https://games.hajimaruyo.com/todofuken/?map=us)） | [todofuken.md](todofuken.md)・[usa-states.md](usa-states.md) |
 | アメリカ 州パズル | 都道府県パズルの英語・アメリカ版。50州の形をはめる（こどもステージ15こ・シールずかん） | v0.1 | [かくしURL](https://games.hajimaruyo.com/try-a985755ea1ec1719/) | [usa-states.md](usa-states.md) |
-| キャンピングカー世界一周 | 放置型の車窓の旅 | おみやげ・食べもの・名所の絵を描きおろしに（12/24）まで | [公開ページ](https://games.hajimaruyo.com/camper/) | [camper.md](camper.md) |
+| キャンピングカー世界一周 | 放置型の車窓の旅 | おみやげ・食べもの・名所・生きもの・お祭りの絵を描きおろしに（12/24）まで | [公開ページ](https://games.hajimaruyo.com/camper/) | [camper.md](camper.md) |
 | 大人のぬけぬけリング | 同じ問題を 明るい色・大きな札・漢字の色名で。ゆれ・ふるえ・紙ふぶきなし | 12/13 | [かくしURL](https://games.hajimaruyo.com/try-2718d59781e177ac/) | [nukenuke-ring.md](nukenuke-ring.md)・[otona.md](otona.md) |
 | 大人のふくわらい | お正月の ふくわらいを 落ちついた ことばと声で。お孫さんの写真の顔でも遊べる | v0.7 | [かくしURL](https://games.hajimaruyo.com/try-9628ef16259b7ef6/) | [fukuwarai.md](fukuwarai.md)・[otona.md](otona.md) |
 | 大人のめいろ | 指で道をなぞる迷路を 参道・温泉・富士山などの旅の題材で。大きさ4段階、急かさない | v0.9（絵を描きおろしに） | [かくしURL](https://games.hajimaruyo.com/try-f9d2ec8db2baaf2c/) | [meiro.md](meiro.md)・[otona.md](otona.md) |
@@ -189,7 +189,8 @@
 93. **2026-12-24** つくり手「残りの小さな絵もそろえ…やりましょう」→ ふしぎな いきもの ずかん（ごはん・場所の印）、わんにゃん おせわ（お世話の印）、ころころ ゆきだま・ぽーん！ ボールなげ（始めの画面・ボタンの印）と、全ゲームの ホーム画面の アイコン21こを、絵文字から 描いた絵に（公開は 見てもらって PR の マージ後）。[ikimono.md](ikimono.md)・[osewa.md](osewa.md)・[yukidama.md](yukidama.md)・[pon.md](pon.md)・[games.md](games.md)
 94. **2026-12-24** つくり手「キャンピングカーの声もやりましょう」「確かめた無料の声だけ」→ キャンピングカー世界一周の あいさつの🔊を AIの声に（日本語・方言・カタカナ読み11言語は VOICEVOX、英語など7言語は Kokoro。ほかはスマホの読み上げのまま）。[camper.md](camper.md)
 95. **2026-12-24** つくり手「地名・写真・ラジオを調べて、無料で使えて有料版に使っても問題ないものだけ採用しましょう」→ キャンピングカー世界一周：地名を Natural Earth（パブリックドメイン）から作った表に（ネットにたずねない）、ウィキペディアの写真は決まりを1枚ずつ確かめて 撮った人と決まりを表示、ラジオは お店のアプリでは出さない（無料のウェブページでは残す、つくり手「無料のページの間はラジオを残してください」）。[camper.md](camper.md)
-96. **2026-12-24** つくり手「マージしました」→ キャンピングカー世界一周の 絵の描き直し 3回目の前半（名所・観光223か所を、絵文字から 描いた絵に。公開は 見てもらって PR の マージ後）。[camper.md](camper.md)
+96. **2026-12-24** つくり手「マージしました」→ キャンピングカー世界一周の 絵の描き直し 3回目の前半（名所・観光223か所を、絵文字から 描いた絵に。同じ日に 公開、PR #245）。[camper.md](camper.md)
+97. **2026-12-24** つくり手「２４５マージしました」→ キャンピングカー世界一周の 絵の描き直し 3回目の後半（図鑑の生きもの・ご当地もの・お祭り・季節の便り 210こを、絵文字から 描いた絵に。公開は 見てもらって PR の マージ後）。[camper.md](camper.md)
 
 ## お金の方針（2026-10-23 決定）
 
