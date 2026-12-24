@@ -199,6 +199,7 @@ html.otona body{font-size:18px}
 <div id="say"></div>
 <canvas id="fx"></canvas>
 
+<script src="../common/art.js"></script>
 <script src="../common/kakin.js"></script>
 <script>
 'use strict';
@@ -300,58 +301,59 @@ let L = pickLang();
 const T = () => TEXT[L];
 
 /* ---------- でてくるもの ---------- */
-// [id, えもじ, ja, en]（id は 声ファイルの名前にも つかう）
+// [id, '@絵の id', ja, en]（id は 声ファイルの名前にも つかう）
 const CATS = {
-  ani: { art: 'elephant', icon: '🐘', bg: ['#fff3c9', '#ffd98a'], items: [
-    ['dog', '🐕', 'いぬ', 'dog'], ['cat', '🐈', 'ねこ', 'cat'], ['elephant', '🐘', 'ぞう', 'elephant'], ['giraffe', '🦒', 'きりん', 'giraffe'],
-    ['lion', '🦁', 'ライオン', 'lion'], ['panda', '🐼', 'パンダ', 'panda'], ['rabbit', '🐇', 'うさぎ', 'rabbit'], ['monkey', '🐒', 'おさる', 'monkey'],
-    ['cow', '🐄', 'うし', 'cow'], ['pig', '🐖', 'ぶた', 'pig'], ['chicken', '🐓', 'にわとり', 'chicken'], ['penguin', '🐧', 'ペンギン', 'penguin'],
-    ['zebra', '🦓', 'しまうま', 'zebra'], ['bear', '🐻', 'くま', 'bear'], ['frog', '🐸', 'かえる', 'frog'], ['horse', '🐎', 'うま', 'horse'] ] },
-  car: { art: 'car', icon: '🚗', bg: ['#e3f0ff', '#b9d8ff'], items: [
-    ['car', '🚗', 'くるま', 'car'], ['bus', '🚌', 'バス', 'bus'], ['firetruck', '🚒', 'しょうぼうしゃ', 'fire truck'], ['ambulance', '🚑', 'きゅうきゅうしゃ', 'ambulance'],
-    ['police', '🚓', 'パトカー', 'police car'], ['train', '🚃', 'でんしゃ', 'train'], ['shinkansen', '🚄', 'しんかんせん', 'bullet train'], ['plane', '✈️', 'ひこうき', 'airplane'],
-    ['heli', '🚁', 'ヘリコプター', 'helicopter'], ['rocket', '🚀', 'ロケット', 'rocket'], ['bike', '🚲', 'じてんしゃ', 'bicycle'], ['tractor', '🚜', 'トラクター', 'tractor'],
-    ['ship', '🚢', 'ふね', 'ship'], ['truck', '🚚', 'トラック', 'truck'] ] },
-  food: { art: 'apple', icon: '🍎', bg: ['#ffe6ee', '#ffc2d4'], items: [
-    ['apple', '🍎', 'りんご', 'apple'], ['banana', '🍌', 'バナナ', 'banana'], ['strawberry', '🍓', 'いちご', 'strawberry'], ['watermelon', '🍉', 'すいか', 'watermelon'],
-    ['grapes', '🍇', 'ぶどう', 'grapes'], ['onigiri', '🍙', 'おにぎり', 'rice ball'], ['bread', '🍞', 'パン', 'bread'], ['cake', '🍰', 'ケーキ', 'cake'],
-    ['icecream', '🍦', 'ソフトクリーム', 'ice cream'], ['donut', '🍩', 'ドーナツ', 'donut'], ['carrot', '🥕', 'にんじん', 'carrot'], ['pizza', '🍕', 'ピザ', 'pizza'],
-    ['peach', '🍑', 'もも', 'peach'], ['corn', '🌽', 'とうもろこし', 'corn'] ] },
-  sea: { art: 'octopus', icon: '🐙', bg: ['#dcf6ff', '#9fe0f5'], items: [
-    ['fish', '🐟', 'さかな', 'fish'], ['octopus', '🐙', 'たこ', 'octopus'], ['crab', '🦀', 'かに', 'crab'], ['dolphin', '🐬', 'いるか', 'dolphin'],
-    ['whale', '🐳', 'くじら', 'whale'], ['shark', '🦈', 'さめ', 'shark'], ['turtle', '🐢', 'かめ', 'turtle'], ['squid', '🦑', 'いか', 'squid'],
-    ['tropical', '🐠', 'ねったいぎょ', 'tropical fish'], ['puffer', '🐡', 'ふぐ', 'pufferfish'], ['shrimp', '🦐', 'えび', 'shrimp'], ['shell', '🐚', 'かいがら', 'seashell'] ] },
-  nat: { art: 'butterfly', icon: '🦋', bg: ['#e6f8dc', '#bfeaa8'], items: [
-    ['butterfly', '🦋', 'ちょうちょ', 'butterfly'], ['ladybug', '🐞', 'てんとうむし', 'ladybug'], ['bee', '🐝', 'はち', 'bee'], ['snail', '🐌', 'かたつむり', 'snail'],
-    ['caterpillar', '🐛', 'いもむし', 'caterpillar'], ['ant', '🐜', 'あり', 'ant'], ['sunflower', '🌻', 'ひまわり', 'sunflower'], ['tulip', '🌷', 'チューリップ', 'tulip'],
-    ['rainbow', '🌈', 'にじ', 'rainbow'], ['sun', '☀️', 'おひさま', 'sun'], ['moon', '🌙', 'おつきさま', 'moon'], ['snowman', '⛄', 'ゆきだるま', 'snowman'],
-    ['tree', '🌳', 'き', 'tree'], ['mushroom', '🍄', 'きのこ', 'mushroom'] ] }
+  ani: { art: 'elephant', bg: ['#fff3c9', '#ffd98a'], items: [
+    ['dog', '@dog', 'いぬ', 'dog'], ['cat', '@cat', 'ねこ', 'cat'], ['elephant', '@elephant', 'ぞう', 'elephant'], ['giraffe', '@giraffe', 'きりん', 'giraffe'],
+    ['lion', '@lion', 'ライオン', 'lion'], ['panda', '@panda', 'パンダ', 'panda'], ['rabbit', '@rabbit', 'うさぎ', 'rabbit'], ['monkey', '@monkey', 'おさる', 'monkey'],
+    ['cow', '@u_cow', 'うし', 'cow'], ['pig', '@pig', 'ぶた', 'pig'], ['chicken', '@h_hen', 'にわとり', 'chicken'], ['penguin', '@penguin', 'ペンギン', 'penguin'],
+    ['zebra', '@k_zebra', 'しまうま', 'zebra'], ['bear', '@bear', 'くま', 'bear'], ['frog', '@frog', 'かえる', 'frog'], ['horse', '@u_horse', 'うま', 'horse'] ] },
+  car: { art: 'car', bg: ['#e3f0ff', '#b9d8ff'], items: [
+    ['car', '@car', 'くるま', 'car'], ['bus', '@k_bus', 'バス', 'bus'], ['firetruck', '@k_firetruck', 'しょうぼうしゃ', 'fire truck'], ['ambulance', '@k_ambulance', 'きゅうきゅうしゃ', 'ambulance'],
+    ['police', '@k_police', 'パトカー', 'police car'], ['train', '@o_densha', 'でんしゃ', 'train'], ['shinkansen', '@k_shinkansen', 'しんかんせん', 'bullet train'], ['plane', '@airplane', 'ひこうき', 'airplane'],
+    ['heli', '@k_heli', 'ヘリコプター', 'helicopter'], ['rocket', '@rocket', 'ロケット', 'rocket'], ['bike', '@k_bike', 'じてんしゃ', 'bicycle'], ['tractor', '@u_tractor', 'トラクター', 'tractor'],
+    ['ship', '@m_ship', 'ふね', 'ship'], ['truck', '@k_truck', 'トラック', 'truck'] ] },
+  food: { art: 'apple', bg: ['#ffe6ee', '#ffc2d4'], items: [
+    ['apple', '@m_apple', 'りんご', 'apple'], ['banana', '@banana', 'バナナ', 'banana'], ['strawberry', '@strawberry', 'いちご', 'strawberry'], ['watermelon', '@m_suika', 'すいか', 'watermelon'],
+    ['grapes', '@m_grape', 'ぶどう', 'grapes'], ['onigiri', '@k_onigiri', 'おにぎり', 'rice ball'], ['bread', '@k_bread', 'パン', 'bread'], ['cake', '@a_cake', 'ケーキ', 'cake'],
+    ['icecream', '@k_softcream', 'ソフトクリーム', 'ice cream'], ['donut', '@donut', 'ドーナツ', 'donut'], ['carrot', '@carrot', 'にんじん', 'carrot'], ['pizza', '@k_pizza', 'ピザ', 'pizza'],
+    ['peach', '@m_peach', 'もも', 'peach'], ['corn', '@u_corn', 'とうもろこし', 'corn'] ] },
+  sea: { art: 'octopus', bg: ['#dcf6ff', '#9fe0f5'], items: [
+    ['fish', '@fish', 'さかな', 'fish'], ['octopus', '@octopus', 'たこ', 'octopus'], ['crab', '@crab', 'かに', 'crab'], ['dolphin', '@dolphin', 'いるか', 'dolphin'],
+    ['whale', '@whale', 'くじら', 'whale'], ['shark', '@k_shark', 'さめ', 'shark'], ['turtle', '@k_turtle', 'かめ', 'turtle'], ['squid', '@k_squid', 'いか', 'squid'],
+    ['tropical', '@clownfish', 'ねったいぎょ', 'tropical fish'], ['puffer', '@m_fugu', 'ふぐ', 'pufferfish'], ['shrimp', '@shrimp', 'えび', 'shrimp'], ['shell', '@shell', 'かいがら', 'seashell'] ] },
+  nat: { art: 'butterfly', bg: ['#e6f8dc', '#bfeaa8'], items: [
+    ['butterfly', '@butterfly', 'ちょうちょ', 'butterfly'], ['ladybug', '@ladybug', 'てんとうむし', 'ladybug'], ['bee', '@bee', 'はち', 'bee'], ['snail', '@snail', 'かたつむり', 'snail'],
+    ['caterpillar', '@caterpillar', 'いもむし', 'caterpillar'], ['ant', '@h_ant', 'あり', 'ant'], ['sunflower', '@sunflower', 'ひまわり', 'sunflower'], ['tulip', '@tulip', 'チューリップ', 'tulip'],
+    ['rainbow', '@h_rainbow', 'にじ', 'rainbow'], ['sun', '@sun', 'おひさま', 'sun'], ['moon', '@moon', 'おつきさま', 'moon'], ['snowman', '@snowman', 'ゆきだるま', 'snowman'],
+    ['tree', '@tree', 'き', 'tree'], ['mushroom', '@mushroom', 'きのこ', 'mushroom'] ] }
 };
-// おとな版の 題材（顔のある絵は 出さない。和の物・季節は 新しく描いた art/o_*.svg）
+// おとな版の 題材（顔のある絵は 出さない。絵は w_*: ほそい ふち・落ちついた 色）
 const O_CATS = {
-  wa: { art: 'o_torii', icon: '⛩️', bg: ['#f6ecdc', '#e8d3b0'], items: [
-    ['o_torii', '⛩️', '鳥居', 'torii gate'], ['o_daruma', '🎎', 'だるま', 'daruma'], ['o_furin', '🎐', '風鈴', 'wind chime'], ['o_chochin', '🏮', '提灯', 'paper lantern'],
-    ['o_sensu', '🪭', '扇子', 'folding fan'], ['o_koinobori', '🎏', 'こいのぼり', 'carp streamers'], ['o_kasa', '☂️', '和傘', 'paper umbrella'], ['o_fuji', '🗻', '富士山', 'Mt. Fuji'] ] },
-  kisetsu: { art: 'o_sakura', icon: '🌸', bg: ['#eef4e6', '#cfe2bd'], items: [
-    ['o_sakura', '🌸', '桜', 'cherry blossoms'], ['o_momiji', '🍁', 'もみじ', 'maple leaf'], ['sunflower', '🌻', 'ひまわり', 'sunflower'], ['tulip', '🌷', 'チューリップ', 'tulip'],
-    ['rainbow', '🌈', '虹', 'rainbow'], ['tree', '🌳', '木', 'tree'] ] },
-  shoku: { art: 'o_dango', icon: '🍡', bg: ['#f8ece6', '#ecd0c2'], items: [
-    ['o_dango', '🍡', 'お団子', 'dango'], ['o_yunomi', '🍵', 'お茶', 'green tea'], ['onigiri', '🍙', 'おにぎり', 'rice ball'], ['apple', '🍎', 'りんご', 'apple'],
-    ['peach', '🍑', '桃', 'peach'], ['grapes', '🍇', 'ぶどう', 'grapes'], ['watermelon', '🍉', 'すいか', 'watermelon'], ['strawberry', '🍓', 'いちご', 'strawberry'],
-    ['banana', '🍌', 'バナナ', 'banana'], ['corn', '🌽', 'とうもろこし', 'corn'] ] },
-  car: { art: 'shinkansen', icon: '🚄', bg: ['#e8eef6', '#c6d4e6'], items: [
-    ['shinkansen', '🚄', '新幹線', 'bullet train'], ['train', '🚃', '電車', 'train'], ['bus', '🚌', 'バス', 'bus'], ['plane', '✈️', '飛行機', 'airplane'],
-    ['ship', '🚢', '船', 'ship'], ['bike', '🚲', '自転車', 'bicycle'], ['firetruck', '🚒', '消防車', 'fire truck'], ['tractor', '🚜', 'トラクター', 'tractor'] ] }
+  wa: { art: 'o_torii', bg: ['#f6ecdc', '#e8d3b0'], items: [
+    ['o_torii', '@w_torii', '鳥居', 'torii gate'], ['o_daruma', '@w_daruma', 'だるま', 'daruma'], ['o_furin', '@w_furin', '風鈴', 'wind chime'], ['o_chochin', '@w_chochin', '提灯', 'paper lantern'],
+    ['o_sensu', '@w_sensu', '扇子', 'folding fan'], ['o_koinobori', '@w_koinobori', 'こいのぼり', 'carp streamers'], ['o_kasa', '@w_kasa', '和傘', 'paper umbrella'], ['o_fuji', '@w_fuji', '富士山', 'Mt. Fuji'] ] },
+  kisetsu: { art: 'o_sakura', bg: ['#eef4e6', '#cfe2bd'], items: [
+    ['o_sakura', '@w_sakura', '桜', 'cherry blossoms'], ['o_momiji', '@w_momiji', 'もみじ', 'maple leaf'], ['sunflower', '@w_himawari', 'ひまわり', 'sunflower'], ['tulip', '@w_tulip', 'チューリップ', 'tulip'],
+    ['rainbow', '@w_niji', '虹', 'rainbow'], ['tree', '@w_ki', '木', 'tree'] ] },
+  shoku: { art: 'o_dango', bg: ['#f8ece6', '#ecd0c2'], items: [
+    ['o_dango', '@w_dango', 'お団子', 'dango'], ['o_yunomi', '@w_yunomi', 'お茶', 'green tea'], ['onigiri', '@w_onigiri', 'おにぎり', 'rice ball'], ['apple', '@w_ringo', 'りんご', 'apple'],
+    ['peach', '@w_momo', '桃', 'peach'], ['grapes', '@w_budo', 'ぶどう', 'grapes'], ['watermelon', '@w_suika', 'すいか', 'watermelon'], ['strawberry', '@w_ichigo', 'いちご', 'strawberry'],
+    ['banana', '@w_banana', 'バナナ', 'banana'], ['corn', '@w_morokoshi', 'とうもろこし', 'corn'] ] },
+  car: { art: 'shinkansen', bg: ['#e8eef6', '#c6d4e6'], items: [
+    ['shinkansen', '@w_shinkansen', '新幹線', 'bullet train'], ['train', '@w_densha', '電車', 'train'], ['bus', '@w_bus', 'バス', 'bus'], ['plane', '@w_hikoki', '飛行機', 'airplane'],
+    ['ship', '@w_fune', '船', 'ship'], ['bike', '@w_jitensha', '自転車', 'bicycle'], ['firetruck', '@w_shobosha', '消防車', 'fire truck'], ['tractor', '@w_tractor', 'トラクター', 'tractor'] ] }
 };
 if (OTONA) { for (const k of Object.keys(CATS)) delete CATS[k]; Object.assign(CATS, O_CATS); }
-const ITEMS = []; // { id, e, cat, n:{ja,en} }
-for (const c in CATS) for (const [id, e, ja, en] of CATS[c].items) ITEMS.push({ id, e, cat: c, n: { ja, en } });
+const ITEMS = []; // { id, a:絵の id, cat, n:{ja,en} }
+for (const c in CATS) for (const [id, a, ja, en] of CATS[c].items) ITEMS.push({ id, a: a.slice(1), cat: c, n: { ja, en } });
 const ITEM_BY = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 const nameOf = it => it.photo ? it.name : it.n[L] || it.n.en;
-/* こたえの 絵（2026-12-04〜）: 絵文字を やめて、キューと おなじ 絵柄で 描いた art/<id>.svg を つかう（作りかたは tools/make_art.py） */
+/* こたえの 絵（v0.10〜）: ほかの ゲームと おなじ 描いた絵 ../common/art/<絵の id>.svg（作りかたは tools/art/、この ゲームで 足した 絵は tools/art/kezuri.py）。
+   CATS の '@…' が 絵の id（tools/make_app.cjs が この しるしを 読んで オフラインの 一覧に 入れる） */
 const ART = {};
 function art(id) { let a = ART[id]; if (!a) { a = ART[id] = { img: new Image(), ok: false }; a.img.onload = () => { a.ok = true; }; a.img.src = artUrl(id); } return a; }
-const artUrl = id => `art/${id}.svg?v=1`;
+const artUrl = id => Art.byId(ITEM_BY[id].a);
 function artDraw(c, id, x, y, size) { const a = art(id); if (!a.ok) return; c.drawImage(a.img, x - size / 2, y - size / 2, size, size); }
 const catIcon = c => c === 'all' ? '⭐' : c === 'home' ? '📷' : `<img class="ci" alt="" src="${artUrl(CATS[c].art)}">`;
 ITEMS.forEach(i => art(i.id));
@@ -1054,7 +1056,7 @@ function demoInit() {
   x.fillStyle = gr; x.fillRect(0, 0, S, S);
   x.fillStyle = '#aab1bc'; x.font = `900 ${S * .5}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('?', S / 2, S / 2);
   const base = document.createElement('canvas'); base.width = c.width; base.height = c.height; base.getContext('2d').drawImage(c, 0, 0);
-  dm = { S, dpr, c, x, base, last: performance.now(), id: pick(['elephant', 'firetruck', 'strawberry', 'octopus', 'butterfly', 'lion', 'rocket']) };
+  dm = { S, dpr, c, x, base, last: performance.now(), id: pick(OTONA ? ['o_daruma', 'o_chochin', 'o_fuji', 'strawberry', 'o_momiji', 'shinkansen'] : ['elephant', 'firetruck', 'strawberry', 'octopus', 'butterfly', 'lion', 'rocket']) };
 }
 function drawDemo(now) {
   if (!$('#title').classList.contains('on')) return;
