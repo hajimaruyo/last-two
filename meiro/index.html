@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <script src="../common/nozoom.js"></script>
+<script src="../common/art.js"></script>
 <meta name="theme-color" content="#ffe9a8">
 <title>ゆびで めいろ</title>
 <style>
@@ -71,6 +72,8 @@ img.pic{width:1.12em;height:1.12em;vertical-align:-.2em;display:inline-block}
 .panel{background:var(--card);border-radius:28px;padding:22px 20px;width:min(380px,100%);text-align:center;box-shadow:0 8px 0 rgba(120,80,20,.18);animation:panelIn .45s cubic-bezier(.3,1.5,.5,1)}
 @keyframes panelIn{from{transform:scale(.6);opacity:0}}
 .panel h2{margin:0;font-size:32px;color:var(--accent)}
+#reward img{display:block;width:120px;height:120px;margin:0 auto}
+#bookList img{display:block;width:36px;height:36px}
 #reward{font-size:96px;line-height:1.1;margin:8px 0;animation:jump 1s ease-in-out infinite}
 @keyframes jump{50%{transform:translateY(-14px) rotate(-6deg)}}
 .panel p{margin:4px 0 14px}
@@ -138,7 +141,7 @@ html.otona #say{-webkit-text-stroke:2px var(--accent)}
 <canvas id="confetti"></canvas>
 <div id="clear"><div class="panel">
   <h2 data-t="goal"></h2>
-  <div id="reward">🐻</div>
+  <div id="reward"></div>
   <p data-t="gotSticker"></p>
   <button class="big" id="btnNext"><span class="ico">▶️</span><span data-t="next"></span></button>
   <button class="big" id="btnBack"><span class="ico">🏠</span><span data-t="back"></span></button>
@@ -444,10 +447,14 @@ const LEVELS = OTONA ? [
 let level = store.get('meiro-level', 1);
 let guide = store.get('meiro-guide', 'always');
 let theme = THEMES[0];
-/* 主役・ゴール・ひろうものの 絵（2026-12-22〜）: 絵文字を やめて、この ゲームだけの 絵 art/<id>.svg を つかう（作りかたは tools/make_art.py）。おとな版は まだ 絵文字 */
-const ART_ID = OTONA ? {} : { '🐶': 'dog', '🏠': 'house', '🦴': 'bone', '🐰': 'rabbit', '🥕': 'carrot', '🍓': 'strawberry', '🐧': 'penguin', '🐟': 'fish', '❄️': 'snow', '🐝': 'bee', '🌻': 'sunflower', '🍯': 'honey', '🚀': 'rocket', '🌙': 'moon', '⭐': 'star', '🚗': 'car', '🏁': 'flag', '🍩': 'donut' };
+/* 主役・ゴール・ひろうものの 絵（2026-12-22〜）: 絵文字を やめて、この ゲームだけの 絵 art/<id>.svg を つかう（作りかたは tools/make_art.py）。
+   ちょうちょ・きらきらと、おとな版の 旅の 絵（2026-12-24〜）は common/art/ の もの（id の 頭に @） */
+const ART_ID = OTONA ? {
+  '🚶': '@w_tabibito', '⛩️': '@w_torii', '🌸': '@w_sakura', '🧳': '@w_trunk', '♨️': '@w_onsen', '🍡': '@w_kushi', '🚂': '@w_kisha', '🗻': '@w_fuji', '🍱': '@w_bento', '⛵': '@w_yacht', '🏝️': '@w_shima', '🐚': '@w_kai',
+  '🐈': '@w_neko', '🍵': '@w_yunomi', '🐟': '@w_sakana', '🦋': '@w_cho', '🌼': '@w_nogiku', '🍃': '@w_ha', '✨': '@w_kira', '⭐': '@w_hoshi'
+} : { '🦋': '@butterfly', '✨': '@t_kira', '🐶': 'dog', '🏠': 'house', '🦴': 'bone', '🐰': 'rabbit', '🥕': 'carrot', '🍓': 'strawberry', '🐧': 'penguin', '🐟': 'fish', '❄️': 'snow', '🐝': 'bee', '🌻': 'sunflower', '🍯': 'honey', '🚀': 'rocket', '🌙': 'moon', '⭐': 'star', '🚗': 'car', '🏁': 'flag', '🍩': 'donut' };
 const ART = {};
-const artUrl = id => `art/${id}.svg?v=1`;
+const artUrl = id => id[0] === '@' ? Art.byId(id.slice(1)) : `art/${id}.svg?v=1`;
 Object.values(ART_ID).forEach(id => { const a = ART[id] = { img: new Image(), ok: false, cv: {} }; a.img.onload = () => { a.ok = true; }; a.img.src = artUrl(id); });
 const pic = ch => ART_ID[ch] ? `<img class="pic" alt="" src="${artUrl(ART_ID[ch])}">` : ch; // 画面の 文字の中に おく 絵
 function artCanvas(a, px) { // 毎コマ SVG から 描くと おもいので、大きさごとに 1まい 作っておく
@@ -650,7 +657,7 @@ function goal() {
   if (!OTONA) confetti();
   const book = store.get('meiro-book', []);
   const r = pick(OTONA ? O_REWARDS : REWARDS); book.push(r); store.set('meiro-book', book);
-  $('#reward').textContent = r;
+  $('#reward').innerHTML = rewardPic(r);
   clearTimeout(clearTimer);
   clearTimer = setTimeout(() => { if (state === 'clear') { $('#clear').classList.add('on'); window.Cue&&Cue.yatta(); } }, 1700);
 }
@@ -808,6 +815,10 @@ const O_REWARDS = ['🎐', '🏮', '🍵', '🎎', '🎏', '🍁', '🌸', '🍡
 const REWARDS = ['🐻', '🐼', '🐨', '🦁', '🐯', '🐸', '🐵', '🐷', '🐮', '🐹', '🦊', '🐱', '🐶', '🐰', '🐧', '🐤', '🦄', '🐳', '🐬', '🐙', '🦋', '🐞', '🌈', '🍎', '🍓', '🍌', '🍉', '🍦', '🍩', '🧁', '🚂', '🚒', '🚑', '🚜', '✈️', '⛵', '🎈', '🎁', '⚽', '🌟'];
 
 /* ---------- 課金（../common/kakin.js、いまは おためし） ---------- */
+/* シールの 絵（2026-12-24〜）: 絵文字を やめて、描いた絵 common/art/ を つかう（はじめの 40こ＝シール、つぎの 20こ＝おとな版の 思い出の品。順番は REWARDS・O_REWARDS と おなじ）。
+   きろくは 前と おなじ 絵文字の まま（前に あつめた シールも 新しい 絵で 出る） */
+const GAME_ART = "bear panda koala lion h_tiger frog monkey pig u_cow hamster fox cat dog rabbit penguin chick unicorn whale dolphin octopus butterfly ladybug h_rainbow m_apple strawberry banana m_suika a_ice donut t_cupcake loco k_firetruck k_ambulance u_tractor airplane sailboat toyballoon gift ball star w_furin w_chochin w_yunomi w_hina w_koinobori w_momiji w_sakura w_dango w_tokkuri w_sensu w_mangetsu w_onigiri w_pochi w_kadomatsu w_hasu w_mikan w_tsuki w_funsui w_nihon w_sasa";
+const rewardPic = e => { const i = (OTONA ? O_REWARDS : REWARDS).indexOf(e); return i < 0 ? e : `<img alt="" src="${Art.byId(GAME_ART.split(' ')[i + (OTONA ? 40 : 0)])}">`; };
 const FREE_HEROES = 2; // むりょうは 🐶 と 🐰
 const heroOpen = i => i < FREE_HEROES || Kakin.full();
 Kakin.setup(OTONA ? {
@@ -829,7 +840,7 @@ function renderTitle() {
   $('#heroes').innerHTML = THEMES.map((t, i) => `<button data-t="${i}" class="${heroOpen(i) ? '' : 'kk-lock'}"><span class="ico">${pic(t.hero)}</span>${T().heroes[t.id]}</button>`).join('');
   const book = store.get('meiro-book', []);
   $('#bookCount').textContent = book.length ? T().bookN(book.length) : '';
-  $('#bookList').innerHTML = book.length ? book.slice(-40).map(e => `<span>${e}</span>`).join('') : `<span class="empty">${T().bookEmpty}</span>`;
+  $('#bookList').innerHTML = book.length ? book.slice(-40).map(e => `<span>${rewardPic(e)}</span>`).join('') : `<span class="empty">${T().bookEmpty}</span>`;
   $('#btnSnd').textContent = soundOn ? T().sndOn : T().sndOff; $('#btnLang').textContent = T().lang;
 }
 function goTitle() {
