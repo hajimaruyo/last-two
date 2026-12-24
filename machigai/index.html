@@ -788,7 +788,7 @@ const OBJ = {
     eye1(c, -s * .15, -s * .18, s * .035, FACE === 'sleep'); eye1(c, s * .15, -s * .18, s * .035, FACE === 'sleep' || FACE === 'wink');
     c.strokeStyle = '#1b4332'; c.lineWidth = s * .02; c.beginPath(); if (FACE === 'surprise') { c.arc(0, s * .06, s * .05, 0, 7); } else c.arc(0, -s * .02, s * .15, .3, Math.PI - .3); c.stroke();
     c.fillStyle = accOf(o, this); blob(c, -s * .2, s * .04, s * .04); blob(c, s * .2, s * .04, s * .04); } },
-  snowman: { cols: ['#ffffff', '#e3f2fd'], n: 3, ns: [1, 5], acc: '#ff4d6d', accs: ['#4361ee', '#52b788', '#ffd60a'], face: 1, asym: 1, rot: 1, draw(c, s, col, o) {
+  snowman: { cols: ['#ffffff', '#8cc6f2', '#ffb6cf'], n: 3, ns: [1, 5], acc: '#ff4d6d', accs: ['#4361ee', '#52b788', '#ffd60a'], face: 1, asym: 1, rot: 1, draw(c, s, col, o) {
     c.fillStyle = col; c.strokeStyle = '#b0c4de'; c.lineWidth = s * .01;
     blob(c, 0, s * .2, s * .24); blob(c, 0, -s * .16, s * .17);
     eyes(c, 0, -s * .2, s * .45, .16); c.fillStyle = '#ff9f1c'; c.beginPath(); c.moveTo(0, -s * .14); c.lineTo(s * .14, -s * .12); c.lineTo(0, -s * .1); c.fill();
@@ -878,7 +878,7 @@ Object.assign(OBJ, {
     c.strokeStyle = '#c9a26b'; c.lineWidth = s * .04; c.beginPath(); c.moveTo(0, s * .48); c.lineTo(0, -s * .45); c.stroke();
     const n = nOf(o, this), cs = [col, '#fff8ee', accOf(o, this), col];
     for (let i = 0; i < n; i++) { c.fillStyle = cs[i]; blob(c, 0, -s * .3 + i * s * .2, s * .11); } } },
-  mikan: { cols: ['#f39c12', '#e67e22', '#f1c40f'], n: 2, ns: [0, 1], acc: '#5a8f3c', accs: ['#2d6a4f', '#a3c96b'], asym: 1, rot: 1, draw(c, s, col, o) {
+  mikan: { cols: ['#f28a1c', '#f7dd4a', '#8fb548'], n: 2, ns: [0, 1], acc: '#5a8f3c', accs: ['#2d6a4f', '#a3c96b'], asym: 1, rot: 1, draw(c, s, col, o) {
     c.fillStyle = col; oval(c, 0, s * .04, s * .27, s * .23);
     c.fillStyle = 'rgba(255,255,255,.25)'; oval(c, -s * .1, -s * .04, s * .06, s * .04);
     c.fillStyle = '#6b5a2a'; blob(c, 0, -s * .18, s * .025);
@@ -892,14 +892,14 @@ Object.assign(OBJ, {
     c.fillStyle = col; blob(c, 0, -s * .1, s * .27);
     c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = s * .025; for (const r of [.08, .14, .2]) { c.beginPath(); c.arc(-s * .06, s * .1, r * s, Math.PI * 1.1, Math.PI * 1.75); c.stroke(); }
     c.fillStyle = accOf(o, this); blob(c, s * .1, -s * .2, s * .07); } },
-  kakejiku: { cols: ['#f3efe6', '#e9dcc0'], n: 2, ns: [1, 3], acc: '#3d5a80', accs: ['#6b4f3a', '#7a2e2e'], rot: 1, draw(c, s, col, o) {
+  kakejiku: { cols: ['#f3efe6', '#d9b26a', '#a9c3a0'], n: 2, ns: [1, 3], acc: '#3d5a80', accs: ['#6b4f3a', '#7a2e2e'], rot: 1, draw(c, s, col, o) {
     c.fillStyle = accOf(o, this); c.fillRect(-s * .2, -s * .48, s * .4, s * .92);
     c.fillStyle = col; c.fillRect(-s * .15, -s * .36, s * .3, s * .64);
     c.fillStyle = '#5a4a3a'; c.fillRect(-s * .24, -s * .5, s * .48, s * .04); c.fillRect(-s * .24, s * .43, s * .48, s * .05);
     c.fillStyle = 'rgba(40,40,40,.75)'; const n = nOf(o, this);
     for (let i = 0; i < n; i++) { const x = -s * .1 + i * s * .1; c.beginPath(); c.moveTo(x - s * .07, s * .15); c.lineTo(x, -s * .05 - i * s * .03); c.lineTo(x + s * .07, s * .15); c.closePath(); c.fill(); }
     c.fillStyle = '#c0392b'; blob(c, s * .08, -s * .24, s * .04); } },
-  onigiri: { cols: ['#ffffff', '#fff6e0'], n: 0, ns: [4, 6], acc: '#1d2d2a', accs: ['#4a5a3a'], rot: 1, draw(c, s, col, o) {
+  onigiri: { cols: ['#ffffff', '#dfae62', '#d79bb8'], n: 0, ns: [4, 6], acc: '#1d2d2a', accs: ['#4a5a3a'], rot: 1, draw(c, s, col, o) {
     c.fillStyle = col; c.beginPath(); c.moveTo(0, -s * .3); c.quadraticCurveTo(s * .08, -s * .34, s * .3, s * .14); c.quadraticCurveTo(s * .34, s * .26, s * .2, s * .26); c.lineTo(-s * .2, s * .26); c.quadraticCurveTo(-s * .34, s * .26, -s * .3, s * .14); c.quadraticCurveTo(-s * .08, -s * .34, 0, -s * .3); c.fill();
     c.strokeStyle = 'rgba(0,0,0,.12)'; c.lineWidth = s * .015; c.stroke();
     c.fillStyle = accOf(o, this); c.fillRect(-s * .12, s * .04, s * .24, s * .22);
@@ -909,7 +909,7 @@ Object.assign(OBJ, {
     c.fillStyle = col; c.beginPath(); c.moveTo(-s * .32, -s * .06); c.quadraticCurveTo(-s * .3, s * .3, 0, s * .3); c.quadraticCurveTo(s * .3, s * .3, s * .32, -s * .06); c.closePath(); c.fill();
     c.fillRect(-s * .1, s * .28, s * .2, s * .06);
     c.fillStyle = accOf(o, this); const n = nOf(o, this); for (let i = 0; i < n; i++) blob(c, -s * .18 + i * s * .09, s * .08 + Math.abs(i - 2) * s * .02, s * .025); } },
-  yakizakana: { cols: ['#ffffff', '#d9e4ec'], n: 3, ns: [1, 5], acc: '#c9a26b', accs: ['#8d99ae', '#e9c46a'], asym: 1, rot: 1, draw(c, s, col, o) {
+  yakizakana: { cols: ['#ffffff', '#6f9cc4', '#8fae7e'], n: 3, ns: [1, 5], acc: '#c9a26b', accs: ['#8d99ae', '#e9c46a'], asym: 1, rot: 1, draw(c, s, col, o) {
     c.fillStyle = col; oval(c, 0, s * .08, s * .46, s * .2);
     c.fillStyle = 'rgba(0,0,0,.08)'; oval(c, 0, s * .12, s * .4, s * .13);
     c.fillStyle = accOf(o, this); c.beginPath(); c.moveTo(-s * .32, s * .05); c.quadraticCurveTo(0, -s * .12, s * .22, s * .05); c.lineTo(s * .38, -s * .06); c.lineTo(s * .36, s * .16); c.lineTo(s * .22, s * .07); c.quadraticCurveTo(0, s * .2, -s * .32, s * .05); c.fill();
@@ -920,14 +920,14 @@ Object.assign(OBJ, {
     c.fillStyle = accOf(o, this); rrect(c, s * .14, s * .02, s * .14, s * .08, s * .03);
     c.strokeStyle = col; c.lineCap = 'round'; c.lineWidth = s * .035;
     for (const d of [-.05, .05]) { c.beginPath(); c.moveTo(-s * .42, -s * .18 + d * s); c.lineTo(s * .4, s * .02 + d * s); c.stroke(); } } },
-  toro: { cols: ['#9a9a8e', '#b0a999', '#7d7a70'], n: 1, ns: [0, 2], acc: '#ffd166', accs: ['#2b2622', '#ff9f1c'], rot: 1, draw(c, s, col, o) {
+  toro: { cols: ['#cfc8b8', '#66635c', '#7f9f6e'], n: 1, ns: [0, 2], acc: '#ffd166', accs: ['#2b2622', '#ff9f1c'], rot: 1, draw(c, s, col, o) {
     c.fillStyle = col;
     c.fillRect(-s * .22, s * .38, s * .44, s * .08); c.fillRect(-s * .06, s * .1, s * .12, s * .3);
     c.fillRect(-s * .17, s * .02, s * .34, s * .08); c.fillRect(-s * .13, -s * .16, s * .26, s * .18);
     c.beginPath(); c.moveTo(-s * .26, -s * .16); c.lineTo(0, -s * .34); c.lineTo(s * .26, -s * .16); c.closePath(); c.fill(); blob(c, 0, -s * .37, s * .04);
     c.fillStyle = accOf(o, this); const n = nOf(o, this);
     if (n === 1) c.fillRect(-s * .06, -s * .12, s * .12, s * .1); else for (let i = 0; i < n; i++) c.fillRect(-s * .1 + i * s * .12, -s * .12, s * .07, s * .1); } },
-  ishi: { cols: ['#8d8d86', '#a3a39b', '#6e6e68'], asym: 1, draw(c, s, col) {
+  ishi: { cols: ['#bdbbb2', '#5c5b57', '#a8745a'], asym: 1, draw(c, s, col) {
     c.fillStyle = col; c.beginPath(); c.moveTo(-s * .34, s * .2); c.quadraticCurveTo(-s * .32, -s * .12, -s * .05, -s * .16); c.quadraticCurveTo(s * .3, -s * .14, s * .34, s * .2); c.closePath(); c.fill();
     c.fillStyle = 'rgba(255,255,255,.22)'; oval(c, -s * .12, -s * .06, s * .1, s * .04, -.2); c.fillStyle = 'rgba(0,0,0,.12)'; oval(c, 0, s * .22, s * .36, s * .04); } },
   take: { cols: ['#6a994e', '#a7c957', '#386641'], n: 3, ns: [2, 4], acc: '#386641', accs: ['#a7c957', '#e9c46a'], asym: 1, rot: 1, draw(c, s, col, o) {
