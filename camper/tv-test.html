@@ -6527,11 +6527,14 @@ function drawFolk(gy, sc, ctx) {
 }
 
 /* ----- 10 ご当地ラジオ ----- */
-/* 2026-12-24 つくり手「無料で使えて有料版に使っても問題ないものだけ採用」→ 止めた（RADIO_ON = false）。
+/* 2026-12-24 つくり手「無料で使えて有料版に使っても問題ないものだけ採用」→「無料のページの間はラジオを残してください」。
    局の名簿（radio-browser）は自由に使えるが、放送そのものの権利は各局にあり、有料アプリで流すには局ごとの許可が要る。
-   アプリの審査（Apple 5.2.3 など）でも、権利の証明がないラジオは通らない。許可を取れた局ができたら RADIO_OK に入れ、true にもどす。
-   止めているあいだは ラジオのボタンを出さず、図鑑の「ご当地ラジオ」も数に入れない。前に聞いた記録（聞いたラジオ）は残す。 */
-const RADIO_ON = false;
+   アプリの審査（Apple 5.2.3 など）でも、権利の証明がないラジオは通らない。
+   → 無料のウェブページでは出す。お店のアプリ（Android の TWA で開いた・アドレスに ?app=1）では出さない。
+     アプリでは start_url に ?app=1 を付けること。許可を取れた局ができたら RADIO_OK に入れて、アプリでも出す形を考える。
+   出さないときは ラジオのボタンを消し、図鑑の「ご当地ラジオ」も数に入れない。前に聞いた記録（聞いたラジオ）は残す。 */
+const STORE_APP = (() => { let a = document.referrer.indexOf('android-app://') === 0 || /[?&]app=1(&|$)/.test(location.search); try { if (a) sessionStorage.setItem('camper-storeapp', '1'); else a = sessionStorage.getItem('camper-storeapp') === '1'; } catch (e) { } return a; })();
+const RADIO_ON = !STORE_APP;
 if (!RADIO_ON) delete LOCAL.radio;
 const RADIO = { a: null, list: null, cc: '', cur: null, on: false, busy: false, tried: {} };
 const RB_HOSTS = ['de1', 'nl1', 'at1', 'de2', 'fi1'];
