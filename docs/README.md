@@ -18,7 +18,7 @@
 | まちがいさがし | 幼児向け、写真でも遊べる（題材8つ・間違い11種類、年れい別） | v1.3（シールの絵を描きおろしに、問題の絵に太いふち） | [公開ページ](https://games.hajimaruyo.com/machigai/) | [machigai.md](machigai.md) |
 | 都道府県パズル | 都道府県（47）と アメリカの州（50）の形をはめる。地図とことば（日本語・English）を えらべる、こどもステージつき | v0.12 | [公開ページ](https://games.hajimaruyo.com/todofuken/)（アメリカは [?map=us](https://games.hajimaruyo.com/todofuken/?map=us)） | [todofuken.md](todofuken.md)・[usa-states.md](usa-states.md) |
 | アメリカ 州パズル | 都道府県パズルの英語・アメリカ版。50州の形をはめる（こどもステージ15こ・シールずかん） | v0.1 | [かくしURL](https://games.hajimaruyo.com/try-a985755ea1ec1719/) | [usa-states.md](usa-states.md) |
-| キャンピングカー世界一周 | 放置型の車窓の旅 | おみやげ・食べものなどの絵を描きおろしに（12/24）まで | [公開ページ](https://games.hajimaruyo.com/camper/) | [camper.md](camper.md) |
+| キャンピングカー世界一周 | 放置型の車窓の旅 | おみやげ・食べもの・名所の絵を描きおろしに（12/24）まで | [公開ページ](https://games.hajimaruyo.com/camper/) | [camper.md](camper.md) |
 | 大人のぬけぬけリング | 同じ問題を 明るい色・大きな札・漢字の色名で。ゆれ・ふるえ・紙ふぶきなし | 12/13 | [かくしURL](https://games.hajimaruyo.com/try-2718d59781e177ac/) | [nukenuke-ring.md](nukenuke-ring.md)・[otona.md](otona.md) |
 | 大人のふくわらい | お正月の ふくわらいを 落ちついた ことばと声で。お孫さんの写真の顔でも遊べる | v0.7 | [かくしURL](https://games.hajimaruyo.com/try-9628ef16259b7ef6/) | [fukuwarai.md](fukuwarai.md)・[otona.md](otona.md) |
 | 大人のめいろ | 指で道をなぞる迷路を 参道・温泉・富士山などの旅の題材で。大きさ4段階、急かさない | v0.9（絵を描きおろしに） | [かくしURL](https://games.hajimaruyo.com/try-f9d2ec8db2baaf2c/) | [meiro.md](meiro.md)・[otona.md](otona.md) |
@@ -185,7 +185,8 @@
 89. **2026-12-24** つくり手「そうしてください」（残っている絵文字の一覧を見て、入口ページの印を 替える案に）→ 入口ページ（games/・play/・ぜんぶ あそべる いりぐち）の ゲームの印を、絵文字から 描いた絵に（v0.6。同じ日に 公開、PR #240）。[games.md](games.md)
 90. **2026-12-24** つくり手「そうしてください」→ 都道府県パズル の 日本の 地図を English で 遊ぶ ときの 声（県の 名前・名物・完成）も AI の声に（v0.12。同じ日に 公開、PR #239）。[todofuken.md](todofuken.md)
 91. **2026-12-24** つくり手「そうしてください」→ キャンピングカー世界一周の 絵の描き直し 1回目（おみやげ・ひろいもの・窓辺の小物 など154こを、絵文字から 描いた絵に。同じ日に 公開、PR #241）。[camper.md](camper.md)
-92. **2026-12-24** つくり手「マージしました」→ キャンピングカー世界一周の 絵の描き直し 2回目（食べもの115品を、絵文字から 描いた絵に。公開は 見てもらって PR の マージ後）。[camper.md](camper.md)
+92. **2026-12-24** つくり手「マージしました」→ キャンピングカー世界一周の 絵の描き直し 2回目（食べもの115品を、絵文字から 描いた絵に。同じ日に 公開、PR #242）。[camper.md](camper.md)
+93. **2026-12-24** つくり手「マージしました」→ キャンピングカー世界一周の 絵の描き直し 3回目の前半（名所・観光223か所を、絵文字から 描いた絵に。公開は 見てもらって PR の マージ後）。[camper.md](camper.md)
 
 ## お金の方針（2026-10-23 決定）
 
