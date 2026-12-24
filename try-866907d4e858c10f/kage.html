@@ -107,6 +107,7 @@ body:not(.adult) .opt.shake{animation:shake .4s ease}
 
 <script>/* うごかなかったとき、何が起きたかを 画面に出す（つくり手が 知らせやすいように） */
 window.addEventListener('error',e=>{try{const x=document.getElementById('toast');x.textContent='うまく うごきませんでした：'+(e.message||'')+' '+((e.filename||'').split('/').pop())+':'+(e.lineno||'');x.hidden=false}catch(_){}});</script>
+<script src="pics.js"></script>
 <script src="kage-bank.js"></script>
 <script src="kage.js"></script>
 <script>
@@ -147,9 +148,8 @@ const TEXT={
 };
 const t=(k,v)=>{let s=(LANG==='ja'&&OTONA&&TEXT.jaA[k]!==undefined)?TEXT.jaA[k]:TEXT[LANG][k];if(s===undefined)s=TEXT.ja[k];if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 
-/* 絵（Twemoji の SVG。読めないときは 端末の絵文字） */
-function code(e){let c=Array.from(e).map(x=>x.codePointAt(0).toString(16));if(c.indexOf('200d')<0)c=c.filter(x=>x!=='fe0f');return c.join('-')}
-const src=e=>'../common/twemoji/'+code(e)+'.svg';
+/* 絵（描きおろし。pics.js。読めないときは 端末の絵文字） */
+const src=Pic.url;
 function img(e){const i=document.createElement('img');i.src=src(e);i.alt='';i.draggable=false;
   i.onerror=()=>{const s=document.createElement('span');s.textContent=e;s.style.cssText='font-size:2.4em;display:flex;align-items:center;justify-content:center;height:100%';i.replaceWith(s)};return i}
 
@@ -177,7 +177,7 @@ function start(mode){
   if(mode==='daily'){
     const day=S.days[ds];const pz=dailyPuzzle(ds);
     if(day&&day.done){G={pz,mode,ds,qi:NQ,trail:day.trail,miss:day.miss,hint:day.hint};showDone();return}
-    const sv=S.play&&S.play.ds===ds?S.play:null;
+    const sv=S.play&&S.play.v===2&&S.play.ds===ds?S.play:null;
     G={pz,mode,ds,qi:sv?sv.qi:0,trail:sv?sv.trail:'',miss:sv?sv.miss:0,hint:sv?sv.hint:0,started:!!sv};
   }else{
     S.prac=(S.prac||0)+1;save();
@@ -187,7 +187,7 @@ function start(mode){
   $('pBack').textContent=t('back');$('pHint').textContent='💡 '+t('hint');
   show('play');question();
 }
-function keep(){if(G.mode!=='daily')return;S.play={ds:G.ds,qi:G.qi,trail:G.trail,miss:G.miss,hint:G.hint};save()}
+function keep(){if(G.mode!=='daily')return;S.play={v:2,ds:G.ds,qi:G.qi,trail:G.trail,miss:G.miss,hint:G.hint};save()}
 function msg(s,cls){const m=$('pMsg');m.textContent=s;m.className='msg'+(cls?' '+cls:'')}
 function dots(){const w=$('pDots'),tr=[...G.trail];w.innerHTML='';for(let i=0;i<NQ;i++){const s=document.createElement('span');if(i<tr.length){s.className='got';s.textContent=tr[i]}else if(i===G.qi)s.className='now';w.appendChild(s)}}
 function question(){
