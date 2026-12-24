@@ -203,6 +203,12 @@ body.full #toasts{top:auto;bottom:calc(70px + env(safe-area-inset-bottom))}
 .lodges span{font-size:26px}.lodges b{font-size:14px}.lodges small{font-size:10px;color:var(--ink2);text-align:center}
 .lodges button.on{border-color:var(--accent);background:var(--accent2)}
 .sight-card{text-align:center;background:linear-gradient(#fff7e6,#fffaf2);border-radius:20px;padding:18px 14px;border:1px solid var(--line)}
+/* 描いた絵 */
+.pic{height:1.25em;width:1.25em;vertical-align:-.28em;object-fit:contain;-webkit-user-drag:none;user-select:none}
+.em .pic{height:1.8em;width:1.8em;vertical-align:middle}.big-em .pic{height:1.35em;width:1.35em;vertical-align:middle}
+#sill .pic{display:block;height:1.4em;width:1.4em;margin:0 -.2em}#sill.many>span .pic{height:1.18em;width:1.18em;margin:0 -.09em}#silltip .pic{display:inline-block;height:1.5em;width:1.5em;margin:0;vertical-align:-.38em}
+.toast .pic{filter:drop-shadow(0 0 1px #fff8e6) drop-shadow(0 0 1px #fff8e6)}
+.palgift .pic{height:2.6em;width:2.6em}
 .big-em{font-size:84px;line-height:1.1;filter:drop-shadow(0 6px 8px rgba(0,0,0,.15));animation:pop .6s ease both}
 .phrase{background:var(--wall);border-radius:14px;padding:12px 14px;margin:8px 0}.phrase small{display:block;font-size:12px;color:var(--ink2)}
 .phrase b{display:block;font-size:24px}.phrase span{display:block;font-size:14px;color:var(--accent);font-weight:700}
@@ -372,6 +378,7 @@ html.txt1 nav,html.txt2 nav{grid-template-columns:repeat(3,1fr)}
 html.txt1 nav button,html.txt2 nav button{font-size:13px;padding:10px 2px}
 html.otona #b-home{display:none}
 </style>
+<script src="../common/art.js"></script>
 <script src="../common/kakin.js"></script>
 <script src="../common/home.js"></script>
 <script src="../common/trial.js"></script>
@@ -3926,7 +3933,7 @@ function drawGroundEvents(gy, sc) {
       const x = e.x0 + W * .35 - (S.t - e.t0) * 45 * S.vf, y = gy + 6 * s, r = 18 * Math.max(1, s), tw = .5 + .5 * Math.sin(S.t * 6);
       e.hit = [x, y, r * 1.6];
       const g = c.createRadialGradient(x, y, 0, x, y, r * 1.8); g.addColorStop(0, `rgba(255,250,200,${.55 + .35 * tw})`); g.addColorStop(1, 'rgba(255,250,200,0)'); c.fillStyle = g; c.fillRect(x - r * 2, y - r * 2, r * 4, r * 4);
-      c.font = `${Math.round(r * 1.1)}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(FINDS[e.item][0], x, y);
+      c.font = `${Math.round(r * 1.1)}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; const av = artCanvas(FIND_ART[e.item]); if (av) c.drawImage(av, x - r * .85, y - r * .85, r * 1.7, r * 1.7); else c.fillText(FINDS[e.item][0], x, y);
       c.fillStyle = `rgba(255,255,255,${tw})`; c.fillText('✨', x + r, y - r);
       if (p < .92) { c.fillStyle = `rgba(255,255,255,${.6 + .4 * tw})`; c.font = `700 ${Math.max(11, 11 * sc)}px sans-serif`; c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 3; c.strokeText(J('タッチ！', 'Tap!'), x, y - r * 1.5); c.fillText(J('タッチ！', 'Tap!'), x, y - r * 1.5); }
       c.textBaseline = 'alphabetic';
@@ -3968,7 +3975,7 @@ function updateHud() {
   const fp = $('#fspark'); if (fp) { const h = st.parked && !st.act ? `<b>🅿️ ${J(`${st.parked}で停車中`, `Parked in ${tr(st.parked)}`)}</b><small>${J('町を観光できます', 'You can go sightseeing')}</small><span><button class="go1" data-act="sight">🗺 ${J('観光する', 'Sightsee')}</button><button data-act="go">▶ ${J('出発', 'Drive on')}</button></span>` : ''; if (fp.dataset.h !== h) { fp.dataset.h = h; fp.innerHTML = h; } }
   if (st.parked) {
     const back = () => J(`あと${durText(Math.max(0, st.act.end - Date.now()) / 36e5)}でもどります`, `Back in ${durText(Math.max(0, st.act.end - Date.now()) / 36e5)}`);
-    const html = st.act ? `<div class="pk-msg">👣 ${st.act.e} ${actName(st.act)}<small>${back()}</small></div><button class="pk-b ghost" data-act="back">${J('早めにもどる', 'Come back early')}</button>`
+    const html = st.act ? `<div class="pk-msg">👣 ${actPic(st.act)} ${actName(st.act)}<small>${back()}</small></div><button class="pk-b ghost" data-act="back">${J('早めにもどる', 'Come back early')}</button>`
       : `<div class="pk-msg">🅿️ ${J(`${st.parked}で停車中`, `Parked in ${tr(st.parked)}`)}<small>${J('観光できます', 'Sightseeing available')}</small></div><button class="pk-b sight${st.stay && st.stay.city === st.parked && Object.keys(st.stay.done).length ? '' : ' pulse'}" data-act="sight">🗺 ${J('観光する', 'Sightsee')}</button><button class="pk-b" data-act="go">▶ ${J('出発', 'Drive on')}</button>`;
     const hk = html.replace(/<small>.*?<\/small>/, '');
     if (pk.dataset.h !== hk) { pk.innerHTML = html; pk.dataset.h = hk; } else if (st.act) pk.querySelector('small').textContent = back();
@@ -3993,6 +4000,29 @@ function updateHud() {
   } else fe.hidden = true;
   updateSill(); $('#win').classList.toggle('sea', sea); $('#winwrap').classList.toggle('sea', sea);
 }
+// ----- 描いた絵（2026-12-24〜）-----
+// おみやげ・ひろいもの・つくった物・ボトルの友だちの贈り物・窓辺の小物は、絵文字のかわりに common/art/ の絵を出す（もとは tools/art/camper1.py ほか）。
+// 絵文字ではなく「品物の名前」で決める（同じ 🏺 でも、ギリシャのつぼと水玉の陶器は別の絵）。絵を読みこめないときは、もとの絵文字を出す。
+const GIFT_ART = { '風鈴': 'p_furin', '金属のおはし': 'c_hashi', 'パンダのぬいぐるみ': 'panda', '馬の置物': 'u_horse', 'マトリョーシカ': 'c_matryoshka', 'りんご': 'm_apple', '青い陶器': 'c_aoisara', 'じゅうたん': 'c_rugred', 'ペルシャじゅうたん': 'c_rugpersia', 'ナザール・ボンジュウ': 'c_nazar', 'バラのせっけん': 'c_rosesoap', '手作りの器': 'c_utsuwa', 'パプリカの粉': 'c_paprika', 'モーツァルトチョコ': 'c_mozart', 'わら細工': 'c_straw', '水玉もようの陶器': 'c_polka', 'ボヘミアガラス': 'c_glass', 'オリーブオイル': 'c_oliveoil', 'せんす（アバニコ）': 'c_abanico', 'テディベア': 'teddy', 'カウベル': 'c_cowbell', 'ラベンダーのにおい袋': 'c_lavender', 'バルセロスのにわとり': 'c_barcelos', 'ベースボールキャップ': 'p_cap', 'レイ': 'c_lei', 'コキーのおもちゃ': 'c_coqui', 'メープルシロップ': 'u_syrup', 'ブロックのおもちゃ': 'c_bricks', 'ダーラナホース': 'c_dala', 'サンタからの手紙': 'c_santaletter', 'トロールの人形': 'c_troll', 'モロッコランプ': 'c_moroccolamp', 'ジャンベ': 'p_djembe', 'オウムの置物': 'p_parrot', 'マテ茶のカップ': 'c_mate', 'モアイの置物': 'c_moai', 'ウユニの塩': 'c_saltbag', 'アルパカのセーター': 'c_alpaca', 'ゾウガメの置物': 'k_turtle', 'パナマ帽': 'c_panama', 'カラフルな織物': 'c_mayacloth', 'ピニャータ': 'c_pinata', '黒真珠': 'c_pearl', '貝のネックレス': 'c_shellneck', 'ひつじのぬいぐるみ': 'h_sheep', 'コアラのぬいぐるみ': 'koala', 'ノンラー': 'c_nonla', '手織りの布': 'c_laocloth', '象のぬいぐるみ': 'elephant', 'ワウ': 'c_wau', 'マーライオンの置物': 'c_merlion', 'セイロンティー': 'c_teatin', '貝がらのかざり': 'c_shellorn', 'ディヤ': 'c_diya', 'アッサル湖の塩': 'c_saltcrystal', 'スカラベのお守り': 'c_scarab', 'ギリシャのつぼ': 'c_amphora', 'ロパペイサ': 'c_lopapeysa', 'シロクマの置物': 'c_stonebear', 'ペンギンのぬいぐるみ': 'penguin', 'ヤシの実の置物': 'c_coconut', '東京タワーの置物': 'm_tower', '京せんす': 'c_kyosensu', 'たこ焼きのキーホルダー': 'c_takokey', '金のしゃちほこの置物': 'c_shachi', '富士山の置物': 'm_fuji', 'もみじまんじゅう': 'c_momijiman', '博多人形': 'c_hakata', '木彫りのクマ': 'c_woodbear', 'イカのおつまみ': 'c_surume', 'ねぶたの小さなかざり': 'c_nebuta', 'こけし': 'c_kokeshi', 'タンチョウの置物': 'c_tancho', 'ベネチアの仮面': 'c_venmask', 'コロッセオの置物': 'c_colosseum', 'エッフェル塔の置物': 'c_eiffel', '自由の女神の置物': 'u_liberty', 'カウボーイハット': 'c_cowboyhat', 'サイコロのキーホルダー': 'c_dicekey', 'ハリウッドの星': 'c_hollywood', 'ケーブルカーの置物': 'c_cablecar', 'マグカップ': 'c_mug' };
+const FIND_ART = { 'bottle': 'c_bottle', 'seaglass': 'c_seaglass', 'sakura': 'c_sakuragai', 'hotate': 'shell', 'mussel': 'c_mussel', 'triton': 'c_triton', 'coral': 'coral', 'coconut': 'c_coconut', 'driftwood': 'c_driftwood', 'cowrie': 'c_cowrie', 'float': 'c_ukidama', 'feather': 'c_feather', 'iceshard': 'c_ice', 'pfeather': 'c_pfeather', 'clover': 'clover', 'maple': 'p_momiji', 'acorn': 'acorn', 'stone': 'c_stone', 'sakurapetal': 'c_petal', 'desertrose': 'c_desertrose', 'salt': 'c_saltcrystal', 'snowflake': 'snow', 'starpiece': 'c_starpiece', 'coin': 'c_coin', 'card': 'c_postcard', 'oldkey': 'c_oldkey' };
+const CRAFT_ART = { 'necklace': 'c_shellneck', 'lamp': 'c_sglamp', 'bookmark': 'c_bookmark', 'boat': 'c_driftboat', 'starjar': 'c_starjar' };
+const PAL_ART = { 'jiwoo': 'c_pouch', 'mei': 'c_tsubamedako', 'luca': 'c_anchor', 'ines': 'c_barcelos', 'sofia': 'c_pinata', 'kai': 'c_lei', 'ingrid': 'c_reindeer', 'ana': 'c_carnival', 'mere': 'c_outrigger', 'noemi': 'c_penguincard', 'pipi': 'c_pebble', 'emma': 'c_wxballoon', 'alex': 'c_compass', 'naja': 'c_dogsled', 'nanoq': 'h_paw', 'sigrun': 'c_starpendant', 'aarav': 'c_inzou' };
+const SILL_ART = { '☕': 'p_coffee', '🍵': 'tea', '🥤': 'p_soda', '🧃': 'a_juice', '🥐': 'c_croissant', '🪴': 'plant', '🗺': 'c_map', '🧭': 'c_compass', '🍙': 'k_onigiri', '🍪': 'a_cookie', '📖': 'c_book', '📷': 'c_camera', '🍊': 'm_mikan', '🍜': 'c_ramen', '🕯': 'candle', '💤': 'c_zzz', '🧸': 'teddy', '☂️': 'h_umbrella', '🧤': 'p_gloves', '🔥': 'c_campfire', '🏕': 'tent', '🌌': 'c_hoshizora', '🛏': 'bed', '🛁': 'a_bath' };
+const pic = (id, e) => id && window.Art ? `<img class="pic" src="${Art.byId(id)}" data-e="${e}" alt="" draggable="false">` : e;
+const giftPic = (name, e) => pic(GIFT_ART[name], e), findPic = id => pic(FIND_ART[id], FINDS[id][0]), craftPic = id => pic(CRAFT_ART[id], CRAFTS[id][0]), palPic = id => pic(PAL_ART[id], PALS[id].gift[0]), sillPic = e => pic(SILL_ART[e], e);
+const actPic = a => a.kind === 'gift' ? giftPic(a.item[1], a.e) : a.e;
+document.addEventListener('error', e => { const t = e.target; if (t && t.classList && t.classList.contains('pic')) t.replaceWith(t.dataset.e); }, true);
+// 車窓（canvas）に描くとき用。いちど小さな画像にしておいて使い回す。まだ読めていないときは null
+const ART_CV = {};
+function artCanvas(id) {
+  if (!id || !window.Art) return null;
+  if (ART_CV[id] === undefined) {
+    ART_CV[id] = null; const im = new Image();
+    im.onload = () => { const v = document.createElement('canvas'); v.width = v.height = 128; v.getContext('2d').drawImage(im, 0, 0, 128, 128); ART_CV[id] = v; };
+    im.src = Art.byId(id);
+  }
+  return ART_CV[id];
+}
 // 窓辺の小物：現地の時間帯と気温で入れかわる
 function updateSill() {
   const hr = localDate().getUTCHours(), w = wx || fakeWx(P.ll), t = w.temp;
@@ -4009,14 +4039,15 @@ function updateSill() {
   if (t <= 0) items[1] = '🧤';
   const lodge = st.parked && st.stay && st.stay.lodge;
   if (lodge && (hr >= 19 || hr < 5)) items = LODGE_SILL[lodge].slice();
-  const tips = items.map(e => { const d = SILL_DESC[e]; return d ? `<b>${e} ${d[0]}</b><small>${d[1]}</small>` : `<b>${e}</b>`; });
+  const tips = items.map(e => { const d = SILL_DESC[e]; return d ? `<b>${sillPic(e)} ${d[0]}</b><small>${d[1]}</small>` : `<b>${sillPic(e)}</b>`; });
+  let icons = items.map(sillPic); // 窓辺に出す絵。ごはん（町の名物）は下で入れかえる
   // 朝・昼・夜ごはんは、近くの町の名物にする
   const meal = { '🥐': J('朝ごはん', 'breakfast'), '🍙': J('お昼ごはん', 'lunch'), '🍜': J('夜ごはん', 'dinner') };
   if (P && P.seg && P.seg.mode !== 's') {
     const s0 = P.seg, stop = st.parked || P.segKm >= s0.len / 2 ? s0.b : s0.a, fd = sightOf(stop.name, stop).food;
     items.forEach((e, i) => {
       if (!meal[e] || !fd || !fd.length) return; const f = fd[(hr + i) % fd.length];
-      items[i] = f[0]; tips[i] = `<b>${f[0]} ${tr(f[1])}</b><small>🍽 ${J(`${stop.name}の名物で${meal[e]}`, `A ${tr(stop.name)} specialty for ${meal[e]}`)}</small><small>${tr(f[2])}</small>`;
+      items[i] = icons[i] = f[0]; tips[i] = `<b>${f[0]} ${tr(f[1])}</b><small>🍽 ${J(`${stop.name}の名物で${meal[e]}`, `A ${tr(stop.name)} specialty for ${meal[e]}`)}</small><small>${tr(f[2])}</small>`;
     });
   }
   // 飾った物は、左はしと右はしの小物のあいだに並べる（SHELF_MAX個まで）
@@ -4026,23 +4057,23 @@ function updateSill() {
     if (k.startsWith('p:')) {
       // ふしぎなボトルの子どもからの贈り物
       const id = k.slice(2), D = PALS[id], R0 = (st.pals || {})[id]; if (!D || !R0 || !R0.gift) { SI.pop(); ST.pop(); SK.pop(); return; }
-      SI[i + 1] = D.gift[0];
-      ST[i + 1] = `<b>${D.gift[0]} ${J(D.gift[1], D.gift[2])}</b><small>✨ ${J(`${D.from[0]}の${D.name[0]}から、ふしぎなボトルでとどいた贈り物`, `A gift from ${D.name[1]} in ${D.from[1]}, sent in a mysterious bottle`)}<br>📅 ${fdDate(R0.gift)}</small><small>${EN ? D.gift[4] : D.gift[3]}</small>`;
+      SI[i + 1] = palPic(id);
+      ST[i + 1] = `<b>${palPic(id)} ${J(D.gift[1], D.gift[2])}</b><small>✨ ${J(`${D.from[0]}の${D.name[0]}から、ふしぎなボトルでとどいた贈り物`, `A gift from ${D.name[1]} in ${D.from[1]}, sent in a mysterious bottle`)}<br>📅 ${fdDate(R0.gift)}</small><small>${EN ? D.gift[4] : D.gift[3]}</small>`;
       return;
     }
     if (k.startsWith('f:') || k.startsWith('c:')) {
       // ひろいもの・つくった物
       const id = k.slice(2), isF = k[0] === 'f', D = isF ? FINDS[id] : CRAFTS[id], R0 = isF ? (st.finds || {})[id] : (st.crafts || {})[id]; if (!D || !R0) { SI.pop(); ST.pop(); SK.pop(); return; }
-      SI[i + 1] = D[0];
+      const pc = isF ? findPic(id) : craftPic(id); SI[i + 1] = pc;
       const at = isF ? R0.first.at : R0.at, wh = isF ? R0.first.where : R0.where;
-      ST[i + 1] = `<b>${D[0]} ${isF ? fdName(id) : crName(id)}</b><small>${isF ? `🐚 ${J(`${placeText(wh)}で拾ったひろいもの`, `Found near ${placeText(wh)}`)}` : `🛠 ${J('旅で拾った物でつくりました', 'Made from things found on the trip')}`}<br>📅 ${fdDate(at)}</small><small>${isF ? fdDesc(id) : crDesc(id)}</small>`;
+      ST[i + 1] = `<b>${pc} ${isF ? fdName(id) : crName(id)}</b><small>${isF ? `🐚 ${J(`${placeText(wh)}で拾ったひろいもの`, `Found near ${placeText(wh)}`)}` : `🛠 ${J('旅で拾った物でつくりました', 'Made from things found on the trip')}`}<br>📅 ${fdDate(at)}</small><small>${isF ? fdDesc(id) : crDesc(id)}</small>`;
       return;
     }
-    const g = st.gifts && st.gifts[k]; if (!g) { SI.pop(); ST.pop(); SK.pop(); return; } SI[i + 1] = g.e;
+    const g = st.gifts && st.gifts[k]; if (!g) { SI.pop(); ST.pop(); SK.pop(); return; } SI[i + 1] = giftPic(g.name, g.e);
     const dt = g.at ? new Date(g.at) : null, when = dt ? (EN ? dt.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : `${dt.getFullYear()}年${dt.getMonth() + 1}月${dt.getDate()}日`) : '';
-    ST[i + 1] = `${phBox(giftQ(g.name), giftQ2(g.name), 'tip')}<b>${g.e} ${tr(g.name)}</b><small>🎁 ${J(`${g.city}で観光したときに買ったおみやげ`, `A souvenir bought while sightseeing in ${tr(g.city)}`)}${when ? `<br>📅 ${J(`${when}に手に入れました`, `Got it on ${when}`)}` : ''}${g.from && g.from.length ? `<br>👣 ${J('このとき行った所：', 'Places visited: ')}${g.from.map(tr).join(J('、', ', '))}` : ''}</small>${g.desc ? `<small>${tr(g.desc)}</small>` : ''}`;
+    ST[i + 1] = `${phBox(giftQ(g.name), giftQ2(g.name), 'tip')}<b>${giftPic(g.name, g.e)} ${tr(g.name)}</b><small>🎁 ${J(`${g.city}で観光したときに買ったおみやげ`, `A souvenir bought while sightseeing in ${tr(g.city)}`)}${when ? `<br>📅 ${J(`${when}に手に入れました`, `Got it on ${when}`)}` : ''}${g.from && g.from.length ? `<br>👣 ${J('このとき行った所：', 'Places visited: ')}${g.from.map(tr).join(J('、', ', '))}` : ''}</small>${g.desc ? `<small>${tr(g.desc)}</small>` : ''}`;
   });
-  if (SI.length) { items = [items[0], ...SI, items[2]]; tips.splice(1, 2, ...ST, tips[2]); }
+  if (SI.length) { items = [items[0], ...SI, items[2]]; icons = [icons[0], ...SI, icons[2]]; tips.splice(1, 2, ...ST, tips[2]); }
   SILL_TIPS = tips; SILL_KEYS = items.map((e, i) => SI.length && i > 0 && i <= SI.length ? SK[i - 1] : null);
   const key = items.join('') + tips.join('') + (cueOff() ? '' : (hr >= 19 || hr < 5) ? 'cue-n' : 'cue-d');
   $('#winwrap').classList.toggle('night', hr >= 19 || hr < 5);
@@ -4050,7 +4081,7 @@ function updateSill() {
   $('#sill').dataset.k = key;
   // 数に合わせて、左から右へ等間隔に並べる（多いときは少し小さく）
   const n = items.length, fs = n > 6 ? 21 : n > 4 ? 24 : 26;
-  $('#sill').innerHTML = cueSill(hr >= 19 || hr < 5) + items.map((e, i) => `<span data-i="${i}" style="left:${sillX(i / (n - 1), fs)};font-size:${fs}px">${e}</span>`).join('') + '<div id="silltip" hidden></div>';
+  $('#sill').classList.toggle('many', n > 6); $('#sill').innerHTML = cueSill(hr >= 19 || hr < 5) + items.map((e, i) => `<span data-i="${i}" style="left:${sillX(i / (n - 1), fs)};font-size:${fs}px">${icons[i]}</span>`).join('') + '<div id="silltip" hidden></div>';
 }
 // 窓辺の左はし（音・ラジオのボタンのすぐ右）の決まった席に、ぬいぐるみのキュー（あいさつの小鳥）。話さない・片づけられない。
 // 夜は目を閉じた絵。入口ページの「キュー（あいさつの小鳥）を出す」を外すと出さない（localStorage cue-v1 の off）。
@@ -4086,7 +4117,7 @@ const SILL_DESC = EN ? {
   const show = sp => {
     const t = $('#silltip'); if (!t || !sp) return; const i = +sp.dataset.i;
     const k = SILL_KEYS[i];
-    t.innerHTML = (SILL_TIPS[i] || '') + (k ? `<button class="mini" data-sput="${k}">🧺 ${J('しまう', 'Put away')}</button>` : '') + (sp.textContent === '🗺' ? `<button class="mini" data-smap>🗺 ${J('地図で道を見る', 'See the route')}</button>` : ''); t.hidden = false; fillPhotos(t); sill.classList.add('tipon');
+    t.innerHTML = (SILL_TIPS[i] || '') + (k ? `<button class="mini" data-sput="${k}">🧺 ${J('しまう', 'Put away')}</button>` : '') + (sp.textContent === '🗺' || sp.querySelector('[data-e="🗺"]') ? `<button class="mini" data-smap>🗺 ${J('地図で道を見る', 'See the route')}</button>` : ''); t.hidden = false; fillPhotos(t); sill.classList.add('tipon');
     const r = sp.getBoundingClientRect(), R = sill.getBoundingClientRect();
     t.style.left = Math.max(0, Math.min(R.width - 230, r.left - R.left + r.width / 2 - 115)) + 'px';
   };
@@ -4360,16 +4391,16 @@ function showRecord(tab = 'dex') {
   const empty = t => `<p class="note">${t}</p>`;
   if (tab === 'spot') { const v = Object.values(st.spots || {}); body = v.length ? `<p class="note">${J(`観光した場所 ${v.length}か所`, `${v.length} places visited`)}</p><div class="grid">${v.map(e => `<div class="card">${phBox((CITY[e.city] || {}).spots ? e.name : e.city, '', 'card')}<div class="em">${e.e}</div><b>${tr(e.name)}</b><small>${tr(e.desc)}</small><small class="m">${tr(e.city)}${e.n > 1 ? J('・' + e.n + '回', ' · ×' + e.n) : ''}</small>${infoLinks(e.name, e.city, !!(CITY[e.city] || {}).spots)}</div>`).join('')}</div>` : empty(J('まだありません。町で停車したら「🗺 観光する」から出かけてみましょう。', 'Nothing yet. When you park in a town, head out with "🗺 Sightsee".')); }
   if (tab === 'food') { const v = Object.values(st.food || {}); body = v.length ? `<p class="note">${J(`食べたもの ${v.length}品`, `${v.length} dishes tried`)}</p><div class="grid">${v.map(e => `<div class="card">${phBox(e.name, '', 'card')}<div class="em">${e.e}</div><b>${tr(e.name)}</b><small>${tr(e.desc)}</small><small class="m">${tr(e.city)}</small></div>`).join('')}</div>` : empty(J('まだありません。観光の「ご当地グルメ」で食べると記録されます。', 'Nothing yet. Try "Local food" while sightseeing.')); }
-  if (tab === 'gift') { const v = Object.entries(st.gifts || {}); body = v.length ? `<p class="note">${J(`おみやげ ${v.length}個<br><small>「飾る」を押すと窓辺に置けます（ひろいものとあわせて6つまで）</small>`, `${v.length} souvenirs<br><small>Press "Display" to put one on the window sill (up to 6, together with finds)</small>`)}${sillHidden() && (st.shelf || []).length ? `<br><small>${sillHidden()}</small>` : ''}</p><div class="grid">${v.map(([k, e]) => `<div class="card">${phBox(giftQ(e.name), giftQ2(e.name), 'card')}<div class="em">${e.e}</div><b>${tr(e.name)}</b><small class="m">${tr(e.city)}</small>${shelfBtn(k)}</div>`).join('')}</div>${(st.shelf || []).length ? `<button class="big ghost" id="unshelf">${J('窓辺に飾った物をぜんぶしまう', 'Put away everything on the sill')}</button>` : ''}` : empty(J('まだありません。観光の「おみやげ」で買うと、ここにたまります。', 'Nothing yet. Souvenirs you buy while sightseeing collect here.')); }
+  if (tab === 'gift') { const v = Object.entries(st.gifts || {}); body = v.length ? `<p class="note">${J(`おみやげ ${v.length}個<br><small>「飾る」を押すと窓辺に置けます（ひろいものとあわせて6つまで）</small>`, `${v.length} souvenirs<br><small>Press "Display" to put one on the window sill (up to 6, together with finds)</small>`)}${sillHidden() && (st.shelf || []).length ? `<br><small>${sillHidden()}</small>` : ''}</p><div class="grid">${v.map(([k, e]) => `<div class="card">${phBox(giftQ(e.name), giftQ2(e.name), 'card')}<div class="em">${giftPic(e.name, e.e)}</div><b>${tr(e.name)}</b><small class="m">${tr(e.city)}</small>${shelfBtn(k)}</div>`).join('')}</div>${(st.shelf || []).length ? `<button class="big ghost" id="unshelf">${J('窓辺に飾った物をぜんぶしまう', 'Put away everything on the sill')}</button>` : ''}` : empty(J('まだありません。観光の「おみやげ」で買うと、ここにたまります。', 'Nothing yet. Souvenirs you buy while sightseeing collect here.')); }
   if (tab === 'words') { const v = Object.values(st.words || {}); body = v.length ? `<p class="note">${J(`覚えたあいさつ ${v.length}`, `${v.length} greetings learned`)}</p>${v.map(e => `<div class="phrase sm"><small>${tr(e.w[4])} (${tr(e.city)})</small>${sayBtn(e.w[0], e.w[1], e.c || 'JP')}<b>${e.w[0]}</b><span>${rd(e.w[1])}</span>${sayBtn(e.w[2], e.w[3], e.c || 'JP')}<b>${e.w[2]}</b><span>${rd(e.w[3])}</span></div>`).join('')}` : empty(J('まだありません。観光の「地元のことば」で教えてもらえます。', 'Nothing yet. Locals will teach you in "Local words" while sightseeing.')); }
   if (tab === 'find') {
     const F = st.finds || {}, ids = Object.keys(FINDS), L = st.letters || [], CR = st.crafts || {}, sh = st.shelf || [];
     const shBtn = shelfBtn;
-    const cardOf = i => F[i] ? `<div class="card"><div class="em">${FINDS[i][0]}</div><b>${fdName(i)}${F[i].n > 1 ? ` <small>×${F[i].n}</small>` : ''}</b><small>${fdDesc(i)}</small><small class="m">${J('はじめて：', 'First: ')}${fdDate(F[i].first.at)}${J('・', ' · ')}${placeText(F[i].first.where)}</small>${shBtn('f:' + i)}</div>` : `<div class="card no"><div class="em">❔</div><b>???</b><small class="m">${fdHint(i)}</small></div>`;
+    const cardOf = i => F[i] ? `<div class="card"><div class="em">${findPic(i)}</div><b>${fdName(i)}${F[i].n > 1 ? ` <small>×${F[i].n}</small>` : ''}</b><small>${fdDesc(i)}</small><small class="m">${J('はじめて：', 'First: ')}${fdDate(F[i].first.at)}${J('・', ' · ')}${placeText(F[i].first.where)}</small>${shBtn('f:' + i)}</div>` : `<div class="card no"><div class="em">❔</div><b>???</b><small class="m">${fdHint(i)}</small></div>`;
     const sec = (k, t) => { const g = ids.filter(i => FIND_KIND(i) === k); return `<h3>${t} <small>${g.filter(i => F[i]).length} / ${g.length}</small></h3><div class="grid">${g.map(cardOf).join('')}</div>`; };
     body = `<p class="note">${J(`見つけたひろいもの ${ids.filter(i => F[i]).length} / ${ids.length} 種類`, `Found ${ids.filter(i => F[i]).length} of ${ids.length} kinds`)}<br><small>${J('海では波間に流れてくる物、陸では道ばたでキラッと光る物をタッチすると拾えます。町では「さんぽ」でも見つかります。拾った物は「窓辺に飾る」で窓辺に置けます（おみやげとあわせて6つまで）', 'Tap things floating in the sea or sparkling by the road to pick them up. You can also find things on town walks. Use "Display on sill" to put them on the window sill (up to 6, together with souvenirs)')}</small>${sillHidden() && sh.length ? `<br><small>${sillHidden()}</small>` : ''}</p>
      ${sec('sea', J('🌊 海で拾う', '🌊 From the sea'))}${sec('land', J('🛣 道ばたで拾う', '🛣 By the road'))}${sec('walk', J('👣 さんぽで拾う', '👣 On town walks'))}
-     <h3>🛠 ${J('集めてつくる', 'Make something')}</h3><p class="note"><small>${J('材料がそろうと、ひとつずつつくれます。拾った物はなくなりません。', 'When you have the materials you can make each one once. Your finds are not used up.')}</small></p><div class="grid">${Object.keys(CRAFTS).map(id => { const C = CRAFTS[id], made = CR[id]; return `<div class="card ${made ? '' : 'craft'}"><div class="em">${made ? C[0] : '🛠'}</div><b>${crName(id)}</b><small>${crDesc(id)}</small><small class="m">${C[5].map(([g, need, nm]) => `${EN ? nm[1] : nm[0]} ${Math.min(haveN(g), need)}/${need}`).join(J('・', ' · '))}</small>${made ? shBtn('c:' + id) : `<button class="mini" data-craft="${id}" ${craftReady(id) ? '' : 'disabled'}>${craftReady(id) ? J('🛠 つくる', '🛠 Make it') : J('材料あつめ中', 'Collecting')}</button>`}</div>`; }).join('')}</div>
+     <h3>🛠 ${J('集めてつくる', 'Make something')}</h3><p class="note"><small>${J('材料がそろうと、ひとつずつつくれます。拾った物はなくなりません。', 'When you have the materials you can make each one once. Your finds are not used up.')}</small></p><div class="grid">${Object.keys(CRAFTS).map(id => { const C = CRAFTS[id], made = CR[id]; return `<div class="card ${made ? '' : 'craft'}"><div class="em">${made ? craftPic(id) : '🛠'}</div><b>${crName(id)}</b><small>${crDesc(id)}</small><small class="m">${C[5].map(([g, need, nm]) => `${EN ? nm[1] : nm[0]} ${Math.min(haveN(g), need)}/${need}`).join(J('・', ' · '))}</small>${made ? shBtn('c:' + id) : `<button class="mini" data-craft="${id}" ${craftReady(id) ? '' : 'disabled'}>${craftReady(id) ? J('🛠 つくる', '🛠 Make it') : J('材料あつめ中', 'Collecting')}</button>`}</div>`; }).join('')}</div>
      ${sh.length ? `<button class="big ghost" id="unshelf">${J('窓辺に飾った物をぜんぶしまう', 'Put away everything on the sill')}</button>` : ''}
      ${palSection()}
      <h3>✉️ ${J(`ボトルの手紙（${L.length}通）`, `Letters in bottles (${L.length})`)}</h3>${L.length ? L.map(l => `<div class="letter sm"><small>${fdDate(l.at)}${J('・', ' · ')}${placeText(l.where)}${J('で拾った手紙', '')}</small><p>${J(`「<b>${l.about}</b> は、こんなところだよ。${FACTS[l.about] || ''}」`, `"<b>${tr(l.about)}</b> is a place like this: ${FACTS[l.about] || ''}"`)}</p></div>`).join('') : `<p class="note">${J('まだありません。', 'None yet.')}${st.bottles ? J(`（この機能ができる前に拾った ${st.bottles}本の手紙は残っていません）`, ` (Letters from the ${st.bottles} bottles found before this feature were not kept.)`) : ''}</p>`}`;
@@ -4520,7 +4551,7 @@ document.addEventListener('click', e => {
 });
 function showFind(id) {
   const isNew = !(st.finds && st.finds[id]); const e = addFind(id); save();
-  modal(`<div class="letter"><div class="em">${FINDS[id][0]}</div><h2>${J(`${fdName(id)}を拾いました`, `You found: ${fdName(id)}`)}</h2><p>${fdDesc(id)}</p><small>${isNew ? J('🆕 はじめて見つけました！ひろいもの帳にのりました', '🆕 A new find! Added to your finds') : J(`${e.n}こ目`, `#${e.n}`)}${J('・', ' · ')}${placeText(e.last.where)}</small></div><button class="big ghost" data-findbook>${J('🐚 ひろいもの帳を見る', '🐚 See your finds')}</button><button class="big" data-close>${J('とじる', 'Close')}</button>`);
+  modal(`<div class="letter"><div class="em">${findPic(id)}</div><h2>${J(`${fdName(id)}を拾いました`, `You found: ${fdName(id)}`)}</h2><p>${fdDesc(id)}</p><small>${isNew ? J('🆕 はじめて見つけました！ひろいもの帳にのりました', '🆕 A new find! Added to your finds') : J(`${e.n}こ目`, `#${e.n}`)}${J('・', ' · ')}${placeText(e.last.where)}</small></div><button class="big ghost" data-findbook>${J('🐚 ひろいもの帳を見る', '🐚 See your finds')}</button><button class="big" data-close>${J('とじる', 'Close')}</button>`);
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-findbook]')) showRecord('find'); });
 function showBottle() {
@@ -4672,7 +4703,7 @@ function showPal(id) {
   save();
   modal(`<div class="letter pal"><div class="em">✨🍾</div><h2>${J('ふしぎなボトル', 'A mysterious bottle')}</h2><small>${D.flag} ${J(`${D.from[0]}の ${D.name[0]} から（${i + 1}通目）`, `From ${D.name[1]} in ${D.from[1]} (letter ${i + 1})`)}</small><div class="paldraw">${D.draw[i]}</div>${palLetter(id, i)}
     <small>${J('この国のことばを覚えたよ', 'A new word!')}</small>${palWord(id, i)}</div>
-    ${p.n < 3 ? palReplyBox(id) : `<div class="sight-card"><div class="big-em">${D.gift[0]}</div><h2>${J(`${D.name[0]}から贈り物がとどきました`, `A gift from ${D.name[1]}!`)}</h2><p>${J(`「${D.gift[1]}」`, D.gift[2])}<br><small>${EN ? D.gift[4] : D.gift[3]}</small></p>${shelfBtn('p:' + id)}</div>`}
+    ${p.n < 3 ? palReplyBox(id) : `<div class="sight-card"><div class="big-em">${palPic(id)}</div><h2>${J(`${D.name[0]}から贈り物がとどきました`, `A gift from ${D.name[1]}!`)}</h2><p>${J(`「${D.gift[1]}」`, D.gift[2])}<br><small>${EN ? D.gift[4] : D.gift[3]}</small></p>${shelfBtn('p:' + id)}</div>`}
     <button class="big ghost" data-findbook>${J('🐚 ひろいもの帳を見る', '🐚 See your finds')}</button><button class="big" data-close>${J('とじる', 'Close')}</button>`);
   bindShelf();
 }
@@ -4684,7 +4715,7 @@ document.addEventListener('click', e => {
 });
 // ひろいもの帳の「ふしぎなボトルの手紙」
 const palCard = k => { const D = PALS[k], p = (st.pals || {})[k]; return `<div class="letter sm pal"><small>${D.flag} ${J(`${D.from[0]}の ${D.name[0]}`, `${D.name[1]}, ${D.from[1]}`)}　✉️ ${p.n} / 3</small>${p.letters.map((l, i) => `<small>${fdDate(l.at)}${J('・', ' · ')}${placeText(l.where)}</small>${palLetter(k, i)}${palWord(k, i)}${p.sent && p.sent[i] ? `<small>↪︎ ${J('おへんじ：', 'You wrote: ')}${p.sent[i]}</small>` : ''}`).join('')}
-      ${p.n >= 3 ? `<div class="palgift">${D.gift[0]} <b>${J(D.gift[1], D.gift[2])}</b> ${shelfBtn('p:' + k)}</div>` : p.replied ? `<small>⏳ ${J('おへんじを流しました。次の手紙を待っています', 'Reply sent. Waiting for the next letter')}</small>` : palReplyBox(k)}</div>`; };
+      ${p.n >= 3 ? `<div class="palgift">${palPic(k)} <b>${J(D.gift[1], D.gift[2])}</b> ${shelfBtn('p:' + k)}</div>` : p.replied ? `<small>⏳ ${J('おへんじを流しました。次の手紙を待っています', 'Reply sent. Waiting for the next letter')}</small>` : palReplyBox(k)}</div>`; };
 function palSection() {
   // ひみつの雰囲気：最初のふしぎなボトルを拾うまでは見せない（ボトルの手紙を3通読むと、なぞめいた1行だけ）
   const P = st.pals || {}, main = Object.keys(PALS).filter(k => !PALS[k].bonus), met = main.filter(k => P[k]), far = Object.keys(PALS).filter(k => PALS[k].bonus && P[k] && !palSecret(k)), sec = Object.keys(PALS).filter(k => P[k] && palSecret(k));
@@ -4994,7 +5025,7 @@ function showPlace(which) {
      ${lmn ? `<div><span>🏛 ${J('窓から見える名所', 'Seen from the window')}</span><b>${lmn}${st.lm[n] ? ' ✅' : ''}</b></div>` : ''}
      ${X.spots ? `<div><span>📍 ${J('観光スポット', 'Sights')}</span><b>${X.spots.map(p => `<span class="spl">${phBox(p[1], '', 'thumb')}${p[0]} ${tr(p[1])}<small>${tr(p[3])}</small>${infoLinks(p[1], n, true)}</span>`).join('')}</b></div>` : ''}
      <div><span>🍽 ${J('名物', 'Local food')}</span><b>${S0.food.map(f => `<span class="spl">${phBox(f[1], '', 'thumb')}${f[0]} ${tr(f[1])}<small>${tr(f[2])}</small></span>`).join('')}</b></div>
-     <div><span>🎁 ${J('おみやげ', 'Souvenirs')}</span><b>${S0.gift.map(f => `<span class="spl">${phBox(giftQ(f[1]), giftQ2(f[1]), 'thumb')}${f[0]} ${tr(f[1])}<small>${tr(f[2])}</small></span>`).join('')}</b></div>
+     <div><span>🎁 ${J('おみやげ', 'Souvenirs')}</span><b>${S0.gift.map(f => `<span class="spl">${phBox(giftQ(f[1]), giftQ2(f[1]), 'thumb')}${giftPic(f[1], f[0])} ${tr(f[1])}<small>${tr(f[2])}</small></span>`).join('')}</b></div>
      <div><span>📮 ${J('スタンプ', 'Stamps')}</span><b>${visits ? J(`${visits}回 通りました`, `Passed ${visits} time${visits > 1 ? 's' : ''}`) : J('まだ通っていません', 'Not visited yet')}</b></div>
    </div>
    <p class="note">${J(`${n}について：`, `About ${tr(n)}: `)}${infoLinks(n, n, false)}</p>
@@ -5043,8 +5074,8 @@ function finishAct(quiet) {
     const id = pickWeighted([...landFinds(ctx, wxState(), false), 'coin', 'card', 'oldkey']);
     const isNew = !(st.finds && st.finds[id]); const e = addFind(id); e.last.where = [a.city]; if (e.n === 1) e.first.where = [a.city];
     save(); updateHud();
-    if (quiet) { toast(J(`👣 さんぽからもどりました：${FINDS[id][0]} ${fdName(id)}を拾いました`, `👣 Back from your walk: found ${FINDS[id][0]} ${fdName(id)}`)); return; }
-    modal(`<p class="note">${J(`${a.city}で`, `In ${tr(a.city)}`)}</p><div class="sight-card"><div class="big-em">${FINDS[id][0]}</div><h2>${J(`さんぽで「${fdName(id)}」を拾いました`, `On your walk you found: ${fdName(id)}`)}</h2><p>${fdDesc(id)}</p><div class="tag pick">🐚 ${isNew ? J('はじめて見つけました！ひろいもの帳にのりました', 'A new find! Added to your finds') : J(`${e.n}こ目`, `#${e.n}`)}</div></div><button class="big ghost" data-findbook>${J('🐚 ひろいもの帳を見る', '🐚 See your finds')}</button><button class="big" data-act="sight">${J('観光にもどる', 'Back to sightseeing')}</button>`);
+    if (quiet) { toast(J(`👣 さんぽからもどりました：${findPic(id)} ${fdName(id)}を拾いました`, `👣 Back from your walk: found ${findPic(id)} ${fdName(id)}`)); return; }
+    modal(`<p class="note">${J(`${a.city}で`, `In ${tr(a.city)}`)}</p><div class="sight-card"><div class="big-em">${findPic(id)}</div><h2>${J(`さんぽで「${fdName(id)}」を拾いました`, `On your walk you found: ${fdName(id)}`)}</h2><p>${fdDesc(id)}</p><div class="tag pick">🐚 ${isNew ? J('はじめて見つけました！ひろいもの帳にのりました', 'A new find! Added to your finds') : J(`${e.n}こ目`, `#${e.n}`)}</div></div><button class="big ghost" data-findbook>${J('🐚 ひろいもの帳を見る', '🐚 See your finds')}</button><button class="big" data-act="sight">${J('観光にもどる', 'Back to sightseeing')}</button>`);
     return;
   }
   if (a.kind === 'spot') {
@@ -5056,7 +5087,7 @@ function finishAct(quiet) {
     html = `<div class="sight-card">${phBox(it[1], '', 'wide')}<div class="big-em">${it[0]}</div><h2>${J(`${it[1]}を食べました！`, `You ate ${tr(it[1])}!`)}</h2><p>${tr(it[2])}</p><div class="tag pick">🍽 ${J('グルメ図鑑にのりました', 'Added to your food log')}</div></div>`;
   } else {
     st.gifts = st.gifts || {}; st.gifts[key] = { e: it[0], name: it[1], city: a.city, desc: it[2], at: Date.now(), from: (st.spots && Object.values(st.spots).filter(x => x.city === a.city).map(x => x.name)) || [] };
-    html = `<div class="sight-card">${phBox(giftQ(it[1]), giftQ2(it[1]), 'wide')}<div class="big-em">${it[0]}</div><h2>${J(`おみやげに「${it[1]}」を買いました`, `You bought a souvenir: ${tr(it[1])}`)}</h2><p>${tr(it[2])}</p><button class="big" data-shelf="${key}">${J('窓辺に飾る', 'Display on the window sill')}</button></div>`;
+    html = `<div class="sight-card">${phBox(giftQ(it[1]), giftQ2(it[1]), 'wide')}<div class="big-em">${giftPic(it[1], it[0])}</div><h2>${J(`おみやげに「${it[1]}」を買いました`, `You bought a souvenir: ${tr(it[1])}`)}</h2><p>${tr(it[2])}</p><button class="big" data-shelf="${key}">${J('窓辺に飾る', 'Display on the window sill')}</button></div>`;
   }
   save(); updateHud();
   if (quiet) { toast(J(`${it[0]} ${it[1]}からもどりました`, `${it[0]} Back from ${tr(it[1])}`)); return; }
@@ -5121,7 +5152,7 @@ function showSight() {
   const specific = !!(CITY[st.parked] || {}).spots;
   // 名前のはっきりした名所とグルメだけ写真を出す（「市場を歩く」などは上の町の写真で）
   const pq = (kind, it) => kind === 'food' || (kind === 'spot' && specific) ? phBox(it[1], '', 'card') : kind === 'gift' ? phBox(giftQ(it[1]), giftQ2(it[1]), 'card') : '';
-  const card = (kind, i, it, hours) => `<div class="spw"><button class="sp ${stay.done[kind + i] ? 'done' : ''}" data-start="${kind}:${i}" ${busy ? 'disabled' : ''}>${pq(kind, it)}<span class="em">${it[0]}</span><b>${tr(it[1])}</b><small>${tr(kind === 'spot' ? it[3] : it[2])}</small><i>⏱ ${durText(hours)}${stay.done[kind + i] ? J('・✓ 行った', ' · ✓ Done') : ''}</i></button>${kind === 'spot' ? infoLinks(it[1], st.parked, specific) : ''}</div>`;
+  const card = (kind, i, it, hours) => `<div class="spw"><button class="sp ${stay.done[kind + i] ? 'done' : ''}" data-start="${kind}:${i}" ${busy ? 'disabled' : ''}>${pq(kind, it)}<span class="em">${kind === 'gift' ? giftPic(it[1], it[0]) : it[0]}</span><b>${tr(it[1])}</b><small>${tr(kind === 'spot' ? it[3] : it[2])}</small><i>⏱ ${durText(hours)}${stay.done[kind + i] ? J('・✓ 行った', ' · ✓ Done') : ''}</i></button>${kind === 'spot' ? infoLinks(it[1], st.parked, specific) : ''}</div>`;
   modal(`<h2>🗺 ${J(`${st.parked}を観光`, `Sightseeing in ${tr(st.parked)}`)}</h2>${phBox(st.parked, '', 'wide')}<p class="note">${S0.C.name}${J('・', ' · ')}${FACTS[st.parked] || ''}</p>
    ${busy ? `<div class="busy">👣 ${J(`いまは「${st.act.name}」です。もどってから次に出かけられます。`, `Now: ${actName(st.act)}. You can head out again when you're back.`)}</div>` : `<p class="note">${J('出かけているあいだは車は止まったままです。アプリを閉じても、時間がたつともどってきます。', 'The van stays parked while you\'re out. Even if you close the app, you\'ll be back when the time is up.')}</p>`}
    <h3>📍 ${J('名所めぐり', 'Sights')}</h3><div class="sps">${S0.spots.map((it, i) => card('spot', i, it, it[2])).join('')}</div>
@@ -5267,7 +5298,7 @@ function fsInfo() {
   const s = P.seg, remain = s.len - P.segKm, wxt = $('#wx').textContent.trim().replace(/\s+/g, ' ');
   const head = `<b>${$('#place').textContent}</b>`, tw = `<span>🕐 ${$('#clock').textContent}　${wxt}</span>`;
   if (FSI === 'mini' || FSI === 'map') { f.innerHTML = head + tw; return; }
-  const go = st.parked ? (st.act ? `👣 ${st.act.e} ${actName(st.act)}` : `🅿️ ${J(`${st.parked}で停車中`, `Parked in ${tr(st.parked)}`)}`) : `${s.mode === 's' ? '🚢' : '🚐'} ${J(`${s.b.name}まで ${fmt(remain)}km（約${durText(remain / st.speed)}）`, `${fmt(remain)} km to ${tr(s.b.name)} (about ${durText(remain / st.speed)})`)}`;
+  const go = st.parked ? (st.act ? `👣 ${actPic(st.act)} ${actName(st.act)}` : `🅿️ ${J(`${st.parked}で停車中`, `Parked in ${tr(st.parked)}`)}`) : `${s.mode === 's' ? '🚢' : '🚐'} ${J(`${s.b.name}まで ${fmt(remain)}km（約${durText(remain / st.speed)}）`, `${fmt(remain)} km to ${tr(s.b.name)} (about ${durText(remain / st.speed)})`)}`;
   f.innerHTML = `${head}<span class="ad">${$('#addr').textContent}</span>${tw}<span>${go}</span>
     ${st.parked ? '' : `<i class="pb"><i style="width:${(P.segKm / s.len * 100).toFixed(1)}%"></i></i>`}
     <span class="sm">${J(`走ったきょり ${fmt(traveled())}km・時速${st.speed}km${(st.laps || 0) ? `・${st.laps + 1}周目` : ''}`, `${fmt(traveled())} km driven · ${st.speed} km/h${(st.laps || 0) ? ` · lap ${st.laps + 1}` : ''}`)}</span>`;
