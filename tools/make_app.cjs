@@ -1,5 +1,5 @@
 // アプリ用の準備を作りなおす: node tools/make_app.cjs
-//  1) アイコン（<dir>/app/icon-192.png, icon-512.png, icon-maskable-512.png）… 仮の絵文字アイコン
+//  1) アイコン（<dir>/app/icon-192.png, icon-512.png, icon-maskable-512.png）… 描いた絵（apps.json の art）
 //  2) 名札（<dir>/manifest.webmanifest）
 //  3) オフライン用のファイル一覧（<dir>/app-files.json）… アプリとして開いたときに まとめて保存するもの
 //  4) 各ゲームの <head> に、名札・アイコン・common/app.js を読むタグを入れる（<!-- app --> 〜 <!-- /app --> の間。何度実行しても同じ）
@@ -94,14 +94,15 @@ function removeHikkoshi(app) {
   if (t !== s) fs.writeFileSync(f, t);
 }
 
+// アイコンの絵は common/art/ の 描いた絵。どの色の 地でも ふちせんが とけないように、外に クリーム色の ふちを つける
 function iconHtml(app, size, maskable) {
   const [a, b] = app.bg;
   const r = maskable ? 0 : size * 0.22;
-  const glyph = app.text || app.emoji;
-  const fs_ = size * (maskable ? 0.46 : 0.6);
-  const font = app.text ? `'WenQuanYi Zen Hei', sans-serif` : `'Noto Color Emoji'`;
+  const art = fs.readFileSync(path.join(ROOT, 'common/art', app.art + '.svg')).toString('base64');
+  const w = size * (maskable ? 0.54 : 0.7) * (app.scale || 1), k = size * 0.012, c = '#FFF8E6';
+  const rim = [[k, 0], [-k, 0], [0, k], [0, -k], [k, k], [-k, -k]].map(([x, y]) => `drop-shadow(${x}px ${y}px 0 ${c})`).join(' ');
   return `<html><body style="margin:0;background:transparent"><div style="width:${size}px;height:${size}px;border-radius:${r}px;background:linear-gradient(160deg,${a},${b});display:flex;align-items:center;justify-content:center;overflow:hidden">
-  <div style="font-family:${font};font-size:${fs_}px;line-height:1;color:#fff;font-weight:700;text-shadow:0 ${size * 0.02}px ${size * 0.04}px rgba(0,0,0,.18)">${glyph}</div></div></body></html>`;
+  <img style="width:${w}px;height:${w}px;filter:${rim} drop-shadow(0 ${size * 0.015}px ${size * 0.02}px rgba(0,0,0,.2))" src="data:image/svg+xml;base64,${art}"></div></body></html>`;
 }
 
 (async () => {

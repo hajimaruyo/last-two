@@ -49,6 +49,8 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .hero{display:flex;justify-content:center;height:86px;align-items:flex-end}
 .hero canvas{width:64px;height:64px;animation:hop 1.1s cubic-bezier(.3,0,.7,1) infinite}
 @keyframes hop{0%,100%{transform:translateY(0) scale(1.08,.92)}12%{transform:translateY(-4px) scale(1)}50%{transform:translateY(-22px) rotate(160deg)}88%{transform:translateY(-4px) rotate(330deg)}}
+.ai{width:1.15em;height:1.15em;vertical-align:-.22em;pointer-events:none}
+.mode .ic .ai{width:1.35em;height:1.35em;display:block}
 .modes{display:grid;grid-template-columns:1fr;gap:12px}
 .mode{position:relative;border:0;border-radius:24px;padding:14px 16px;cursor:pointer;color:#fff;font-weight:900;font-size:1.3rem;line-height:1.25;
   display:flex;align-items:center;gap:14px;text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.13);min-height:88px}
@@ -98,9 +100,9 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
   <h1 class="logo" id="logo"></h1>
   <div class="hero"><canvas id="heroBall" width="128" height="128"></canvas></div>
   <div class="modes">
-    <button class="mode m1" id="go_t"><span class="ic">🧱</span><span><span id="mt_t"></span><small id="ms_t"></small></span><span class="st" id="st_t"></span></button>
-    <button class="mode m2" id="go_p"><span class="ic">🦛</span><span><span id="mt_p"></span><small id="ms_p"></small></span><span class="st" id="st_p"></span></button>
-    <button class="mode m3" id="go_f"><span class="ic">🎈</span><span><span id="mt_f"></span><small id="ms_f"></small></span><span class="st" id="st_f"></span></button>
+    <button class="mode m1" id="go_t"><span class="ic" data-art='@c_bricks'></span><span><span id="mt_t"></span><small id="ms_t"></small></span><span class="st" id="st_t"></span></button>
+    <button class="mode m2" id="go_p"><span class="ic" data-art='@s_kaba'></span><span><span id="mt_p"></span><small id="ms_p"></small></span><span class="st" id="st_p"></span></button>
+    <button class="mode m3" id="go_f"><span class="ic" data-art='@toyballoon'></span><span><span id="mt_f"></span><small id="ms_f"></small></span><span class="st" id="st_f"></span></button>
   </div>
   <div class="balls"><div class="lb" id="ballL"></div><div class="brow" id="brow"></div></div>
   <div class="homebar">
@@ -131,10 +133,16 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
   <button class="btn" id="pClose"></button>
 </div></div>
 
+<script src="../common/art.js"></script>
 <script src="../common/kakin.js"></script>
 <script>
 (()=>{
 'use strict';
+const pic=k=>'<img class="ai" src="'+Art.byId(k.slice(1))+'" alt="" draggable="false">'; // 描いた絵（common/art/）。k は '@なまえ'
+const ART_IMG={};const artImg=k=>{let i=ART_IMG[k];if(!i){i=ART_IMG[k]=new Image();i.src=Art.byId(k.slice(1))}return i}; // canvas に かく ときの 絵
+const drawArt=(c,k,x,y,s)=>{const i=artImg(k);if(i.complete&&i.naturalWidth)c.drawImage(i,x-s/2,y-s/2,s,s)};
+artImg('@s_finger');
+document.querySelectorAll('[data-art]').forEach(e=>{e.innerHTML=pic(e.dataset.art)});
 const $=id=>document.getElementById(id);
 const rnd=n=>Math.floor(Math.random()*n);
 const pick=a=>a[rnd(a.length)];
@@ -197,7 +205,7 @@ ja:{
   mt:{t:'つみき たおし',p:'ぱくぱく どうぶつ',f:'ふうせん わり'},
   ms:{t:'どうぶつ つみきを ぜんぶ たおそう',p:'どうぶつの くちに たべものを なげよう',f:'ふうせんを ボールで わろう'},
   stage:n=>'ステージ '+n,
-  lang:'🌐 English',parent:'おうちのかた',back:'もどる',ballL:'⚾ ボールを えらぶ',
+  lang:'🌐 English',parent:'おうちのかた',back:'もどる',ballL:'ボールを えらぶ',
   balls:{red:'あかい ボール',beach:'ビーチボール',tennis:'テニスボール',soccer:'サッカーボール',star:'ほしの ボール',rainbow:'にじいろ ボール',melon:'すいかの ボール'},
   ask:{t:'つみきを ぜんぶ たおそう！',p:'くちを ねらって たべものを なげよう',f:'ふうせんを わろう！'},
   how:'ボールを ゆびで うえに シュッ！と はじいてね',
@@ -220,7 +228,7 @@ en:{
   mt:{t:'Block knockdown',p:'Hungry animals',f:'Balloon pop'},
   ms:{t:'Knock down all the animal blocks',p:'Throw food into their mouths',f:'Pop the balloons with the ball'},
   stage:n=>'Stage '+n,
-  lang:'🌐 日本語',parent:'For grown-ups',back:'Back',ballL:'⚾ Pick a ball',
+  lang:'🌐 日本語',parent:'For grown-ups',back:'Back',ballL:'Pick a ball',
   balls:{red:'Red ball',beach:'Beach ball',tennis:'Tennis ball',soccer:'Soccer ball',star:'Star ball',rainbow:'Rainbow ball',melon:'Watermelon ball'},
   ask:{t:'Knock down all the blocks!',p:'Aim the food at the open mouths',f:'Pop the balloons!'},
   how:'Flick the ball up with your finger!',
@@ -400,7 +408,7 @@ const MT={
     for(const[tx,tz,rows]of tLayout(n)){const w=Math.max(...rows)*TS*1.04+.3;G.tables.push({x:tx,z:tz,w,d:.55});let prev=[];
       rows.forEach((k,r)=>{const row=[];for(let i=0;i<k;i++){const bl={x:tx+(i-(k-1)/2)*TS*1.04,y:TH+TS/2+r*TS,z:tz,vx:0,vy:0,vz:0,rot:0,spin:0,rest:true,woke:false,set:false,fall:0,kind:pick(Object.keys(BK))};
         bl.sup=prev.filter(p=>Math.abs(p.x-bl.x)<TS*.99);row.push(bl);G.blocks.push(bl)}prev=row})}},
-  info(){return'🧱 '+G.done+' / '+G.blocks.length},
+  info(){return pic('@c_bricks')+' '+G.done+' / '+G.blocks.length},
   targets(){return G.blocks.filter(b=>b.rest).map(b=>({x:b.x,y:b.y,z:b.z-TS*.3}))},
   done(){return G.done>=G.blocks.length},
   kick(bl,vx,vy,vz,sp){bl.rest=false;bl.set=false;if(!bl.woke){bl.woke=true;G.done++;G.wk=(G.wk||0)+1;G.wkT=NOW;updInfo()}bl.vx=vx;bl.vy=vy;bl.vz=vz;bl.spin=(Math.random()-.5)*12*Math.min(1,sp/4)+(vx>0?2.5:-2.5);sfx.knock(Math.min(1,.4+sp/6))},
@@ -469,7 +477,7 @@ function pLayout(n){if(n<=P_ST.length)return P_ST[n-1];const r=seeded(n*104729);
   for(let i=0;i<k;i++){const x=(i-(k-1)/2)*(2.6/k)+(r()-.5)*.3;out.push([kinds[Math.floor(r()*kinds.length)],x,3+r()*2.5,1+Math.floor(r()*3),Math.max(.36,.48-n*.01),r()<.6?.3+r()*.5:0,r()<.5?1:0])}return out}
 const MP={
   init(n){G.anim=pLayout(n).map(([kind,x,z,need,R,amp,cyc])=>({kind,x,z,need,R,amp,cyc,got:0,full:false,t:Math.random()*5,ph:Math.random()*TAU,cx:x,hy:.5+R,open:1,chew:0,blink:0,happy:0}));G.done=0},
-  info(){let a=0,b=0;for(const n of G.anim){a+=Math.min(n.got,n.need);b+=n.need}return'😋 '+a+' / '+b},
+  info(){let a=0,b=0;for(const n of G.anim){a+=Math.min(n.got,n.need);b+=n.need}return pic('@s_kaba')+' '+a+' / '+b},
   targets(){return G.anim.filter(a=>!a.full).map(a=>({x:a.cx,y:a.hy-a.R*.3,z:a.z-a.R*.62,vx:a.amp*.9*Math.cos(a.t*.9+a.ph)}))},
   done(){return G.anim.every(a=>a.full)},
   ball(b,h){for(const a of G.anim){const zm=a.z-a.R*.62;if(!(b.pz<zm&&b.z>=zm))continue;const k=(zm-b.pz)/(b.z-b.pz);const x=b.px+(b.x-b.px)*k,y=b.py+(b.y-b.py)*k;const my=a.hy-a.R*.3,mr=a.R*.5+BR*.5;
@@ -529,7 +537,7 @@ const MF={
     // often a bunch: several balloons close together, so one throw (and the pops spreading) can get many
     const k=Math.random()<.6?3+rnd(3):1;const vy=G.rise*(.8+Math.random()*.4);
     for(let i=0;i<k;i++){const a=i/k*TAU+Math.random();const d=i?G.R*2.1:0;G.bal.push({x:x0+Math.cos(a)*d,y:yy+Math.sin(a)*d*.8+(i?G.R:0),z:z+(Math.random()-.5)*.2,vy,R:G.R,col:pick(BCOL),ph:Math.random()*TAU,gold:Math.random()<.08,a:y0==null?0:1,dead:false,chain:0})}},
-  info(){return'🎈 '+Math.min(G.popped,G.goal)+' / '+G.goal},
+  info(){return pic('@toyballoon')+' '+Math.min(G.popped,G.goal)+' / '+G.goal},
   targets(){return G.bal.filter(b=>!b.dead&&b.y<2.4).map(b=>({x:b.x,y:b.y,z:b.z,vy:b.vy}))},
   done(){return G.popped>=G.goal},
   ball(b,h){for(const bl of G.bal){if(bl.dead)continue;if(Math.hypot(b.x-bl.x,b.y-bl.y,b.z-bl.z)<BR+bl.R*1.05){b.hit=true;MF.pop(bl)}}},
@@ -610,7 +618,7 @@ function draw(dt){cx.clearRect(0,0,W,H);drawScene(G.m,dt);MD().shadows();
   if(HD.ready){const[hx,hy,s]=proj(HD.x,HD.y,HANDZ);const[gx,gy]=proj(HD.x,0,HANDZ);ell(cx,gx,gy,BR*s*1.1,BR*s*.3,'rgba(0,0,0,.18)');
     const r=BR*s*(.3+.7*HD.pop)*(HD.drag?1.06:1)+(HD.drag?0:Math.sin(NOW*3)*1.2);drawBallK(cx,hx,hy,r,G.m==='p'?HD.food:S.ball,HD.drag?HD.x*3:0);
     // finger hint
-    if(!G.cleared&&!HD.drag&&(S.thrown<2||NOW-G.last>8)){const ph=(NOW*.8)%1;cx.globalAlpha=Math.min(1,(1-ph)*2);cx.font=Math.round(BR*s*1.3)+'px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('👆',hx+BR*s*.4,hy+BR*s*.9-ph*H*.22);cx.globalAlpha=1}}
+    if(!G.cleared&&!HD.drag&&(S.thrown<2||NOW-G.last>8)){const ph=(NOW*.8)%1;cx.globalAlpha=Math.min(1,(1-ph)*2);drawArt(cx,'@s_finger',hx+BR*s*.4,hy+BR*s*.9-ph*H*.22,BR*s*1.7);cx.globalAlpha=1}}
   fxDraw()}
 
 // ================= finger =================
@@ -632,7 +640,7 @@ function show(id){for(const s of ['home','play'])$(s).hidden=s!==id;if(id==='pla
 function cheer(text){const c=document.createElement('div');c.className='cheer';c.textContent=text;$('wrap').appendChild(c);setTimeout(()=>c.remove(),1600)}
 function ctl(...btns){const c=$('ctl');c.innerHTML='';for(const[b,cls,fn,dis]of btns){const e=document.createElement('button');e.className='btn '+(cls||'');e.textContent=b;e.onclick=()=>{audio();sfx.tap();fn(e)};if(dis)e.disabled=true;c.appendChild(e)}}
 function ask(s){$('ask').textContent=s}
-function updInfo(){if(G)$('plInfo').textContent=MD().info()}
+function updInfo(){if(G)$('plInfo').innerHTML=MD().info()}
 const said={};
 function loadStage(m,n){run++;mode='play';const first=!G||G.m!==m;G={m,n,throws:0,last:NOW,hintAt:NOW,short:0,long:0,cleared:false,cw:0};BALLS=[];FX=[];HD.ready=true;HD.pop=0;HD.drag=false;PT=null;
   S.cur[m]=n;save();show('play');const t=T();$('plBack').textContent=t.back;$('plTitle').textContent=t.mt[m]+'  '+n;
@@ -648,7 +656,7 @@ function stageClear(){if(G.cleared)return;G.cleared=true;const t=T(),m=G.m,n=G.n
 function renderHome(){mode='home';run++;hush();G=null;show('home');const t=T();
   $('logo').innerHTML=[...t.title].map(ch=>ch===' '?' ':`<span class="b">${ch}</span>`).join('')+`<span class="s">${t.sub}</span>`;
   for(const m of['t','p','f']){$('mt_'+m).textContent=t.mt[m];$('ms_'+m).textContent=t.ms[m];$('st_'+m).textContent=t.stage(startStage(m))}
-  $('ballL').textContent=t.ballL;renderBalls();
+  $('ballL').innerHTML=pic('@p_baseball')+' '+t.ballL;renderBalls();
   $('hLang').textContent=t.lang;$('hParent').textContent='👪 '+t.parent;
   const hb=$('heroBall').getContext('2d');hb.clearRect(0,0,128,128);drawBallK(hb,64,64,58,S.ball,.3)}
 function startStage(m){let n=S.cur[m]||1;if(n>FREE_ST&&!Kakin.full())n=FREE_ST;return n}

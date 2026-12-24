@@ -83,7 +83,7 @@
 - 注意: 乱数は `Math.imul` を使うこと（ふつうの掛け算だと精度が落ちてループする）。
 - 今日のステージはブラウザの中で日付から作ります。ヒントはページ内のソルバーで次の一手を探します。
 
-- アプリの準備（2026-11-19）: `manifest.webmanifest`（アプリの名札）、`app/` の仮アイコン、`app-files.json`（アプリとして開いたときに まとめて保存するファイルの一覧）、`<head>` に `common/app.js`（オフライン）と `common/hikkoshi.js`（games.hajimaruyo.com への記録の引っ越し）。ファイルを足したり変えたりしたら `node tools/make_app.cjs --no-icons` で一覧を作りなおす。くわしくは [app-plan.md](app-plan.md)。 ※ 記録の引っ越し（`common/hikkoshi.js`）は 2026-11-30 に外した（つくり手の決定で、記録は引っ越さない）。
+- アプリの準備（2026-11-19）: `manifest.webmanifest`（アプリの名札）、`app/` のアイコン（2026-12-24 から 描いた絵）、`app-files.json`（アプリとして開いたときに まとめて保存するファイルの一覧）、`<head>` に `common/app.js`（オフライン）と `common/hikkoshi.js`（games.hajimaruyo.com への記録の引っ越し）。ファイルを足したり変えたりしたら `node tools/make_app.cjs --no-icons` で一覧を作りなおす。くわしくは [app-plan.md](app-plan.md)。 ※ 記録の引っ越し（`common/hikkoshi.js`）は 2026-11-30 に外した（つくり手の決定で、記録は引っ越さない）。
 
 ## ピンチ拡大どめ（2026-12-13、全ゲーム共通）
 

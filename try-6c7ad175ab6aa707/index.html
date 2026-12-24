@@ -47,6 +47,10 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 @keyframes bob{50%{transform:translateY(-5px)}}
 .hero{font-size:4.2rem;text-align:center;line-height:1;margin:4px 0 2px;animation:sway 3s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes sway{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.ai{width:1.15em;height:1.15em;vertical-align:-.22em;pointer-events:none}
+.cheer .ai{width:2em;height:2em;display:block}
+.hero .ai{width:1.5em;height:1.5em}
+.mode .ic .ai{width:1.35em;height:1.35em;display:block}
 .modes{display:grid;grid-template-columns:1fr;gap:12px}
 .mode{position:relative;border:0;border-radius:24px;padding:14px 16px;cursor:pointer;color:#fff;font-weight:900;font-size:1.3rem;line-height:1.25;
   display:flex;align-items:center;gap:14px;text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.13);min-height:92px}
@@ -108,11 +112,11 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
 <body>
 <div class="screen" id="home">
   <h1 class="logo" id="logo"></h1>
-  <div class="hero">⛄</div>
+  <div class="hero" data-art='@snowman'></div>
   <div class="modes">
-    <button class="mode m1" id="go1"><span class="ic">⛄</span><span><span id="m1t"></span><small id="m1s"></small></span></button>
-    <button class="mode m2" id="go2"><span class="ic">📖</span><span><span id="m2t"></span><small id="m2s"></small></span></button>
-    <button class="mode m3" id="go3"><span class="ic">🌙</span><span><span id="m3t"></span><small id="m3s"></small></span></button>
+    <button class="mode m1" id="go1"><span class="ic" data-art='@snowman'></span><span><span id="m1t"></span><small id="m1s"></small></span></button>
+    <button class="mode m2" id="go2"><span class="ic" data-art='@c_book'></span><span><span id="m2t"></span><small id="m2s"></small></span></button>
+    <button class="mode m3" id="go3"><span class="ic" data-art='@moon'></span><span><span id="m3t"></span><small id="m3s"></small></span></button>
   </div>
   <div class="homebar">
     <button class="rb" id="hLang"></button>
@@ -158,11 +162,17 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-a
   <button class="btn" id="pClose"></button>
 </div></div>
 
+<script src="../common/art.js"></script>
 <script src="../common/kakin.js"></script>
 <script src="../common/cue.js"></script>
 <script>
 (()=>{
 'use strict';
+const pic=k=>'<img class="ai" src="'+Art.byId(k.slice(1))+'" alt="" draggable="false">'; // 描いた絵（common/art/）。k は '@なまえ'
+const ART_IMG={};const artImg=k=>{let i=ART_IMG[k];if(!i){i=ART_IMG[k]=new Image();i.src=Art.byId(k.slice(1))}return i}; // canvas に かく ときの 絵
+const drawArt=(c,k,x,y,s)=>{const i=artImg(k);if(i.complete&&i.naturalWidth)c.drawImage(i,x-s/2,y-s/2,s,s)};
+artImg('@s_finger');artImg('@snowman');
+document.querySelectorAll('[data-art]').forEach(e=>{e.innerHTML=pic(e.dataset.art)});
 const $=id=>document.getElementById(id);
 const rnd=n=>Math.floor(Math.random()*n);
 const pick=a=>a[rnd(a.length)];
@@ -239,7 +249,7 @@ ja:{
   zTitle:'ゆきだるま ずかん',zEmpty:'まだ ゆきだるまが いないよ。<br>つくってみよう！',
   no:n=>n+'ごう',viewAsk:'タッチすると てを ふるよ',del:'🗑 けす',delSure:'もういちど おすと けします',
   danceT:'よるの ダンス',danceAsk:'ゆきだるまを タッチしてみてね',sample:'（おてほん。つくると ここに ならぶよ）',musicOn:'🎵 おんがく',musicOff:'🔇 おんがく',nextSong:n=>'🎶 きょく '+n+'/3',photo:'📷 しゃしん',dRedeco:n=>'🎨 '+n+' を きせかえ',dPick:'きせかえる ゆきだるまを タッチしてね',dChoose:'👯 おどる こ',dsTitle:m=>'おどる ゆきだるまを えらんでね（'+m+'にん まで）',dsAuto:'🎲 おまかせ（あたらしい じゅん）',dsOk:'🌙 おどる！',dsFull:m=>m+'にん まで だよ',
-  tabs:{eyes:'👀 め',nose:'🥕 はな',mouth:'👄 くち',cheek:'🌸 ほっぺ',hat:'🎩 ぼうし',scarf:'🧣 マフラー',arms:'🌿 うで',btn:'⚫ ボタン',col:'🎨 いろ'},
+  tabs:{eyes:'め',nose:'はな',mouth:'くち',cheek:'ほっぺ',hat:'ぼうし',scarf:'マフラー',arms:'うで',btn:'ボタン',col:'いろ'},
   pTitle:'おうちのかたへ',pLang:'ことば',pVoice:'こえ',sndOn:'🔊 おと あり',sndOff:'🔇 おと なし',vTest:'こえを きく',
   voices:['AIの こえ 1','AIの こえ 2','AIの こえ 3','AIの こえ 4','この 端末の こえ','こえ なし'],
   about:'ゆびで なぞる・大きさを 見くらべる・形や 場所を 考えて かざる、を あそびながら 楽しめます。むりょうで ぜんぶの 遊びが できます（かざりの 一部と、ずかん 7こめ からが ぜんぶ版）。 声：VOICEVOX:冥鳴ひまり、VOICEVOX:四国めたん、VOICEVOX:ずんだもん、VOICEVOX:雨晴はう（日本語、AIのこえ 1〜4）、Kokoro-82M（英語、Apache-2.0）。',
@@ -264,7 +274,7 @@ en:{
   zTitle:'Snowman book',zEmpty:'No snowmen yet.<br>Let\'s make one!',
   no:n=>'No. '+n,viewAsk:'Tap it to wave hello',del:'🗑 Delete',delSure:'Press again to delete',
   danceT:'Night dance',danceAsk:'Tap a snowman!',sample:'(Samples. Your snowmen will dance here)',musicOn:'🎵 Music',musicOff:'🔇 Music',nextSong:n=>'🎶 Song '+n+'/3',photo:'📷 Photo',dRedeco:n=>'🎨 Dress up '+n,dPick:'Tap the snowman you want to dress up',dChoose:'👯 Dancers',dsTitle:m=>'Pick the snowmen who dance (up to '+m+')',dsAuto:'🎲 Pick for me (newest)',dsOk:'🌙 Dance!',dsFull:m=>'Up to '+m+' can dance',
-  tabs:{eyes:'👀 Eyes',nose:'🥕 Nose',mouth:'👄 Mouth',cheek:'🌸 Cheeks',hat:'🎩 Hat',scarf:'🧣 Scarf',arms:'🌿 Arms',btn:'⚫ Buttons',col:'🎨 Color'},
+  tabs:{eyes:'Eyes',nose:'Nose',mouth:'Mouth',cheek:'Cheeks',hat:'Hat',scarf:'Scarf',arms:'Arms',btn:'Buttons',col:'Color'},
   pTitle:'For grown-ups',pLang:'Language',pVoice:'Voice',sndOn:'🔊 Sound on',sndOff:'🔇 Sound off',vTest:'Test voice',
   voices:['AI voice 1','AI voice 2','AI voice 3','AI voice 4','Device voice','No voice'],
   about:'Children trace with a finger, compare sizes and think about shapes and places while decorating. Every play mode is free (some decorations and book slots from No. 7 need the full version). Voices: VOICEVOX:冥鳴ひまり, VOICEVOX:四国めたん, VOICEVOX:ずんだもん, VOICEVOX:雨晴はう (Japanese); Kokoro-82M (English, Apache-2.0).',
@@ -379,6 +389,7 @@ const ITEMS={
   btn:[['b1',0],['b2',0],['b3',1]],
   col:[['w',0],['p',1],['b',1],['m',1]],
 };
+const TAB_ART={eyes:'@a_eyes',nose:'@carrot',mouth:'@o_mouth',cheek:'@blossom',hat:'@tophat',scarf:'@scarf',arms:'@s_twig',btn:'@s_button',col:'@o_palette'};
 const SLOTS=['eyes','nose','mouth','cheek','hat','scarf','arms','btn','col'];
 const HEAD={eyes:1,nose:1,mouth:1,cheek:1,hat:1};
 const PAIR={eyes:1,cheek:1,arms:1};
@@ -552,7 +563,7 @@ let run=0;
 function unzoom(){if(window.noZoom)noZoom.reset()}
 function show(id){unzoom();for(const s of ['home','zukan','play'])$(s).hidden=s!==id;if(id==='play'){resize();if(!raf){lastT=0;raf=requestAnimationFrame(frame)}}else{cancelAnimationFrame(raf);raf=0}
   if(mode!=='dance')musicStop()}
-function cheer(text){const c=document.createElement('div');c.className='cheer';c.textContent=text;$('wrap').appendChild(c);setTimeout(()=>c.remove(),1500)}
+function cheer(text){const c=document.createElement('div');c.className='cheer';if(text[0]==='@')c.innerHTML=pic(text);else c.textContent=text;$('wrap').appendChild(c);setTimeout(()=>c.remove(),1500)}
 function ctl(...btns){const c=$('ctl');c.innerHTML='';for(const[b,cls,fn,dis]of btns){const e=document.createElement('button');e.className='btn '+(cls||'');e.textContent=b;e.onclick=()=>{audio();fn(e)};if(dis)e.disabled=true;c.appendChild(e)}}
 function playScreen(title,info){show('play');const t=T();$('plBack').textContent=t.back;$('plTitle').textContent=title;$('plInfo').textContent=info||'';$('plInfo').hidden=!info;$('pal').hidden=true;resize()}
 function ask(s){$('ask').textContent=s}
@@ -569,7 +580,7 @@ $('hParent').onclick=()=>{audio();openParent()};
 $('plBack').onclick=()=>{audio();if(mode==='deco'&&D.editId&&D.fromDance){const r=S.men.find(x=>x.id===D.editId);D.editId=null;D.fromDance=false;startDance(r);return}if(mode==='view'||(mode==='deco'&&D.editId)){openZukan(false);return}if(mode==='dance'&&danceFrom==='zukan'){openZukan(false);return}renderHome()};
 $('zBack').onclick=()=>{audio();renderHome()};
 // falling flakes on the home screen
-for(let i=0;i<14;i++){const f=document.createElement('div');f.className='flake';f.textContent=i%3?'•':'❄';f.style.left=(Math.random()*100)+'vw';f.style.animationDuration=(7+Math.random()*8)+'s';f.style.animationDelay=(-Math.random()*12)+'s';f.style.fontSize=(10+Math.random()*12)+'px';$('home').appendChild(f)}
+for(let i=0;i<14;i++){const f=document.createElement('div');f.className='flake';if(i%3)f.textContent='•';else f.innerHTML=pic('@snow');f.style.left=(Math.random()*100)+'vw';f.style.animationDuration=(7+Math.random()*8)+'s';f.style.animationDelay=(-Math.random()*12)+'s';f.style.fontSize=(10+Math.random()*12)+'px';$('home').appendChild(f)}
 
 // ================= 1) roll (top-down snowy field) =================
 const F={};// field: grid of snow, trail canvas, background
@@ -616,14 +627,14 @@ function rollStep(dt,t){if(R.doneLock)return;
   const U=F.unit,c=U*U/(10*W);const old=R.r;R.r=Math.min(R.rMax,Math.sqrt(R.r*R.r+c*mv*Math.max(.3,avail)));
   if(R.moved>R.crunchAt){R.crunchAt=R.moved+30+Math.random()*25;sfx.crunch();if(avail>.3&&Math.random()<.6)puff(R.x-ux*R.r,R.y-uy*R.r,2,'#ffffff',50,2.5)}
   if(avail<.3){R.lowT+=dt;if(R.lowT>1.6&&!R.snowySaid){R.snowySaid=true;sayIdle('snowy')}}else R.lowT=0;
-  if(old<R.rMin&&R.r>=R.rMin){sfx.grow();sparkle(R.x,R.y-R.r,10);cheer('⭐');if(!R.okSaid){R.okSaid=true;say(R.stage===1?'ok1':'ok2')}rollCtl()}
+  if(old<R.rMin&&R.r>=R.rMin){sfx.grow();sparkle(R.x,R.y-R.r,10);cheer('@star');if(!R.okSaid){R.okSaid=true;say(R.stage===1?'ok1':'ok2')}rollCtl()}
   if(R.r>=R.rMax&&!R.maxed){R.maxed=true;sfx.fan();sparkle(R.x,R.y,18);say(R.stage===1?'max1':'max2');ctl();R.doneLock=false;setTimeout(()=>{if(mode==='roll')rollDone()},900)}}
 function rollDraw(t){cx.clearRect(0,0,W,H);cx.drawImage(F.bg,0,0,W,H);cx.drawImage(F.trail,0,0,W,H);
   const sh=(x,y,r)=>{cx.fillStyle='rgba(60,90,140,.16)';cx.beginPath();cx.ellipse(x+r*.12,y+r*.18,r*1.02,r*.95,0,0,TAU);cx.fill()};
   if(R.body){sh(R.body.x,R.body.y,R.body.r);ball(cx,R.body.x,R.body.y,R.body.r,'w',R.body.pts)}
   sh(R.x,R.y,R.r);ball(cx,R.x,R.y,R.r,'w',R.pts);
   // finger hint when nobody touched for a while
-  if(R.tx==null&&R.idle>2.5&&R.r<R.rMin){const k=(t/1000)%2/2;const a=k*TAU;const hx=R.x+Math.cos(a)*R.r*1.8,hy=R.y+Math.sin(a)*R.r*1.2;cx.globalAlpha=.85;cx.font=`${Math.round(Math.min(W,H)*.09)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('👆',hx,hy+20);cx.globalAlpha=1}
+  if(R.tx==null&&R.idle>2.5&&R.r<R.rMin){const k=(t/1000)%2/2;const a=k*TAU;const hx=R.x+Math.cos(a)*R.r*1.8,hy=R.y+Math.sin(a)*R.r*1.2;cx.globalAlpha=.85;drawArt(cx,'@s_finger',hx,hy+20,Math.min(W,H)*.12);cx.globalAlpha=1}
   flakeDraw(1/60,'rgba(255,255,255,.95)');
   // size gauge
   const gw=Math.min(240,W*.6),gx=(W-gw)/2,gy=12,gh=16,k=R.r/R.rMax,km=R.rMin/R.rMax;
@@ -652,14 +663,14 @@ function startStack(){mode='stack';const t=T();$('plTitle').textContent=t.stackT
   SK.drag=null;SK.anim=null;SK.done=false;SK.t0=performance.now();SK.hintAt=0;say('stack')}
 function stackStep(dt,t){if(SK.anim){const a=SK.anim;const k=Math.min(1,(t-a.t0)/600);const e=1-(1-k)*(1-k);SK.x=a.x0+(SK.tx-a.x0)*e;SK.y=a.y0+(SK.ty-a.y0)*e-Math.sin(k*Math.PI)*SK.g.rh*1.6;if(k>=1){SK.anim=null;landHead()}}
   if(!SK.done&&!SK.drag&&!SK.anim&&t-SK.t0>9000&&t-SK.hintAt>14000){SK.hintAt=t;sayIdle('stack_hint')}}
-function landHead(){SK.done=true;SK.x=SK.tx;SK.y=SK.ty;sfx.thud();puff(SK.tx,SK.ty+SK.g.rh*.7,16,'#ffffff',150,4);cheer('⛄');const my=run;
+function landHead(){SK.done=true;SK.x=SK.tx;SK.y=SK.ty;sfx.thud();puff(SK.tx,SK.ty+SK.g.rh*.7,16,'#ffffff',150,4);cheer('@snowman');const my=run;
   say('stacked').then(()=>{});setTimeout(()=>{if(my===run&&mode==='stack')startDeco()},1500)}
 function stackDraw(t){const g=SK.g,gy=ground();
   cx.fillStyle='rgba(60,80,120,.16)';cx.beginPath();cx.ellipse(SK.bx,gy,g.rb*1.05,g.rb*.18,0,0,TAU);cx.fill();
   ball(cx,SK.bx,g.by,g.rb,'w',MAN.lb);
   if(!SK.done){// target ring
     const p=.5+.5*Math.sin(t/300);cx.setLineDash([8,8]);cx.lineWidth=3;cx.strokeStyle=`rgba(255,122,89,${.4+.4*p})`;cx.beginPath();cx.arc(SK.tx,SK.ty,g.rh,0,TAU);cx.stroke();cx.setLineDash([]);
-    if(!SK.drag&&!SK.anim){const ax=(SK.x+SK.tx)/2,ay=Math.min(SK.y,SK.ty)-g.rh*.6-p*8;cx.font=`${Math.round(g.rh*.8)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('👆',SK.x,SK.y+g.rh*.2+p*6)}
+    if(!SK.drag&&!SK.anim){const ax=(SK.x+SK.tx)/2,ay=Math.min(SK.y,SK.ty)-g.rh*.6-p*8;drawArt(cx,'@s_finger',SK.x,SK.y+g.rh*.2+p*6,g.rh)}
     if(!SK.drag&&!SK.anim){cx.fillStyle='rgba(60,80,120,.16)';cx.beginPath();cx.ellipse(SK.x,gy,g.rh*1.02,g.rh*.17,0,0,TAU);cx.fill()}}
   ball(cx,SK.x,SK.y,g.rh,'w',MAN.lh)}
 
@@ -670,7 +681,7 @@ function startDeco(){mode='deco';const t=T();$('plTitle').textContent=t.decoT;as
 function decoCtl(){const t=T();ctl([t.undo,'sub',undo,!D.hist.length],[t.rand,'sub',randomDeco],[t.fin,'go',finishMan])}
 function snap(){D.hist.push(JSON.stringify({col:MAN.col,parts:MAN.parts.map(p=>({k:p.k,v:p.v,x:p.x,y:p.y}))}));if(D.hist.length>40)D.hist.shift();decoCtl()}
 function undo(){const s=D.hist.pop();if(!s)return;const o=JSON.parse(s);MAN.col=o.col;MAN.parts=o.parts;sfx.off();renderPal();decoCtl()}
-function renderPal(){const t=T();$('tabs').innerHTML=SLOTS.map(s=>`<button class="tab ${s===D.tab?'on':''}" data-s="${s}">${t.tabs[s]}</button>`).join('');
+function renderPal(){const t=T();$('tabs').innerHTML=SLOTS.map(s=>`<button class="tab ${s===D.tab?'on':''}" data-s="${s}">${pic(TAB_ART[s])} ${t.tabs[s]}</button>`).join('');
   const it=$('items');it.innerHTML='';for(const[v,l]of ITEMS[D.tab]){const b=document.createElement('button');b.className='it'+(isOn(D.tab,v)?' on':'');b.dataset.v=v;
     const c=document.createElement('canvas');c.width=120;c.height=120;b.appendChild(c);thumb(c,D.tab,v);if(l&&!Kakin.full()){const s=document.createElement('span');s.className='lk';s.textContent='🔒';b.appendChild(s)}it.appendChild(b)}}
 const isOn=(k,v)=>k==='col'?MAN.col===v:MAN.parts.some(p=>p.k===k&&p.v===v);
@@ -749,12 +760,12 @@ function photoOf(m){const c=document.createElement('canvas');c.width=1080;c.heig
   const mm=Object.assign({lb:lumps(),lh:lumps()},m);drawMan(x,mm,w/2,h*.86,fitU(mm,w*.72,h*.62),{});
   x.textAlign='center';x.fillStyle='#24405a';x.font='900 72px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif';x.fillText(m.name||T().no(m.no),w/2,h*.115);
   x.font='700 38px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif';x.fillStyle='#4f6b84';x.fillText(T().no(m.no)+' · '+fmtD(m.d||Date.now()),w/2,h*.17);
-  x.font='700 30px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif';x.fillStyle='#7d93a6';x.fillText('⛄ '+T().title,w/2,h*.975);
+  x.font='700 30px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif';x.fillStyle='#7d93a6';x.fillText(T().title,w/2+22,h*.975);drawArt(x,'@snowman',w/2-x.measureText(T().title).width/2-4,h*.975-11,46);
   return c}
 async function photoSave(m){if(!m)return;sfx.pop();const c=photoOf(m);const nm=(LANG==='ja'?'ゆきだるま':'snowman')+'-'+(m.name||m.no)+'.png';
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)return;
   try{const f=new File([blob],nm,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:m.name||''});return}}catch(e){if(e&&e.name==='AbortError')return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);cheer('📷')}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);cheer('@c_camera')}
 function doneCtl(){const t=T();ctl(...(lastSaved?[[t.rename,'sub',()=>nameSheet(lastSaved.id)],[t.photo,'sub',()=>photoSave(lastSaved)]]:[]),[t.again,'sub',startRoll],[t.toZukan,'sub',()=>openZukan(true)],[t.toNight,'night',()=>startDance(lastSaved)])}
 
 // name sheet: the name is given automatically; here a grown-up can type one, or pick another at random
