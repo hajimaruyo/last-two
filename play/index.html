@@ -42,7 +42,8 @@ a.card{display:flex;gap:14px;align-items:flex-start;text-decoration:none;color:i
 a.card:hover{border-color:var(--accent)}
 a.card:active{transform:scale(.98)}
 a.card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.icon{flex:none;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:36px}
+.icon{flex:none;width:64px;height:64px;border-radius:18px;display:grid;place-items:center}
+.icon img{display:block;width:50px;height:50px}
 .body{min-width:0}
 .name{font-weight:700;font-size:18px;margin:0 0 2px}
 .desc{margin:0 0 8px;font-size:14px;color:var(--sub)}
@@ -76,6 +77,7 @@ footer{margin-top:36px;color:var(--sub);font-size:12px;text-align:center}
 </div>
 
 <script src="../common/cue.js"></script>
+<script src="../common/art.js"></script>
 <script src="../common/count.js" data-game="play"></script>
 <script>
 // おすすめだけの入口（2026-12-04）。ここに並べるのは つくり手が えらんだ ゲームだけ。もどるボタンは common/home.js。
@@ -83,11 +85,12 @@ footer{margin-top:36px;color:var(--sub);font-size:12px;text-align:center}
 // 文字はすべて下の TEXT（言語ごとの辞書）にあり、言語を足すときは TEXT に1つ足します。
 // かくしURL（try-…）のゲームも、そのURLのまま ここに足せます。hidden:true を付けると「ためし版」の札が付きます。
 // urlEn を付けると、英語のときだけ そのURLを開きます。
+// icon は 描いた絵の名前（'@'＋ common/art/ の ファイル名。絵は tools/art/iriguchi.py など）
 var GAMES = [
-  {id:"camper",     url:"../camper/",        icon:"🚐", color:"#f3dcc2"},
-  {id:"nukenuke",   url:"../nukenuke-ring/", icon:"⭕", color:"#e2d6ff"},
-  {id:"lasttwo",    url:"../",               icon:"🃏", color:"#ffd2cc"},
-  {id:"machigai",   url:"../machigai/",      icon:"🔍", color:"#ffe3a3"}
+  {id:"camper",     url:"../camper/",        icon:'@i_camper', color:"#f3dcc2"},
+  {id:"nukenuke",   url:"../nukenuke-ring/", icon:'@i_ring5', color:"#e2d6ff"},
+  {id:"lasttwo",    url:"../",               icon:'@i_joker', color:"#ffd2cc"},
+  {id:"machigai",   url:"../machigai/",      icon:'@i_magnifier', color:"#ffe3a3"}
 ];
 
 var TEXT = {
@@ -175,7 +178,7 @@ function render(lang){
     GAMES.forEach(function(x){
       var t = T.games[x.id];
       var a = el("a","card"); a.href = (lang!=="ja" && x.urlEn) || x.url;
-      var ic = el("div","icon", x.icon); ic.style.background = x.color; ic.setAttribute("aria-hidden","true");
+      var ic = el("div","icon"), im = el("img"); im.src = Art.byId(x.icon.slice(1)); im.alt = ""; im.width = im.height = 50; ic.appendChild(im); ic.style.background = x.color; ic.setAttribute("aria-hidden","true");
       var b = el("div","body");
       b.appendChild(el("p","name",t.name));
       b.appendChild(el("p","desc",t.desc));
