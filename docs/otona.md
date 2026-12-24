@@ -22,7 +22,7 @@
 | ゲーム | 状態 | かくしURL | 記録 |
 |---|---|---|---|
 | 大人の点つなぎ | v0.6、マージ済み（PR #205、2026-12-13） | https://games.hajimaruyo.com/try-d02861c3813cfc79/ | [tentsunagi.md](tentsunagi.md) |
-| 大人のまちがいさがし | v1.1（しるしの絵を描きおろしに。公開は PR の マージ後）。和室・日本庭園・食卓の題材、5・7・10か所、急かさない | https://games.hajimaruyo.com/try-3e810a42d60b5758/ | [machigai.md](machigai.md) |
+| 大人のまちがいさがし | v1.2（しるしの絵を描きおろしに、問題の絵にふち。公開は PR の マージ後）。和室・日本庭園・食卓の題材、5・7・10か所、急かさない | https://games.hajimaruyo.com/try-3e810a42d60b5758/ | [machigai.md](machigai.md) |
 | 大人の都道府県パズル | v0.8（PR #208、マージ済み）。時間・星を出さない、こどもステージなし、「✈ 旅の思い出帳」（行った県に印） | https://games.hajimaruyo.com/try-7d002db5a76366e2/ | [todofuken.md](todofuken.md) |
 | 大人のキャンピングカー世界一周 | PR #208（マージ済み）。旅の中身は そのまま。設定に「文字の大きさ」を足し（子ども版でも使える）、この入口では はじめから「大きい」 | https://games.hajimaruyo.com/try-1526de6e9a0796f2/ | [camper.md](camper.md) |
 | 大人のぬけぬけリング | PR #208（マージ済み）。同じ問題を 明るい色・大きな札・漢字の色名で。ゆれ・ふるえ・紙ふぶきなし | https://games.hajimaruyo.com/try-2718d59781e177ac/ | [nukenuke-ring.md](nukenuke-ring.md) |

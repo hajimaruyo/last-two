@@ -959,9 +959,22 @@ Object.assign(THEMES, {
 });
 const THEME_KEYS = Object.keys(THEMES).filter(k => !!THEMES[k].otona === OTONA); // おまかせ（まぜこぜ）で えらぶ 題材
 
-function drawObj(c, o) {
-  c.save(); c.translate(o.x, o.y); if (o.rot) c.rotate(o.rot); if (o.flip) c.scale(-1, 1);
-  FACE = o.face || null; OBJ[o.type].draw(c, o.s, o.col, o); FACE = null; c.restore();
+// 部品の まわりに、シールと おなじ こげ茶の 太い ふちを つける（v1.2。おとな版は 墨色で 細め）。部品を 1こ 描いた かげを まわりに ずらして ならべ、その上に 部品を かさねる
+const EDGE = OTONA ? { col: '#46382F', w: .024 } : { col: '#3B2A20', w: .032 };
+function drawObj(c, o, dark) { // dark＝よぞら: ふちが 夜空に とけないように、いちばん外に クリーム色の ふちも つける
+  const n = Math.ceil(o.s * 2), mk = () => { const k = document.createElement('canvas'); k.width = k.height = n; return k; };
+  const art = mk(), x = art.getContext('2d');
+  x.translate(n / 2, n / 2); if (o.rot) x.rotate(o.rot); if (o.flip) x.scale(-1, 1);
+  FACE = o.face || null; OBJ[o.type].draw(x, o.s, o.col, o); FACE = null;
+  const R = Math.max(2.2, o.s * EDGE.w);
+  const edge = (r, col) => {
+    const e = mk(), y = e.getContext('2d');
+    for (let i = 0; i < 20; i++) y.drawImage(art, Math.cos(i * Math.PI / 10) * r, Math.sin(i * Math.PI / 10) * r);
+    y.globalCompositeOperation = 'source-in'; y.fillStyle = col; y.fillRect(0, 0, n, n);
+    c.drawImage(e, o.x - n / 2, o.y - n / 2);
+  };
+  if (dark) edge(R * 1.8, '#FFF8E6');
+  edge(R, EDGE.col); c.drawImage(art, o.x - n / 2, o.y - n / 2);
 }
 function placeObjs(theme, count) {
   const th = THEMES[theme], objs = [];
@@ -996,7 +1009,8 @@ function applyKind(kind, o, def, theme, mod) {
   if (kind === 'rot') { if (!def.rot) return false; o.rot = Math.PI; return true; }
   if (kind === 'face') { if (!def.face) return false; o.face = pick(['sleep', 'wink', 'surprise']); return true; }
   if (kind === 'count') { if (!def.ns) return false; o.n = pick(def.ns); return true; }
-  if (kind === 'part') { if (!def.accs) return false; o.acc = pick(def.accs); return true; }
+  if (kind === 'part') { if (!def.accs || (o.n ?? def.n) === 0) return false; // もようが 0この とき（むじの ふうせん・ちょうちょ）は 色を かえても 見えない
+    o.acc = pick(def.accs); return true; }
   if (kind === 'move') {
     for (let k = 0; k < 12; k++) {
       const a = rnd(0, Math.PI * 2), d = o.s * rnd(.55, .75), x = o.x + Math.cos(a) * d, y = o.y + Math.sin(a) * d;
@@ -1043,7 +1057,8 @@ function makeScenePuzzle(theme, n) {
   A.width = B.width = W0; A.height = B.height = H0;
   const ca = A.getContext('2d'), cb = B.getContext('2d');
   THEMES[theme].bg(ca); THEMES[theme].bg(cb);
-  objs.forEach(o => drawObj(ca, o)); mod.forEach(o => { if (!o.hidden) drawObj(cb, o); });
+  const dark = theme === 'night';
+  objs.forEach(o => drawObj(ca, o, dark)); mod.forEach(o => { if (!o.hidden) drawObj(cb, o, dark); });
   return { A, B, w: W0, h: H0, diffs };
 }
 
