@@ -4904,9 +4904,9 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 // 2026-12-24〜: 有料版でも使えるよう、決まり（ライセンス）を1枚ずつ確かめ、撮った人と決まりを必ず出す。
 //   使うのは パブリックドメイン・CC0・CC BY・CC BY-SA だけ。人物や商標などの注意書き（Restrictions）があるものは使わない。
 //   2026-12-24 つくり手の画面で ボルドーに紋章、におい袋に関係のない写真 → 写真（JPEG）だけにし、紋章・旗・地図などの名前のファイルは使わない。
-//   さがした記事（検索）は、記事の題名が さがす言葉と重なるときだけ使う（関係のない写真や事故の写真が出ないように）。
-const IMGK = EN ? 'camper-img3-en' : 'camper-img3';
-try { ['camper-img', 'camper-img-en', 'camper-img2', 'camper-img2-en'].forEach(k => localStorage.removeItem(k)); } catch (e) { } // 前の覚えは捨てる
+//   検索は使わず、題名がぴったりの記事の いちばん上の写真だけを使う（関係のない写真や事故の写真が出ないように）。
+const IMGK = EN ? 'camper-img4-en' : 'camper-img4';
+try { ['camper-img', 'camper-img-en', 'camper-img2', 'camper-img2-en', 'camper-img3', 'camper-img3-en'].forEach(k => localStorage.removeItem(k)); } catch (e) { } // 前の覚えは捨てる
 const IMG_NG = /coat[ _-]?of[ _-]?arms|blason|wappen|escudo|stemma|herb[ _]|emblem|insignia|seal[ _]of|flag|bandera|drapeau|map|karte|carte|locator|location|logo|signature|diagram|chart|紋章|旗|地図|位置図|ロゴ/i;
 let IMGC = (() => { try { return JSON.parse(localStorage.getItem(IMGK) || '{}'); } catch (e) { return {}; } })();
 const imgQ = [], imgWait = {}; let imgBusy = 0;
@@ -4934,9 +4934,7 @@ async function wikiImg(q) {
     const pi = '&prop=pageimages&piprop=name&pilicense=free';
     let cs = cands(await get(pi + '&titles=' + enc(q)));
     for (const c of cs) { const r = await check(c); if (r) return r; }
-    const nz = t => String(t).toLowerCase().replace(/[\s・()（）,、'"-]/g, ''), nq = nz(q);
-    cs = cands(await get(pi + '&generator=search&gsrlimit=3&gsrsearch=' + enc(q))).filter(c => { const t = nz(c.t); return t.length >= 2 && (t.includes(nq) || nq.includes(t)); });
-    for (const c of cs) { const r = await check(c); if (r) return r; }
+    // 検索（generator=search）は使わない：2026-12-24 題名が重なるだけの別の記事（サッカーのクラブ・ラベンダー駅）の写真が出たため。記事の題名がぴったりのときだけ
     return 0;
   } catch (e) { return null; } // 通信できないときは覚えずに、次の機会にまた探す
 }
