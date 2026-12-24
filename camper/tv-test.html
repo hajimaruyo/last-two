@@ -125,7 +125,7 @@ body.full.parked:not(.gaze) #fspark{display:flex;flex-direction:column;align-ite
 .ph.wide{height:190px}.ph.card{height:110px;margin:-4px -4px 6px;border-radius:12px}.ph.thumb{float:right;width:84px;height:64px;margin:0 0 4px 8px;border-radius:10px}
 .ph .cr{position:absolute;right:0;bottom:0;max-width:100%;font-size:10px;color:#fff;background:rgba(0,0,0,.45);padding:2px 6px;border-top-left-radius:8px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ph .cr a{color:#fff;text-decoration:underline}.ph .crs{display:none;position:absolute;right:0;bottom:0;font-size:11px;line-height:1;color:#fff;background:rgba(0,0,0,.5);padding:3px 4px;border-top-left-radius:6px;text-decoration:none}
-.ph.thumb .cr{display:none}.ph.thumb .crs{display:block}.ph.tip{height:120px;margin:0 0 6px;border-radius:8px}.ph.tip .cr{display:none}.ph.tip .crs{display:block}
+.ph.thumb .cr{display:none}.ph.thumb .crs{display:block}.ph.tip{height:120px;margin:0 0 6px;border-radius:8px}.ph.tip .cr{display:none}.ph.tip .crs{display:block}.phcred{padding-left:1.8em;font-size:14px;line-height:1.5;text-align:left}.phcred li{margin:0 0 10px;overflow-wrap:anywhere}.phcred.tv{display:grid;grid-template-columns:1fr 1fr;column-gap:2.4em}.phcred.tv li{min-width:0}.phbar{position:sticky;top:0;z-index:2;display:flex;gap:8px;background:#fffaf2;box-shadow:0 -24px 0 #fffaf2}.phbar button{flex:1;margin:0}
 .card .ph.card{margin:0 0 6px}
 .spl::after{content:"";display:block;clear:both}
 .pk-b.pulse{animation:pkpulse 1.6s ease-in-out infinite}
@@ -4392,13 +4392,25 @@ function settingsEn(cur) {
   <h3>Notifications</h3><div class="frames"><button data-notify="on" class="${NOTIFY ? 'on' : ''}">🔔 On</button><button data-notify="off" class="${NOTIFY ? '' : 'on'}">🔕 Off</button></div><p class="note">While this page stays open and you are using other tabs or apps, you'll get a notification when a sight is coming up, when the van parks in a town, and just before a fork in the road. Nothing arrives while the page or browser is closed. On iPhone this works only after adding the page to your Home Screen.</p>
   <h3>Van speed</h3>${speedButtons()}<p class="note">Changing speed doesn't change the distance you've already driven.</p>
   <h3>About the weather</h3><p class="note">Weather and temperature come from the forecast of MET Norway, the Norwegian Meteorological Institute (Data from MET Norway, <a href="https://api.met.no/" target="_blank" rel="noopener">api.met.no</a>, CC BY 4.0). If it can't connect, "(est.)" is shown and a likely weather for the season and place is used.</p>
-  <h3>About place names & photos</h3><p class="note">Place names come from Natural Earth (public-domain map data) and are built into the game, so no location is sent anywhere. Photos are freely licensed images from Wikimedia Commons; each shows its author and license — tap it to see the original page.</p>
+  <h3>About place names & photos</h3><p class="note">Place names come from Natural Earth (public-domain map data) and are built into the game, so no location is sent anywhere. Photos are freely licensed images from Wikimedia Commons; each shows its author and license — tap the author or 📷 under a photo to see the original page.</p><button class="big ghost" id="b-phcred">📷 Photo credits</button>
   <h3>Extra routes</h3><p class="note">${PAID().filter(owns).length ? 'Your routes: ' + PAID().filter(owns).map(id => LEG[id].icon + ' ' + LEG[id].name).join(', ') : `There are ${PAID().length}: ${PAID().map(id => LEG[id].name).join(', ')}.`}</p><button class="big" id="b-shop">🛒 See extra routes</button>
   <h3>Transfer your trip</h3><p class="note">Save your trip as a "transfer code" in case you change phones or your data is lost. ${st.backupAt ? `Last saved: ${durText((Date.now() - st.backupAt) / 36e5)} ago` : 'Not saved yet.'}</p><button class="big" id="b-backup">💾 Make or use a transfer code</button>
   <h3>Start over</h3><p class="note">To choose a different starting point, reset your trip. Your field guide and records will also be erased.</p><button class="big ghost danger" id="reset">Reset trip</button>
   <button class="big ghost" data-close>Close</button>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (b && b.dataset.lang !== LG) setLang(b.dataset.lang); });
+function showPhotoCredits() {
+  // 写真の作者一覧（設定から開く）。テレビではリンクにせず文字だけにして、上下のボタンで読めるようにする
+  const pce = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const lk = !(typeof TV !== 'undefined' && TV), rows = Object.entries(PH_T).map(([q, i]) => {
+    const [f, , , a, l] = PH_FILES[i], d = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f), u = phLicUrl(l);
+    return `<li><b>${pce(q)}</b><br>${a ? pce(a) : J('作者名なし', 'No author named')} · ${lk && u ? `<a href="${pce(u)}" target="_blank" rel="noopener">${pce(l)}</a>` : pce(l)}<br>${lk ? `<a href="${pce(d)}" target="_blank" rel="noopener">${J('元のページ（ウィキメディア・コモンズ）', 'Original page (Wikimedia Commons)')}</a>` : `<small>commons.wikimedia.org/wiki/File:${pce(f)}</small>`}</li>`;
+  }).join('');
+  const back = `<button class="big ghost" data-phback>${J('⚙️ 設定にもどる', '⚙️ Back to settings')}</button>`;
+  modal(`<h2>📷 ${J('写真の作者一覧', 'Photo credits')}</h2>${lk ? back : `<div class="phbar">${back}<button class="big ghost" data-phpg="-1">${J('▲ 前へ', '▲ Up')}</button><button class="big ghost" data-phpg="1">${J('▼ 次へ', '▼ Down')}</button></div>`}<p class="note">${J(`ゲームで使っている写真（${rows.split('<li>').length - 1}件）の、撮った人と 使用の決まり（ライセンス）です。写真はすべて ウィキメディア・コモンズのもので、それぞれの決まりにしたがって使っています。${lk ? '' : 'CC で始まる決まりの全文は creativecommons.org/licenses で読めます。'}`, `The ${rows.split('<li>').length - 1} photos used in the game, with each author and license. All are from Wikimedia Commons and used under their licenses.${lk ? '' : ' Full CC license texts: creativecommons.org/licenses'}`)}</p><ol class="phcred${lk ? '' : ' tv'}">${rows}</ol>${lk ? back : ''}`);
+  document.querySelectorAll('[data-phback]').forEach(b => b.onclick = showSettings);
+  document.querySelectorAll('[data-phpg]').forEach(b => b.onclick = () => { const sh = $('#sheet'); sh.scrollTop += b.dataset.phpg * (sh.clientHeight - 130); });
+}
 function showSettings() {
   const cur = (() => { try { return localStorage.getItem('camper-frame') || 'wood'; } catch (e) { return 'wood'; } })();
   modal(EN ? settingsEn(cur) : `<h2>⚙️ 設定</h2><h3>ことば / Language</h3><div class="frames two"><button data-lang="ja" class="on">日本語</button><button data-lang="en">English</button></div><h3>窓のデザイン</h3><div class="frames">${FRAMES.map(([k, n]) => `<button data-frame="${k}" class="${k === cur ? 'on' : ''}"><i class="fp-${k}"></i>${n}</button>`).join('')}</div><p class="note">窓辺の小物は、その場所の時間帯（朝・昼・夕方・夜）や天気で入れかわります。</p>
@@ -4410,7 +4422,7 @@ function showSettings() {
   <h3>お知らせ（通知）</h3><div class="frames"><button data-notify="on" class="${NOTIFY ? 'on' : ''}">🔔 知らせる</button><button data-notify="off" class="${NOTIFY ? '' : 'on'}">🔕 知らせない</button></div><p class="note">このページを開いたまま、ほかのタブやアプリを見ているときに、名所が近づいたとき・町で停車したとき・分かれ道の手前で、お知らせを出します。ページやブラウザを閉じているあいだは届きません。iPhoneは、ホーム画面に追加したときだけ使えます。</p>
   <h3>キャンピングカーの速さ</h3>${speedButtons()}<p class="note">速さを変えても、ここまで進んだ距離はそのままです。</p>
   <h3>天気について</h3><p class="note">天気と気温は ノルウェー気象局（MET Norway）の予報から、その場所のいまの時間の値を取ってきています（Data from MET Norway、<a href="https://api.met.no/" target="_blank" rel="noopener">api.met.no</a>、CC BY 4.0）。つながらないときは「（予想）」と表示して、季節と場所からそれらしい天気にします。</p>
-  <h3>地名と写真について</h3><p class="note">地名は Natural Earth（だれでも自由に使える地図データ）から作った表を、ゲームの中に持っています（場所をどこにも送りません）。写真は ウィキメディア・コモンズの、自由に使ってよい決まりの写真です。写真には 撮った人と 決まり（ライセンス）を出しています。タッチすると 元のページが開きます。</p>
+  <h3>地名と写真について</h3><p class="note">地名は Natural Earth（だれでも自由に使える地図データ）から作った表を、ゲームの中に持っています（場所をどこにも送りません）。写真は ウィキメディア・コモンズの、自由に使ってよい決まりの写真です。写真には 撮った人と 決まり（ライセンス）を出しています。写真の下の 作者名か 📷 をタッチすると 元のページが開きます。</p><button class="big ghost" id="b-phcred">📷 写真の作者一覧</button>
   <h3>追加ルート</h3><p class="note">${PAID().filter(owns).length ? '持っているルート：' + PAID().filter(owns).map(id => LEG[id].icon + ' ' + LEG[id].name).join('、') : `${PAID().map(id => LEG[id].name).join('、')}の${PAID().length}つがあります。`}</p><button class="big" id="b-shop">🛒 追加ルートを見る</button>
   <h3>旅の引き継ぎ</h3><p class="note">機種変更やデータが消えたときのために、旅を「引き継ぎコード」で保存できます。${st.backupAt ? `前回の保存：${durText((Date.now() - st.backupAt) / 36e5)}前` : 'まだ一度も保存していません。'}</p><button class="big" id="b-backup">💾 引き継ぎコードを作る・使う</button>
   <h3>はじめから</h3><p class="note">出発地を選びなおしたいときは、旅をリセットしてください。図鑑や記録も消えます。</p><button class="big ghost danger" id="reset">旅をリセットする</button>
@@ -4420,7 +4432,7 @@ function showSettings() {
   document.querySelectorAll('[data-const-on]').forEach(b => b.onclick = () => { CONSTON = b.dataset.constOn === 'on'; try { localStorage.setItem('camper-const', b.dataset.constOn); } catch (e) { } document.querySelectorAll('[data-const-on]').forEach(x => x.classList.toggle('on', x === b)); });
   document.querySelectorAll('[data-poles]').forEach(b => b.onclick = () => { POLES = b.dataset.poles === 'on'; try { localStorage.setItem('camper-poles', b.dataset.poles); } catch (e) { } document.querySelectorAll('[data-poles]').forEach(x => x.classList.toggle('on', x === b)); });
   document.querySelectorAll('[data-frame]').forEach(b => b.onclick = () => { setFrame(b.dataset.frame); document.querySelectorAll('[data-frame]').forEach(x => x.classList.toggle('on', x === b)); });
-  $('#b-backup').onclick = showBackup; $('#b-shop').onclick = () => showShop(null, showSettings);
+  $('#b-backup').onclick = showBackup; if ($('#b-phcred')) $('#b-phcred').onclick = showPhotoCredits; $('#b-shop').onclick = () => showShop(null, showSettings);
   document.querySelectorAll('[data-notify]').forEach(b => b.onclick = async () => { const ok = await setNotify(b.dataset.notify === 'on'); document.querySelectorAll('[data-notify]').forEach(x => x.classList.toggle('on', (x.dataset.notify === 'on') === NOTIFY)); });
   document.querySelectorAll('[data-snd]').forEach(b => b.onclick = () => { setSound(b.dataset.snd === 'on'); document.querySelectorAll('[data-snd]').forEach(x => x.classList.toggle('on', x === b)); });
   $('#s-vol').oninput = e => { SVOL = +e.target.value; try { localStorage.setItem('camper-vol', SVOL); } catch (er) { } if (!SOUND) setSound(true); auVolume(); };
@@ -4955,7 +4967,7 @@ function imgCredit(r) {
   const lic = /^(public domain|pd|pdm)/i.test(r.l) ? J('パブリックドメイン', 'Public domain') : r.l;
   const full = (r.a ? r.a + ' / ' : '') + lic + J('（ウィキメディア・コモンズ）', ' (Wikimedia Commons)');
   const L = r.u ? `<a href="${ea(r.u)}" target="_blank" rel="noopener">${ea(lic)}</a>` : r.a ? ea(lic) : `<a href="${ea(r.d)}" target="_blank" rel="noopener">${ea(lic)}</a>`;
-  return { full, html: `<span class="cr">📷 ${r.a ? `<a href="${ea(r.d)}" target="_blank" rel="noopener">${ea(r.a)}</a> · ` : ''}${L}</span><a class="crs" href="${ea(r.d)}" target="_blank" rel="noopener" aria-label="${ea(full)}" title="${ea(full)}">ⓒ</a>` };
+  return { full, html: `<span class="cr">📷 ${r.a ? `<a href="${ea(r.d)}" target="_blank" rel="noopener">${ea(r.a)}</a> · ` : ''}${L}</span><a class="crs" href="${ea(r.d)}" target="_blank" rel="noopener" aria-label="${ea(full)}" title="${ea(full)}">📷</a>` };
 }
 function fillPhotos(root = document) {
   root.querySelectorAll('.ph[data-wq]:not([data-done])').forEach(async el => {
