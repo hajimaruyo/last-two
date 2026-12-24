@@ -58,7 +58,7 @@
 ## 今後の予定
 
 - 新しいゲームを公開したら、ここにも1枚カードを足す。
-- ホーム画面に 置いたときの アプリの アイコン（各ゲームの `app/icon-*.png`）は、まだ 仮の 絵文字。
+- ホーム画面に 置いたときの アプリの アイコン（各ゲームの `app/icon-*.png`、21こ）は、2026-12-24 に 絵文字から 描いた絵に した（公開は PR の マージ後）。入口ページの 印と おなじ絵。作りかたは `tools/apps.json` の `art` と `tools/make_app.cjs`。
 - 対象年齢はいまは Claude の目安です。実際に遊んでもらった感想で直します。
 - ラスト・ツーのページ（いちばん上）からこの入口へのリンクはまだありません。必要なら足します。
 
@@ -73,7 +73,7 @@
 - かくしURL のゲームを足すとき: `GAMES` に `{id, url:"../try-…/", hidden:true, …}` を1行、`TEXT` の各言語の `games` に説明を1つ。`hidden:true` で「ためし版」の札（`TEXT.*.trial`）が付く。言語ごとに開く先を変えたいときは `urlEn`（英語のときだけ使う）。
 - 課金: `../common/kakin.js` を読み、`Kakin.setup({game: 'games', noFull: true})` でパスだけを案内。文字は TEXT の `pass` `passBtn` `passOn`。
 
-- アプリの準備（2026-11-19）: `manifest.webmanifest`（アプリの名札）、`app/` の仮アイコン、`app-files.json`（アプリとして開いたときに まとめて保存するファイルの一覧）、`<head>` に `common/app.js`（オフライン）と `common/hikkoshi.js`（games.hajimaruyo.com への記録の引っ越し）。ファイルを足したり変えたりしたら `node tools/make_app.cjs --no-icons` で一覧を作りなおす。くわしくは [app-plan.md](app-plan.md)。 ※ 記録の引っ越し（`common/hikkoshi.js`）は 2026-11-30 に外した（つくり手の決定で、記録は引っ越さない）。
+- アプリの準備（2026-11-19）: `manifest.webmanifest`（アプリの名札）、`app/` のアイコン（2026-12-24 から 描いた絵）、`app-files.json`（アプリとして開いたときに まとめて保存するファイルの一覧）、`<head>` に `common/app.js`（オフライン）と `common/hikkoshi.js`（games.hajimaruyo.com への記録の引っ越し）。ファイルを足したり変えたりしたら `node tools/make_app.cjs --no-icons` で一覧を作りなおす。くわしくは [app-plan.md](app-plan.md)。 ※ 記録の引っ越し（`common/hikkoshi.js`）は 2026-11-30 に外した（つくり手の決定で、記録は引っ越さない）。
 - キュー（2026-12-02）: `common/cue.js` と `common/cue/*.svg`。`Cue.hello({lang})`（入口だけ。localStorage `cue-v1` の hello に日付）、`Cue.yatta({lang})`（新しいシール・新記録・ぜんぶクリアのときだけ呼ぶ。1問ごとには呼ばない）、`Cue.icon(px)`、`Cue.toggle({lang})`（`cue-v1` の off）。声なし、2〜3秒で消え、タップで消える、ほかの場所は ふつうに さわれる。kakin.js のお金の画面（`.kk-ov`）が開いているときは出さない。「動きを減らす」設定では 動かさない。絵の形・色は かえない、表情の絵は 左右反転しない。`tools/make_app.cjs` は cue.js を読むゲームだけ、オフラインの一覧にキューの絵を足す。
 
 ## ピンチ拡大（2026-12-13）
