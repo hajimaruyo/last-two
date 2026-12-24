@@ -3253,7 +3253,7 @@ function drawProp(p, x, gy, sc, ctx) {
       c.strokeStyle = shc([240, 236, 230], .25); c.lineWidth = 1.5 * s; c.strokeRect(x - 6 * s, gy - 14 * s, 12 * s, 14 * s); break;
     }
     case 'hay': c.fillStyle = shc([214, 178, 92], .25); c.beginPath(); c.arc(x, gy - 6 * s, 6 * s, 0, 7); c.arc(x + 13 * s, gy - 6 * s, 6 * s, 0, 7); c.fill(); break;
-    case 'cow': case 'horse': case 'sheep': case 'camel': drawAnimal(p.type, x, gy, s * .9, 0); break;
+    case 'cow': case 'horse': case 'sheep': case 'camel': if (ctx.snow) drawAnimal(p.type, x, gy, s * .9, 0); else drawGrazer(p.type, x, gy, s * .9, p); break; // 雪の日は草が見えないので立ったまま
     case 'ger': for (let k = 0; k < 2; k++) { const gx = x + k * 26 * s; c.fillStyle = shc([244, 242, 234], .25); c.beginPath(); c.moveTo(gx - 11 * s, gy); c.lineTo(gx - 11 * s, gy - 8 * s); c.quadraticCurveTo(gx, gy - 18 * s, gx + 11 * s, gy - 8 * s); c.lineTo(gx + 11 * s, gy); c.fill(); c.fillStyle = shc([180, 70, 60], .25); c.fillRect(gx - 2.5 * s, gy - 7 * s, 5 * s, 7 * s); } break;
     case 'windmill': {
       c.strokeStyle = shc([150, 150, 150], .25); c.lineWidth = 1.5 * s; c.beginPath(); c.moveTo(x - 6 * s, gy); c.lineTo(x, gy - 40 * s); c.lineTo(x + 6 * s, gy); c.stroke();
@@ -3277,6 +3277,46 @@ function drawProp(p, x, gy, sc, ctx) {
     }
     default: drawLocalProp(p, x, gy, sc, ctx);
   }
+}
+/* 立ちどまって草をはむ動物（牛・馬・羊・ラクダ）。頭を下げて食べる → ときどき顔を上げて もぐもぐ、をくり返す */
+/* いっしょに見えている動物の動きがそろわないように、新しく出てきた動物は、いまいる動物たちの始まりの時（0〜1）の いちばん広いすき間の まん中から始める。
+   1周の長さはみんな同じ（ちがう長さにすると、あとで そろってしまう） */
+const GRAZERS = new Map(); // 動物 → { u0: 始まりの時, t: 最後に描いた時 }
+const GER_HORSES = [0, 1, 2, 3].map(k => ({ k }));
+function grazeStart(p) {
+  let g = GRAZERS.get(p);
+  if (!g) {
+    for (const [k, v] of GRAZERS) if (Math.abs(S.t - v.t) > 1) GRAZERS.delete(k); // もう見えない動物は忘れる
+    const us = [...GRAZERS.values()].map(v => v.u0).sort((a, b) => a - b);
+    let u0 = Math.random(), best = 0;
+    us.forEach((u, i) => { const gap = (i + 1 < us.length ? us[i + 1] : us[0] + 1) - u; if (gap > best + 1e-6) { best = gap; u0 = (u + gap / 2) % 1; } });
+    GRAZERS.set(p, g = { u0, t: S.t });
+  }
+  g.t = S.t; return g.u0;
+}
+function grazePose(t, u0) {
+  const u = (t / 11 + u0) % 1, seed = u0 * 40, ez = v => v * v * (3 - 2 * v);
+  const down = u < .68 ? 1 : u < .76 ? 1 - ez((u - .68) / .08) : u < .92 ? 0 : ez((u - .92) / .08); // 1 = 頭が地面、0 = 顔を上げている
+  const bite = Math.sin(t * (3.8 + u0 * .8) + seed), sweep = Math.sin(t * .7 + seed * 2); // 草をちぎる小さな動きと、食べる場所を左右に変える動き
+  return { down, dx: down * (sweep * 1.5 + Math.max(0, bite) * .9), dy: down * -Math.max(0, bite) * 1.3 + (1 - down) * Math.sin(t * 6 + seed) * .25 };
+}
+function drawGrazer(type, x, gy, s, p) {
+  const g = grazePose(S.t, grazeStart(p)), camel = type === 'camel', horse = type === 'horse';
+  const col = shc({ cow: [90, 72, 60], horse: [120, 80, 50], sheep: [236, 232, 220], camel: [190, 150, 100] }[type], .2);
+  // 首のつけ根（bx,by）を中心に、頭を「上げた位置」から「地面の草」まで 弧をえがいて動かす
+  const bx = camel ? -8 : -7, by = -11, ux = camel ? -14 : -12, uy = camel ? -20 : horse ? -18 : -13, dx = camel ? -15.5 : horse ? -14.5 : -13.5, dy = -2.4;
+  const a0 = Math.atan2(uy - by, ux - bx), a1 = Math.atan2(dy - by, dx - bx) - Math.PI * 2, r0 = Math.hypot(ux - bx, uy - by), r1 = Math.hypot(dx - bx, dy - by);
+  const a = a0 + (a1 - a0) * g.down, r = r0 + (r1 - r0) * g.down, hx = x + (bx + Math.cos(a) * r + g.dx) * s, hy = gy + (by + Math.sin(a) * r + g.dy) * s;
+  c.fillStyle = c.strokeStyle = col; c.lineWidth = 1.6 * s;
+  c.beginPath(); c.moveTo(x - 6 * s, gy - 7 * s); c.lineTo(x - 6 * s, gy); c.moveTo(x + 7 * s, gy - 7 * s); c.lineTo(x + 7 * s, gy); c.stroke();
+  c.beginPath(); c.ellipse(x, gy - (camel ? 11 : 10) * s, (camel ? 10 : 9) * s, (camel ? 5 : type === 'sheep' ? 5.5 : 4.5) * s, 0, 0, 7); c.fill();
+  if (camel) { c.beginPath(); c.ellipse(x - 2 * s, gy - 15 * s, 5 * s, 4 * s, 0, 0, 7); c.fill(); }
+  c.lineWidth = 2.5 * s; c.beginPath(); c.moveTo(x + bx * s, gy + by * s); c.lineTo(hx, hy); c.stroke();
+  c.beginPath(); c.ellipse(hx - .4 * s, hy, 3 * s, 2.2 * s, -.4 - g.down * .7, 0, 7); c.fill();
+  // 口もとの草むら（頭の手前に描いて、草に顔をうずめて見せる）
+  c.strokeStyle = shc(camel ? [128, 126, 70] : [92, 134, 62], .2); c.lineWidth = .9 * s; c.beginPath();
+  for (let k = 0; k < 6; k++) { const tx = x + (dx - 4.4 + k * 1.7) * s, lean = (k - 2.5) * .35 * s + g.dx * .3 * s; c.moveTo(tx, gy + .6 * s); c.lineTo(tx + lean, gy - (2 + (k % 3) * .8) * s); }
+  c.stroke();
 }
 function drawAnimal(type, x, gy, s, ph) {
   const col = { llama: [236, 226, 206], reindeer: [130, 100, 76], cow: [90, 72, 60], horse: [120, 80, 50], sheep: [236, 232, 220], camel: [190, 150, 100], deer: [150, 104, 66], bison: [70, 52, 40] }[type] || [100, 90, 80];
@@ -3455,7 +3495,7 @@ const LMD = {
     c.beginPath(); c.arc(x, g - 40 * s, 24 * s, Math.PI, 0); c.fill();
     for (const dx of [-74, -64, 64, 74]) { rect(x + dx * s - 2 * s, g - 92 * s, 4 * s, 92 * s, col, d); poly([[x + dx * s - 2.5 * s, g - 92 * s], [x + dx * s, g - 106 * s], [x + dx * s + 2.5 * s, g - 92 * s]], [120, 130, 150], d); }
   },
-  ger(x, g, s, d) { for (let k = 0; k < 6; k++) drawProp({ type: 'ger', s: 1.2 }, x + (k - 3) * 60 * s, g, s, {}); for (let k = 0; k < 4; k++) drawAnimal('horse', x + (k - 1) * 30 * s + 120 * s, g, s, S.t * 2 + k); },
+  ger(x, g, s, d) { for (let k = 0; k < 6; k++) drawProp({ type: 'ger', s: 1.2 }, x + (k - 3) * 60 * s, g, s, {}); for (let k = 0; k < 4; k++) drawGrazer('horse', x + (k - 1) * 30 * s + 120 * s, g, s, GER_HORSES[k]); },
   obelisk(x, g, s, d) { rect(x - 30 * s, g - 4 * s, 60 * s, 4 * s, [150, 150, 150], d); poly([[x - 6 * s, g - 4 * s], [x - 3 * s, g - 50 * s], [x, g - 56 * s], [x + 3 * s, g - 50 * s], [x + 6 * s, g - 4 * s]], [200, 196, 190], d); rect(x - 40 * s, g - 2 * s, 80 * s, 2 * s, [200, 60, 60], d); },
   onion(x, g, s, d) {
     rect(x - 50 * s, g - 30 * s, 100 * s, 30 * s, [180, 70, 60], d);
