@@ -37,6 +37,9 @@ button{font:inherit;color:inherit}
 .habs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .hab{position:relative;border:0;border-radius:18px;padding:12px 6px 10px;box-shadow:var(--shadow);cursor:pointer;font-weight:700;font-size:15px;color:#3b2f4a}
 .hab .ic{display:block;font-size:30px;line-height:1.1;margin-bottom:4px}
+.ai{width:1.15em;height:1.15em;vertical-align:-.22em;pointer-events:none}
+.hab .ic .ai{width:46px;height:46px;display:block;margin:0 auto}
+.tray .ai{width:36px;height:36px;display:block;margin:auto}
 .hab:active{transform:scale(.96)}
 .row{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
 .row .btn{font-size:18px;padding:12px 20px}
@@ -206,11 +209,12 @@ button{font:inherit;color:inherit}
     </div>
   </div></div>
 </div>
+<script src="../common/art.js"></script>
 <script src="../common/kakin.js"></script>
 <script>
 'use strict';
 /* =========================================================
-   ふしぎな いきもの ずかん v0.5（v0.5: もう もっている ぶひん・にた いろでも かならず かわる／v0.3: ごはんで みためが かわる／v0.4: であったときの ごはんは おおきく かわり、なかよしに なるか えらべる）
+   ふしぎな いきもの ずかん v0.7（v0.7: ごはんと 場所の 印を 描いた絵に／v0.5: もう もっている ぶひん・にた いろでも かならず かわる／v0.3: ごはんで みためが かわる／v0.4: であったときの ごはんは おおきく かわり、なかよしに なるか えらべる）
    - 絵は1枚も使わず、生きもの・景色をすべてプログラムで描く
    - 生きもの = 8つの部品（からだ・もよう・め・くち・あたま・しっぽ・あし・はね）＋ 色
    - 2匹から 部品と色を受けつぐ子どもが 生まれる（ときどき めずらしい部品に かわる）
@@ -257,7 +261,12 @@ const EXCL = { eyes: ['glow'], legs: ['tentacle'], wings: ['bat', 'fins'], top: 
 const COLLECT = c => PARTS[c].filter(k => k !== 'none');
 const TOTAL_PARTS = CATS.reduce((n, c) => n + COLLECT(c).length, 0);
 
-const FOODS = ['🍎', '🐟', '🌰', '🍯', '🍓', '🥕'];
+// 絵は 描いたもの（common/art/、v0.7）。りんご・さかな・どんぐり・はちみつ・いちご・にんじん
+const artPic=k=>'<img class="ai" src="'+Art.byId(k.slice(1))+'" alt="" draggable="false">'; // 描いた絵（common/art/）。k は '@なまえ'
+const ART_IMG={};const artImg=k=>{let i=ART_IMG[k];if(!i){i=ART_IMG[k]=new Image();i.src=Art.byId(k.slice(1))}return i}; // canvas に かく ときの 絵
+const drawArt=(c,k,x,y,s)=>{const i=artImg(k);if(i.complete&&i.naturalWidth)c.drawImage(i,x-s/2,y-s/2,s,s)};
+const FOODS = ['@m_apple', '@fish', '@s_acorn', '@honey', '@strawberry', '@carrot'];
+FOODS.forEach(artImg);
 /* ---------- ごはんで すこしずつ かわる（v0.3） ----------
    たべた かいすう e.fd[i] が ふえるほど、その たべものの いろ・かたちに ちかづく。
    1 - exp(-n/15): 6かいで 3わり、15かいで 6わり、40かいで ほぼ ぜんぶ。 */
@@ -321,17 +330,17 @@ function tummy(e) { // いまの おなか（0〜FULL_MAX）。じかんで へ�
 
 /* ---------- すみか ---------- */
 const HABS = [
-  { id: 'meadow', ic: '🌼', free: true, col: '#d9f7b5', hue: [[330, 360], [0, 55], [90, 130], [260, 300]], s: [60, 78], l: [70, 80],
+  { id: 'meadow', ic: '@daisy', free: true, col: '#d9f7b5', hue: [[330, 360], [0, 55], [90, 130], [260, 300]], s: [60, 78], l: [70, 80],
     w: { top: { cat: 3, bunny: 3, bear: 2, sprout: 2 }, legs: { two: 3, four: 2, paws: 2 }, tail: { nub: 2, curl: 2, fluffy: 1 }, wings: { none: 6, bird: 2, fairy: 1 } } },
-  { id: 'sea', ic: '🐚', free: true, col: '#bfe6ff', hue: [[170, 230], [0, 20], [280, 320]], s: [55, 72], l: [62, 74],
+  { id: 'sea', ic: '@shell', free: true, col: '#bfe6ff', hue: [[170, 230], [0, 20], [280, 320]], s: [55, 72], l: [62, 74],
     w: { legs: { tentacle: 5, none: 4 }, tail: { fin: 5, none: 2 }, wings: { none: 3, fins: 4 }, body: { drop: 3, round: 2, long: 2 }, mouth: { o: 2, beak: 1 }, top: { antenna: 2 } } },
-  { id: 'forest', ic: '🍄', free: true, col: '#cdebc4', hue: [[75, 140], [25, 45]], s: [40, 60], l: [52, 66],
+  { id: 'forest', ic: '@mushroom', free: true, col: '#cdebc4', hue: [[75, 140], [25, 45]], s: [40, 60], l: [52, 66],
     w: { top: { sprout: 4, antenna: 3, bear: 2 }, tail: { leaf: 4, fluffy: 2, nub: 1 }, legs: { four: 3, two: 2 }, wings: { none: 6, bird: 2 } } },
-  { id: 'snow', ic: '❄️', free: false, col: '#eef6ff', hue: [[190, 230], [0, 360]], s: [10, 30], l: [84, 92],
+  { id: 'snow', ic: '@snow', free: false, col: '#eef6ff', hue: [[190, 230], [0, 360]], s: [10, 30], l: [84, 92],
     w: { tail: { fluffy: 5 }, top: { bear: 3, bunny: 3, horns: 1 }, body: { round: 3, mochi: 3 }, legs: { paws: 3, two: 2 }, eyes: { sleepy: 3 } } },
-  { id: 'volcano', ic: '🌋', free: false, col: '#ffd2b8', hue: [[0, 30], [330, 360]], s: [70, 85], l: [50, 62],
+  { id: 'volcano', ic: '@s_volcano', free: false, col: '#ffd2b8', hue: [[0, 30], [330, 360]], s: [70, 85], l: [50, 62],
     w: { top: { horns: 6 }, mouth: { fang: 4 }, body: { spiky: 5 }, wings: { bat: 3, none: 5 } } },
-  { id: 'night', ic: '🌙', free: false, col: '#d8d0ff', hue: [[230, 300]], s: [35, 55], l: [42, 56],
+  { id: 'night', ic: '@moon', free: false, col: '#d8d0ff', hue: [[230, 300]], s: [35, 55], l: [42, 56],
     w: { eyes: { glow: 6, sleepy: 2 }, wings: { bat: 4, fairy: 3, none: 3 }, legs: { none: 4 }, top: { antenna: 3 } } },
 ];
 const habById = id => HABS.find(h => h.id === id) || HABS[0];
@@ -1318,7 +1327,7 @@ function renderTitle() {
   const hb = $('#habs'); hb.innerHTML = '';
   for (const h of HABS) {
     const b = document.createElement('button'); b.className = 'hab' + (habOpen(h) ? '' : ' kk-lock'); b.style.background = h.col;
-    b.innerHTML = '<span class="ic">' + h.ic + '</span>' + t.hab[h.id];
+    b.innerHTML = '<span class="ic">' + artPic(h.ic) + '</span>' + t.hab[h.id];
     b.onclick = () => { ac(); sfx.tap(); if (!habOpen(h)) { Kakin.ask(); return; } startExplore(h); };
     hb.appendChild(b);
   }
@@ -1357,7 +1366,7 @@ function bushX(k) { return k * BUSH_GAP + (hash(k * 3.1 + HABS.indexOf(hab) * 17
 function startExplore(h) {
   hab = h; camX = rnd(0, 3000); camV = 0; stepCam = camX; stepAcc = 0; shaking = null; nextShake = now + 1200; pop = null;
   makeAmb(h); showScene('explore');
-  $('#eHab').textContent = h.ic + ' ' + T().hab[h.id];
+  $('#eHab').innerHTML = artPic(h.ic) + ' ' + T().hab[h.id];
   $('#eHint .pill').textContent = exFound < 2 ? T().exHint : T().exHint2;
   $('#eHint').style.opacity = 1;
   renderTitle();
@@ -1440,7 +1449,7 @@ function enterMeet(g, fromX) {
   $('#mChoice').style.display = 'none'; $('#mYes').textContent = T().beFriend; $('#mNo').textContent = T().notNow;
   const tr = $('#tray'); tr.innerHTML = '';
   FOODS.forEach((f, i) => {
-    const b = document.createElement('button'); b.textContent = f; b.title = T().food[i];
+    const b = document.createElement('button'); b.innerHTML = artPic(f); b.title = T().food[i]; b.setAttribute('aria-label', T().food[i]);
     b.onclick = () => feed(i, b); tr.appendChild(b);
   });
 }
@@ -1497,7 +1506,7 @@ function drawMeet(dt) {
     const p = clamp((now - f.t0) / 550, 0, 1), I = bodyInfo(meet.g.body, mp.R);
     const tx = mp.x, ty = mp.y + I.eyeY + mp.R * .35;
     const fx = lerp(f.fx, tx, p), fy = lerp(f.fy, ty, p) - Math.sin(p * Math.PI) * 80;
-    ctx.font = (36 - p * 12) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(FOODS[f.i], fx, fy);
+    drawArt(ctx, FOODS[f.i], fx, fy, 44 - p * 14);
   }
   // ハート メーター
   const hs = 30, gap = 8, y0 = 72;
@@ -1545,7 +1554,7 @@ function drawPortrait(o, t = TS) {
   drawCreature(x, g, cx, cy, R, { t, mood: o.mood || 'idle', lift: o.mood === 'happy' ? Math.abs(Math.sin(t * 5)) * R * .12 : 0 });
   if (o.food) { // たべものが とんでくる
     const p = clamp((now - o.food.t0) / 500, 0, 1), ty = cy + bodyInfo(g.body, R).eyeY + R * .35;
-    if (p < 1) { x.font = (30 - p * 10) + 'px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(FOODS[o.food.i], cx, lerp(o.size - 12, ty, p) - Math.sin(p * Math.PI) * 30); }
+    if (p < 1) { drawArt(x, FOODS[o.food.i], cx, lerp(o.size - 12, ty, p) - Math.sin(p * Math.PI) * 30, 36 - p * 12); }
   }
   if (o.spark) { // かわった ときの きらきら
     const p = (now - o.spark) / 1200;
@@ -1627,9 +1636,9 @@ function openDetailMeta(e) {
   const t = T();
   const lines = [t.no(e.id) + ' · ' + (e.from === 'egg' ? t.fromEgg + ' · ' + t.gen(e.gen) : t.fromHab(t.hab[e.from] || ''))];
   if (e.par) { const a = findE(e.par[0]), b = findE(e.par[1]); if (a && b) lines.push(t.parents(dispName(a), dispName(b))); }
-  lines.push(e.fk ? t.likes(FOODS[e.g.food] + ' ' + t.food[e.g.food]) : t.likesQ);
+  lines.push(e.fk ? t.likes(t.food[e.g.food]) : t.likesQ); const likeAt = e.fk ? lines.length - 1 : -1;
   $('#dMeta').innerHTML = lines.map(s => '<div></div>').join('');
-  $('#dMeta').querySelectorAll('div').forEach((d, i) => d.textContent = lines[i]);
+  $('#dMeta').querySelectorAll('div').forEach((d, i) => { d.textContent = lines[i]; if (i === likeAt) d.insertAdjacentHTML('beforeend', ' ' + artPic(FOODS[e.g.food])); });
 }
 function openDetail(e) {
   detailE = e; const t = T();
@@ -1644,7 +1653,7 @@ function openDetail(e) {
   $('#dEgg').style.display = book.list.length >= 2 ? '' : 'none';
   $('#dFeedHead').textContent = t.feedHead;
   const tr = $('#dTray'); tr.innerHTML = '';
-  FOODS.forEach((f, i) => { const b = document.createElement('button'); b.textContent = f; b.title = t.food[i]; b.onclick = () => feedBook(i); tr.appendChild(b); });
+  FOODS.forEach((f, i) => { const b = document.createElement('button'); b.innerHTML = artPic(f); b.title = t.food[i]; b.setAttribute('aria-label', t.food[i]); b.onclick = () => feedBook(i); tr.appendChild(b); });
   $('#dNews').textContent = '';
   renderDiet();
   $('#detail').classList.add('on');
@@ -1658,13 +1667,13 @@ function renderDiet() {
   const eaten = FOODS.map((f, i) => ({ f, i, n: fd[i] || 0, x: ef[i] || 0 })).filter(o => o.n > 0);
   if (!eaten.length) lines.push(t.dietHint);
   else {
-    lines.push(t.fed + eaten.map(o => o.f + o.n).join(' '));
+    lines.push(t.fed + eaten.map(o => artPic(o.f) + o.n).join(' '));
     const ch = eaten.filter(o => o.x >= 3).sort((a, b) => b.x - a.x).slice(0, 2);
-    if (ch.length) lines.push(t.dietNow + ch.map(o => { const a = dietAmt(o.x); return o.f + ' ' + t.dietLv[a < .4 ? 0 : a < .75 ? 1 : 2] + ' ' + t.dietFx[o.i]; }).join(t.sep));
+    if (ch.length) lines.push(t.dietNow + ch.map(o => { const a = dietAmt(o.x); return artPic(o.f) + ' ' + t.dietLv[a < .4 ? 0 : a < .75 ? 1 : 2] + ' ' + t.dietFx[o.i]; }).join(t.sep));
     else lines.push(t.dietHint);
   }
   const d = $('#dDiet'); d.innerHTML = lines.map(() => '<div></div>').join('');
-  d.querySelectorAll('div').forEach((x, i) => x.textContent = lines[i]);
+  d.querySelectorAll('div').forEach((x, i) => x.innerHTML = lines[i]); // lines は ゲームの 文と 絵だけ（なまえは 入らない）
 }
 let feeding = false;
 function feedBook(i) {

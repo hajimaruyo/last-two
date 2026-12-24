@@ -41,7 +41,10 @@ body.adult .rb.ic{width:56px;min-height:56px}
 .bar{display:flex;gap:8px;justify-content:center;padding:8px 8px 12px;flex-wrap:nowrap}
 .cb{flex:1;max-width:120px;min-height:var(--btn);border:0;border-radius:20px;background:var(--card);box-shadow:0 3px 0 var(--line);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;font-weight:700;font-size:.8em;position:relative}
+.ai{width:1.15em;height:1.15em;vertical-align:-.22em;pointer-events:none}
 .cb .e{font-size:1.9em;line-height:1}
+.cb .e .ai,.rb .ai{display:block;margin:auto}
+.rb.ic .ai{width:1.4em;height:1.4em}
 .cb>span:not(.e){white-space:nowrap}
 .cb .m{width:70%;height:6px;border-radius:9px;background:#eee3d6;overflow:hidden}
 .cb .m i{display:block;height:100%;background:var(--leaf);border-radius:9px;transition:width .6s}
@@ -119,7 +122,7 @@ body.adult .msg{word-break:keep-all;overflow-wrap:anywhere}
   <h2 id="sCoatH"></h2>
   <div class="chips" id="coats"></div>
   <h2 id="sNameH"></h2>
-  <div class="nameRow"><input id="nameIn" maxlength="10" autocomplete="off"><button class="rb" id="nameDice">🎲</button></div>
+  <div class="nameRow"><input id="nameIn" maxlength="10" autocomplete="off"><button class="rb" id="nameDice" aria-label="dice" data-art='@dice'></button></div>
   <div class="row"><button class="btn" id="sGo"></button></div>
 </div>
 
@@ -129,9 +132,9 @@ body.adult .msg{word-break:keep-all;overflow-wrap:anywhere}
     <button class="rb ic" id="backBtn" hidden>←</button>
     <div class="title" id="petName"></div>
     <div class="grow"></div>
-    <button class="rb ic" id="diaryBtn" aria-label="diary">📖</button>
-    <button class="rb ic" id="closetBtn" aria-label="closet">🎀</button>
-    <button class="rb ic" id="parentBtn" aria-label="settings">⚙️</button>
+    <button class="rb ic" id="diaryBtn" aria-label="diary" data-art='@c_book'></button>
+    <button class="rb ic" id="closetBtn" aria-label="closet" data-art='@s_ribbon'></button>
+    <button class="rb ic" id="parentBtn" aria-label="settings" data-art='@s_gear'></button>
   </div>
   <div id="stage"><svg id="scene" data-onefinger viewBox="0 0 400 520" preserveAspectRatio="xMidYMid meet"></svg><div class="msg" id="msg" hidden></div></div>
   <div class="bar" id="careBar"></div>
@@ -171,11 +174,14 @@ body.adult .msg{word-break:keep-all;overflow-wrap:anywhere}
   <div class="row"><button class="btn sub" id="pClose"></button></div>
 </div></div>
 
+<script src="../common/art.js"></script>
 <script src="../common/kakin.js"></script>
 <script src="../common/cue.js"></script>
 <script>
 (()=>{
 'use strict';
+const pic=k=>'<img class="ai" src="'+Art.byId(k.slice(1))+'" alt="" draggable="false">'; // 描いた絵（common/art/）。k は '@なまえ'
+document.querySelectorAll('[data-art]').forEach(e=>{e.innerHTML=pic(e.dataset.art)});
 const $=id=>document.getElementById(id);
 const rnd=n=>Math.floor(Math.random()*n);
 const pick=a=>a[rnd(a.length)];
@@ -529,11 +535,11 @@ function decay(){const now=Date.now(),h=Math.min(48,(now-(S.last||now))/3.6e6);S
   for(const k of NEEDS){let r=RATE[k];if(k==='sleep'&&isNight())r=30;if(S.sleeping&&k==='sleep'){S.needs.sleep=Math.min(100,S.needs.sleep+h*60);continue}if(S.sleeping&&k!=='food')r*=.3;
     S.needs[k]=Math.max(12,S.needs[k]-r*h)}save()}
 function wantNow(){let k=null,v=46;for(const n of NEEDS){if(S.needs[n]<v){v=S.needs[n];k=n}}return k}
-const ICON={food:'🍚',clean:'🛁',play:'🎾',sleep:'🌙',walk:'🚶'};
+const ICON={food:'@a_petbowl',clean:'@a_bath',play:'@s_ball',sleep:'@moon',walk:'@h_paw'};
 const ACT={food:'food',clean:'bath',play:'play',sleep:'sleep',walk:'walk'};
 function renderBar(){const bar=$('careBar');bar.innerHTML='';const w=wantNow();
   for(const n of NEEDS){const b=document.createElement('button');b.className='cb'+(n===w&&!S.sleeping?' want':'');
-    const v=Math.round(S.needs[n]);b.innerHTML=`<span class="e">${ICON[n]}</span><span>${tx(ACT[n])}</span><span class="m"><i class="${v<46?'low':''}" style="width:${v}%"></i></span>`;
+    const v=Math.round(S.needs[n]);b.innerHTML=`<span class="e">${pic(ICON[n])}</span><span>${tx(ACT[n])}</span><span class="m"><i class="${v<46?'low':''}" style="width:${v}%"></i></span>`;
     b.onclick=()=>{audio();sfx.tap();go(ACT[n])};bar.appendChild(b)}}
 function logCare(act){const d=new Date(),day=d.toDateString();if(S.day!==day){S.day=day;S.log=[]}
   S.log.push({t:`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`,a:act});S.cares++;save();setTimeout(checkGift,1800)}
@@ -694,8 +700,8 @@ async function endWalk(){S.needs.walk=100;save();setEx('happy','open',2000);hear
 
 // ================= 切りかえ =================
 function toolbar(list){const tb=$('toolBar');tb.innerHTML='';$('careBar').hidden=true;tb.hidden=false;$('backBtn').hidden=false;
-  const IC={sponge:'🧽',shower:'🚿',towel:'🧺',wake:'☀️'};
-  for(const k of list){const b=document.createElement('button');b.className='cb';b.innerHTML=`<span class="e">${IC[k]}</span><span>${tx(k)}</span>`;
+  const IC={sponge:'@a_sponge',shower:'@s_shower',towel:'@s_towel',wake:'@sun'};
+  for(const k of list){const b=document.createElement('button');b.className='cb';b.innerHTML=`<span class="e">${pic(IC[k])}</span><span>${tx(k)}</span>`;
     if(k==='wake')b.onclick=()=>{sfx.tap();wakeUp()};else b.disabled=false,b.style.pointerEvents='none';tb.appendChild(b)}
   if(!list.length)tb.hidden=true}
 function go(mode){if(G.mode==='sleep'&&mode!=='sleep')lullaby(false);
@@ -719,7 +725,7 @@ function openCloset(){$('clT').textContent=tx('clT');$('clCoat').textContent=tx(
   const items=[{id:null,n:{ja:tx('none'),en:tx('none')}}].concat(ACCS);
   for(const a of items){const b=document.createElement('button');const got=!a.id||S.got.includes(a.id);const lock=a.id&&!a.free&&!Kakin.full();
     b.className='acc'+((S.pet.acc||null)===a.id?' on':'');
-    b.innerHTML=`<svg viewBox="-10 -20 220 240">${got?petInner(Object.assign({},S.pet,{acc:a.id}),'a'+rnd(1e6),{}):`<text x="100" y="130" text-anchor="middle" font-size="70">🎁</text>`}</svg>${got?accName(a):(S.lang==='ja'?(adult()?`お世話${a.at}回で`:`${a.at}かい おせわで`):`After ${a.at} cares`)}`+(lock?'<span class="lk">🔒</span>':'');
+    b.innerHTML=`<svg viewBox="-10 -20 220 240">${got?petInner(Object.assign({},S.pet,{acc:a.id}),'a'+rnd(1e6),{}):`<image x="55" y="55" width="90" height="90" href="${Art.byId("gift")}"/>`}</svg>${got?accName(a):(S.lang==='ja'?(adult()?`お世話${a.at}回で`:`${a.at}かい おせわで`):`After ${a.at} cares`)}`+(lock?'<span class="lk">🔒</span>':'');
     b.onclick=()=>{if(lock){Kakin.ask();return}if(!got){sfx.pui();return}sfx.tap();S.pet.acc=a.id;save();openCloset();buildScene(G.mode==='walk'?'walk':G.mode==='bath'?'bath':G.mode==='sleep'?'sleep':'room')};
     box.appendChild(b)}
   coatChips($('coats2'),S.pet.kind,()=>{openCloset();go('room')});$('closet').hidden=false}
@@ -735,8 +741,8 @@ function coatChips(box,kind,after){box.innerHTML='';for(const c of COATS[kind]){
 $('diaryBtn').onclick=()=>{audio();sfx.tap();const day=new Date().toDateString();const log=S.day===day?S.log:[];
   $('dT').textContent=tx('dT');$('dSum').textContent=tx('dSum')(S.cares);$('dClose').textContent=tx('close');
   const ul=$('dList');ul.innerHTML='';if(!log.length)ul.innerHTML=`<li>${tx('dNone')}</li>`;
-  const IC={food:'🍚',bath:'🛁',play:'🎾',sleep:'🌙',walk:'🚶'};
-  log.slice().reverse().forEach(r=>{const li=document.createElement('li');li.innerHTML=`<b>${r.t}</b><span style="font-size:1.4em">${IC[r.a]}</span><span>${tx(r.a)}</span>`;ul.appendChild(li)});
+  const IC={food:ICON.food,bath:ICON.clean,play:ICON.play,sleep:ICON.sleep,walk:ICON.walk};
+  log.slice().reverse().forEach(r=>{const li=document.createElement('li');li.innerHTML=`<b>${r.t}</b><span style="font-size:1.4em">${pic(IC[r.a])}</span><span>${tx(r.a)}</span>`;ul.appendChild(li)});
   $('diaryOvl').hidden=false};
 $('dClose').onclick=()=>{$('diaryOvl').hidden=true};
 

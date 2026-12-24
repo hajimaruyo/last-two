@@ -27,7 +27,7 @@
 | 大人のあみだくじ | 橋をかけて駒を同じ字の札へ・どこに着くか当てる・みんなで くじ引き（お茶菓子・お当番） | v0.6 | [かくしURL](https://games.hajimaruyo.com/try-a568643c61fe0b87/) | [amida.md](amida.md)・[otona.md](otona.md) |
 | 大人の文字あそび | ひらがな あそび の 頭の体操になる 部分だけ：絵から ことばを 作る・ことわざ かるた（ご家族か ロボと）。急かさない | v0.6 | [かくしURL](https://games.hajimaruyo.com/try-ca299132d6e117ba/) | [hiragana.md](hiragana.md)・[otona.md](otona.md) |
 | 大人のしりとり | えで しりとり の シニア用（札4まい、名前は読まない、大きな文字） | v0.3 | [かくしURL](https://games.hajimaruyo.com/try-d9dcbca228a4a777/) | [shiritori.md](shiritori.md)・[otona.md](otona.md) |
-| 大人の わんにゃん おせわ | わんにゃん おせわ の シニア用（大人の言葉・ゆっくり・大きな文字） | v0.3 | [かくしURL](https://games.hajimaruyo.com/try-a2f2a26bc1ecb569/) | [osewa.md](osewa.md)・[otona.md](otona.md) |
+| 大人の わんにゃん おせわ | わんにゃん おせわ の シニア用（大人の言葉・ゆっくり・大きな文字） | v0.4（お世話の印を描いた絵に） | [かくしURL](https://games.hajimaruyo.com/try-a2f2a26bc1ecb569/) | [osewa.md](osewa.md)・[otona.md](otona.md) |
 | 大人の めん処 | ちゅるちゅる いただきます の シニア用（自分の目線、木のカウンター、お品書きに ひとこと、ゆっくり） | v0.2 | [かくしURL](https://games.hajimaruyo.com/try-4b0443049f7eb5a2/) | [churu.md](churu.md)・[otona.md](otona.md) |
 | 大人の 毎日パズル（絵の仲間分け） | まいにち パズル の シニア用。16枚の絵を 4つの仲間に（台所の道具・和の物・季節・色 など）、毎日1問＋練習、急かさない | v0.2 | [かくしURL](https://games.hajimaruyo.com/try-b7f22b554b556624/) | [nakama.md](nakama.md)・[otona.md](otona.md) |
 | 大人の 毎日パズル（影当て） | 毎日パズルの 2本目。黒い影を見て 6枚から 正しい絵を当てる、回す・左右反対・半分隠す も、1日5問＋練習、急かさない | v0.3 | [かくしURL](https://games.hajimaruyo.com/try-b7f22b554b556624/) | [kage.md](kage.md)・[otona.md](otona.md) |
@@ -41,13 +41,13 @@
 | もういいかい？ かくれんぼ | 幼児向け、さがす・おうちの写真・自分がかくれる の3つの遊び | v0.7 | [公開ページ](https://games.hajimaruyo.com/kakurenbo/) | [kakurenbo.md](kakurenbo.md) |
 | ちいさな おうこく | プリンセス・王子・騎士・侍になって村のおねがいをかなえる、3つのステージ、着せかえと肖像画つき | v0.8 | [公開ページ](https://games.hajimaruyo.com/oukoku/) | [oukoku.md](oukoku.md) |
 | けずって なにかな？ | 幼児向け、スクラッチをけずって当てる＋ずかん | v0.10 | [公開ページ](https://games.hajimaruyo.com/kezuri/) | [kezuri.md](kezuri.md) |
-| ふしぎな いきもの ずかん | プログラムで描いた生きものと なかよくなって集め、2ひきから子どもを生む。あげた ごはんで 色も形も かわる | v0.6 | [公開ページ](https://games.hajimaruyo.com/ikimono/) | [ikimono.md](ikimono.md) |
+| ふしぎな いきもの ずかん | プログラムで描いた生きものと なかよくなって集め、2ひきから子どもを生む。あげた ごはんで 色も形も かわる | v0.7（ごはんと場所の印を描いた絵に） | [公開ページ](https://games.hajimaruyo.com/ikimono/) | [ikimono.md](ikimono.md) |
 | ひらがな あそび | 幼児が字を読めるようになる（しゃぼんだま・なまえ・どうぶつ・かるた）。ひらがな・ABC（日本語の案内）・ABC（英語）の3コース。がぎぐ・きゃ・カタカナ・小文字の段階も | v0.6 | [かくしURL](https://games.hajimaruyo.com/try-c73775bbf6bb9c41/)（いりぐちにも ためし版として のせている） | [hiragana.md](hiragana.md) |
 | どうぶつ あみだくじ | 幼児〜小学生向け、あみだくじで遊ぶ（はしを かけて ごはんを とどける・どこに つくか あてる・家族の くじびき。おやつ・おてつだいは リストから えらべる、同じものを なんかいでも） | v0.7 | [かくしURL](https://games.hajimaruyo.com/try-b0e17c086f1b01da/)（いりぐちにも ためし版として のせている） | [amida.md](amida.md) |
 | おなじ？ ちがう？ | 幼児向け、お手本と同じ絵・違う絵・違う動きを えらぶ（どうぶつ・アイス・のりもの・おうち・ロボット・かたち・おさかな・むし・おようふく、★3段階） | v0.8 | [かくしURL](https://games.hajimaruyo.com/try-cb0575cc80344ed4/)（いりぐちにも ためし版として のせている） | [onaji.md](onaji.md) |
-| ころころ ゆきだま | 幼児向け、雪の玉を ころがして 大きくし、かさねて かざる。ずかんに しまい、夜は みんなで ダンス | v0.8 | [かくしURL](https://games.hajimaruyo.com/try-6c7ad175ab6aa707/)（いりぐちにも ためし版として のせている） | [yukidama.md](yukidama.md) |
-| ぽーん！ ボールなげ | 幼児向け、指で シュッと ボールを なげる。つみき たおし・ぱくぱく どうぶつ（食べものを なげる）・ふうせん わり の 3つ。なげる強さは 端末に あわせて 自動で ちょうせい。1球で たくさん たおせる・割れる | v0.3 | [かくしURL](https://games.hajimaruyo.com/try-ed3c16d137084dd7/)（いりぐちにも ためし版として のせている） | [pon.md](pon.md) |
-| わんにゃん おせわ | こいぬ・こねこの お世話（ごはん・おふろ・あそぶ・ねんね・おさんぽ）。こども用と シニア用（大きな文字・ゆっくり・大人の言葉）は 入口が べつ | v0.3 | [かくしURL](https://games.hajimaruyo.com/try-5024bf83c9dbaad8/) | [osewa.md](osewa.md) |
+| ころころ ゆきだま | 幼児向け、雪の玉を ころがして 大きくし、かさねて かざる。ずかんに しまい、夜は みんなで ダンス | v0.9（印を描いた絵に） | [かくしURL](https://games.hajimaruyo.com/try-6c7ad175ab6aa707/)（いりぐちにも ためし版として のせている） | [yukidama.md](yukidama.md) |
+| ぽーん！ ボールなげ | 幼児向け、指で シュッと ボールを なげる。つみき たおし・ぱくぱく どうぶつ（食べものを なげる）・ふうせん わり の 3つ。なげる強さは 端末に あわせて 自動で ちょうせい。1球で たくさん たおせる・割れる | v0.4（印を描いた絵に） | [かくしURL](https://games.hajimaruyo.com/try-ed3c16d137084dd7/)（いりぐちにも ためし版として のせている） | [pon.md](pon.md) |
+| わんにゃん おせわ | こいぬ・こねこの お世話（ごはん・おふろ・あそぶ・ねんね・おさんぽ）。こども用と シニア用（大きな文字・ゆっくり・大人の言葉）は 入口が べつ | v0.4（お世話の印を描いた絵に） | [かくしURL](https://games.hajimaruyo.com/try-5024bf83c9dbaad8/) | [osewa.md](osewa.md) |
 | えで しりとり | 絵と声で つなぐ しりとり（86語）。こども用（札3まい・声で読む）と シニア用（札4まい・大きな文字）、英語は 最後の文字で つなぐ | v0.3 | [かくしURL](https://games.hajimaruyo.com/try-3f50e790807fd70a/) | [shiritori.md](shiritori.md) |
 | ちゅるちゅる いただきます | めんを すすって たべる（ふーふー→おはしか フォークを えらぶ→つかむ・くるくる まく→指で なぞって すする→ぐ→ごちそうさま）。うどん・そば・ラーメン・スパゲッティなど 6しゅるい | v0.2 | [かくしURL](https://games.hajimaruyo.com/try-2ab461759dc6e211/) | [churu.md](churu.md) |
 | まいにち パズル（えの なかまわけ） | 毎日1問のパズルの箱。1本目は 絵を4まいずつ 仲間に分ける（言葉なしで 海外にも）。毎日の問題（日付で同じ問題）＋練習、結果を家族に送れる | v0.2 | [かくしURL](https://games.hajimaruyo.com/try-866907d4e858c10f/) | [nakama.md](nakama.md) |
@@ -186,7 +186,8 @@
 90. **2026-12-24** つくり手「そうしてください」→ 都道府県パズル の 日本の 地図を English で 遊ぶ ときの 声（県の 名前・名物・完成）も AI の声に（v0.12。同じ日に 公開、PR #239）。[todofuken.md](todofuken.md)
 91. **2026-12-24** つくり手「そうしてください」→ キャンピングカー世界一周の 絵の描き直し 1回目（おみやげ・ひろいもの・窓辺の小物 など154こを、絵文字から 描いた絵に。同じ日に 公開、PR #241）。[camper.md](camper.md)
 92. **2026-12-24** つくり手「マージしました」→ キャンピングカー世界一周の 絵の描き直し 2回目（食べもの115品を、絵文字から 描いた絵に。同じ日に 公開、PR #242）。[camper.md](camper.md)
-93. **2026-12-24** つくり手「マージしました」→ キャンピングカー世界一周の 絵の描き直し 3回目の前半（名所・観光223か所を、絵文字から 描いた絵に。公開は 見てもらって PR の マージ後）。[camper.md](camper.md)
+93. **2026-12-24** つくり手「残りの小さな絵もそろえ…やりましょう」→ ふしぎな いきもの ずかん（ごはん・場所の印）、わんにゃん おせわ（お世話の印）、ころころ ゆきだま・ぽーん！ ボールなげ（始めの画面・ボタンの印）と、全ゲームの ホーム画面の アイコン21こを、絵文字から 描いた絵に（公開は 見てもらって PR の マージ後）。[ikimono.md](ikimono.md)・[osewa.md](osewa.md)・[yukidama.md](yukidama.md)・[pon.md](pon.md)・[games.md](games.md)
+94. **2026-12-24** つくり手「マージしました」→ キャンピングカー世界一周の 絵の描き直し 3回目の前半（名所・観光223か所を、絵文字から 描いた絵に。公開は 見てもらって PR の マージ後）。[camper.md](camper.md)
 
 ## お金の方針（2026-10-23 決定）
 
