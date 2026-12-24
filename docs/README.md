@@ -15,7 +15,7 @@
 | ゆきどけ | 「あと一枚」の運だめし | v0.1（止まっている） | [Claude のページ](https://claude.ai/artifact/34nWk73xRYmMimZZe7sWKW) | [yukidoke.md](yukidoke.md) |
 | ぬけぬけリング | 1人用の連鎖パズル | v0.7 | [公開ページ](https://games.hajimaruyo.com/nukenuke-ring/) | [nukenuke-ring.md](nukenuke-ring.md) |
 | ラスト・ツー | 最後の2人の表情の読み合い | v1.5 | [公開ページ](https://games.hajimaruyo.com/) | [last-two.md](last-two.md) |
-| まちがいさがし | 幼児向け、写真でも遊べる（題材8つ・間違い11種類、年れい別） | v1.2（シールの絵を描きおろしに、問題の絵に太いふち） | [公開ページ](https://games.hajimaruyo.com/machigai/) | [machigai.md](machigai.md) |
+| まちがいさがし | 幼児向け、写真でも遊べる（題材8つ・間違い11種類、年れい別） | v1.3（シールの絵を描きおろしに、問題の絵に太いふち） | [公開ページ](https://games.hajimaruyo.com/machigai/) | [machigai.md](machigai.md) |
 | 都道府県パズル | 都道府県（47）と アメリカの州（50）の形をはめる。地図とことば（日本語・English）を えらべる、こどもステージつき | v0.11 | [公開ページ](https://games.hajimaruyo.com/todofuken/)（アメリカは [?map=us](https://games.hajimaruyo.com/todofuken/?map=us)） | [todofuken.md](todofuken.md)・[usa-states.md](usa-states.md) |
 | アメリカ 州パズル | 都道府県パズルの英語・アメリカ版。50州の形をはめる（こどもステージ15こ・シールずかん） | v0.1 | [かくしURL](https://games.hajimaruyo.com/try-a985755ea1ec1719/) | [usa-states.md](usa-states.md) |
 | キャンピングカー世界一周 | 放置型の車窓の旅 | テレビ（Fire TV）向けの画面（11/15）まで | [公開ページ](https://games.hajimaruyo.com/camper/) | [camper.md](camper.md) |
@@ -35,7 +35,7 @@
 | ゆびで めいろ | 幼児向け、指でなぞる迷路（キャラごとの けしき） | v0.9（シールの絵も描きおろしに） | [公開ページ](https://games.hajimaruyo.com/meiro/) | [meiro.md](meiro.md) |
 | てんつなぎ | 幼児向け、番号順に点をつないで絵を完成（35まい、点は最大60こ） | v0.7 | [公開ページ](https://games.hajimaruyo.com/tentsunagi/) | [tentsunagi.md](tentsunagi.md) |
 | 大人の点つなぎ | 高齢の方向けの点つなぎ（大きな文字・落ちついた絵と声・急かさない・絵の ひとこと。18まい） | v0.6（マージ済み） | [かくしURL](https://games.hajimaruyo.com/try-d02861c3813cfc79/) | [tentsunagi.md](tentsunagi.md)・[otona.md](otona.md) |
-| 大人のまちがいさがし | 高齢の方向けの まちがいさがし（和室・日本庭園・食卓、5・7・10か所、急かさない） | v1.2（しるしの絵を描きおろしに、問題の絵にふち） | [かくしURL](https://games.hajimaruyo.com/try-3e810a42d60b5758/) | [machigai.md](machigai.md)・[otona.md](otona.md) |
+| 大人のまちがいさがし | 高齢の方向けの まちがいさがし（和室・日本庭園・食卓、5・7・10か所、急かさない） | v1.3（しるしの絵を描きおろしに、問題の絵にふち） | [かくしURL](https://games.hajimaruyo.com/try-3e810a42d60b5758/) | [machigai.md](machigai.md)・[otona.md](otona.md) |
 | 大人の都道府県パズル | 高齢の方向けの都道府県（アメリカの州も）パズル。時間を出さない、旅の思い出帳 | v0.8 | [かくしURL](https://games.hajimaruyo.com/try-7d002db5a76366e2/) | [todofuken.md](todofuken.md)・[otona.md](otona.md) |
 | ふくわらい | 幼児向け、写真の顔でも遊べる福笑い（目かくしモードつき、まぜこぜ顔） | v0.6 | [公開ページ](https://games.hajimaruyo.com/fukuwarai/) | [fukuwarai.md](fukuwarai.md) |
 | もういいかい？ かくれんぼ | 幼児向け、さがす・おうちの写真・自分がかくれる の3つの遊び | v0.7 | [公開ページ](https://games.hajimaruyo.com/kakurenbo/) | [kakurenbo.md](kakurenbo.md) |
@@ -181,7 +181,7 @@
 85. **2026-12-23** つくり手「毎日パズル削って何かな、間違い探し点つなぎ迷路すべて修正をお願いします。」→ けずって なにかな？（子ども版70）と 大人の削って何かな（32）の 答えの絵を、ほかの ゲームと おなじ 絵柄に 描き直し（v0.10。公開は 見てもらって PR の マージ後）。[kezuri.md](kezuri.md)
 86. **2026-12-23** つくり手「毎日パズル…すべて修正をお願いします。」→ まいにち パズル（えの なかまわけ v0.2・かげあて v0.3、シニア用も）の 絵を ぜんぶ 描きおろしに。色の 仲間と 似た かげの 表も 新しい絵で 作りなおし（2026-12-24 公開、PR #237）。[nakama.md](nakama.md)・[kage.md](kage.md)
 87. **2026-12-24** つくり手「毎日パズル削って何かな、間違い探し点つなぎ迷路すべて修正をお願いします。」→ まちがいさがし v1.2（問題の絵にも 太い ふち）・てんつなぎ v0.7・ゆびで めいろ v0.9（どれも 大人版 ふくむ）の シールなどを 絵文字から 描いた絵に（同じ日に 公開、PR #236）。[machigai.md](machigai.md)・[tentsunagi.md](tentsunagi.md)・[meiro.md](meiro.md)
-88. **2026-12-24** つくり手「替えてください」→ まちがいさがし v1.3（みかん・石灯ろう・ゆきだるまなどの 見分けにくい 色を、はっきり ちがう 色に。公開は PR の マージ後）。[machigai.md](machigai.md)
+88. **2026-12-24** つくり手「替えてください」→ まちがいさがし v1.3（みかん・石灯ろう・ゆきだるまなどの 見分けにくい 色を、はっきり ちがう 色に。同じ日に 公開、PR #238）。[machigai.md](machigai.md)
 
 ## お金の方針（2026-10-23 決定）
 
