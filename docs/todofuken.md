@@ -147,3 +147,11 @@
 - 日本語の 名物は、読みが まよわないように 漢字で 台本に した（ロッキー山脈・潜水艦・自由の女神・間欠泉 など）。ラシュモア山は「やま」と 読まれるので カナで 指定（`@ラシュモア'サン`）。
 - 見本: `/mnt/project-files/todofuken/voice-check/usa-states-sample.mp3`（8州と 完成、日本語→English、声 1）、全50州: `usa-states-all-ja.mp3`・`usa-states-all-en.mp3`。
 - 技術: ファイルは `voice/<声>/us_n<番号>.mp3`・`us_f<番号>.mp3`・`us_clearAll.mp3`・`us_o_clearAll.mp3`（番号は `US_SHAPES` の じゅん。日本の 地図の `n1` などと かさならないように `us_`）。`vkey()` が アメリカの 地図の とき `us_` を つける。`AI_VOICES` は ことばごと（`{ja:[…],en:[…]}`）、`aiOK()` が「日本語、または アメリカの 地図」。作り方: `bash /mnt/project-files/todofuken/tools/make_us_voice.sh <last-two>/todofuken`（日本語の 台本は `voice-ja/build_lines.py` の `US_NAMES`・`US_FACTS`、English は index.html の `US_DATA`・`T.en`・`OT.en` から 作る）。
+
+## 日本の 地図の English も AI の声に（v0.12、2026-12-24、マージ待ち）
+
+- つくり手「そうしてください」（のこりの 声で、日本の 地図を 英語で 遊ぶ ときの 声を AI の声に）
+- それまで: 日本の 地図の English だけ 端末の よみあげ だった。いま: **日本・アメリカの 地図とも、日本語・English とも AI の声**。
+- 新しく 作った 声（English の 4人、Kokoro）: 47都道府県の 名前（`n1`〜`n47`、例「Hokkaido.」）・名物（`f1`〜`f47`、例「Milk.」）・「All of Japan! Amazing!」（`clearAll`）・大人版の 完成（`o_clearAll`）。ほめことば・ヒントは アメリカの 地図で 作った English の 声を 共通で 使う。
+- 聞きくらべ: `/mnt/project-files/todofuken/voice-check/japan-en-all.mp3`（47都道府県と 完成、声 1）。
+- 技術: `aiOK()` は `M.ai` だけ（ことばを 問わない）。English の ファイルは `voice/af_heart|af_bella|bf_emma|am_michael/<key>.mp3`。作り方は `make_us_voice.sh`（`JP_INFO` の English から 作るように した）。
