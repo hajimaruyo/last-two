@@ -23,7 +23,7 @@
 | 大人のふくわらい | お正月の ふくわらいを 落ちついた ことばと声で。お孫さんの写真の顔でも遊べる | v0.7 | [かくしURL](https://games.hajimaruyo.com/try-9628ef16259b7ef6/) | [fukuwarai.md](fukuwarai.md)・[otona.md](otona.md) |
 | 大人のめいろ | 指で道をなぞる迷路を 参道・温泉・富士山などの旅の題材で。大きさ4段階、急かさない | v0.9（絵を描きおろしに） | [かくしURL](https://games.hajimaruyo.com/try-f9d2ec8db2baaf2c/) | [meiro.md](meiro.md)・[otona.md](otona.md) |
 | 大人の同じ？違う？ | お手本と同じ絵・違う絵・違う動きを選ぶ。湯のみ・一輪挿し・お団子の絵、急かさない | v0.8 | [かくしURL](https://games.hajimaruyo.com/try-1395a75e5416d3b0/) | [onaji.md](onaji.md)・[otona.md](otona.md) |
-| 大人の削って何かな | 削って当てる遊びを 和の物・季節・食べ物・乗り物の絵と、ご家族の写真で | v0.10（絵を描き直し、公開は確認待ち） | [かくしURL](https://games.hajimaruyo.com/try-e4daa9050c05eb9e/) | [kezuri.md](kezuri.md)・[otona.md](otona.md) |
+| 大人の削って何かな | 削って当てる遊びを 和の物・季節・食べ物・乗り物の絵と、ご家族の写真で | v0.10 | [かくしURL](https://games.hajimaruyo.com/try-e4daa9050c05eb9e/) | [kezuri.md](kezuri.md)・[otona.md](otona.md) |
 | 大人のあみだくじ | 橋をかけて駒を同じ字の札へ・どこに着くか当てる・みんなで くじ引き（お茶菓子・お当番） | v0.6 | [かくしURL](https://games.hajimaruyo.com/try-a568643c61fe0b87/) | [amida.md](amida.md)・[otona.md](otona.md) |
 | 大人の文字あそび | ひらがな あそび の 頭の体操になる 部分だけ：絵から ことばを 作る・ことわざ かるた（ご家族か ロボと）。急かさない | v0.6 | [かくしURL](https://games.hajimaruyo.com/try-ca299132d6e117ba/) | [hiragana.md](hiragana.md)・[otona.md](otona.md) |
 | 大人のしりとり | えで しりとり の シニア用（札4まい、名前は読まない、大きな文字） | v0.3 | [かくしURL](https://games.hajimaruyo.com/try-d9dcbca228a4a777/) | [shiritori.md](shiritori.md)・[otona.md](otona.md) |
@@ -40,7 +40,7 @@
 | ふくわらい | 幼児向け、写真の顔でも遊べる福笑い（目かくしモードつき、まぜこぜ顔） | v0.6 | [公開ページ](https://games.hajimaruyo.com/fukuwarai/) | [fukuwarai.md](fukuwarai.md) |
 | もういいかい？ かくれんぼ | 幼児向け、さがす・おうちの写真・自分がかくれる の3つの遊び | v0.7 | [公開ページ](https://games.hajimaruyo.com/kakurenbo/) | [kakurenbo.md](kakurenbo.md) |
 | ちいさな おうこく | プリンセス・王子・騎士・侍になって村のおねがいをかなえる、3つのステージ、着せかえと肖像画つき | v0.8 | [公開ページ](https://games.hajimaruyo.com/oukoku/) | [oukoku.md](oukoku.md) |
-| けずって なにかな？ | 幼児向け、スクラッチをけずって当てる＋ずかん | v0.10（絵を描き直し、公開は確認待ち） | [公開ページ](https://games.hajimaruyo.com/kezuri/) | [kezuri.md](kezuri.md) |
+| けずって なにかな？ | 幼児向け、スクラッチをけずって当てる＋ずかん | v0.10 | [公開ページ](https://games.hajimaruyo.com/kezuri/) | [kezuri.md](kezuri.md) |
 | ふしぎな いきもの ずかん | プログラムで描いた生きものと なかよくなって集め、2ひきから子どもを生む。あげた ごはんで 色も形も かわる | v0.6 | [公開ページ](https://games.hajimaruyo.com/ikimono/) | [ikimono.md](ikimono.md) |
 | ひらがな あそび | 幼児が字を読めるようになる（しゃぼんだま・なまえ・どうぶつ・かるた）。ひらがな・ABC（日本語の案内）・ABC（英語）の3コース。がぎぐ・きゃ・カタカナ・小文字の段階も | v0.6 | [かくしURL](https://games.hajimaruyo.com/try-c73775bbf6bb9c41/)（いりぐちにも ためし版として のせている） | [hiragana.md](hiragana.md) |
 | どうぶつ あみだくじ | 幼児〜小学生向け、あみだくじで遊ぶ（はしを かけて ごはんを とどける・どこに つくか あてる・家族の くじびき。おやつ・おてつだいは リストから えらべる、同じものを なんかいでも） | v0.7 | [かくしURL](https://games.hajimaruyo.com/try-b0e17c086f1b01da/)（いりぐちにも ためし版として のせている） | [amida.md](amida.md) |
@@ -178,7 +178,7 @@
 82. **2026-12-23** つくり手「ひらがな遊びの、文字130種類ほど…全部やってください。」→ ひらがな あそび と 大人の文字あそび の あそびの 中の 絵を、自前の 絵 135こに（v0.6。新しく 描いたのは 68こ。2026-12-23 公開）。[hiragana.md](hiragana.md)
 83. **2026-12-23** つくり手「同じ違うについても60種類ほど残っているということですが、全部やってください。」→ おなじ？ ちがう？の シール（子ども版36）と 大人の同じ？違う？の 集めた品（24）の 絵を 描きおろしに（v0.7。同じ日に 公開、PR #233）。[onaji.md](onaji.md)
 84. **2026-12-23** つくり手「（問題の絵も シールの感じに）揃えてください。」→ おなじ？ ちがう？と 大人の同じ？違う？の 問題の絵を 太い ふちせんの 絵に 描き直し（v0.8。同じ日に 公開、PR #234）。[onaji.md](onaji.md)
-85. **2026-12-23** つくり手「毎日パズル削って何かな、間違い探し点つなぎ迷路すべて修正をお願いします。」→ けずって なにかな？（子ども版70）と 大人の削って何かな（32）の 答えの絵を、ほかの ゲームと おなじ 絵柄に 描き直し（v0.10。公開は 見てもらって PR の マージ後）。[kezuri.md](kezuri.md)
+85. **2026-12-23** つくり手「毎日パズル削って何かな、間違い探し点つなぎ迷路すべて修正をお願いします。」→ けずって なにかな？（子ども版70）と 大人の削って何かな（32）の 答えの絵を、ほかの ゲームと おなじ 絵柄に 描き直し（v0.10。2026-12-24 公開、PR #235）。[kezuri.md](kezuri.md)
 86. **2026-12-23** つくり手「毎日パズル…すべて修正をお願いします。」→ まいにち パズル（えの なかまわけ v0.2・かげあて v0.3、シニア用も）の 絵を ぜんぶ 描きおろしに。色の 仲間と 似た かげの 表も 新しい絵で 作りなおし（2026-12-24 公開、PR #237）。[nakama.md](nakama.md)・[kage.md](kage.md)
 87. **2026-12-24** つくり手「毎日パズル削って何かな、間違い探し点つなぎ迷路すべて修正をお願いします。」→ まちがいさがし v1.2（問題の絵にも 太い ふち）・てんつなぎ v0.7・ゆびで めいろ v0.9（どれも 大人版 ふくむ）の シールなどを 絵文字から 描いた絵に（同じ日に 公開、PR #236）。[machigai.md](machigai.md)・[tentsunagi.md](tentsunagi.md)・[meiro.md](meiro.md)
 88. **2026-12-24** つくり手「替えてください」→ まちがいさがし v1.3（みかん・石灯ろう・ゆきだるまなどの 見分けにくい 色を、はっきり ちがう 色に。同じ日に 公開、PR #238）。[machigai.md](machigai.md)
