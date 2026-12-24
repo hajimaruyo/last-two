@@ -551,10 +551,10 @@ function sayDev(text, mode, tag){
 }
 /* こえは keys（ことばの 名前）で よぶ: n<id>＝なまえ、f<id>＝めいぶつ、p0〜p4＝ほめことば、here/close/glow/hintS/clear/clearKid/clearAll/nost。
    日本の地図を 日本語で あそぶときは AI の こえ（2026-11-26 v0.6、VOICEVOX。voice/<声>/<key>.mp3）。
-   アメリカの地図は 日本語（VOICEVOX）も English（Kokoro）も AI の こえ（2026-12-23 v0.11）。日本の地図の English は 端末の よみあげ。
+   アメリカの地図は 日本語（VOICEVOX）も English（Kokoro）も AI の こえ（2026-12-23 v0.11）。日本の地図の English も AI の こえ（2026-12-24 v0.12）。
    opt.ai: 1〜4＝AIのこえ、0＝たんまつの こえ */
 const AI_VOICES={ja:["vv_himari","vv_metan","vv_zunda","vv_hau"],en:["af_heart","af_bella","bf_emma","am_michael"]};
-const aiOK = () => M.ai && (LANG==="ja" || M.key==="us");
+const aiOK = () => M.ai;  // 2026-12-24〜 日本の 地図の English も AI の こえ
 const useAI = () => aiOK() && opt.ai;
 const vtext = k => { const v=L().v;
   if(k[0]==="n"&&/^\d/.test(k.slice(1))) return I(+k.slice(1)).say;
