@@ -27,10 +27,10 @@
       morning: 'おはようございます', day: 'こんにちは', evening: 'こんばんは', night: 'おやすみなさい',
       am: '午前', pm: '午後',
       w: { clear: 'はれ', cloudy: 'くもり', rain: 'あめ', snow: 'ゆき', fog: 'きり', storm: 'かみなり' },
-      landPick: '自分で選ぶ（いつも同じ）', landFit: 'この場所に合うけしき（いつも同じ）', landOther: 'ほかのけしき（場所や季節に合わない）', landAuto: '選んだ場所に合うけしきが、日がわりで出ます。きょうは「{0}」です。', landAny: '8つのけしきが、日がわりで出ます。きょうは「{0}」です。天気の場所を決めると、そこに合うけしきだけになります。',
+      landPick: '自分で選ぶ（いつも同じ）', landFit: 'この場所に合うけしき（いつも同じ）', landOther: 'ほかのけしき（場所や季節に合わない）', landAuto: '選んだ場所に合うけしきが、日がわりで出ます。きょうは「{0}」です。', landAny: '10のけしきが、日がわりで出ます。きょうは「{0}」です。天気の場所を決めると、そこに合うけしきだけになります。',
       landFixed: 'いつも「{0}」が出ます。日がわりにしたいときは、一番上の「おまかせ」を選んでください。',
       landOdd: 'いつも「{0}」が出ます。選んだ場所や、いまの季節には合わないけしきです。合わせたいときは、「おまかせ」か「この場所に合うけしき」から選んでください。',
-      l: { auto: 'おまかせ（場所に合わせて日がわり）', mountains: 'やま', sea: 'うみ', lake: 'みずうみ', hills: 'おか', city: 'まち', island: '南の島', snowland: '雪国', desert: 'さばく', none: 'そらだけ' }
+      l: { auto: 'おまかせ（場所に合わせて日がわり）', mountains: 'やま', sea: 'うみ', lake: 'みずうみ', paddy: '田んぼと里山', hills: 'おか', city: 'まち', island: '南の島', snowland: '雪国', desert: 'さばく', savanna: '草原', none: 'そらだけ' }
     },
     en: {
       settings: 'Settings', place: 'Weather location', useHere: 'Use my location', noWeather: 'No weather', localSky: 'Match the sky to the local time there (the clock stays the same)', local: 'Local time {0}', cityPh: 'City name (e.g. Paris)', find: 'Search',
@@ -47,10 +47,10 @@
       morning: 'Good morning', day: 'Good afternoon', evening: 'Good evening', night: 'Good night',
       am: 'AM', pm: 'PM',
       w: { clear: 'Clear', cloudy: 'Cloudy', rain: 'Rain', snow: 'Snow', fog: 'Fog', storm: 'Thunderstorm' },
-      landPick: 'Choose one (always the same)', landFit: 'Fits this place (always the same)', landOther: 'Others (do not fit the place or season)', landAuto: 'Scenery that fits your chosen place, changing every day. Today: {0}.', landAny: 'One of 8 sceneries, changing every day. Today: {0}. Set a weather location to see only the ones that fit it.',
+      landPick: 'Choose one (always the same)', landFit: 'Fits this place (always the same)', landOther: 'Others (do not fit the place or season)', landAuto: 'Scenery that fits your chosen place, changing every day. Today: {0}.', landAny: 'One of 10 sceneries, changing every day. Today: {0}. Set a weather location to see only the ones that fit it.',
       landFixed: 'Always shows {0}. For a daily change, choose "Automatic" at the top of the list.',
       landOdd: 'Always shows {0}, which does not fit the chosen place or the current season. To match them, choose "Automatic" or one under "Fits this place".',
-      l: { auto: 'Automatic (fits the place, changes daily)', mountains: 'Mountains', sea: 'Sea', lake: 'Lake', hills: 'Hills', city: 'City', island: 'Tropical island', snowland: 'Snow village', desert: 'Desert', none: 'Sky only' }
+      l: { auto: 'Automatic (fits the place, changes daily)', mountains: 'Mountains', sea: 'Sea', lake: 'Lake', paddy: 'Rice fields', hills: 'Hills', city: 'City', island: 'Tropical island', snowland: 'Snow village', desert: 'Desert', savanna: 'Savanna', none: 'Sky only' }
     }
   };
   var q = new URLSearchParams(location.search);
@@ -96,11 +96,14 @@
   }
   // 選んだ場所の気候（おおまかに）。DRY は乾いた砂漠のある所 [南, 北, 西, 東]
   var DRY = [[15, 32, -17, 36], [12, 33, 36, 60], [24, 32, 60, 73], [36, 45, 76, 108], [31, 37, -118, -106], [24, 31, -115, -103], [-29, -4, -82, -68], [-30, -17, 12, 22], [-31, -19, 116, 142]];
+  // 田んぼと里山は かやぶきの家のある日本の里なので、九州〜北海道だけ。草原（サバンナ）は アフリカ・ブラジル高原・インド・オーストラリア北部
+  var SATO = [[30, 41.5, 128.5, 142.5], [41.4, 45.6, 139.3, 146]], SAVANNA = [[-30, 15, -17, 45], [-24, -5, -60, -40], [10, 24, 73, 84], [-19, -11, 123, 146]];
+  function inBox(l, n, e) { return l.some(function (b) { return n >= b[0] && n <= b[1] && e >= b[2] && e <= b[3]; }); }
   function climate(p) {
     var a = Math.abs(p.lat), n = p.lat, e = p.lon;
     // 冬に雪景色が似合う所。同じ緯度でも、日本のある東アジアは寒く、ヨーロッパと北米の西海岸は暖かい
     var snowLat = n < 0 ? 38 : e >= 100 && e <= 150 ? 34 : e >= -12 && e <= 45 ? 44 : e >= -130 && e <= -115 ? 45 : 38;
-    return { dry: DRY.some(function (b) { return n >= b[0] && n <= b[1] && e >= b[2] && e <= b[3]; }), hot: a < 23.5, warm: a < 28, snow: a >= snowLat };
+    return { dry: inBox(DRY, n, e), sato: inBox(SATO, n, e), savanna: inBox(SAVANNA, n, e), hot: a < 23.5, warm: a < 28, snow: a >= snowLat };
   }
   // 季節。場所が決まっていれば場所に合わせる（南半球は半年ずらす。砂漠と熱帯は季節の飾りなし、沖縄のような暖かい所は冬の雪なし）
   function seasonNow() {
@@ -113,11 +116,13 @@
   }
   // 日がわりで出すけしき。場所が決まっていれば、そこに合うものだけ
   function landsFor(p) {
-    if (!p) return ['mountains', 'sea', 'hills', 'city', 'lake', 'island', 'snowland', 'desert'];
+    if (!p) return ['mountains', 'sea', 'hills', 'city', 'lake', 'paddy', 'island', 'snowland', 'desert', 'savanna'];
     var c = climate(p);
     if (c.dry) return ['desert', 'city', 'sea'];
     var l = ['mountains', 'sea', 'hills', 'city'];
     l.push(c.warm ? 'island' : 'lake'); // みずうみは雪の残る山と もみの林なので、一年中暖かい所には出さない
+    if (c.sato) l.push('paddy');
+    if (c.savanna) l.push('savanna');
     if (c.snow && seasonNow() === 'winter') l.push('snowland');
     return l;
   }
@@ -250,12 +255,12 @@
     var run = ++fxRun, ctx = fx.getContext('2d'), bc = fb.getContext('2d'), fc = ff.getContext('2d'), W = fx.width, H = fx.height, S = Math.sqrt(W * H) / 1000;
     cancelAnimationFrame(fxRaf); ctx.clearRect(0, 0, W, H); bc.clearRect(0, 0, W, H); fc.clearRect(0, 0, W, H);
     if (!scene || !live() || document.hidden) return;
-    var w = scene.weather, I = B.skyInfo(W, H, scene), k = I.k.light, i, tint = (1 - k) * 0.45, bare = scene.land === 'none';
-    var wet = w === 'rain' || w === 'storm', snow = w === 'snow', drops = [], flakes = [], bits = [], glints = [], stars = [], shows = [];
+    var w = scene.weather, I = B.skyInfo(W, H, scene), k = I.k.light, i, tint = (1 - k) * 0.45;
+    var wet = w === 'rain' || w === 'storm', snow = w === 'snow', drops = [], flakes = [], bits = [], glints = [], flies = [], flock = [], stars = [], shows = [];
     if (wet) for (i = 0; i < (w === 'storm' ? 300 : 190); i++) drops.push({ x: Math.random() * W * 1.15, y: Math.random() * H, z: Math.random() });
     if (snow) for (i = 0; i < 190; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, z: Math.pow(Math.random(), 1.6), p: Math.random() * 6.28 });
-    if (!wet && !snow && !bare && (I.season === 'spring' || I.season === 'autumn')) {
-      var sp = I.season === 'spring', cols = sp ? ['#ffd3df', '#ffb9cd', '#ffe6ed'] : B.LEAVES;
+    if (!wet && !snow && I.fall) {
+      var sp = I.fall === 'spring', cols = sp ? ['#ffd3df', '#ffb9cd', '#ffe6ed'] : B.LEAVES;
       for (i = 0; i < (sp ? 46 : 20); i++) bits.push({ x: Math.random() * W, y: Math.random() * H, z: Math.random(), r: Math.random() * 6.28, vr: rand(-0.022, 0.022), p: Math.random() * 6.28, c: B.rgba(B.mix(cols[i % cols.length], I.mid, tint), 0.92) });
     }
     // 水のきらめき。陸のある側（光の反対がわ）には出さない
@@ -271,8 +276,11 @@
       g.c = near ? B.mix(L.col, '#ffffff', 0.4) : B.mix(I.bottom, '#ffffff', 0.45);
     }
     if (I.night > 0.25) for (i = 0; i < 26; i++) stars.push({ x: Math.random() * W, y: Math.random() * I.horizon * 0.8, p: Math.random() * 6.28, v: rand(0.012, 0.035), r: rand(5, 11) * S });
-    var fire = I.season === 'summer' && I.night > 0.5 && I.wt[0] < 0.6, nextFire = 500, sky2 = stars.length || fire;
-    if (!drops.length && !flakes.length && !bits.length && !glints.length && !sky2) return;
+    if (I.flies) for (i = 0; i < 28; i++) flies.push({ x: Math.random() * W, y: rand(0.755, 0.975) * H, p: Math.random() * 6.28, v: rand(0.016, 0.03), a: Math.random() * 6.28 });
+    var bird = { x: rand(0.1, 0.5) * W, y: rand(0.42, 0.52) * H, d: Math.random() < 0.5 ? 1 : -1 }; // 草原の空を わたる鳥の群れ
+    if (scene.land === 'savanna' && !wet && !snow && w !== 'fog' && I.night < 0.3) for (i = 0; i < 7; i++) { var side = i % 2 ? 1 : -1, n = Math.ceil(i / 2); flock.push({ x: -n * 24 * S + rand(-4, 4) * S, y: side * n * 9 * S + rand(-3, 3) * S, p: Math.random() * 6.28, r: rand(6.5, 8.5) * S }); }
+    var fire = I.fire, nextFire = 500, sky2 = stars.length || fire;
+    if (!drops.length && !flakes.length && !bits.length && !glints.length && !flies.length && !flock.length && !sky2) return;
     var last = performance.now(), flash = 0, gust = 0, backWait = 0;
 
     // 花火の場所。月・時計・ほかの花火に 重ならず、画面からも はみ出さない所をさがす
@@ -296,6 +304,20 @@
         g.t += g.sp * dt; var a = Math.sin(Math.PI * Math.min(1, g.t)) * g.a; if (a <= 0.01) return;
         ctx.fillStyle = B.rgba(g.c, a); ctx.beginPath(); ctx.moveTo(g.x - g.len, g.y); ctx.quadraticCurveTo(g.x, g.y - g.th, g.x + g.len, g.y); ctx.quadraticCurveTo(g.x, g.y + g.th * 0.7, g.x - g.len, g.y); ctx.fill();
       });
+      flies.forEach(function (o) { // ほたる。ゆっくり光って、ゆっくり消える
+        o.p += o.v * dt; o.a += rand(-0.09, 0.09) * dt; o.x += Math.cos(o.a) * 0.32 * S * dt; o.y += Math.sin(o.a) * 0.16 * S * dt;
+        if (o.y < H * 0.75 || o.y > H * 0.98) o.a = -o.a; o.y = Math.max(H * 0.75, Math.min(H * 0.98, o.y)); o.x = (o.x + W) % W;
+        var a = Math.pow(Math.max(0, Math.sin(o.p)), 1.6); if (a > 0.03) B.firefly(ctx, o.x, o.y, S, a);
+      });
+      if (flock.length) {
+        bird.x += bird.d * 0.55 * S * dt; if (bird.d > 0 ? bird.x > W * 1.5 : bird.x < -W * 0.5) { bird.d = -bird.d; bird.y = rand(0.42, 0.52) * H; }
+        ctx.strokeStyle = B.rgba(B.mix('#2e3442', I.mid, 0.25 + tint * 0.5), 0.8); ctx.lineWidth = 1.5 * S; ctx.lineCap = 'round'; ctx.beginPath();
+        flock.forEach(function (o) {
+          o.p += 0.11 * dt; var up = Math.sin(o.p) * 0.55, x = bird.x + o.x * bird.d, y = bird.y + o.y + Math.sin(o.p * 0.13) * 3 * S, r = o.r;
+          ctx.moveTo(x - r, y - r * up); ctx.quadraticCurveTo(x - r * 0.45, y - r * (0.3 + up * 0.7), x, y); ctx.quadraticCurveTo(x + r * 0.45, y - r * (0.3 + up * 0.7), x + r, y - r * up);
+        });
+        ctx.stroke();
+      }
       bits.forEach(function (o) {
         o.p += 0.028 * dt; o.r += o.vr * dt; o.y += (0.45 + o.z * 0.65) * S * dt * (sp ? 1 : 1.25); o.x += ((0.35 + wind * 0.5) * (0.5 + o.z) + Math.sin(o.p) * 0.75) * S * dt;
         if (o.y > H + 12 * S) { o.y = -12 * S; o.x = Math.random() * W; } if (o.x > W + 12 * S) o.x = -12 * S; else if (o.x < -12 * S) o.x = W + 12 * S;

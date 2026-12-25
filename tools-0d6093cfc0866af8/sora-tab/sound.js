@@ -62,6 +62,14 @@
         var trem = 0.5 + 0.5 * Math.sin(Math.PI * 2 * 26 * t), tr2 = Math.pow(0.5 + 0.5 * Math.sin(Math.PI * 2 * 17 * t), 3);
         return 0.085 * rin * trem * Math.sin(Math.PI * 2 * 4100 * t) * (ch ? 0.4 : 1) + 0.065 * ko * tr2 * Math.sin(Math.PI * 2 * 3150 * t) * (ch ? 1 : 0.35);
       };
+    }],
+    frogs: [12, function (n, r) { // 田んぼの かえるの合唱（ケロケロ・グワグワ）
+      var F = [], q, P = Math.PI * 2; for (q = 0; q < 9; q++) F.push({ f: Math.round((q % 3 ? 1250 + r() * 900 : 620 + r() * 180) * 12) / 12, c: q % 3 ? 26 + Math.floor(r() * 9) : 11 + Math.floor(r() * 4), o: r(), a: 0.3 + r() * 0.7, g: 1 + Math.floor(r() * 2), h: r(), l: q % 3 ? 0.55 : 0.62, w: q % 3 ? 60 : 38, s: r() });
+      return function (x, i) {
+        var t = i / RATE, u = i / n, v = 0;
+        F.forEach(function (m) { var rest = 0.5 + 0.5 * Math.sin(P * (m.g * u + m.h)); if (rest < 0.3) return; var p = (u * m.c + m.o) % 1; if (p > m.l) return; var e = Math.sin(Math.PI * p / m.l), b = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(P * m.w * t), 2); v += m.a * Math.min(1, (rest - 0.3) * 4) * e * b * (Math.sin(P * m.f * t) + 0.4 * Math.sin(P * m.f * 2 * t) + 0.15 * Math.sin(P * m.f * 3 * t)); });
+        return v * 0.14;
+      };
     }]
   };
 
@@ -77,8 +85,10 @@
     else if (s.land === 'city') m.city = wet ? 0.3 : 0.6;
     else if (s.land === 'desert') m.wind = Math.max(m.wind || 0, 0.7);
     else m.wind = Math.max(m.wind || 0, s.land === 'snowland' ? 0.5 : 0.35);
-    if (calm && s.night && (s.season === 'summer' || s.season === 'autumn') && /mountains|hills|lake|none|city/.test(s.land)) m.insects = s.season === 'summer' ? (s.land === 'city' ? 0.05 : 0.09) : (s.land === 'city' ? 0.1 : 0.24); // 夏は花火があるので もっと小さく
-    s.birds = calm && !s.night && s.season !== 'winter' && /mountains|hills|lake|island/.test(s.land);
+    if (calm && s.night && (s.season === 'summer' || s.season === 'autumn') && /mountains|hills|lake|paddy|none|city/.test(s.land)) m.insects = s.season === 'summer' ? (s.land === 'city' ? 0.05 : 0.09) : (s.land === 'city' ? 0.1 : 0.24); // 夏は花火があるので もっと小さく
+    if (s.land === 'paddy' && s.night && (s.season === 'spring' || s.season === 'summer') && s.weather !== 'storm' && s.weather !== 'snow') m.frogs = wet ? 0.3 : 0.5;
+    if (s.land === 'savanna' && calm && s.night) m.insects = 0.12;
+    s.birds = calm && !s.night && s.season !== 'winter' && /mountains|hills|lake|paddy|savanna|island/.test(s.land);
     return m;
   }
 
