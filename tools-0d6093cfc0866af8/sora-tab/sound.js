@@ -66,6 +66,9 @@
     falls: [14, function (n, r, ch) { // 滝の音。低い ゴー と、高い サー
       var a = 0, b = 0, c = 0, d = 0; return function (x, i) { a += 0.32 * (x - a); b += 0.1 * (a - b); c += 0.05 * (x - c); d += 0.05 * (c - d); return ((a - b) * 0.2 + d * 1.0) * (1 + 0.1 * sin(i, n, 2, ch) + 0.06 * sin(i, n, 7, 1 + ch)); };
     }],
+    chime: [23, function (n, r) { // 風鈴。ときどき チリン
+      var f = function () { return 0; }; f.after = function (out) { for (var d = 0; d < 6; d++) { var at = Math.floor((d + 0.15 + r() * 0.6) / 6 * n), k = 1 + Math.floor(r() * 3), base = 2350 * (1 + (r() - 0.5) * 0.02), j; for (j = 0; j < k; j++) { var a = 0.07 * (0.5 + r() * 0.5) / (1 + j * 0.5), s0 = at + Math.floor(j * RATE * (0.16 + r() * 0.14)), len = RATE * 0.75; for (var i = 0; i < len * 4; i++) out[(s0 + i) % n] += a * Math.min(1, i / 30) * Math.exp(-i / len) * (Math.sin(i / RATE * Math.PI * 2 * base) + 0.4 * Math.exp(-i / len * 1.5) * Math.sin(i / RATE * Math.PI * 2 * base * 2.42)); } } }; return f;
+    }],
     frogs: [12, function (n, r) { // 田んぼの かえるの合唱（ケロケロ・グワグワ）
       var F = [], q, P = Math.PI * 2; for (q = 0; q < 9; q++) F.push({ f: Math.round((q % 3 ? 1250 + r() * 900 : 620 + r() * 180) * 12) / 12, c: q % 3 ? 26 + Math.floor(r() * 9) : 11 + Math.floor(r() * 4), o: r(), a: 0.3 + r() * 0.7, g: 1 + Math.floor(r() * 2), h: r(), l: q % 3 ? 0.55 : 0.62, w: q % 3 ? 60 : 38, s: r() });
       return function (x, i) {
@@ -90,10 +93,11 @@
     else if (s.land === 'city') m.city = wet ? 0.3 : 0.6;
     else if (s.land === 'desert') m.wind = Math.max(m.wind || 0, 0.7);
     else m.wind = Math.max(m.wind || 0, s.land === 'snowland' ? 0.5 : 0.35);
-    if (calm && s.night && (s.season === 'summer' || s.season === 'autumn') && /mountains|hills|lake|paddy|falls|none|city/.test(s.land)) m.insects = s.season === 'summer' ? (s.land === 'city' ? 0.05 : 0.09) : (s.land === 'city' ? 0.1 : 0.24); // 夏は花火があるので もっと小さく
+    if (calm && s.night && (s.season === 'summer' || s.season === 'autumn') && /mountains|hills|lake|paddy|falls|flowers|oldtown|none|city/.test(s.land)) m.insects = s.season === 'summer' ? (s.land === 'city' ? 0.05 : 0.09) : (s.land === 'city' ? 0.1 : 0.24); // 夏は花火があるので もっと小さく
     if (s.land === 'paddy' && s.night && (s.season === 'spring' || s.season === 'summer') && s.weather !== 'storm' && s.weather !== 'snow') m.frogs = wet ? 0.3 : 0.5;
     if (s.land === 'savanna' && calm && s.night) m.insects = 0.12;
-    s.birds = calm && !s.night && s.season !== 'winter' && /mountains|hills|lake|paddy|falls|savanna|island/.test(s.land);
+    if (s.land === 'oldtown' && calm && s.season === 'summer') m.chime = 0.5;
+    s.birds = calm && !s.night && s.season !== 'winter' && /mountains|hills|lake|paddy|falls|flowers|oldtown|savanna|island/.test(s.land);
     return m;
   }
 
