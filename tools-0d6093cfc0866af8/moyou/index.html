@@ -198,6 +198,11 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
     size: 'insta', W: 1080, H: 1080, hour: new Date().getHours() + Math.floor(new Date().getMinutes() / 15) / 4, weather: 'clear', land: 'mountains', season: 'none' };
   var undo = [];
 
+  // やわらかさ は 種類ごとに おぼえる（みずたま などは くっきり、なみ などは 少し やわらかく から始める）
+  var softBy = {};
+  function softDef(id) { var t = typeDef(id); return t && t.soft0 !== undefined ? t.soft0 * 100 : 40; }
+  function softOf(id) { return id === st.type ? st.soft : softBy[id] !== undefined ? softBy[id] : softDef(id); }
+
   // ---- URL に保存した設定を読む ----
   function readHash() {
     var h = new URLSearchParams(location.hash.slice(1));
@@ -205,13 +210,15 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
     var get = function (k, d) { var v = h.get(k); return v == null ? d : v; };
     st.type = get('t', st.type);
     var p = get('p', ''); if (p) { st.palette = p.split('-').map(function (c) { return '#' + c; }); st.pal = ''; }
+    var old = !h.get('v'); // v0.3 までのリンク: やわらかさ が効かなかった種類は、前と同じ くっきりした絵にする。ざらざらは 弱かった分を合わせる
     st.seed = +get('s', st.seed); st.density = +get('d', st.density); st.scale = +get('z', st.scale); st.soft = +get('f', st.soft); st.grain = +get('g', st.grain);
+    if (old) { if (softDef(st.type) === 0) st.soft = 0; st.grain = Math.round(st.grain * 0.4); }
     st.tile = get('tl', '0') === '1'; st.texture = get('tx', 'none'); st.size = get('sz', st.size); st.W = +get('W', st.W); st.H = +get('H', st.H);
     st.hour = +get('hr', st.hour); st.weather = get('wx', st.weather); st.land = get('ld', st.land); st.season = get('se', st.season);
   }
   function hashOf() {
     var h = new URLSearchParams();
-    h.set('t', st.type); h.set('p', st.palette.map(function (c) { return c.slice(1); }).join('-')); h.set('s', st.seed);
+    h.set('v', 2); h.set('t', st.type); h.set('p', st.palette.map(function (c) { return c.slice(1); }).join('-')); h.set('s', st.seed);
     h.set('d', st.density); h.set('z', st.scale); h.set('f', st.soft); h.set('g', st.grain); h.set('tl', st.tile ? 1 : 0); if (st.texture !== 'none') h.set('tx', st.texture);
     h.set('sz', st.size); h.set('W', st.W); h.set('H', st.H);
     if (st.type === 'sky') { h.set('hr', st.hour); h.set('wx', st.weather); h.set('ld', st.land); h.set('se', st.season); }
@@ -266,7 +273,7 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
       b.appendChild(c); b.appendChild(document.createTextNode(t[lang]));
       b.onclick = function () {
         pushHistory();
-        st.type = t.id;
+        var so = softOf(t.id); softBy[st.type] = st.soft; st.type = t.id; st.soft = so;
         if (t.tile === '' ) st.tile = false;
         update(true);
       };
@@ -280,7 +287,7 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
     thumbTimer = setTimeout(function () {
       thumbs.forEach(function (x) {
         x[2].setAttribute('aria-pressed', x[0].id === st.type);
-        B.render(x[1], opts({ type: x[0].id, tile: false, grain: 0, texture: 'none' }));
+        B.render(x[1], opts({ type: x[0].id, soft: softOf(x[0].id) / 100, tile: false, grain: 0, texture: 'none' }));
       });
     }, 60);
   }
@@ -333,6 +340,7 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
     var td = typeDef(st.type);
     $('secSky').classList.toggle('hidden', st.type !== 'sky');
     $('secPal').classList.toggle('hidden', st.type === 'sky');
+    ['density', 'scale', 'soft'].forEach(function (k) { $(k).parentElement.classList.toggle('hidden', st.type === 'sky'); }); // そらと けしき では使わない
     $('tileWrap').classList.toggle('hidden', !td.tile);
     $('tileViewWrap').classList.toggle('hidden', !td.tile || !st.tile);
     $('tile').checked = st.tile; $('tileView').checked = st.tileView; $('texture').value = st.texture;
@@ -397,6 +405,7 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
   $('dice').onclick = function () { pushHistory(); st.seed = Math.floor(Math.random() * 1e9); update(false); drawThumbs(); };
   $('prev').onclick = function () {
     var s = undo.pop(); if (!s) return;
+    softBy[st.type] = st.soft;
     var o = JSON.parse(s); for (var k in o) st[k] = o[k];
     update(true);
   };

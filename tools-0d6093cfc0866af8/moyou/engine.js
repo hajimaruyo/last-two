@@ -42,6 +42,7 @@
   }
   function rgba(h, a) { var c = hex2rgb(h); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
   function lum(h) { var c = hex2rgb(h); return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255; }
+  function mix1(a, b, t) { return a + (b - a) * t; }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function sortByLum(p) { return p.slice().sort(function (a, b) { return lum(a) - lum(b); }); }
 
@@ -84,18 +85,51 @@
     return len / n;
   }
 
+  // ---- やわらかさ ----
+  // 「やわらかさ」40 を まんなか（もとの絵）として、下げた分 hard と 上げた分 mild（どちらも 0〜1）に分ける
+  function hardOf(o) { return clamp((0.4 - o.soft) / 0.4, 0, 1); }
+  function mildOf(o) { return clamp((o.soft - 0.4) / 0.6, 0, 1); }
+  // ふちを ぼかす: 広い形から せまい形へ、うすい色を重ねる（ctx.filter を使わないので SVG でも同じ）。fn(広がり 1〜-1)
+  function feather(ctx, n, fn) {
+    var base = ctx.globalAlpha, before = 0;
+    for (var k = 1; k <= n; k++) {
+      var t = k / n, c = t * t * (3 - 2 * t);
+      ctx.globalAlpha = base * (c - before) / (1 - before); before = c;
+      fn(1 - 2 * (k - 0.5) / n);
+    }
+    ctx.globalAlpha = base;
+  }
+  // 丸。soft 0 で くっきり、1 で ふんわり
+  function disc(ctx, x, y, rad, col, soft) {
+    if (soft > 0) { var R = rad * (1 + 0.55 * soft); puff(ctx, x, y, R, R, col, 1, (1 - soft) * rad / R); return; }
+    ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+  }
+
+  // いまのパスを線で描く。soft 0 で くっきり、1 で ふんわり
+  function softLine(ctx, width, soft) {
+    if (!(soft > 0)) { ctx.lineWidth = width; ctx.stroke(); return; }
+    feather(ctx, 12, function (k) { ctx.lineWidth = width * Math.max(0.08, 1 + k * 2.2 * soft); ctx.stroke(); });
+  }
+
   // ---- 和柄 ----
   function seigaiha(E) { // 青海波
     var ctx = E.ctx, w = E.w, h = E.h, S = E.S, p = E.p, o = E.o, ac = accents(p);
     ctx.fillStyle = p[0]; ctx.fillRect(0, 0, w, h);
     var R0 = (22 + o.scale * 110) * S, cw = fitCell(w, R0 * 2), R = cw / 2, ph = fitCell(h, R), rh = ph / 2, ky = ph / R;
-    var nr = 3 + Math.round(o.density * 4), lw = R * (0.03 + 0.05 * (1 - o.soft));
+    var nr = 3 + Math.round(o.density * 4), lw = R * (0.03 + 0.05 * (1 - o.soft) + 0.08 * hardOf(o)), mild = mildOf(o);
     var rows = Math.round(h / rh), cols = Math.round(w / cw);
     for (var j = -2; j <= rows + 2; j++) {
       var y = j * rh, xo = ((j % 2) + 2) % 2 ? R : 0;
       for (var i = -1; i <= cols + 1; i++) {
         ctx.save(); ctx.translate(i * cw + xo, y); ctx.scale(1, ky);
-        for (var k = 0; k < nr; k++) {
+        if (mild > 0) { // 輪の さかいめを とけあわせる
+          var rg = ctx.createRadialGradient(0, 0, 0, 0, 0, R), half = mild * 0.5 / nr;
+          for (var q = nr - 1; q >= 0; q--) {
+            var qc = q % 2 ? p[0] : ac[(q / 2) % ac.length], q0 = 1 - (q + 1) / nr, q1 = 1 - q / nr;
+            rg.addColorStop(q === nr - 1 ? 0 : q0 + half, qc); rg.addColorStop(q ? q1 - half : 1, qc);
+          }
+          ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fillStyle = rg; ctx.fill();
+        } else for (var k = 0; k < nr; k++) {
           var rad = R * (1 - k / nr);
           ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2);
           ctx.fillStyle = k % 2 ? p[0] : ac[(k / 2) % ac.length]; ctx.fill();
@@ -143,11 +177,16 @@
     ctx.fillStyle = p[0]; ctx.fillRect(0, 0, w, h);
     var c0 = (18 + o.scale * 170) * S, cw = fitCell(w, c0, true), ch = fitCell(h, c0, true);
     var cols = Math.round(w / cw), rows = Math.round(h / ch), two = o.density > 0.55 && ac.length > 1 && cols % 4 === 0 && rows % 4 === 0;
-    var inset = Math.min(cw, ch) * 0.04 * (1 - o.soft);
+    var m = Math.min(cw, ch), inset = m * (0.04 * (1 - o.soft) + 0.07 * hardOf(o)), round = m * 0.42 * mildOf(o);
     for (var j = 0; j < rows; j++) for (var i = 0; i < cols; i++) {
       if ((i + j) % 2) continue;
       ctx.fillStyle = two && (Math.floor(i / 2) + Math.floor(j / 2)) % 2 ? ac[1] : ac[0];
-      ctx.fillRect(i * cw + inset, j * ch + inset, cw - inset * 2 + 0.5, ch - inset * 2 + 0.5);
+      var X = i * cw + inset, Y = j * ch + inset, W = cw - inset * 2 + 0.5, H = ch - inset * 2 + 0.5;
+      if (!round) { ctx.fillRect(X, Y, W, H); continue; }
+      ctx.beginPath(); // やわらかいほど 角が丸い
+      ctx.arc(X + round, Y + round, round, Math.PI, Math.PI * 1.5); ctx.arc(X + W - round, Y + round, round, Math.PI * 1.5, Math.PI * 2);
+      ctx.arc(X + W - round, Y + H - round, round, 0, Math.PI * 0.5); ctx.arc(X + round, Y + H - round, round, Math.PI * 0.5, Math.PI);
+      ctx.closePath(); ctx.fill();
     }
   }
 
@@ -174,17 +213,21 @@
     var ctx = E.ctx, w = E.w, h = E.h, S = E.S, p = E.p, o = E.o, ac = accents(p);
     ctx.fillStyle = p[0]; ctx.fillRect(0, 0, w, h);
     var cw = fitCell(w, (20 + o.scale * 110) * S, true), fh = fitCell(h, cw * (1.1 + (1 - o.density) * 1.2));
-    var cols = Math.round(w / cw), rows = Math.round(h / fh), d = cw * 0.38;
+    var cols = Math.round(w / cw), rows = Math.round(h / fh), d = cw * 0.38, blur = fh * 0.2 * mildOf(o);
     for (var i = 0; i < cols; i++) {
       var x0 = i * cw, x1 = x0 + cw, xm = x0 + cw / 2, off = i % 2 ? fh / 2 : 0;
-      ctx.fillStyle = ac[(i % 2) % ac.length]; ctx.beginPath();
-      for (var j = -1; j <= rows; j++) {
-        var y0 = j * fh + off;
-        ctx.moveTo(x0, y0); ctx.lineTo(xm, y0 + d); ctx.lineTo(x1, y0); ctx.lineTo(x1, y0 + fh / 2); ctx.lineTo(xm, y0 + d + fh / 2); ctx.lineTo(x0, y0 + fh / 2); ctx.closePath();
-      }
-      ctx.fill();
+      ctx.fillStyle = ac[(i % 2) % ac.length];
+      var blades = function (e) { // e = 矢羽を 上下に広げる長さ
+        ctx.beginPath();
+        for (var j = -1; j <= rows; j++) {
+          var y0 = j * fh + off - e, y1 = j * fh + off + fh / 2 + e;
+          ctx.moveTo(x0, y0); ctx.lineTo(xm, y0 + d); ctx.lineTo(x1, y0); ctx.lineTo(x1, y1); ctx.lineTo(xm, y1 + d); ctx.lineTo(x0, y1); ctx.closePath();
+        }
+        ctx.fill();
+      };
+      if (blur) feather(ctx, 14, function (k) { blades(k * blur); }); else blades(0); // 絣らしい かすれ
       ctx.beginPath(); ctx.moveTo(xm, 0); ctx.lineTo(xm, h); // 矢の軸
-      ctx.strokeStyle = rgba(p[0], 0.85); ctx.lineWidth = cw * (0.03 + 0.04 * (1 - o.soft)); ctx.stroke();
+      ctx.strokeStyle = rgba(p[0], 0.85); ctx.lineWidth = cw * (0.03 + 0.04 * (1 - o.soft) + 0.09 * hardOf(o)); ctx.stroke();
     }
   }
 
@@ -238,7 +281,7 @@
     var ctx = E.ctx, w = E.w, h = E.h, S = E.S, r = E.r, p = E.p, o = E.o;
     vgrad(E, mix(p[0], '#ffffff', 0.3), p[0]);
     var ac = accents(p), n = 3 + Math.round(o.density * 6);
-    var amp0 = (18 + o.scale * 100) * S, TAU = Math.PI * 2;
+    var amp0 = (18 + o.scale * 100) * S, TAU = Math.PI * 2, hard = hardOf(o), mild = mildOf(o), ripple = 1 + hard * 0.9 - mild * 0.85;
     for (var i = 0; i < n; i++) {
       var t = (i + 1) / (n + 1), base = h * (0.08 + 0.92 * t);
       var col = ac[Math.min(ac.length - 1, Math.floor(i * ac.length / n))];
@@ -247,23 +290,31 @@
       var a1 = amp0 * (0.6 + r() * 0.6), a2 = amp0 * 0.4 * r(), a3 = amp0 * 0.12 * r();
       var yAt = function (x) {
         var u = x / w * TAU;
-        return base + a1 * Math.sin(k1 * u + p1) + a2 * Math.sin(k2 * u + p2) + a3 * Math.sin(k3 * u + p3);
+        return base + a1 * Math.sin(k1 * u + p1) + ripple * (a2 * Math.sin(k2 * u + p2) + a3 * Math.sin(k3 * u + p3));
       };
-      ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,' + (0.18 * o.soft) + ')';
-      ctx.shadowBlur = 40 * S * o.soft; ctx.shadowOffsetY = -6 * S * o.soft;
-      ctx.beginPath(); ctx.moveTo(0, h + 10);
       var step = Math.max(1, w / 400), x;
-      for (x = 0; x <= w + step; x += step) ctx.lineTo(x, yAt(x));
-      ctx.lineTo(w, h + 10); ctx.closePath();
+      var body = function (up, bottom) {
+        ctx.beginPath(); ctx.moveTo(0, bottom);
+        for (x = 0; x <= w + step; x += step) ctx.lineTo(x, yAt(x) - up);
+        ctx.lineTo(w, bottom); ctx.closePath(); ctx.fill();
+      };
       var g = ctx.createLinearGradient(0, base - a1, 0, h);
       g.addColorStop(0, col); g.addColorStop(1, mix(col, '#000000', 0.12));
-      ctx.fillStyle = g; ctx.fill();
+      ctx.save(); ctx.fillStyle = g;
+      if (mild > 0) { // ふちが とけあう。うすい層は ふちの近くだけ塗る（下は最後の body(…, h + 10) が うめる）
+        var edge = mild * 60 * S, deep = Math.min(h + 10, base + a1 + a2 + a3 + edge * 2);
+        feather(ctx, 24, function (k) { body(k * edge, k * edge < -edge * 0.95 ? h + 10 : deep); });
+      }
+      else {
+        ctx.shadowColor = 'rgba(0,0,0,' + (0.18 * o.soft) + ')';
+        ctx.shadowBlur = 40 * S * o.soft; ctx.shadowOffsetY = -6 * S * o.soft;
+        body(0, h + 10);
+      }
       ctx.restore();
-      if (o.soft < 0.6) { // ふちの白い線
+      if (!mild) { // ふちの白い線。かたいほど 太く はっきり
         ctx.beginPath();
         for (x = 0; x <= w + step; x += step) { var yy = yAt(x) + 3 * S; if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy); }
-        ctx.strokeStyle = 'rgba(255,255,255,' + (0.35 * (1 - o.soft)) + ')'; ctx.lineWidth = 3 * S; ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,' + (0.35 * (1 - o.soft) + 0.55 * hard) + ')'; ctx.lineWidth = (3 + 3 * hard) * S; ctx.stroke();
       }
     }
   }
@@ -283,7 +334,7 @@
     var hi = mix('#ffffff', sp[sp.length - 1], 0.12), body = mix('#ffffff', mix(sp[sp.length - 1], low, 0.4), 0.5), lo = mix(mix(top, '#ffffff', 0.42), mid, 0.35);
     list.forEach(function (c) {
       var here = o.tile ? bg : mix(top, low, c.y / h), d = 0.5 * c.f, col = { hi: mix(hi, here, d * 0.7), mid: mix(body, here, d), lo: mix(lo, here, d) };
-      wrap(E, c.x, c.y, c.s * 2.3, function (x, y) { puffCloud(ctx, x, y, c.s, rng(Math.floor(c.rr * 1e9)), col, -0.5, -0.8, o.soft); });
+      wrap(E, c.x, c.y, c.s * 2.3, function (x, y) { puffCloud(ctx, x, y, c.s, rng(Math.floor(c.rr * 1e9)), col, -0.5, -0.8, o.soft, hardOf(o), mildOf(o)); });
     });
   }
 
@@ -295,9 +346,8 @@
       var x = r() * E.w, y = r() * E.h, q = r();
       var rad = (3 + o.scale * 36) * S * (0.3 + q * q * 1.8), col = ac[Math.floor(r() * ac.length)], ring = r() < 0.18;
       wrap(E, x, y, rad, function (X, Y) {
-        ctx.beginPath(); ctx.arc(X, Y, rad, 0, Math.PI * 2);
-        if (ring) { ctx.strokeStyle = col; ctx.lineWidth = rad * 0.35; ctx.stroke(); }
-        else { ctx.fillStyle = col; ctx.fill(); }
+        if (!ring) { disc(ctx, X, Y, rad, col, o.soft); return; }
+        ctx.beginPath(); ctx.arc(X, Y, rad, 0, Math.PI * 2); ctx.strokeStyle = col; softLine(ctx, rad * 0.35, o.soft);
       });
     }
   }
@@ -313,8 +363,7 @@
     for (var j = -1; j <= rows; j++) for (var i = -1; i <= cols; i++) {
       var x = (i + (j % 2 ? 0.5 : 0)) * sx + sx / 2, y = j * sy + sy / 2;
       var jj = ((j % rows) + rows) % rows;
-      ctx.fillStyle = multi ? ac[((i + jj) % ac.length + ac.length) % ac.length] : ac[0];
-      ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+      disc(ctx, x, y, rad, multi ? ac[((i + jj) % ac.length + ac.length) % ac.length] : ac[0], o.soft);
     }
   }
 
@@ -331,15 +380,27 @@
       var span = Math.abs(Math.cos(ang)) > 0.5 ? h : w, reps = Math.max(1, Math.round(span / total)), f = span / reps / total;
       unit.forEach(function (u) { u[0] *= f; }); total *= f;
     }
+    // 1周ぶんを y から描く。やわらかいほど となりの色と とけあう
+    var period = function (x, y, len) {
+      if (!(o.soft > 0)) { for (var i = 0; i < unit.length; i++) { ctx.fillStyle = unit[i][1]; ctx.fillRect(x, y, len, unit[i][0] + 0.5); y += unit[i][0]; } return; }
+      var g = ctx.createLinearGradient(0, y, 0, y + total), at = 0, m = unit.length, edge = mix(unit[m - 1][1], unit[0][1], 0.5);
+      g.addColorStop(0, edge);
+      for (var j = 0; j < m; j++) {
+        var prev = unit[(j + m - 1) % m][0], next = unit[(j + 1) % m][0], b = unit[j][0], k = o.soft * 0.5;
+        g.addColorStop(clamp((at + Math.min(prev, b) * k) / total, 0, 1), unit[j][1]);
+        g.addColorStop(clamp((at + b - Math.min(next, b) * k) / total, 0, 1), unit[j][1]);
+        at += b;
+      }
+      g.addColorStop(1, edge);
+      ctx.fillStyle = g; ctx.fillRect(x, y, len, total + 0.5);
+    };
     ctx.save();
     if (E.o.tile) { // 0度は横じま、90度は たてじま。0から はじめて ちょうど割り切る
       if (Math.abs(Math.cos(ang)) < 0.5) { ctx.translate(w, 0); ctx.rotate(Math.PI / 2); }
-      for (var y = 0, end = (Math.abs(Math.cos(ang)) > 0.5 ? h : w) - 0.5; y < end; )
-        for (i = 0; i < unit.length; i++) { ctx.fillStyle = unit[i][1]; ctx.fillRect(-2, y, L + 4, unit[i][0] + 0.5); y += unit[i][0]; }
+      for (var y = 0, end = (Math.abs(Math.cos(ang)) > 0.5 ? h : w) - 0.5; y < end; y += total) period(-2, y, L + 4);
     } else {
       ctx.translate(w / 2, h / 2); ctx.rotate(ang);
-      for (var y2 = -L; y2 < L; )
-        for (i = 0; i < unit.length; i++) { ctx.fillStyle = unit[i][1]; ctx.fillRect(-L, y2, 2 * L, unit[i][0] + 0.5); y2 += unit[i][0]; }
+      for (var y2 = -L; y2 < L; y2 += total) period(-L, y2, 2 * L);
     }
     ctx.restore();
   }
@@ -355,16 +416,21 @@
         wrap(E, x, y, s * 1.6, function (X, Y) {
           ctx.save(); ctx.translate(X, Y); ctx.rotate(rot);
           ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = s * 0.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          var line = function () { softLine(ctx, s * 0.2, o.soft); };
+          var solid = function (cy, path) { // cy = 広げるときの中心の高さ
+            if (!(o.soft > 0)) { ctx.beginPath(); path(); ctx.fill(); return; }
+            feather(ctx, 12, function (k) { var z = 1 + k * 0.75 * o.soft; ctx.save(); ctx.translate(0, cy * (1 - z)); ctx.scale(z, z); ctx.beginPath(); path(); ctx.fill(); ctx.restore(); });
+          };
           ctx.beginPath();
-          if (kind === 'circle') { ctx.arc(0, 0, s * 0.6, 0, Math.PI * 2); ctx.fill(); }
-          else if (kind === 'ring') { ctx.arc(0, 0, s * 0.6, 0, Math.PI * 2); ctx.stroke(); }
-          else if (kind === 'tri') { ctx.moveTo(0, -s * 0.7); ctx.lineTo(s * 0.65, s * 0.45); ctx.lineTo(-s * 0.65, s * 0.45); ctx.closePath(); ctx.fill(); }
-          else if (kind === 'square') { ctx.rect(-s * 0.45, -s * 0.45, s * 0.9, s * 0.9); ctx.stroke(); }
-          else if (kind === 'plus') { ctx.moveTo(-s * 0.55, 0); ctx.lineTo(s * 0.55, 0); ctx.moveTo(0, -s * 0.55); ctx.lineTo(0, s * 0.55); ctx.stroke(); }
-          else if (kind === 'zig') { ctx.moveTo(-s, 0); for (var z = 1; z <= 6; z++) ctx.lineTo(-s + z * s / 3, z % 2 ? -s * 0.3 : s * 0.3); ctx.stroke(); }
-          else if (kind === 'half') { ctx.arc(0, 0, s * 0.7, 0, Math.PI); ctx.closePath(); ctx.fill(); }
-          else if (kind === 'line') { ctx.moveTo(-s * 0.8, 0); ctx.lineTo(s * 0.8, 0); ctx.stroke(); }
-          else { for (var d = -1; d <= 1; d++) { ctx.moveTo(d * s * 0.5 + s * 0.14, 0); ctx.arc(d * s * 0.5, 0, s * 0.14, 0, Math.PI * 2); } ctx.fill(); }
+          if (kind === 'circle') disc(ctx, 0, 0, s * 0.6, col, o.soft);
+          else if (kind === 'ring') { ctx.arc(0, 0, s * 0.6, 0, Math.PI * 2); line(); }
+          else if (kind === 'tri') solid(s * 0.07, function () { ctx.moveTo(0, -s * 0.7); ctx.lineTo(s * 0.65, s * 0.45); ctx.lineTo(-s * 0.65, s * 0.45); ctx.closePath(); });
+          else if (kind === 'square') { ctx.rect(-s * 0.45, -s * 0.45, s * 0.9, s * 0.9); line(); }
+          else if (kind === 'plus') { ctx.moveTo(-s * 0.55, 0); ctx.lineTo(s * 0.55, 0); ctx.moveTo(0, -s * 0.55); ctx.lineTo(0, s * 0.55); line(); }
+          else if (kind === 'zig') { ctx.moveTo(-s, 0); for (var z = 1; z <= 6; z++) ctx.lineTo(-s + z * s / 3, z % 2 ? -s * 0.3 : s * 0.3); line(); }
+          else if (kind === 'half') solid(s * 0.3, function () { ctx.arc(0, 0, s * 0.7, 0, Math.PI); ctx.closePath(); });
+          else if (kind === 'line') { ctx.moveTo(-s * 0.8, 0); ctx.lineTo(s * 0.8, 0); line(); }
+          else for (var d = -1; d <= 1; d++) disc(ctx, d * s * 0.5, 0, s * 0.14, col, o.soft);
           ctx.restore();
         });
       })(kind, s, rot, col);
@@ -393,15 +459,19 @@
     g.addColorStop(0, rgba(sunCol, 0.55)); g.addColorStop(1, rgba(sunCol, 0));
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = sunCol; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
-    var n = 3 + Math.round(o.density * 4);
+    var n = 3 + Math.round(o.density * 4), mild = mildOf(o);
     for (var i = 0; i < n; i++) {
       var t = n === 1 ? 1 : i / (n - 1), base = h * (0.42 + 0.48 * t);
       var col = mix(near, horizon, 0.78 * (1 - t));
-      var hts = ridge(r, 8, 0.52 + 0.08 * (1 - o.soft)), amp = h * (0.07 + 0.1 * (1 - t)) * (0.6 + o.scale * 0.8);
+      var hts = ridge(r, 8, 0.52 + 0.08 * (1 - o.soft) + 0.07 * hardOf(o) - 0.17 * mild), amp = h * (0.07 + 0.1 * (1 - t)) * (0.6 + o.scale * 0.8);
       var mx = Math.max.apply(null, hts.map(Math.abs)) || 1;
-      ctx.beginPath(); ctx.moveTo(0, h);
-      for (var k = 0; k < hts.length; k++) ctx.lineTo(k / (hts.length - 1) * w, base - hts[k] / mx * amp);
-      ctx.lineTo(w, h); ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+      var body = function (up) {
+        ctx.beginPath(); ctx.moveTo(0, h);
+        for (var k = 0; k < hts.length; k++) ctx.lineTo(k / (hts.length - 1) * w, base - hts[k] / mx * amp - up);
+        ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+      };
+      ctx.fillStyle = col;
+      if (mild) feather(ctx, 16, function (e) { body(e * mild * 22 * S); }); else body(0);
       if (i < n - 1) { // もや
         var mg = ctx.createLinearGradient(0, base - amp * 0.2, 0, base + h * 0.12);
         mg.addColorStop(0, rgba(horizon, 0)); mg.addColorStop(1, rgba(horizon, 0.45 * o.soft + 0.1));
@@ -420,7 +490,7 @@
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
       var bg2 = ctx.createLinearGradient(0, -h * 0.25, 0, h * 0.25);
       var mc = tints[0] || '#a0b0ff';
-      bg2.addColorStop(0, rgba(mc, 0)); bg2.addColorStop(0.5, rgba(mc, 0.18 * o.density)); bg2.addColorStop(1, rgba(mc, 0));
+      bg2.addColorStop(0, rgba(mc, 0)); bg2.addColorStop(0.5, rgba(mc, 0.18 * o.density * (1 + 1.4 * o.soft))); bg2.addColorStop(1, rgba(mc, 0));
       ctx.fillStyle = bg2; ctx.fillRect(-L, -h * 0.25, 2 * L, h * 0.5); ctx.restore();
       var m = Math.round(800 * o.density);
       ctx.fillStyle = 'rgba(255,255,255,0.55)';
@@ -434,8 +504,8 @@
     for (var j = 0; j < n; j++) {
       var X = r() * w, Y = r() * h, q = r(), rad = (0.4 + q * q * q * 2.2) * S * (0.6 + o.scale), col = tints.length && r() < 0.3 ? mix('#ffffff', tints[Math.floor(r() * tints.length)], 0.5) : '#ffffff';
       var bright = r() < 0.035;
-      (function (rad, col, bright) {
-        wrap(E, X, Y, rad * 8, function (x, y) {
+      (function (rad, col, bright, glow) {
+        wrap(E, X, Y, rad * 9, function (x, y) {
           if (bright) {
             var gg = ctx.createRadialGradient(x, y, 0, x, y, rad * 7);
             gg.addColorStop(0, rgba(col, 0.6)); gg.addColorStop(1, rgba(col, 0));
@@ -443,9 +513,10 @@
             ctx.strokeStyle = rgba(col, 0.7); ctx.lineWidth = rad * 0.35; ctx.beginPath();
             ctx.moveTo(x - rad * 6, y); ctx.lineTo(x + rad * 6, y); ctx.moveTo(x, y - rad * 6); ctx.lineTo(x, y + rad * 6); ctx.stroke();
           }
+          if (o.soft > 0 && glow) puff(ctx, x, y, rad * (4 + 5 * o.soft), rad * (4 + 5 * o.soft), col, 0.5 * o.soft, 0); // にじむ光
           ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
         });
-      })(rad, col, bright);
+      })(rad, col, bright, q > 0.45);
     }
     if (r() < 0.6 && !o.tile) { // 三日月
       var mx = w * (0.15 + r() * 0.7), my = h * (0.15 + r() * 0.35), mr = (20 + o.scale * 50) * S;
@@ -458,7 +529,7 @@
 
   function bokeh(E) {
     var ctx = E.ctx, w = E.w, h = E.h, S = E.S, r = E.r, p = E.p, o = E.o, i;
-    var sp = sortByLum(p), bg = mix(sp[0], '#000000', lum(sp[0]) > 0.3 ? 0.78 : 0.45), ac = sp.slice(1);
+    var sp = sortByLum(p), bg = mix(sp[0], '#000000', lum(sp[0]) > 0.3 ? 0.78 : 0.45), ac = sp.slice(1), hard = hardOf(o), mild = mildOf(o);
     ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
     ctx.save(); ctx.globalCompositeOperation = 'screen';
     for (i = 0; i < 7; i++) { // 奥の ぼんやりした あかり
@@ -474,7 +545,8 @@
     }
     list.sort(function (a, b) { return b[5] - a[5]; });
     list.forEach(function (b) {
-      var rad = b[2], col = b[3], al = b[4] * (1 - 0.45 * b[5]), blur = clamp(0.06 + 0.5 * o.soft * b[5] + 0.12 * o.soft, 0.05, 0.6), hot = mix(col, '#ffffff', 0.18);
+      var rad = b[2], col = b[3], al = b[4] * (1 - 0.45 * b[5]), blur = clamp(0.06 + 0.5 * o.soft * b[5] + 0.12 * o.soft, 0.05, 0.6), hot = mix(col, '#ffffff', 0.18 + 0.5 * hard);
+      blur = mix1(mix1(blur, 0.03, hard), 0.96, mild); rad *= 1 + 0.3 * mild;
       wrap(E, b[0], b[1], rad * 1.6, function (X, Y) {
         puff(ctx, X, Y, rad * 1.6, rad * 1.6, col, al * 0.22, 0);
         var g = ctx.createRadialGradient(X - rad * 0.15, Y - rad * 0.15, 0, X, Y, rad), e = 1 - blur;
@@ -552,7 +624,8 @@
 
   // もくもくした雲。小さな丸い かたまりを 奥から手前へ重ね、1つずつに 光と影をつける
   // c = {hi, mid, lo}（光・地・影の色）、lx,ly = 光のくる向き
-  function puffCloud(ctx, cx, cy, size, rr, c, lx, ly, soft) {
+  function puffCloud(ctx, cx, cy, size, rr, c, lx, ly, soft, hard, mild) {
+    hard = hard || 0; mild = mild || 0; // もよう の「やわらかさ」。そらの雲では使わない
     var lobes = [], n = 3 + Math.floor(rr() * 3), i, W = size * (1.25 + rr() * 0.5), base = cy + size * 0.42, main = Math.floor(rr() * (n - 1)) + 0.5;
     for (i = 0; i < n; i++) {
       var u = n === 1 ? 0 : (i / (n - 1) * 2 - 1) * 0.66, near = 1 - Math.min(1, Math.abs(i - main) / n * 1.3);
@@ -570,16 +643,16 @@
       ps.push([cx + pu * W * 0.9, base - pr * 0.6 - v * Math.max(0, t2 - pr * 0.55), pr, v]);
     }
     ps.sort(function (a, b) { return b[3] - a[3]; });
-    var core = 0.58 - 0.42 * soft;
+    var core = (0.58 - 0.42 * soft + 0.34 * hard) * (1 - mild), thin = 1 - 0.72 * mild, wide = 1 + 0.35 * mild;
     // 全体をつなぐ下地 → 影 → 光 の順に、まとめて重ねる（1つずつ 玉に見えないように）
     puff(ctx, cx, base - size * 0.12, W * 1.02, size * 0.28, c.lo, 0.7, 0.35);
-    ps.forEach(function (p) { puff(ctx, p[0] - lx * p[2] * 0.12, p[1] - ly * p[2] * 0.12, p[2] * 1.25, p[2] * 1.15, mix(c.lo, c.mid, 0.3 + p[3] * 0.6), 0.9, core); });
+    ps.forEach(function (p) { puff(ctx, p[0] - lx * p[2] * 0.12, p[1] - ly * p[2] * 0.12, p[2] * 1.25 * wide, p[2] * 1.15 * wide, mix(c.lo, c.mid, 0.3 + p[3] * 0.6), 0.9 * thin, core); });
     ps.forEach(function (p, n) {
       var x = p[0], y = p[1], r = p[2], up = p[3];
       if (n % 3 === 0) puff(ctx, x - lx * r * 0.5, y - ly * r * 0.55, r * 0.95, r * 0.7, mix(c.lo, c.mid, 0.25 + up * 0.4), 0.42, 0);
-      puff(ctx, x + lx * r * 0.2, y + ly * r * 0.22, r * 0.98, r * 0.9, mix(c.mid, c.hi, 0.15 + up * 0.75), 0.36 + 0.4 * up, core * 0.55);
+      puff(ctx, x + lx * r * 0.2, y + ly * r * 0.22, r * 0.98, r * 0.9, mix(c.mid, c.hi, 0.15 + up * 0.75), (0.36 + 0.4 * up) * thin, core * (0.55 + 0.4 * hard));
     });
-    ps.forEach(function (p) { if (p[3] > 0.45) puff(ctx, p[0] + lx * p[2] * 0.42, p[1] + ly * p[2] * 0.42, p[2] * 0.62, p[2] * 0.52, c.hi, 0.55 * p[3], 0.1); });
+    ps.forEach(function (p) { if (p[3] > 0.45) puff(ctx, p[0] + lx * p[2] * 0.42, p[1] + ly * p[2] * 0.42, p[2] * 0.62, p[2] * 0.52, c.hi, 0.55 * p[3] * (1 - 0.5 * mild), 0.1 + 0.6 * hard); });
     puff(ctx, cx, base + size * 0.02, W * 0.85, size * 0.16, c.lo, 0.4, 0.2);
   }
 
@@ -1553,31 +1626,42 @@
     }
   }
 
-  // 粒（フィルムのざらざら）
+  // 粒（フィルムのざらざら）。粒の大きさは絵の大きさに合わせるので、画面でも 4K で保存しても 同じ見え方になる
   function grain(E) {
     if (!(E.o.grain > 0)) return;
-    var ctx = E.ctx, img;
-    try { img = ctx.getImageData(0, 0, E.w, E.h); } catch (e) { return; }
-    var d = img.data, amt = E.o.grain * 50, a = 12345;
-    for (var i = 0; i < d.length; i += 4) {
-      a = (a * 1103515245 + 12345) & 0x7fffffff;
-      var n = ((a >> 8) / 8388608 - 0.5) * amt;
-      d[i] += n; d[i + 1] += n; d[i + 2] += n;
+    var ctx = E.ctx, w = E.w, h = E.h, img;
+    try { img = ctx.getImageData(0, 0, w, h); } catch (e) { return; }
+    var d = img.data, amt = E.o.grain * GRAIN, r = rng(12345), a = 12345, x, y, i = 0;
+    var nx = Math.max(2, Math.round(w / (1.8 * E.S))), ny = Math.max(2, Math.round(h / (1.8 * E.S))), cell = new Float32Array(nx * ny);
+    for (x = 0; x < cell.length; x++) cell[x] = r() * 2 - 1;
+    var x0 = new Int32Array(w), x1 = new Int32Array(w), fx = new Float32Array(w);
+    for (x = 0; x < w; x++) { var u = x * nx / w; x0[x] = Math.floor(u); x1[x] = (x0[x] + 1) % nx; fx[x] = u - x0[x]; }
+    for (y = 0; y < h; y++) {
+      var v = y * ny / h, yf = Math.floor(v), fy = v - yf, A = yf * nx, B = ((yf + 1) % ny) * nx;
+      for (x = 0; x < w; x++, i += 4) {
+        var p = cell[A + x0[x]], q = cell[B + x0[x]];
+        p += (cell[A + x1[x]] - p) * fx[x]; q += (cell[B + x1[x]] - q) * fx[x];
+        a = (Math.imul(a, 1103515245) + 12345) & 0x7fffffff;
+        var n = (p + (q - p) * fy + ((a >> 8) / 4194304 - 1) * 0.3) * amt;
+        d[i] += n; d[i + 1] += n; d[i + 2] += n;
+      }
     }
     ctx.putImageData(img, 0, 0);
   }
+  var GRAIN = 85; // ざらざら 100 のときの 明るさのゆれ
 
+  // soft0 = はじめの やわらかさ（書いていないものは 0.4）
   var TYPES = [
     { id: 'waves', ja: 'なみ', en: 'Waves', fn: waves, tile: 'x', pal: 'umi' },
     { id: 'clouds', ja: 'くも', en: 'Clouds', fn: clouds, tile: 'xy', pal: 'pastel' },
     { id: 'mountains', ja: 'やまなみ', en: 'Mountains', fn: mountains, tile: 'x', pal: 'yuyake' },
-    { id: 'stars', ja: 'ほしぞら', en: 'Starry sky', fn: stars, tile: 'xy', pal: 'yozora' },
+    { id: 'stars', ja: 'ほしぞら', en: 'Starry sky', fn: stars, tile: 'xy', pal: 'yozora', soft0: 0 },
     { id: 'blobs', ja: 'グラデーション', en: 'Gradient', fn: blobs, tile: '', pal: 'sakura' },
     { id: 'bokeh', ja: 'ひかりの つぶ', en: 'Bokeh', fn: bokeh, tile: 'xy', pal: 'neon' },
-    { id: 'dots', ja: 'つぶつぶ', en: 'Confetti', fn: dots, tile: 'xy', pal: 'vivid' },
-    { id: 'polka', ja: 'みずたま', en: 'Polka dots', fn: polka, tile: 'xy', pal: 'kohaku' },
-    { id: 'stripes', ja: 'しましま', en: 'Stripes', fn: stripes, tile: 'xy', pal: 'mint' },
-    { id: 'geometric', ja: 'かたち', en: 'Shapes', fn: geometric, tile: 'xy', pal: 'vivid' },
+    { id: 'dots', ja: 'つぶつぶ', en: 'Confetti', fn: dots, tile: 'xy', pal: 'vivid', soft0: 0 },
+    { id: 'polka', ja: 'みずたま', en: 'Polka dots', fn: polka, tile: 'xy', pal: 'kohaku', soft0: 0 },
+    { id: 'stripes', ja: 'しましま', en: 'Stripes', fn: stripes, tile: 'xy', pal: 'mint', soft0: 0 },
+    { id: 'geometric', ja: 'かたち', en: 'Shapes', fn: geometric, tile: 'xy', pal: 'vivid', soft0: 0 },
     { id: 'sky', ja: 'そらと けしき', en: 'Sky & scenery', fn: sky, tile: '', pal: null },
     { id: 'seigaiha', ja: '青海波', en: 'Seigaiha waves', fn: seigaiha, tile: 'xy', pal: 'ai', wa: true },
     { id: 'asanoha', ja: '麻の葉', en: 'Asanoha leaves', fn: asanoha, tile: 'xy', pal: 'ai', wa: true },
@@ -1612,6 +1696,7 @@
     for (var key in opts) if (opts[key] !== undefined) o[key] = opts[key];
     var type = TYPES.filter(function (t) { return t.id === o.type; })[0] || TYPES[0];
     if (!type.tile) o.tile = false;
+    if (!opts || opts.soft === undefined) o.soft = type.soft0 === undefined ? 0.5 : type.soft0;
     var E = { ctx: ctx, w: w, h: h, S: Math.sqrt(w * h) / 1000, r: rng(o.seed * 2654435761 + 17), p: o.palette.slice(), o: o, seed: o.seed >>> 0 };
     ctx.save();
     ctx.clearRect(0, 0, w, h);
@@ -1710,12 +1795,13 @@
     render(fake, opts);
     var g = opts && opts.grain > 0 ? opts.grain : 0, noise = '';
     if (g) { // ざらざらは SVG のノイズで近いものを
-      var id = ctx.def('grain', '<filter id="@ID" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/><feColorMatrix type="saturate" values="0"/></filter>');
-      noise = '<rect width="' + w + '" height="' + h + '" filter="url(#' + id + ')" opacity="' + num(g * 0.35 * 100) / 100 + '" style="mix-blend-mode:overlay"/>';
+      var c = num(g * 88) / 100, off = num((0.5 - c / 2) * 100) / 100, row = c + ' 0 0 0 ' + off + ' ', f = Math.round(45 / Math.sqrt(w * h) * 1e4) / 1e2;
+      var id = ctx.def('grain', '<filter id="@ID" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="' + Math.min(0.9, f) + '" numOctaves="2" seed="3"/><feColorMatrix values="' + row + row + row + '0 0 0 0 1"/></filter>');
+      noise = '<rect width="' + w + '" height="' + h + '" filter="url(#' + id + ')" style="mix-blend-mode:hard-light"/>';
     }
     return '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' +
       '<defs>' + ctx.defs.join('') + '</defs><g>' + ctx.out.join('') + '</g>' + noise + '</svg>';
   }
 
-  root.Backdrop = { toSVG: toSVG, render: render, TYPES: TYPES, PALETTES: PALETTES, skyAt: skyAt, skyInfo: skyInfo, firework: firework, firefly: firefly, aurora: aurora, petal: petal, leaf: leaf, puff: puff, FIRE: FIRE, LEAVES: LEAVES, mix: mix, lum: lum, rgba: rgba, rng: rng, version: '0.3' };
+  root.Backdrop = { toSVG: toSVG, render: render, TYPES: TYPES, PALETTES: PALETTES, skyAt: skyAt, skyInfo: skyInfo, firework: firework, firefly: firefly, aurora: aurora, petal: petal, leaf: leaf, puff: puff, FIRE: FIRE, LEAVES: LEAVES, mix: mix, lum: lum, rgba: rgba, rng: rng, version: '0.4' };
 })(typeof window !== 'undefined' ? window : this);
