@@ -13,7 +13,7 @@
   var KEY = 'soratab-v1';
   var T = {
     ja: {
-      settings: 'せってい', place: '天気の場所', useHere: 'いまの場所を使う', noWeather: '天気を使わない', cityPh: '都市の名前（例: 大阪）', find: 'さがす',
+      settings: 'せってい', place: '天気の場所', useHere: 'いまの場所を使う', noWeather: '天気を使わない', localSky: '空の明るさを、その場所の時間に合わせる（時計はそのまま）', local: '現地 {0}', cityPh: '都市の名前（例: 大阪）', find: 'さがす',
       scenery: 'けしき', display: '表示', h12: '12時間表示（午前・午後）', showSearch: '検索ボックスを出す', anim: '雲・雨・雪・花火などを動かす', sound: '音', soundOn: '雨・波・風などの音を鳴らす', volume: '大きさ', soundTip: '音を鳴らす', soundOff: '音を止める', soundWait: '画面を1回押すと、音が鳴ります', language: 'ことば',
       privacy: '天気を使うときだけ、場所（緯度・経度。約1kmにまるめたもの）を ノルウェー気象局（MET Norway）に送ります。「いまの場所を使う」を押したときは、町の名前を出すために、同じまるめた場所を OpenStreetMap の地名さがし（Nominatim）にも送ります。都市の名前でさがすときは、その名前を Nominatim に送ります。どれも はじまるよ の中継サーバーを通すことがあります。それ以外は、この端末の中だけで動きます。天気: Data from MET Norway（CC BY 4.0）／地名: © OpenStreetMap contributors',
       close: 'とじる', search: '検索', noPlace: '場所が決まっていません（天気なし）', notFound: '見つかりませんでした', geoFail: '場所がわかりませんでした。都市の名前でさがすこともできます。',
@@ -27,10 +27,10 @@
       morning: 'おはようございます', day: 'こんにちは', evening: 'こんばんは', night: 'おやすみなさい',
       am: '午前', pm: '午後',
       w: { clear: 'はれ', cloudy: 'くもり', rain: 'あめ', snow: 'ゆき', fog: 'きり', storm: 'かみなり' },
-      l: { auto: '日がわり', mountains: 'やま', sea: 'うみ', hills: 'おか', city: 'まち', island: '南の島', snowland: '雪国', desert: 'さばく', none: 'そらだけ' }
+      l: { auto: '日がわり（場所に合うもの）', mountains: 'やま', sea: 'うみ', hills: 'おか', city: 'まち', island: '南の島', snowland: '雪国', desert: 'さばく', none: 'そらだけ' }
     },
     en: {
-      settings: 'Settings', place: 'Weather location', useHere: 'Use my location', noWeather: 'No weather', cityPh: 'City name (e.g. Paris)', find: 'Search',
+      settings: 'Settings', place: 'Weather location', useHere: 'Use my location', noWeather: 'No weather', localSky: 'Match the sky to the local time there (the clock stays the same)', local: 'Local time {0}', cityPh: 'City name (e.g. Paris)', find: 'Search',
       scenery: 'Scenery', display: 'Display', h12: '12-hour clock', showSearch: 'Show search box', anim: 'Animate clouds, rain, snow and fireworks', sound: 'Sound', soundOn: 'Play rain, waves, wind and more', volume: 'Volume', soundTip: 'Turn sound on', soundOff: 'Turn sound off', soundWait: 'Click anywhere once to start the sound', language: 'Language',
       privacy: 'Only when weather is on, your location (latitude and longitude, rounded to about 1 km) is sent to MET Norway, the Norwegian Meteorological Institute. When you press "Use my location", the same rounded location is also sent to OpenStreetMap Nominatim to show the name of your town. A city name you search for is sent to Nominatim too. All of these may pass through a small hajimaruyo relay server. Everything else stays on this device. Weather: Data from MET Norway (CC BY 4.0) / Places: © OpenStreetMap contributors',
       close: 'Close', search: 'Search the web', noPlace: 'No location set (weather off)', notFound: 'No results', geoFail: 'Could not get your location. You can also search by city name.',
@@ -44,11 +44,11 @@
       morning: 'Good morning', day: 'Good afternoon', evening: 'Good evening', night: 'Good night',
       am: 'AM', pm: 'PM',
       w: { clear: 'Clear', cloudy: 'Cloudy', rain: 'Rain', snow: 'Snow', fog: 'Fog', storm: 'Thunderstorm' },
-      l: { auto: 'Changes daily', mountains: 'Mountains', sea: 'Sea', hills: 'Hills', city: 'City', island: 'Tropical island', snowland: 'Snow village', desert: 'Desert', none: 'Sky only' }
+      l: { auto: 'Changes daily (fits the place)', mountains: 'Mountains', sea: 'Sea', hills: 'Hills', city: 'City', island: 'Tropical island', snowland: 'Snow village', desert: 'Desert', none: 'Sky only' }
     }
   };
   var q = new URLSearchParams(location.search);
-  var cfg = { lang: 'auto', land: 'auto', h12: false, showSearch: true, anim: true, sound: false, vol: 0.5, place: null, wx: null };
+  var cfg = { lang: 'auto', land: 'auto', h12: false, showSearch: true, anim: true, sound: false, vol: 0.5, localSky: false, place: null, wx: null };
   var $ = function (id) { return document.getElementById(id); };
 
   function L() {
@@ -72,13 +72,53 @@
   // ---- 時刻と空 ----
   function nowHour() {
     if (q.get('hour')) return +q.get('hour');
+    var z = cfg.localSky && zoneTime(); if (z) return z.h + z.m / 60;
     var d = new Date(); return d.getHours() + d.getMinutes() / 60;
   }
   function daySeed() { var d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+  // 選んだ場所の現地の時刻。時間帯は tz.js が端末の中で調べる（外には送らない）。わからなければ null
+  var zone = { key: '', name: '' };
+  function zoneTime() {
+    var p = cfg.place; if (!p) return null;
+    try {
+      var key = p.lat + ',' + p.lon;
+      if (zone.key !== key) zone = { key: key, name: tzlookup(p.lat, p.lon) };
+      var o = {}, now = new Date();
+      new Intl.DateTimeFormat('en-US', { timeZone: zone.name, hourCycle: 'h23', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(now).forEach(function (x) { o[x.type] = +x.value; });
+      return { h: o.hour, m: o.minute, day: o.day, week: now.toLocaleDateString(langCode() === 'ja' ? 'ja-JP' : 'en-US', { timeZone: zone.name, weekday: 'short' }) };
+    } catch (e) { return null; }
+  }
+  // 選んだ場所の気候（おおまかに）。DRY は乾いた砂漠のある所 [南, 北, 西, 東]
+  var DRY = [[15, 32, -17, 36], [12, 33, 36, 60], [24, 32, 60, 73], [36, 45, 76, 108], [31, 37, -118, -106], [24, 31, -115, -103], [-29, -4, -82, -68], [-30, -17, 12, 22], [-31, -19, 116, 142]];
+  function climate(p) {
+    var a = Math.abs(p.lat), n = p.lat, e = p.lon;
+    // 冬に雪景色が似合う所。同じ緯度でも、日本のある東アジアは寒く、ヨーロッパと北米の西海岸は暖かい
+    var snowLat = n < 0 ? 38 : e >= 100 && e <= 150 ? 34 : e >= -12 && e <= 45 ? 44 : e >= -130 && e <= -115 ? 45 : 38;
+    return { dry: DRY.some(function (b) { return n >= b[0] && n <= b[1] && e >= b[2] && e <= b[3]; }), hot: a < 23.5, warm: a < 28, snow: a >= snowLat };
+  }
+  // 季節。場所が決まっていれば場所に合わせる（南半球は半年ずらす。砂漠と熱帯は季節の飾りなし、沖縄のような暖かい所は冬の雪なし）
+  function seasonNow() {
+    if (q.get('season')) return q.get('season');
+    var p = cfg.place; if (!p) return 'auto';
+    var c = climate(p); if (c.dry || c.hot) return 'none';
+    var m = (new Date().getMonth() + (p.lat < 0 ? 6 : 0)) % 12;
+    var s = m >= 2 && m <= 4 ? 'spring' : m >= 5 && m <= 7 ? 'summer' : m >= 8 && m <= 10 ? 'autumn' : 'winter';
+    return s === 'winter' && c.warm ? 'none' : s;
+  }
+  // 日がわりで出すけしき。場所が決まっていれば、そこに合うものだけ
+  function landsFor(p) {
+    if (!p) return ['mountains', 'sea', 'hills', 'city', 'island', 'snowland', 'desert'];
+    var c = climate(p);
+    if (c.dry) return ['desert', 'city', 'sea'];
+    var l = ['mountains', 'sea', 'hills', 'city'];
+    if (c.warm) l.push('island');
+    if (c.snow && seasonNow() === 'winter') l.push('snowland');
+    return l;
+  }
   function landNow() {
     if (q.get('land')) return q.get('land');
     if (cfg.land !== 'auto') return cfg.land;
-    var lands = ['mountains', 'sea', 'hills', 'city', 'island', 'snowland', 'desert'];
+    var lands = landsFor(cfg.place);
     return lands[daySeed() % lands.length];
   }
   function weatherNow() {
@@ -97,12 +137,12 @@
     var dpr = Math.min(2, window.devicePixelRatio || 1);
     var w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
     var hour = Math.round(nowHour() * 12) / 12; // 5分ごとに描きなおす
-    var key = [w, h, hour, weatherNow(), landNow(), live()].join('|');
+    var key = [w, h, hour, weatherNow(), landNow(), seasonNow(), live()].join('|');
     if (!force && key === lastSky) return;
     lastSky = key;
     sky.width = w; sky.height = h; fx.width = fb.width = ff.width = w; fx.height = fb.height = ff.height = h; landC.width = w; landC.height = h;
     // 空・雲・けしきを 3枚に分けて描き、雲だけ ゆっくり流す（雲は よこに つなぎ目なしで 2まい ならべる）
-    var o = { type: 'sky', hour: hour, weather: weatherNow(), land: landNow(), seed: daySeed(), season: q.get('season') || 'auto', calm: true, live: live(), moonPhase: moonPhase(), cloudSeed: CLOUDS };
+    var o = { type: 'sky', hour: hour, weather: weatherNow(), land: landNow(), seed: daySeed(), season: seasonNow(), calm: true, live: live(), moonPhase: moonPhase(), cloudSeed: CLOUDS };
     scene = o;
     o.layer = 'back'; B.render(sky, o);
     o.layer = 'front'; B.render(landC, o);
@@ -129,8 +169,15 @@
     $('greet').textContent = hh < 4 ? t.night : hh < 11 ? t.morning : hh < 17 ? t.day : hh < 23 ? t.evening : t.night;
     $('date').textContent = d.toLocaleDateString(langCode() === 'ja' ? 'ja-JP' : undefined, { month: 'long', day: 'numeric', weekday: 'long' });
     var wx = $('wx');
-    if (cfg.place && cfg.wx) {
-      wx.textContent = placeName() + '  ' + t.w[cfg.wx.kind] + (cfg.wx.temp != null ? '  ' + Math.round(cfg.wx.temp) + '°' : '');
+    if (cfg.place && (cfg.wx || cfg.localSky)) {
+      wx.textContent = placeName() + (cfg.wx ? '  ' + t.w[cfg.wx.kind] + (cfg.wx.temp != null ? '  ' + Math.round(cfg.wx.temp) + '°' : '') : '');
+      // 現地の時刻。手元の時計と同じときは出さない
+      var z = cfg.localSky && zoneTime();
+      if (z && (z.h !== d.getHours() || z.m !== d.getMinutes() || z.day !== d.getDate())) {
+        var zt = cfg.h12 ? (langCode() === 'ja' ? (z.h < 12 ? t.am : t.pm) + (z.h % 12 || 12) + ':' + pad(z.m) : (z.h % 12 || 12) + ':' + pad(z.m) + ' ' + (z.h < 12 ? t.am : t.pm)) : z.h + ':' + pad(z.m);
+        if (z.day !== d.getDate()) zt = langCode() === 'ja' ? z.day + '日（' + z.week + '）' + zt : z.week + ' ' + zt;
+        var sm = document.createElement('small'); sm.textContent = t.local.replace('{0}', zt); wx.appendChild(sm);
+      }
     } else if (q.get('weather')) wx.textContent = t.w[q.get('weather')] || '';
     else wx.textContent = '';
   }
@@ -331,13 +378,13 @@
     var ls = $('land'); ls.innerHTML = '';
     Object.keys(t.l).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = t.l[k]; ls.appendChild(o); });
     ls.value = cfg.land;
-    $('h12').checked = cfg.h12; $('showSearch').checked = cfg.showSearch; $('anim').checked = cfg.anim; $('langSel').value = cfg.lang;
+    $('h12').checked = cfg.h12; $('showSearch').checked = cfg.showSearch; $('anim').checked = cfg.anim; $('langSel').value = cfg.lang; $('localSky').checked = cfg.localSky;
     $('search').style.display = cfg.showSearch ? '' : 'none';
     $('placeNow').textContent = cfg.place ? '📍 ' + placeName() : t.noPlace;
   }
   function setPlace(p) {
     geoRun++; cfg.place = p; cfg.wx = null; save(); texts(); drawClock();
-    if (p) fetchWeather(true); else drawSky();
+    drawSky(); if (p) fetchWeather(true);
   }
   $('gear').onclick = function () { $('panel').classList.remove('hidden'); };
   $('close').onclick = function () { $('panel').classList.add('hidden'); };
@@ -405,6 +452,7 @@
         });
       }).catch(function () { box.textContent = L().notFound; });
   });
+  $('localSky').onchange = function (e) { cfg.localSky = e.target.checked; save(); drawSky(); drawClock(); };
   $('land').onchange = function (e) { cfg.land = e.target.value; save(); drawSky(true); };
   $('h12').onchange = function (e) { cfg.h12 = e.target.checked; save(); drawClock(); };
   $('showSearch').onchange = function (e) { cfg.showSearch = e.target.checked; save(); texts(); };

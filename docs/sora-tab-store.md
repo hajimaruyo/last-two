@@ -34,10 +34,11 @@
 ■ できること
 ・大きな時計と日付、あいさつ（12時間表示もえらべます）
 ・いまの場所か、都市の名前で天気を表示（はれ・くもり・あめ・ゆき・きり・かみなり）
-・けしきは7つ：やま、うみ、おか、まち、南の島、雪国、さばく（日がわりにもできます）
+・けしきは7つ：やま、うみ、おか、まち、南の島、雪国、さばく（日がわりなら、あなたの町に合うものが出ます）
 ・季節のかざり：春はさくら、夏は花火、秋は紅葉、冬は雪
 ・雲が流れ、雨や雪が降り、花びらや花火が動きます（動きは止められます）
 ・雨・波・風・虫などの音（最初は切ってあります）
+・遠くの町を選んで、空の明るさをその町の時間に合わせることもできます
 ・その日の月の満ち欠け
 ・検索ボックス（ブラウザで設定している検索エンジンを使います）
 ・日本語と英語
@@ -61,10 +62,11 @@ Sunrise in the morning, blue sky at noon, sunset in the evening, stars at night.
 FEATURES
 - A large clock, the date and a greeting (12- or 24-hour)
 - Weather for your location or any city: clear, cloudy, rain, snow, fog, thunderstorm
-- 7 sceneries: mountains, sea, hills, city, tropical island, snow village, desert (or let it change daily)
+- 7 sceneries: mountains, sea, hills, city, tropical island, snow village, desert (or a daily change that fits your place)
 - Seasonal touches: cherry blossoms in spring, fireworks in summer, autumn leaves, winter snow
 - Drifting clouds, falling rain and snow, petals and fireworks (animation can be turned off)
 - Optional sounds: rain, waves, wind, insects and more (off by default)
+- Pick a faraway city and match the sky to its local time
 - The real phase of the moon
 - A search box that uses your browser's search engine
 - English and Japanese
