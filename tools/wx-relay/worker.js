@@ -4,6 +4,7 @@
 //
 //   /wx?lat=35.68&lon=139.76   … ノルウェー気象局（MET Norway）Locationforecast 2.0 compact。答えの形は MET と同じ（はじめの数時間分だけに小さくする）
 //   /geo?q=Osaka&lang=ja       … 地名さがし（OpenStreetMap Nominatim）。{ results: [{ name, admin1, country, latitude, longitude }] }
+//   /rev?lat=34.69&lon=135.50&lang=ja … 緯度・経度から町の名前（Nominatim）。{ name }。そらタブの「いまの場所を使う」用
 //
 // MET Norway の決まり（https://api.met.no/doc/TermsOfService）を守るためのしかけ：
 //   ・名乗り（User-Agent）にアプリ名と連絡先（ウェブサイト）を入れる
@@ -31,6 +32,7 @@ export default {
     try {
       if (url.pathname === '/wx') return await wx(url, cors, ctx);
       if (url.pathname === '/geo') return await geo(url, cors, ctx);
+      if (url.pathname === '/rev') return await rev(url, cors, ctx);
       return new Response('hajimaruyo weather relay. Weather: Data from MET Norway. Places: © OpenStreetMap contributors.', { headers: { ...cors, 'Content-Type': 'text/plain; charset=utf-8' } });
     } catch (e) {
       return json({ error: 'upstream' }, 502, cors, 60);
@@ -105,18 +107,42 @@ function trim(j) {
 }
 
 // ---- 地名さがし ----
+// Nominatim をよぶ。1秒に1回まで（同時に来たら、順番に 1.1秒ずつ あとにずらす）
+async function nominatim(path) {
+  const now = Date.now(), at = Math.max(now, lastNomi + 1100); lastNomi = at;
+  if (at > now) await new Promise(res => setTimeout(res, at - now));
+  return fetch(`https://nominatim.openstreetmap.org/${path}`, { headers: { 'User-Agent': UA, 'Referer': 'https://games.hajimaruyo.com/' } });
+}
 async function geo(url, cors, ctx) {
   const q = (url.searchParams.get('q') || '').trim().slice(0, 100), lang = (url.searchParams.get('lang') || 'en').replace(/[^a-zA-Z-]/g, '').slice(0, 10) || 'en';
   if (!q) return json({ results: [] }, 200, cors, 3600);
   const key = `geo:${lang}:${q.toLowerCase()}`;
   const old = await load(key);
   if (old) return json(old.body, 200, cors, 86400);
-  const wait = lastNomi + 1100 - Date.now(); if (wait > 0) await new Promise(res => setTimeout(res, wait)); // 1秒に1回まで
-  lastNomi = Date.now();
-  const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=${lang}&q=${encodeURIComponent(q)}`, { headers: { 'User-Agent': UA, 'Referer': 'https://games.hajimaruyo.com/' } });
+  const r = await nominatim(`search?format=jsonv2&addressdetails=1&limit=6&accept-language=${lang}&q=${encodeURIComponent(q)}`);
   if (!r.ok) return json({ error: 'geo', status: r.status }, 502, cors, 60);
   const list = await r.json();
   const body = JSON.stringify({ results: (list || []).map(x => { const a = x.address || {}; return { name: x.name || String(x.display_name || '').split(',')[0], admin1: a.state || a.province || a.region || '', country: a.country || '', latitude: +(+x.lat).toFixed(4), longitude: +(+x.lon).toFixed(4) }; }), credit: '© OpenStreetMap contributors' });
   store(key, { body }, ctx, 30 * 86400);
   return json(body, 200, cors, 86400);
+}
+
+// ---- 緯度・経度から町の名前 ----（座標は天気と同じく小数2けたにまるめる）
+async function rev(url, cors, ctx) {
+  const p = url.searchParams, lat = +p.get('lat'), lon = +p.get('lon');
+  if (!p.get('lat') || !p.get('lon') || !(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return json({ error: 'lat/lon' }, 400, cors, 3600);
+  const lang = (p.get('lang') || 'en').replace(/[^a-zA-Z-]/g, '').slice(0, 10) || 'en';
+  const la = lat.toFixed(2), lo = lon.toFixed(2), key = `rev:${lang}:${la},${lo}`;
+  const old = await load(key);
+  if (old) return json(old.body, 200, cors, 86400);
+  const r = await nominatim(`reverse?format=jsonv2&addressdetails=1&zoom=10&accept-language=${lang}&lat=${la}&lon=${lo}`);
+  if (!r.ok) return json({ error: 'rev', status: r.status }, 502, cors, 60);
+  const body = JSON.stringify({ name: townOf(await r.json()), credit: '© OpenStreetMap contributors' }); // 海の上などは name が空
+  store(key, { body }, ctx, 30 * 86400);
+  return json(body, 200, cors, 86400);
+}
+// そらタブの newtab.js の townOf と同じ
+function townOf(x) {
+  const a = (x && x.address) || {};
+  return a.city || a.town || a.village || a.municipality || a.county || a.state || a.province || '';
 }

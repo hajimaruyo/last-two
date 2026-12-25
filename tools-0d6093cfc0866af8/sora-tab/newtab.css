@@ -15,6 +15,7 @@ canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block;
 #clock { font-size: clamp(64px, 12vw, 132px); font-weight: 300; letter-spacing: .02em; line-height: 1.05; font-variant-numeric: tabular-nums; }
 #clock small { font-size: .32em; margin-left: .25em; }
 #date { font-size: clamp(14px, 1.8vw, 18px); opacity: .9; }
+#wx small { font-size: .85em; opacity: .85; margin-left: .6em; white-space: nowrap; }
 #wx { margin-top: 6px; font-size: clamp(14px, 1.8vw, 18px); opacity: .95; min-height: 1.4em; }
 #search { margin-top: 26px; }
 #q { width: 100%; padding: 14px 20px; border-radius: 999px; border: 1px solid rgba(255,255,255,.55); background: rgba(40,62,104,.16); color: #fff; font-size: 16px; outline: none; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
@@ -40,7 +41,9 @@ input[type=text], select { font: inherit; color: inherit; background: transparen
 select { width: 100%; }
 select option { color: #222; }
 .chk { display: flex; gap: 8px; align-items: center; margin: 8px 0; font-size: 14px; }
-.chk input { width: 18px; height: 18px; accent-color: var(--accent); }
+.chk input { flex: none; width: 18px; height: 18px; accent-color: var(--accent); }
 .now { margin: 0 0 6px; font-size: 14px; }
 .small { font-size: 12px; color: var(--sub); line-height: 1.6; margin-top: 18px; }
+#cities p, #cities ol { margin: 6px 0; font-size: 14px; line-height: 1.6; }
+#cities ol { padding-left: 1.5em; }
 #cities button { display: block; width: 100%; text-align: left; margin: 4px 0; }
