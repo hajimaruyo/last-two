@@ -174,13 +174,15 @@
 
   function ichimatsu(E) { // 市松
     var ctx = E.ctx, w = E.w, h = E.h, S = E.S, p = E.p, o = E.o, ac = accents(p);
-    ctx.fillStyle = p[0]; ctx.fillRect(0, 0, w, h);
+    // こさ・数: 50 が まんなか。下げると ますの色が うすく、上げると あいだの ますにも 2つ目の色が入る
+    var pale = clamp((0.5 - o.density) * 2, 0, 1) * 0.8, second = clamp((o.density - 0.5) * 2, 0, 1) * 0.85;
+    ctx.fillStyle = second && ac.length > 1 ? mix(p[0], ac[1], second) : p[0]; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = pale ? mix(ac[0], p[0], pale) : ac[0];
     var c0 = (18 + o.scale * 170) * S, cw = fitCell(w, c0, true), ch = fitCell(h, c0, true);
-    var cols = Math.round(w / cw), rows = Math.round(h / ch), two = o.density > 0.55 && ac.length > 1 && cols % 4 === 0 && rows % 4 === 0;
+    var cols = Math.round(w / cw), rows = Math.round(h / ch);
     var m = Math.min(cw, ch), inset = m * (0.04 * (1 - o.soft) + 0.07 * hardOf(o)), round = m * 0.42 * mildOf(o);
     for (var j = 0; j < rows; j++) for (var i = 0; i < cols; i++) {
       if ((i + j) % 2) continue;
-      ctx.fillStyle = two && (Math.floor(i / 2) + Math.floor(j / 2)) % 2 ? ac[1] : ac[0];
       var X = i * cw + inset, Y = j * ch + inset, W = cw - inset * 2 + 0.5, H = ch - inset * 2 + 0.5;
       if (!round) { ctx.fillRect(X, Y, W, H); continue; }
       ctx.beginPath(); // やわらかいほど 角が丸い
