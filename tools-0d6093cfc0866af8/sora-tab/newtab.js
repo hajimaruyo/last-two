@@ -15,8 +15,15 @@
     ja: {
       settings: 'せってい', place: '天気の場所', useHere: 'いまの場所を使う', noWeather: '天気を使わない', cityPh: '都市の名前（例: 大阪）', find: 'さがす',
       scenery: 'けしき', display: '表示', h12: '12時間表示（午前・午後）', showSearch: '検索ボックスを出す', anim: '雲・雨・雪・花火などを動かす', sound: '音', soundOn: '雨・波・風などの音を鳴らす', volume: '大きさ', soundTip: '音を鳴らす', soundOff: '音を止める', soundWait: '画面を1回押すと、音が鳴ります', language: 'ことば',
-      privacy: '天気を使うときだけ、場所（緯度・経度。約1kmにまるめたもの）を ノルウェー気象局（MET Norway）に送ります。都市の名前でさがすときは、その名前を OpenStreetMap の地名さがし（Nominatim）に送ります。どちらも はじまるよ の中継サーバーを通すことがあります。それ以外は、この端末の中だけで動きます。天気: Data from MET Norway（CC BY 4.0）／地名: © OpenStreetMap contributors',
-      close: 'とじる', search: '検索', noPlace: '場所が決まっていません（天気なし）', notFound: '見つかりませんでした', geoFail: '場所がわかりませんでした。都市の名前でさがしてください',
+      privacy: '天気を使うときだけ、場所（緯度・経度。約1kmにまるめたもの）を ノルウェー気象局（MET Norway）に送ります。「いまの場所を使う」を押したときは、町の名前を出すために、同じまるめた場所を OpenStreetMap の地名さがし（Nominatim）にも送ります。都市の名前でさがすときは、その名前を Nominatim に送ります。どれも はじまるよ の中継サーバーを通すことがあります。それ以外は、この端末の中だけで動きます。天気: Data from MET Norway（CC BY 4.0）／地名: © OpenStreetMap contributors',
+      close: 'とじる', search: '検索', noPlace: '場所が決まっていません（天気なし）', notFound: '見つかりませんでした', geoFail: '場所がわかりませんでした。都市の名前でさがすこともできます。',
+      here: 'いまの場所', near: '{0}のあたり', locating: '場所を調べています…', noTown: '場所は取れましたが、町の名前は出せませんでした。天気はこの場所のものです。',
+      geoBlocked: 'ブラウザが、このページに場所を教えないようにしています。次のようにすると使えます。',
+      geoStepsSite: ['アドレス欄の左はしの印を押す', '「位置情報」をオンにする（見あたらないときは「サイトの設定」を開き、「位置情報」を「許可する」に）', 'このページにもどり、もう一度「いまの場所を使う」を押す'],
+      geoStepsExt: ['下の「許可の画面を開く」を押す', '「位置情報」を「許可する」に変える', 'このタブにもどり、もう一度「いまの場所を使う」を押す'],
+      geoOpen: '許可の画面を開く', geoAsk: 'まだ許可されていません。もう一度「いまの場所を使う」を押し、ブラウザに聞かれたら許可を選んでください。',
+      geoOs: { win: 'パソコンの位置情報が切れているかもしれません。Windows の「設定」→「プライバシーとセキュリティ」→「位置情報」で、「位置情報サービス」と、アプリ（デスクトップ アプリも）に位置情報を許可する項目をオンにしてください。', mac: 'パソコンの位置情報が切れているかもしれません。Mac の「システム設定」→「プライバシーとセキュリティ」→「位置情報サービス」で、使っているブラウザをオンにしてください。', other: '端末の位置情報が切れているかもしれません。端末の設定で、位置情報と、ブラウザへの許可をオンにしてください。' },
+      geoCity: '都市の名前でさがすこともできます。',
       morning: 'おはようございます', day: 'こんにちは', evening: 'こんばんは', night: 'おやすみなさい',
       am: '午前', pm: '午後',
       w: { clear: 'はれ', cloudy: 'くもり', rain: 'あめ', snow: 'ゆき', fog: 'きり', storm: 'かみなり' },
@@ -25,8 +32,15 @@
     en: {
       settings: 'Settings', place: 'Weather location', useHere: 'Use my location', noWeather: 'No weather', cityPh: 'City name (e.g. Paris)', find: 'Search',
       scenery: 'Scenery', display: 'Display', h12: '12-hour clock', showSearch: 'Show search box', anim: 'Animate clouds, rain, snow and fireworks', sound: 'Sound', soundOn: 'Play rain, waves, wind and more', volume: 'Volume', soundTip: 'Turn sound on', soundOff: 'Turn sound off', soundWait: 'Click anywhere once to start the sound', language: 'Language',
-      privacy: 'Only when weather is on, your location (latitude and longitude, rounded to about 1 km) is sent to MET Norway, the Norwegian Meteorological Institute. A city name you search for is sent to OpenStreetMap Nominatim. Both may pass through a small hajimaruyo relay server. Everything else stays on this device. Weather: Data from MET Norway (CC BY 4.0) / Places: © OpenStreetMap contributors',
-      close: 'Close', search: 'Search the web', noPlace: 'No location set (weather off)', notFound: 'No results', geoFail: 'Could not get your location. Please search by city name.',
+      privacy: 'Only when weather is on, your location (latitude and longitude, rounded to about 1 km) is sent to MET Norway, the Norwegian Meteorological Institute. When you press "Use my location", the same rounded location is also sent to OpenStreetMap Nominatim to show the name of your town. A city name you search for is sent to Nominatim too. All of these may pass through a small hajimaruyo relay server. Everything else stays on this device. Weather: Data from MET Norway (CC BY 4.0) / Places: © OpenStreetMap contributors',
+      close: 'Close', search: 'Search the web', noPlace: 'No location set (weather off)', notFound: 'No results', geoFail: 'Could not get your location. You can also search by city name.',
+      here: 'My location', near: 'Near {0}', locating: 'Finding your location…', noTown: 'Got your location, but could not find the name of the town. The weather is for this location.',
+      geoBlocked: 'Your browser is blocking location for this page. To allow it:',
+      geoStepsSite: ['Click the icon at the left end of the address bar', 'Turn on "Location" (if you don\'t see it, open "Site settings" and set "Location" to "Allow")', 'Come back to this page and press "Use my location" again'],
+      geoStepsExt: ['Press "Open permission settings" below', 'Change "Location" to "Allow"', 'Come back to this tab and press "Use my location" again'],
+      geoOpen: 'Open permission settings', geoAsk: 'Location is not allowed yet. Press "Use my location" again and choose to allow it when the browser asks.',
+      geoOs: { win: 'Location may be turned off on your computer. In Windows Settings > Privacy & security > Location, turn on "Location services" and the options that let apps (including desktop apps) access your location.', mac: 'Location may be turned off on your computer. In System Settings > Privacy & Security > Location Services, turn on your browser.', other: 'Location may be turned off on your device. In the device settings, turn on location and allow it for your browser.' },
+      geoCity: 'You can also search by city name.',
       morning: 'Good morning', day: 'Good afternoon', evening: 'Good evening', night: 'Good night',
       am: 'AM', pm: 'PM',
       w: { clear: 'Clear', cloudy: 'Cloudy', rain: 'Rain', snow: 'Snow', fog: 'Fog', storm: 'Thunderstorm' },
@@ -116,7 +130,7 @@
     $('date').textContent = d.toLocaleDateString(langCode() === 'ja' ? 'ja-JP' : undefined, { month: 'long', day: 'numeric', weekday: 'long' });
     var wx = $('wx');
     if (cfg.place && cfg.wx) {
-      wx.textContent = cfg.place.name + '  ' + t.w[cfg.wx.kind] + (cfg.wx.temp != null ? '  ' + Math.round(cfg.wx.temp) + '°' : '');
+      wx.textContent = placeName() + '  ' + t.w[cfg.wx.kind] + (cfg.wx.temp != null ? '  ' + Math.round(cfg.wx.temp) + '°' : '');
     } else if (q.get('weather')) wx.textContent = t.w[q.get('weather')] || '';
     else wx.textContent = '';
   }
@@ -150,6 +164,23 @@
       cfg.wx = { kind: kindOfSym(s && s.symbol_code, d.cloud_area_fraction || 0), temp: d.air_temperature, at: Date.now() };
       save(); drawSky(); drawClock();
     }).catch(function () {});
+  }
+  // 「いまの場所」は、町の名前がわかれば「大阪市のあたり」、わからなければ「いまの場所」と出す
+  function placeName() {
+    var p = cfg.place, t = L();
+    return !p.here ? p.name : p.name ? t.near.replace('{0}', function () { return p.name; }) : t.here;
+  }
+  // 緯度・経度 → 町の名前（約1kmにまるめて送る。「いまの場所を使う」を押したときだけ）
+  function townName(lat, lon) {
+    var g = 'lat=' + lat.toFixed(2) + '&lon=' + lon.toFixed(2), lang = langCode();
+    return (WX_RELAY ? getJSON(WX_RELAY + '/rev?' + g + '&lang=' + lang).catch(function () { return null; }) : Promise.resolve(null)).then(function (j) {
+      return j || getJSON('https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=10&accept-language=' + lang + '&' + g).then(function (x) { return { name: townOf(x) }; });
+    }).then(function (j) { return j.name || ''; });
+  }
+  // tools/wx-relay/worker.js の townOf と同じ
+  function townOf(x) {
+    var a = (x && x.address) || {};
+    return a.city || a.town || a.village || a.municipality || a.county || a.state || a.province || '';
   }
   // 地名さがし（OpenStreetMap Nominatim）の答えを {name, admin1, country, latitude, longitude} にそろえる
   function nomi(list) {
@@ -302,29 +333,64 @@
     ls.value = cfg.land;
     $('h12').checked = cfg.h12; $('showSearch').checked = cfg.showSearch; $('anim').checked = cfg.anim; $('langSel').value = cfg.lang;
     $('search').style.display = cfg.showSearch ? '' : 'none';
-    $('placeNow').textContent = cfg.place ? '📍 ' + cfg.place.name : t.noPlace;
+    $('placeNow').textContent = cfg.place ? '📍 ' + placeName() : t.noPlace;
   }
   function setPlace(p) {
-    cfg.place = p; cfg.wx = null; save(); texts(); drawClock();
+    geoRun++; cfg.place = p; cfg.wx = null; save(); texts(); drawClock();
     if (p) fetchWeather(true); else drawSky();
   }
   $('gear').onclick = function () { $('panel').classList.remove('hidden'); };
   $('close').onclick = function () { $('panel').classList.add('hidden'); };
   $('panel').addEventListener('click', function (e) { if (e.target === $('panel')) $('panel').classList.add('hidden'); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('panel').classList.add('hidden'); });
+  // いまの場所。geoRun は、待っているあいだに別の場所が選ばれたとき、古い答えを捨てるための番号
+  var geoRun = 0;
+  function say(tag, text) { var e = document.createElement(tag); e.textContent = text; $('cities').appendChild(e); return e; }
+  function osText() {
+    var u = navigator.userAgent, o = L().geoOs;
+    return /Windows/.test(u) ? o.win : /Macintosh/.test(u) ? o.mac : o.other;
+  }
+  // 場所が取れなかった理由と、直し方を出す。code: 1 許可がない、2 わからない、3 時間切れ
+  function geoHelp(code, state) {
+    var t = L(), ext = location.protocol === 'chrome-extension:' && chrome.tabs;
+    $('cities').textContent = '';
+    if (code === 1 && state === 'denied') {
+      say('p', t.geoBlocked);
+      var ol = say('ol', '');
+      (ext ? t.geoStepsExt : t.geoStepsSite).forEach(function (s) { var li = document.createElement('li'); li.textContent = s; ol.appendChild(li); });
+      if (ext) {
+        var b = say('button', t.geoOpen); b.className = 'btn';
+        b.onclick = function () { chrome.tabs.create({ url: 'chrome://settings/content/siteDetails?site=' + encodeURIComponent(location.origin) }); };
+      }
+      say('p', t.geoCity);
+    } else if (code === 1 && state === 'prompt') { say('p', t.geoAsk); say('p', osText()); }
+    else { say('p', t.geoFail); say('p', osText()); }
+  }
+  function permission() {
+    if (!navigator.permissions || !navigator.permissions.query) return Promise.resolve('');
+    return navigator.permissions.query({ name: 'geolocation' }).then(function (s) { return s.state; }, function () { return ''; });
+  }
   $('geo').onclick = function () {
     if (!navigator.geolocation) { $('cities').textContent = L().geoFail; return; }
+    var run = ++geoRun; $('cities').textContent = L().locating;
     navigator.geolocation.getCurrentPosition(function (pos) {
-      var name = langCode() === 'ja' ? 'いまの場所' : 'My location';
-      setPlace({ name: name, lat: pos.coords.latitude, lon: pos.coords.longitude });
-      $('cities').textContent = '';
-    }, function () { $('cities').textContent = L().geoFail; }, { timeout: 10000, maximumAge: 3600000 });
+      if (run !== geoRun) return;
+      var p = { name: '', here: true, lat: pos.coords.latitude, lon: pos.coords.longitude };
+      setPlace(p); $('cities').textContent = L().locating;
+      townName(p.lat, p.lon).catch(function () { return ''; }).then(function (name) {
+        if (cfg.place !== p) return;
+        p.name = name; save(); texts(); drawClock();
+        if (run + 1 === geoRun) $('cities').textContent = name ? '' : L().noTown;
+      });
+    }, function (err) {
+      permission().then(function (state) { if (run === geoRun) geoHelp(err.code, state); });
+    }, { timeout: 10000, maximumAge: 3600000 });
   };
-  $('noWx').onclick = function () { setPlace(null); };
+  $('noWx').onclick = function () { setPlace(null); $('cities').textContent = ''; };
   $('cityForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var name = $('city').value.trim(); if (!name) return;
-    var box = $('cities'); box.textContent = '…';
+    geoRun++; var box = $('cities'); box.textContent = '…';
     var gq = 'q=' + encodeURIComponent(name) + '&lang=' + langCode();
     (WX_RELAY ? getJSON(WX_RELAY + '/geo?' + gq).catch(function () { return null; }) : Promise.resolve(null)).then(function (j) {
       return j || getJSON('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=' + langCode() + '&q=' + encodeURIComponent(name)).then(nomi);

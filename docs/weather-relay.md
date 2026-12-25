@@ -25,6 +25,7 @@
 |---|---|---|
 | `/wx?lat=..&lon=..` | MET Norway の天気予報（Locationforecast 2.0 compact）。座標は小数2けた（約1km）にまるめ、はじめの8時間分だけにして返す | MET が言う期限まで（ふつう30分ほど）。期限のあとは「変わった？」とだけ聞く |
 | `/geo?q=..&lang=..` | 地名さがし（OpenStreetMap の Nominatim）。そらタブの「都市の名前でさがす」用 | 30日（Nominatim は1秒1回まで。中継で待ち合わせる） |
+| `/rev?lat=..&lon=..&lang=..` | 緯度・経度から町の名前（同じ Nominatim）。座標は小数2けたにまるめる。そらタブの「いまの場所を使う」用（2026-12-25 に足した。**貼り直しがまだ**） | 30日 |
 
 - 名乗りは `hajimaruyo-games/1.0 https://hajimaruyo.com`（個人のメールは入れない）。
 - 使ってよいページは games.hajimaruyo.com・hajimaruyo.github.io・Chrome の拡張機能・テスト用の localhost だけ（ほかのサイトに使われて上限を食われないように）。
@@ -41,6 +42,14 @@
 5. 画面に出るアドレス（`https://hajimaruyo-wx.〇〇〇.workers.dev`）をコピーする。
 6. ためし: ブラウザでそのアドレスのうしろに `/wx?lat=35.68&lon=139.77` をつけて開く。英語と数字がずらっと出ればOK。
 7. そのアドレスを Claude に知らせる。Claude がキャンピングカーとそらタブの `WX_RELAY` に入れて切りかえる。
+
+### 中継の貼り直し（2026-12-25、まだ。5分ほど）
+
+`/rev` を足したので、つくり手に貼り直してもらう。急がない（貼り直すまで、そらタブは町の名前だけ OpenStreetMap に直接聞く）。**そらタブをお店に出す前には必ず済ませる**（Nominatim は、使う人が多いアプリに 中継と答えの使い回しを求めているため）。
+
+1. Cloudflare に屋号のアカウントで入り、「Workers & Pages」の `hajimaruyo-wx` を開いて「コードを編集」を押す。
+2. 中身をぜんぶ消し、main の `tools/wx-relay/worker.js` を貼って「デプロイ」を押す。
+3. ためし: アドレスのうしろに `/rev?lat=34.69&lon=135.50&lang=ja` をつけて開き、町の名前（大阪市など）が出ればOK。
 
 ### 無料の範囲とお金
 

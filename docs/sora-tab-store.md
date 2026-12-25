@@ -1,6 +1,6 @@
 # そらタブ お店（Chrome ウェブストア）に出す準備
 
-作成: 2026-12-07 ／ 更新: 2026-12-25（出す時期を D-U-N-S の番号が届いたあとに変えた。プライバシーの説明ページを専用のフォルダに移した。12-23 に v0.3 に合わせて説明文と画像を直した）／ 書いた人: Claude ／ もとの記録: [sora-tab.md](sora-tab.md)
+作成: 2026-12-07 ／ 更新: 2026-12-25（「いまの場所」で町の名前を出すのに合わせて、説明文と「集めるデータ」の理由を直した。出す時期を D-U-N-S の番号が届いたあとに変えた。プライバシーの説明ページを専用のフォルダに移した。12-23 に v0.3 に合わせて説明文と画像を直した）／ 書いた人: Claude ／ もとの記録: [sora-tab.md](sora-tab.md)
 
 お店に出すときに入れる文と画像を、ここにまとめました。**まだ登録も提出もしていません。D-U-N-S（事業者の番号）が届くまで、登録・トレーダーの届け出・提出は始めません**（2026-12-25 つくり手が了承。番号は1月下旬以降、提出は2月以降の見込み）。登録（1回だけ 5ドル）と提出は つくり手がします。そのときは、この下の文をそのまま写してください。
 
@@ -44,7 +44,7 @@
 
 ■ 安心して使えるように
 ・アカウント登録はいりません。広告も、利用のようすを調べるしくみもありません。
-・外に送るのは、天気を出すための場所（約1kmにまるめたもの）と、都市をさがすときの名前だけです。天気を使わない設定にもできます。
+・外に送るのは、天気と町の名前を出すための場所（約1kmにまるめたもの）と、都市をさがすときの名前だけです。天気を使わない設定にもできます。
 ・AIも画像ファイルも使っていません。
 
 天気: Data from MET Norway（CC BY 4.0）／地名: © OpenStreetMap contributors
@@ -71,7 +71,7 @@ FEATURES
 
 PRIVACY FIRST
 - No account, no ads, no analytics.
-- The only things sent out are your location, rounded to about 1 km, to get the weather, and a city name when you search for one. You can turn weather off entirely.
+- The only things sent out are your location, rounded to about 1 km, to get the weather and the name of your town, and a city name when you search for one. You can turn weather off entirely.
 - No AI and no image files.
 
 Weather: Data from MET Norway (CC BY 4.0) / Places: © OpenStreetMap contributors
@@ -95,7 +95,7 @@ Made by hajimaruyo.
 - **ホストの権限**: なし（天気の取得は誰でも使える公開の天気・地名サービスへのふつうの通信で、ほかのサイトを読む権限はいらない）。
 - **リモートコード（外のプログラムを読みこんで動かすか）**: いいえ（No）。
 - **集めるデータ**: 「位置情報（Location）」だけにチェック。それ以外（個人を特定する情報、健康、お金、ログイン情報、個人的な連絡、閲覧履歴、利用状況、ウェブサイトの内容）はチェックしない。
-  - 理由: 天気のために、まるめた緯度・経度を外に送るため。検索ボックスの文字は Chrome の検索エンジンに渡すだけで、そらタブは受けとらない。
+  - 理由: 天気と、「いまの場所を使う」で町の名前を出すために、まるめた緯度・経度を外に送るため。（2026-12-25 に町の名前の分がふえたが、チェックは「位置情報」のままでよい）検索ボックスの文字は Chrome の検索エンジンに渡すだけで、そらタブは受けとらない。
 - **3つの約束**（売らない／単一用途と関係ないことに使わない／信用の判断や貸付に使わない）: 3つともチェック。
 - **プライバシーポリシーの URL**: https://games.hajimaruyo.com/sora-b38a187702cb7596/privacy/
 
@@ -106,6 +106,8 @@ Made by hajimaruyo.
 3. **値段**: 最初は無料で出す（[tools-pricing.md](tools-pricing.md) のおすすめ）。有料パックは あとから。
 4. **開発者登録**（1回 5ドル）と、お店用のメールアドレス。登録は D-U-N-S の番号が届いてから。
 5. **トレーダー（事業として出す人）の届け出**: D-U-N-S の番号を使い、組織として届ける予定。**届ける前に、お店のページに何が表示されるかを確かめる**（Claude が公式の説明で調べ、つくり手に伝えてから進む）。
+
+6. **天気の中継の貼り直し**（出す前に1回）: 町の名前をしらべる入口を足した `tools/wx-relay/worker.js` を、つくり手が Cloudflare（屋号のアカウント）に貼り直す。手順は [weather-relay.md](weather-relay.md) の「中継の貼り直し」。
 
 番号を待つ間にすること: つくり手がそらタブを試して、感想をもとに直す。天気の中継と説明ページの引っこしは済んだ。
 

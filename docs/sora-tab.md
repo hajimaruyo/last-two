@@ -1,6 +1,6 @@
 # そらタブ（英語名 Sky Tab・仮）
 
-最終更新: 2026-12-23 ／ いまの版: v0.3（絵を全部描き直し・花火や花びらや水が動く・音。2026-12-23）。その前は v0.2（雲を描き直して流す・けしきと季節を増やす・時計のまわりをあける。2026-12-04、PR #192 で本番に入った。天気は 2026-12-07 から中継サーバーごし。かくしURL）
+最終更新: 2026-12-25 ／ いまの版: v0.3.1（場所の出し方を直した。2026-12-25）。その前は v0.3（絵を全部描き直し・花火や花びらや水が動く・音。2026-12-23）。その前は v0.2（雲を描き直して流す・けしきと季節を増やす・時計のまわりをあける。2026-12-04、PR #192 で本番に入った。天気は 2026-12-07 から中継サーバーごし。かくしURL）
 
 ## ひとことで
 
@@ -25,6 +25,12 @@
 ## 生まれたきっかけ
 
 [moyou.md](moyou.md) と同じ相談（2026-11-12）。一般のソフト向け5案の⑤「ブラウザの新しいタブ」に、つくり手が「1と5に興味があります」。
+
+## v0.3.1 で変えたこと（2026-12-25）
+
+- **いまの場所に町の名前**: 「いまの場所を使う」で場所が取れたら、「📍 大阪市のあたり」（英語は Near Osaka）と出す。時計の下の天気の行も同じ。町の名前がわからないときは「いまの場所」と出し、そのことを伝える。前の版で決めた場所は「いまの場所」のままなので、もう一度押すと町の名前になる。
+- **取れなかったときの案内**: 理由ごとに文を分けた。①ブラウザが止めている → 許可のしかたを順番に（拡張機能では「許可の画面を開く」ボタンも）②まだ許可していない → もう一度押して許可を ③それ以外 → パソコンの位置情報の設定（Windows・Mac・その他で文がちがう）。
+- **約束ごとの説明文**を、設定画面・プライバシーのページ・お店用の文で直した（町の名前のために、まるめた場所を OpenStreetMap にも送る）。
 
 ## v0.3 で変えたこと（2026-12-23）
 
@@ -60,7 +66,7 @@
 
 ## 約束ごと
 
-- 天気を使うときだけ、場所（緯度・経度。約1kmにまるめる）を ノルウェー気象局（MET Norway）に送る。都市の名前でさがすときは、その名前を OpenStreetMap（Nominatim）に送る。どちらも はじまるよ の中継サーバー（[weather-relay.md](weather-relay.md)）を通すことがある。それ以外は端末の中だけ。表示: Data from MET Norway（CC BY 4.0）／© OpenStreetMap contributors（設定のいちばん下）。
+- 天気を使うときだけ、場所（緯度・経度。約1kmにまるめる）を ノルウェー気象局（MET Norway）に送る。「いまの場所を使う」を押したときは、町の名前を出すために、同じまるめた場所を OpenStreetMap（Nominatim）にも1回送る。都市の名前でさがすときは、その名前を Nominatim に送る。どれも はじまるよ の中継サーバー（[weather-relay.md](weather-relay.md)）を通すことがある。それ以外は端末の中だけ。表示: Data from MET Norway（CC BY 4.0）／© OpenStreetMap contributors（設定のいちばん下）。
 - 拡張機能がお願いする権限は「保存（storage）」と「検索（search）」だけ。閲覧履歴などは読まない。
 
 ## お金の予定（まだ入れていない）
@@ -73,6 +79,7 @@
 
 | 日付 | つくり手の声 | 対応 |
 |---|---|---|
+| 2026-12-25 | 「いまの場所を使う、ですが、今の場所がどこになっているか分かりません」→（町の名前を出す・止められているときの案内を出す、の2つを）「２つを直してください」 | v0.3.1（上の「v0.3.1 で変えたこと」） |
 | 2026-12-25 | 「ページを別の場所に移しましょう」 | プライバシーの説明ページを専用のフォルダに移した（お店のページに、もよう と共通のかくしフォルダの名前が出ないように）。[sora-tab-store.md](sora-tab-store.md) |
 | 2026-12-25 | （天気用アドレスから名前を消す作業に）「１をやりましょう」、別アカウントへ移す形に「いいです」 | 天気の中継を屋号の Cloudflare アカウントに移し、中継先を https://hajimaruyo-wx.hajimaruyo.workers.dev に。zip も作り直した（絵や動きは変わらない） |
 | 2026-11-12 | 1と5に興味があります | v0.1 を作成（Chrome 拡張として読みこめる） |
@@ -128,7 +135,7 @@
 - Chrome 拡張（Manifest V3）。`manifest.json` の `chrome_url_overrides.newtab` で新しいタブを `newtab.html` にする。権限は `storage` と `search` だけ。MET Norway と Nominatim は誰からでも読める（CORS が開いている）ので、`host_permissions` はいらない。
 - 拡張のページではページの中に直接スクリプトを書けない（CSP）ので、`newtab.js` を別ファイルにしている。
 - 空は `engine.js`（`moyou/engine.js` のコピー）の `type:'sky'`。**engine.js は moyou 側を直して `sh <かくしフォルダ>/sora-tab/build.sh` でコピー**（同時に かくしフォルダの `sora-tab.zip` も作り直す）。
-- `newtab.js`: 設定は `chrome.storage.local`（ふつうのページでは localStorage）のキー `soratab-v1` = `{lang, land, h12, showSearch, anim, place:{name,lat,lon}, wx:{kind,temp,at}}`。天気は `fetchWeather()`：`WX_RELAY`（中継のアドレス）があれば `中継/wx`、なければ `https://api.met.no/weatherapi/locationforecast/2.0/compact` を直接（座標は小数2けた）。いまの時間の `next_1_hours.summary.symbol_code` を `kindOfSym()` で6種類に（〜thunder→かみなり、snow・sleet→ゆき、rain→あめ、fog→きり、partlycloudy・cloudy→くもり、ほか→はれ）。地名さがしは `中継/geo`、なければ Nominatim を直接よび `nomi()` で形をそろえる。雨・雪は `#fx` の canvas で動かし、タブが見えないときは止める。
+- `newtab.js`: 設定は `chrome.storage.local`（ふつうのページでは localStorage）のキー `soratab-v1` = `{lang, land, h12, showSearch, anim, place:{name,lat,lon,here}, wx:{kind,temp,at}}`。天気は `fetchWeather()`：`WX_RELAY`（中継のアドレス）があれば `中継/wx`、なければ `https://api.met.no/weatherapi/locationforecast/2.0/compact` を直接（座標は小数2けた）。いまの時間の `next_1_hours.summary.symbol_code` を `kindOfSym()` で6種類に（〜thunder→かみなり、snow・sleet→ゆき、rain→あめ、fog→きり、partlycloudy・cloudy→くもり、ほか→はれ）。地名さがしは `中継/geo`、なければ Nominatim を直接よび `nomi()` で形をそろえる。いまの場所の町の名前は `townName()`：`中継/rev`、なければ Nominatim の reverse（zoom=10）を直接。`place.here` が true なら `placeName()` が「〜のあたり」をつける（ことばを変えると、つけ方も変わる）。雨・雪は `#fx` の canvas で動かし、タブが見えないときは止める。
 - アイコン（`icons/`）は 2026-12-04 に作り直し（下の「アイコン」）。
 - 名前と説明は `_locales/en` と `_locales/ja`（ブラウザの言語で切りかわる）。
 - この作業環境からは天気サービスにつながらないため、天気と地名さがしはテストでは仮の返事に置きかえて確認した（2026-12-04 の MET Norway への切りかえも同じ。キャンピングカーと同じ API）。拡張としての読みこみと、新しいタブがそらタブになることは Chromium で確認済み。
