@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="app/favicon-16.png">
 <link rel="icon" type="image/svg+xml" href="app/icon.svg">
 <link rel="apple-touch-icon" href="app/apple-touch-icon.png">
-<meta name="description" content="AIを使わず、プログラムで描く背景と模様。無料で何枚でも作れて、保存した画像は自由に使えます。">
+<meta name="description" content="AIを使わず、プログラムで描く背景と模様。無料で何枚でも作れて、作った絵は商用にも使えます。">
 <style>
 :root {
   /* はじまるよ の色: 朱 #F26B33・青 #4A8FD1・クリーム #FBF8F2・こげ茶 #3B2A20 */
@@ -143,11 +143,12 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
         <span>×</span>
         <input type="number" id="ch" min="16" max="8000" inputmode="numeric" aria-label="height">
       </div>
+      <div class="info" id="maxSide"></div>
     </div>
   </section>
 </main>
 
-<p class="note" data-t="note">保存した画像は、SNS・チラシ・資料・商品など、商用でも自由に使えます。AI を使わずに描いているので、ほかの人の作品をまねた絵が まざる心配もありません。作業は すべてこの端末の中で行われ、どこにも送られません。</p>
+<p class="note" data-t="note">作った絵は、SNS・チラシ・資料・商品など、商用にも使えます。絵そのものを素材として配ったり売ったりすること、商標として登録することは、ご遠慮ください。同じ設定なら、ほかの人にも同じ絵が出ます。作業は すべてこの端末の中で行われ、どこにも送られません。</p>
 <div class="toast" id="toast"></div>
 
 <script src="engine.js"></script>
@@ -155,6 +156,14 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
 (function () {
   'use strict';
   var B = window.Backdrop;
+  // 無料版では出さないもの（2026-12-25 つくり手が決めた、あとで有料版に入れる機能）。
+  // お試しページ（false）では全部使える。true に変えるのは build-free.sh だけ
+  var FREE_ONLY = false;
+  var PAID = { types: ['asanoha', 'shippo', 'yagasuri'], sizes: ['pc4k', 'a4', 'a4p'],
+    lands: ['lake', 'paddy', 'oldtown', 'falls', 'ice', 'flowers'] }; // lands = そらタブの有料パックと同じ6つ
+  var MAX_SIDE = FREE_ONLY ? 1920 : 8000, MAX_SCREEN = FREE_ONLY ? 2880 : 8000; // 自分で決める大きさ・この画面の壁紙 の、長いほうの上限
+  function has(kind, id) { return !FREE_ONLY || PAID[kind].indexOf(id) < 0; }
+  var TYPES = B.TYPES.filter(function (t) { return has('types', t.id); });
   var T = {
     ja: {
       title: 'もよう・背景メーカー', tag: 'AIなし・画像ファイルなし。プログラムが その場で描きます', prev: '↶ もどる', dice: '🎲 べつの形',
@@ -162,11 +171,11 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
       tx: { none: 'なし', paper: '和紙のような紙', cloth: '布（織りめ）' }, link: '設定のリンクをコピー', h_type: 'しゅるい', h_pal: 'いろ', h_sky: 'そらの せってい',
       hour: '時刻', weather: '天気', land: 'けしき', h_adj: 'ちょうせい', density: 'こさ・数', scale: '大きさ', soft: 'やわらかさ', grain: 'ざらざら',
       tile: 'つなぎ目なし（ならべても切れ目が出ない）', tileView: '4まい ならべて 見る', h_size: '保存する大きさ',
-      note: '保存した画像は、SNS・チラシ・資料・商品など、商用でも自由に使えます。AI を使わずに描いているので、ほかの人の作品をまねた絵が まざる心配もありません。作業は すべてこの端末の中で行われ、どこにも送られません。',
+      note: '作った絵は、SNS・チラシ・資料・商品など、商用にも使えます。絵そのものを素材として配ったり売ったりすること、商標として登録することは、ご遠慮ください。同じ設定なら、ほかの人にも同じ絵が出ます。作業は すべてこの端末の中で行われ、どこにも送られません。',
       saved: '保存しました', copied: 'コピーしました。貼りつけて使えます', linkCopied: 'リンクをコピーしました', noCopy: 'この端末では画像のコピーが使えません。保存してください',
       making: 'つくっています…', w: { clear: 'はれ', cloudy: 'くもり', rain: 'あめ', snow: 'ゆき', fog: 'きり', storm: 'あらし' },
       l: { mountains: 'やま', sea: 'うみ', lake: 'みずうみ', paddy: '田んぼと里山', falls: '森と滝', flowers: '花畑', hills: 'おか', city: 'まち', oldtown: '古い町並み', island: '南の島', snowland: '雪国', desert: 'さばく', savanna: '草原', ice: '北の海と氷', none: 'そらだけ' }, season: 'きせつ', se: { none: 'なし', spring: 'はる（さくら）', summer: 'なつ（夜は花火）', autumn: 'あき（もみじ）', winter: 'ふゆ（雪の山）' },
-      sizes: { insta: 'Instagram 正方形', story: 'ストーリー・リール', xhead: 'X（Twitter）ヘッダー', yt: 'YouTube サムネイル', pc: 'パソコンの壁紙（フルHD）', pc4k: 'パソコンの壁紙（4K）', phone: 'この画面の壁紙', a4: 'A4 印刷（よこ・300dpi）', a4p: 'A4 印刷（たて・300dpi）', slide: 'スライド 16:9', custom: '自分で決める' },
+      sizes: { insta: 'Instagram 正方形', story: 'ストーリー・リール', xhead: 'X（Twitter）ヘッダー', yt: 'YouTube サムネイル', pc: 'パソコンの壁紙（フルHD）', pc4k: 'パソコンの壁紙（4K）', phone: 'この画面の壁紙', a4: 'A4 印刷（よこ・300dpi）', a4p: 'A4 印刷（たて・300dpi）', slide: 'スライド 16:9', custom: '自分で決める' }, maxSide: '1辺 {n} px まで',
       lang: 'English'
     },
     en: {
@@ -175,11 +184,11 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
       tx: { none: 'None', paper: 'Washi paper', cloth: 'Woven cloth' }, link: 'Copy settings link', h_type: 'Style', h_pal: 'Colors', h_sky: 'Sky settings',
       hour: 'Time', weather: 'Weather', land: 'Scenery', h_adj: 'Adjust', density: 'Amount', scale: 'Size', soft: 'Softness', grain: 'Grain',
       tile: 'Seamless (tiles without visible edges)', tileView: 'Preview as 2×2 tiles', h_size: 'Export size',
-      note: 'Images you save are free to use, including commercially: social posts, flyers, slides, products. They are drawn by code, not AI, so there is no risk of copied artwork slipping in. Everything happens on your device and nothing is uploaded.',
+      note: 'You can use the images you make commercially: social posts, flyers, slides, products. Please do not share or sell the images themselves as stock material, or register them as trademarks. The same settings give the same image to everyone. Everything happens on your device and nothing is uploaded.',
       saved: 'Saved', copied: 'Copied. Paste it anywhere', linkCopied: 'Link copied', noCopy: 'Image copy is not supported here. Please save instead.',
       making: 'Rendering…', w: { clear: 'Clear', cloudy: 'Cloudy', rain: 'Rain', snow: 'Snow', fog: 'Fog', storm: 'Storm' },
       l: { mountains: 'Mountains', sea: 'Sea', lake: 'Lake', paddy: 'Rice fields', falls: 'Forest waterfall', flowers: 'Flower fields', hills: 'Hills', city: 'City', oldtown: 'Old Japanese town', island: 'Tropical island', snowland: 'Snow village', desert: 'Desert', savanna: 'Savanna', ice: 'Northern sea ice', none: 'Sky only' }, season: 'Season', se: { none: 'None', spring: 'Spring (blossoms)', summer: 'Summer (fireworks at night)', autumn: 'Autumn (leaves)', winter: 'Winter (snowy peaks)' },
-      sizes: { insta: 'Instagram square', story: 'Story / Reel', xhead: 'X (Twitter) header', yt: 'YouTube thumbnail', pc: 'Desktop wallpaper (Full HD)', pc4k: 'Desktop wallpaper (4K)', phone: 'Wallpaper for this screen', a4: 'A4 print (landscape, 300dpi)', a4p: 'A4 print (portrait, 300dpi)', slide: 'Slide 16:9', custom: 'Custom' },
+      sizes: { insta: 'Instagram square', story: 'Story / Reel', xhead: 'X (Twitter) header', yt: 'YouTube thumbnail', pc: 'Desktop wallpaper (Full HD)', pc4k: 'Desktop wallpaper (4K)', phone: 'Wallpaper for this screen', a4: 'A4 print (landscape, 300dpi)', a4p: 'A4 print (portrait, 300dpi)', slide: 'Slide 16:9', custom: 'Custom' }, maxSide: 'Up to {n} px per side',
       lang: '日本語'
     }
   };
@@ -188,11 +197,12 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
   if (lang !== 'ja') lang = 'en';
 
   var dpr = Math.min(2, window.devicePixelRatio || 1);
+  var scrW = screen.width * (window.devicePixelRatio || 1), scrH = screen.height * (window.devicePixelRatio || 1), scrK = Math.min(1, MAX_SCREEN / Math.max(scrW, scrH));
   var SIZES = [
     ['insta', 1080, 1080], ['story', 1080, 1920], ['xhead', 1500, 500], ['yt', 1280, 720], ['slide', 1920, 1080],
-    ['pc', 1920, 1080], ['pc4k', 3840, 2160], ['phone', Math.round(screen.width * (window.devicePixelRatio || 1)), Math.round(screen.height * (window.devicePixelRatio || 1))],
+    ['pc', 1920, 1080], ['pc4k', 3840, 2160], ['phone', Math.round(scrW * scrK), Math.round(scrH * scrK)],
     ['a4', 3508, 2480], ['a4p', 2480, 3508], ['custom', 1600, 1000]
-  ];
+  ].filter(function (s) { return has('sizes', s[0]); });
 
   var st = { type: 'waves', pal: 'umi', palette: B.PALETTES[1].c.slice(), seed: 20261112, density: 50, scale: 50, soft: 40, grain: 0, texture: 'none', tile: false, tileView: false,
     size: 'insta', W: 1080, H: 1080, hour: new Date().getHours() + Math.floor(new Date().getMinutes() / 15) / 4, weather: 'clear', land: 'mountains', season: 'none' };
@@ -216,6 +226,13 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
     st.tile = get('tl', '0') === '1'; st.texture = get('tx', 'none'); st.size = get('sz', st.size); st.W = +get('W', st.W); st.H = +get('H', st.H);
     st.hour = +get('hr', st.hour); st.weather = get('wx', st.weather); st.land = get('ld', st.land); st.season = get('se', st.season);
   }
+  // 無料版にないものを指すリンクで開いたときは、はじめの種類・けしき・大きさにする
+  function fixState() {
+    if (!TYPES.some(function (t) { return t.id === st.type; })) { st.type = 'waves'; st.soft = softDef('waves'); }
+    if (!has('lands', st.land)) st.land = 'mountains';
+    if (!SIZES.some(function (s) { return s[0] === st.size; })) st.size = 'insta';
+    st.W = clampN(st.W); st.H = clampN(st.H);
+  }
   function hashOf() {
     var h = new URLSearchParams();
     h.set('v', 2); h.set('t', st.type); h.set('p', st.palette.map(function (c) { return c.slice(1); }).join('-')); h.set('s', st.seed);
@@ -224,7 +241,7 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
     if (st.type === 'sky') { h.set('hr', st.hour); h.set('wx', st.weather); h.set('ld', st.land); h.set('se', st.season); }
     return h.toString();
   }
-  readHash();
+  readHash(); fixState();
 
   function opts(extra) {
     var o = { type: st.type, palette: st.palette, seed: st.seed, density: st.density / 100, scale: st.scale / 100, soft: st.soft / 100,
@@ -232,7 +249,7 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
     for (var k in extra) o[k] = extra[k];
     return o;
   }
-  function typeDef(id) { return B.TYPES.filter(function (t) { return t.id === id; })[0]; }
+  function typeDef(id) { return TYPES.filter(function (t) { return t.id === id; })[0]; }
 
   // ---- 画面 ----
   var $ = function (id) { return document.getElementById(id); };
@@ -244,6 +261,8 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
     document.title = L.title;
     document.querySelectorAll('[data-t]').forEach(function (el) { var k = el.getAttribute('data-t'); if (L[k]) el.textContent = L[k]; });
     $('lang').textContent = L.lang;
+    $('cw').max = $('ch').max = MAX_SIDE; $('maxSide').textContent = L.maxSide.replace('{n}', MAX_SIDE);
+    $('svg').classList.toggle('hidden', FREE_ONLY); $('keep').classList.toggle('hidden', FREE_ONLY); // SVG と 自分の色 は有料版に入れる
     var sel = $('size'); sel.innerHTML = '';
     SIZES.forEach(function (s) { var op = document.createElement('option'); op.value = s[0]; op.textContent = L.sizes[s[0]] + (s[0] === 'custom' ? '' : '  ' + s[1] + '×' + s[2]); sel.appendChild(op); });
     sel.value = st.size;
@@ -254,7 +273,7 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
     Object.keys(L.w).forEach(function (k) { var op = document.createElement('option'); op.value = k; op.textContent = L.w[k]; ws.appendChild(op); });
     ws.value = st.weather;
     var ls = $('land'); ls.innerHTML = '';
-    Object.keys(L.l).forEach(function (k) { var op = document.createElement('option'); op.value = k; op.textContent = L.l[k]; ls.appendChild(op); });
+    Object.keys(L.l).filter(function (k) { return has('lands', k); }).forEach(function (k) { var op = document.createElement('option'); op.value = k; op.textContent = L.l[k]; ls.appendChild(op); });
     ls.value = st.land;
     var ss = $('season'); ss.innerHTML = '';
     Object.keys(L.se).forEach(function (k) { var op = document.createElement('option'); op.value = k; op.textContent = L.se[k]; ss.appendChild(op); });
@@ -266,7 +285,7 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
   function buildTypes() {
     var box = $('types'); box.innerHTML = ''; thumbs = [];
     var waShown = false;
-    B.TYPES.forEach(function (t) {
+    TYPES.forEach(function (t) {
       if (t.wa && !waShown) { waShown = true; var lb = document.createElement('div'); lb.className = 'wa'; lb.textContent = T[lang].wa; box.appendChild(lb); }
       var b = document.createElement('button'); b.className = 'type'; b.setAttribute('aria-pressed', t.id === st.type);
       var c = document.createElement('canvas'); c.width = 150; c.height = 100;
@@ -324,7 +343,7 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
     for (var i = B.PALETTES.length; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].dataset.id === st.pal);
   }
   // 自分の色の組（この端末の中だけに保存）
-  function myPals() { try { var l = JSON.parse(localStorage.getItem('moyou-mypals') || '[]'); return Array.isArray(l) ? l.slice(0, 12) : []; } catch (e) { return []; } }
+  function myPals() { if (FREE_ONLY) return []; try { var l = JSON.parse(localStorage.getItem('moyou-mypals') || '[]'); return Array.isArray(l) ? l.slice(0, 12) : []; } catch (e) { return []; } }
   function saveMy(l) { try { localStorage.setItem('moyou-mypals', JSON.stringify(l)); } catch (e) {} }
 
   function exportSize() {
@@ -332,7 +351,7 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
     var s = SIZES.filter(function (x) { return x[0] === st.size; })[0] || SIZES[0];
     return [s[1], s[2]];
   }
-  function clampN(v) { v = Math.round(+v || 0); return Math.max(16, Math.min(8000, v)); }
+  function clampN(v) { v = Math.round(+v || 0); return Math.max(16, Math.min(MAX_SIDE, v)); }
 
   var raf = 0;
   function update(full) {
@@ -347,7 +366,7 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
     ['density', 'scale', 'soft', 'grain'].forEach(function (k) { var el = $(k); el.value = st[k]; el.nextElementSibling.textContent = st[k]; });
     $('hour').value = st.hour; $('hourOut').textContent = fmtHour(st.hour);
     $('weather').value = st.weather; $('land').value = st.land;
-    $('custom').classList.toggle('hidden', st.size !== 'custom');
+    $('custom').classList.toggle('hidden', st.size !== 'custom'); $('maxSide').classList.toggle('hidden', st.size !== 'custom');
     $('cw').value = st.W; $('ch').value = st.H;
     $('prev').disabled = !undo.length;
     cancelAnimationFrame(raf);
