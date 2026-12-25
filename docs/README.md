@@ -196,6 +196,7 @@
 100. **2026-12-24** つくり手「電車が空中を走っているように見えます」→ キャンピングカー世界一周の 並んで走る列車に、車輪と 線路（レール・まくら木・土手）を 足した。線路は 電車が 通る ときだけ 出る（つくり手が 確かめて このまま）。PR #253。[camper.md](camper.md)
 101. **2026-12-24** つくり手「左端の動物が草をはむ動物であれば草をはむ動作を入れることができますか？」→ キャンピングカー世界一周の 立ちどまっている牛・羊・馬・ラクダが、草をはむように。いっしょに見える動物どうしは 動きの タイミングを ずらした。[camper.md](camper.md)
 102. **2026-12-25** （「実用ツール」プロジェクトで）つくり手「１をやりましょう」→ 天気の中継サーバーを、屋号の Cloudflare アカウントに移した。そらタブとキャンピングカーの中継先を新しいアドレスに。 → [weather-relay.md](weather-relay.md)
+103. **2026-12-25** （「実用ツール」プロジェクトで）つくり手「ページを別の場所に移しましょう」→ そらタブのプライバシーの説明ページを、専用のフォルダに移した。お店に出しても、もよう と そらタブ のかくしフォルダの名前は出ない。 → [sora-tab-store.md](sora-tab-store.md)
 
 ## お金の方針（2026-10-23 決定）
 
@@ -244,7 +245,7 @@
 - **リポジトリ** `hajimaruyo/last-two`（2026-11-30 に GitHub のユーザー名を kudo12711-boop から hajimaruyo に変えた）（Public）。`main` ブランチがそのまま GitHub Pages（https://games.hajimaruyo.com/）になります。
   - `/index.html` … ラスト・ツー
   - `/machigai/`、`/todofuken/`、`/camper/`、`/meiro/`、`/tentsunagi/`、`/fukuwarai/`、`/kezuri/`、`/nukenuke-ring/`、`/kakurenbo/`、`/oukoku/`、`/ikimono/`… それぞれ別のゲーム。ほかのゲームには影響しません。
-  - `/tools-0d6093cfc0866af8/`（かくしフォルダ）… 実用ツール もよう・背景メーカー（`moyou/`）と そらタブ（`sora-tab/`、Chrome 拡張、zip は `sora-tab.zip`）。描く部品 `moyou/engine.js` を2つで共有。アイコンは `tools/tool-icons/make_icons.cjs`。そらタブのお店用（プライバシーページ・画像）は `sora-tab-store/`
+  - `/tools-0d6093cfc0866af8/`（かくしフォルダ）… 実用ツール もよう・背景メーカー（`moyou/`）と そらタブ（`sora-tab/`、Chrome 拡張、zip は `sora-tab.zip`）。描く部品 `moyou/engine.js` を2つで共有。アイコンは `tools/tool-icons/make_icons.cjs`。そらタブのお店用の画像は `sora-tab-store/`、プライバシーの説明ページは別のフォルダ `/sora-b38a187702cb7596/privacy/`（お店からリンクされるので、名前を変えない）
   - `/games/` … 入口ページ（ゲームを公開したらここにもカードを足す）
   - `/common/nozoom.js` … 全ゲーム共通の ピンチ拡大どめ（上の「全ゲーム共通：ピンチ拡大どめ」）
   - `/common/kakin.js` … 全ゲーム共通の課金のしくみ（新しいゲームにも入れる。[kakin.md](kakin.md)）
