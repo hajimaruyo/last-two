@@ -1,0 +1,4 @@
+# GitHub Pages の設定。docs/（作業の記録）を games.hajimaruyo.com に出さない。
+# 記録はリポジトリの中で読む。公開ページのファイルは docs/ に置かないこと。
+exclude:
+  - docs
