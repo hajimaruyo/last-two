@@ -116,8 +116,13 @@
     var s = m >= 2 && m <= 4 ? 'spring' : m >= 5 && m <= 7 ? 'summer' : m >= 8 && m <= 10 ? 'autumn' : 'winter';
     return s === 'winter' && c.warm ? 'none' : s;
   }
+  // あとから有料のパックにする予定のけしき（日本の景色・世界の景色）。お店に出す無料版（FREE_ONLY が true）では、一覧にも日がわりにも出さない。
+  // お試しページと お試し用の zip では全部出す。true に変えるのは build.sh だけ
+  var FREE_ONLY = false, PACKS = ['lake', 'paddy', 'oldtown', 'falls', 'ice', 'flowers'];
+  function hasLand(k) { return !FREE_ONLY || PACKS.indexOf(k) < 0; }
   // 日がわりで出すけしき。場所が決まっていれば、そこに合うものだけ
-  function landsFor(p) {
+  function landsFor(p) { return fitLands(p).filter(hasLand); }
+  function fitLands(p) {
     if (!p) return ['mountains', 'sea', 'hills', 'city', 'lake', 'paddy', 'falls', 'flowers', 'oldtown', 'island', 'snowland', 'desert', 'savanna', 'ice'];
     var c = climate(p);
     if (c.dry) return ['desert', 'city', 'sea'];
@@ -131,7 +136,8 @@
     return l;
   }
   function landNow() {
-    if (q.get('land')) return q.get('land');
+    if (q.get('land') && hasLand(q.get('land'))) return q.get('land');
+    if (!hasLand(cfg.land)) cfg.land = 'auto';
     if (cfg.land !== 'auto') return cfg.land;
     var lands = landsFor(cfg.place);
     return lands[daySeed() % lands.length];
@@ -436,7 +442,8 @@
     // おまかせ ／ この場所に合うもの ／ ほか。場所が決まっていなければ、おまかせ ／ 自分で選ぶ
     var group = function (label) { var g = document.createElement('optgroup'); g.label = label; return g; };
     var fit = group(cfg.place ? t.landFit : t.landPick), other = group(t.landOther);
-    Object.keys(t.l).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = t.l[k]; (k === 'auto' ? ls : landFits(k) ? fit : other).appendChild(o); });
+    if (!hasLand(cfg.land)) cfg.land = 'auto';
+    Object.keys(t.l).filter(hasLand).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = t.l[k]; (k === 'auto' ? ls : landFits(k) ? fit : other).appendChild(o); });
     ls.appendChild(fit); if (other.children.length) ls.appendChild(other);
     ls.value = cfg.land; landNote();
     $('h12').checked = cfg.h12; $('showSearch').checked = cfg.showSearch; $('anim').checked = cfg.anim; $('langSel').value = cfg.lang; $('localSky').checked = cfg.localSky;
