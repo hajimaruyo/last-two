@@ -27,10 +27,10 @@
       morning: 'おはようございます', day: 'こんにちは', evening: 'こんばんは', night: 'おやすみなさい',
       am: '午前', pm: '午後',
       w: { clear: 'はれ', cloudy: 'くもり', rain: 'あめ', snow: 'ゆき', fog: 'きり', storm: 'かみなり' },
-      landPick: '自分で選ぶ（いつも同じ）', landFit: 'この場所に合うけしき（いつも同じ）', landOther: 'ほかのけしき（場所や季節に合わない）', landAuto: '選んだ場所に合うけしきが、日がわりで出ます。きょうは「{0}」です。', landAny: '7つのけしきが、日がわりで出ます。きょうは「{0}」です。天気の場所を決めると、そこに合うけしきだけになります。',
+      landPick: '自分で選ぶ（いつも同じ）', landFit: 'この場所に合うけしき（いつも同じ）', landOther: 'ほかのけしき（場所や季節に合わない）', landAuto: '選んだ場所に合うけしきが、日がわりで出ます。きょうは「{0}」です。', landAny: '8つのけしきが、日がわりで出ます。きょうは「{0}」です。天気の場所を決めると、そこに合うけしきだけになります。',
       landFixed: 'いつも「{0}」が出ます。日がわりにしたいときは、一番上の「おまかせ」を選んでください。',
       landOdd: 'いつも「{0}」が出ます。選んだ場所や、いまの季節には合わないけしきです。合わせたいときは、「おまかせ」か「この場所に合うけしき」から選んでください。',
-      l: { auto: 'おまかせ（場所に合わせて日がわり）', mountains: 'やま', sea: 'うみ', hills: 'おか', city: 'まち', island: '南の島', snowland: '雪国', desert: 'さばく', none: 'そらだけ' }
+      l: { auto: 'おまかせ（場所に合わせて日がわり）', mountains: 'やま', sea: 'うみ', lake: 'みずうみ', hills: 'おか', city: 'まち', island: '南の島', snowland: '雪国', desert: 'さばく', none: 'そらだけ' }
     },
     en: {
       settings: 'Settings', place: 'Weather location', useHere: 'Use my location', noWeather: 'No weather', localSky: 'Match the sky to the local time there (the clock stays the same)', local: 'Local time {0}', cityPh: 'City name (e.g. Paris)', find: 'Search',
@@ -47,10 +47,10 @@
       morning: 'Good morning', day: 'Good afternoon', evening: 'Good evening', night: 'Good night',
       am: 'AM', pm: 'PM',
       w: { clear: 'Clear', cloudy: 'Cloudy', rain: 'Rain', snow: 'Snow', fog: 'Fog', storm: 'Thunderstorm' },
-      landPick: 'Choose one (always the same)', landFit: 'Fits this place (always the same)', landOther: 'Others (do not fit the place or season)', landAuto: 'Scenery that fits your chosen place, changing every day. Today: {0}.', landAny: 'One of 7 sceneries, changing every day. Today: {0}. Set a weather location to see only the ones that fit it.',
+      landPick: 'Choose one (always the same)', landFit: 'Fits this place (always the same)', landOther: 'Others (do not fit the place or season)', landAuto: 'Scenery that fits your chosen place, changing every day. Today: {0}.', landAny: 'One of 8 sceneries, changing every day. Today: {0}. Set a weather location to see only the ones that fit it.',
       landFixed: 'Always shows {0}. For a daily change, choose "Automatic" at the top of the list.',
       landOdd: 'Always shows {0}, which does not fit the chosen place or the current season. To match them, choose "Automatic" or one under "Fits this place".',
-      l: { auto: 'Automatic (fits the place, changes daily)', mountains: 'Mountains', sea: 'Sea', hills: 'Hills', city: 'City', island: 'Tropical island', snowland: 'Snow village', desert: 'Desert', none: 'Sky only' }
+      l: { auto: 'Automatic (fits the place, changes daily)', mountains: 'Mountains', sea: 'Sea', lake: 'Lake', hills: 'Hills', city: 'City', island: 'Tropical island', snowland: 'Snow village', desert: 'Desert', none: 'Sky only' }
     }
   };
   var q = new URLSearchParams(location.search);
@@ -113,11 +113,11 @@
   }
   // 日がわりで出すけしき。場所が決まっていれば、そこに合うものだけ
   function landsFor(p) {
-    if (!p) return ['mountains', 'sea', 'hills', 'city', 'island', 'snowland', 'desert'];
+    if (!p) return ['mountains', 'sea', 'hills', 'city', 'lake', 'island', 'snowland', 'desert'];
     var c = climate(p);
     if (c.dry) return ['desert', 'city', 'sea'];
     var l = ['mountains', 'sea', 'hills', 'city'];
-    if (c.warm) l.push('island');
+    l.push(c.warm ? 'island' : 'lake'); // みずうみは雪の残る山と もみの林なので、一年中暖かい所には出さない
     if (c.snow && seasonNow() === 'winter') l.push('snowland');
     return l;
   }
@@ -259,13 +259,14 @@
       for (i = 0; i < (sp ? 46 : 20); i++) bits.push({ x: Math.random() * W, y: Math.random() * H, z: Math.random(), r: Math.random() * 6.28, vr: rand(-0.022, 0.022), p: Math.random() * 6.28, c: B.rgba(B.mix(cols[i % cols.length], I.mid, tint), 0.92) });
     }
     // 水のきらめき。陸のある側（光の反対がわ）には出さない
-    var L = I.light, right = L && L.x > W / 2, lit = I.sun ? 1 - I.wt[3] * 0.8 : 0.5 * (1 - I.wt[3]);
+    var L = I.light, right = L && L.x > W / 2, lit = (I.shine == null ? 1 : I.shine) * (I.sun ? 1 - I.wt[3] * 0.8 : 0.5 * (1 - I.wt[3]));
     if (I.water) for (i = 0; i < 64; i++) glints.push({ t: Math.random(), first: true });
     function newGlint(g) {
       var u = Math.pow(Math.random(), 1.4), near = L && lit > 0.1 && Math.random() < 0.6, x;
       g.y = I.water[0] + u * (I.water[1] - I.water[0]);
       if (near) x = L.x + (Math.random() + Math.random() - 1) * (16 + u * 120) * S;
       else x = scene.land === 'city' ? Math.random() * W : right ? rand(0.46, 1) * W : rand(0, 0.54) * W;
+      if (scene.land === 'lake') { var bank = 0.4 * Math.pow(u, 0.7); x = Math.max(bank * W, Math.min((1 - bank) * W, near ? x : rand(bank, 1 - bank) * W)); } // 左右の岸をよける
       g.x = x; g.len = (4 + u * 30) * S * rand(0.5, 1.2); g.th = (0.7 + u * 2) * S; g.a = near ? 0.85 * lit : 0.2 + 0.18 * k; g.sp = rand(0.006, 0.014);
       g.c = near ? B.mix(L.col, '#ffffff', 0.4) : B.mix(I.bottom, '#ffffff', 0.45);
     }

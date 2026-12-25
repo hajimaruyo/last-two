@@ -42,6 +42,13 @@
         var k = 0.03 + 0.34 * Math.min(1, e); a += k * (x - a); b += k * (a - b); c += 0.012 * (x - c); return b * (0.1 + e * 0.75) + c * 0.6 * (0.35 + e);
       };
     }],
+    lake: [19, function (n, r, ch) { // 岸に ちゃぷんと寄せる 小さな波
+      var laps = [], a = 0, b = 0, c = 0, q; for (q = 0; q < 15; q++) laps.push([(q + r() * 0.7) / 15, 0.35 + r() * 0.65, 0.22 + r() * 0.3, 0.10 + r() * 0.09]);
+      return function (x, i) {
+        var e = 0, k = 0.1, u = i / n; laps.forEach(function (w) { var t = ((u - w[0]) % 1 + 1) % 1 * 19, v; if (t > 2.4) return; v = w[1] * (t < 0.14 ? t / 0.14 : Math.exp(-(t - 0.14) / w[2])); if (v > e) { e = v; k = w[3] * (1 + 0.7 * Math.min(1, t * 2)); } });
+        a += k * (x - a); b += k * (a - b); c += 0.02 * (x - c); return (b - c) * e * 1.5 + b * 0.05;
+      };
+    }],
     wind: [22, function (n, r, ch) { // 強くなったり弱くなったりする風
       var lo = 0, bd = 0;
       return function (x, i) { var g = 0.5 + 0.3 * sin(i, n, 1, 0.4) + 0.2 * sin(i, n, 3, 2 + ch * 0.3), f = 2 * Math.sin(Math.PI * (190 + 330 * g + 40 * sin(i, n, 7, ch)) / RATE), h = x - lo - 0.32 * bd; bd += f * h; lo += f * bd; return (bd * 0.27 + lo * 0.2) * (0.18 + g * g); };
@@ -66,11 +73,12 @@
     if (s.weather === 'snow') m.wind = 0.4;
     if (s.weather === 'fog') m.wind = 0.25;
     if (s.land === 'sea') m.waves = 0.9; else if (s.land === 'island') m.waves = 0.65;
+    else if (s.land === 'lake') { m.lake = wet ? 0.35 : 0.6; m.wind = Math.max(m.wind || 0, 0.2); }
     else if (s.land === 'city') m.city = wet ? 0.3 : 0.6;
     else if (s.land === 'desert') m.wind = Math.max(m.wind || 0, 0.7);
     else m.wind = Math.max(m.wind || 0, s.land === 'snowland' ? 0.5 : 0.35);
-    if (calm && s.night && (s.season === 'summer' || s.season === 'autumn') && /mountains|hills|none|city/.test(s.land)) m.insects = s.season === 'summer' ? (s.land === 'city' ? 0.05 : 0.09) : (s.land === 'city' ? 0.1 : 0.24); // 夏は花火があるので もっと小さく
-    s.birds = calm && !s.night && s.season !== 'winter' && /mountains|hills|island/.test(s.land);
+    if (calm && s.night && (s.season === 'summer' || s.season === 'autumn') && /mountains|hills|lake|none|city/.test(s.land)) m.insects = s.season === 'summer' ? (s.land === 'city' ? 0.05 : 0.09) : (s.land === 'city' ? 0.1 : 0.24); // 夏は花火があるので もっと小さく
+    s.birds = calm && !s.night && s.season !== 'winter' && /mountains|hills|lake|island/.test(s.land);
     return m;
   }
 
