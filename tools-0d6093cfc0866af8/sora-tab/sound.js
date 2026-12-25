@@ -27,6 +27,47 @@
   }
   function sin(i, n, times, ph) { return Math.sin(i / n * Math.PI * 2 * times + ph); }
 
+  // かえるの声。のどの「ブッ」という短い息の粒（1声に10〜20粒）を、鳴き袋の響きに通して1声を作り、鳴き続ける組を重ねる。
+  // f: 響きの高さ, pn: 粒の数, len: 1声の長さ(秒), rate: 1秒に鳴く回数, low: 低いほうの響き（f の何倍か）。df・pv・lv・rv は、そのゆらぎ
+  var FROG = { f: 3080, df: 210, pn: 16, pv: 4, len: 0.105, lv: 0.03, rate: 3.7, rv: 1.1, low: 0.5 }; // アマガエル（論文の測定値: 高さ 約3080Hz、1声 約0.1秒、粒 15〜20）
+  function croak(r, k, f, len, pn) { // 1声
+    var n = Math.round((len + 0.03) * RATE), o = new Float32Array(n), ex = new Float32Array(n), t = 0.001, p, i, j, gap = len / pn;
+    for (p = 0; p < pn; p++) { // 粒は だんだん強くなり、最後に すっと弱まる。間も強さも そろわない
+      var u = p / (pn - 1), a = (0.3 + 0.7 * Math.sin(Math.PI * Math.min(1, u * 0.85 + 0.08))) * (0.78 + r() * 0.4), s = Math.floor(t * RATE), w = 5 + Math.floor(r() * 7);
+      for (j = 0; j < w && s + j + 1 < n; j++) { var h = a * ((r() * 2 - 1) * 0.5 + (j === 0 ? 1.6 : 0)); ex[s + j] += h; ex[s + j + 1] -= h * 0.9; }
+      t += gap * (0.86 + r() * 0.28) * (1.08 - 0.16 * u);
+    }
+    [[k.low, 0.42, 150], [1, 1, 210], [1.46, 0.16, 420]].forEach(function (v) { // 響き3つ
+      var y1 = 0, y2 = 0, R = Math.exp(-Math.PI * v[2] / RATE), fr = f * v[0]; if (fr > RATE * 0.45) return;
+      for (var c = 0, w2 = Math.PI * 2 * fr / RATE, g = (1 - R) * 6 * v[1] * Math.sin(w2), y = i = 0; i < n; i++) { if (i % 64 === 0) c = 2 * R * Math.cos(w2 * (0.975 + 0.04 * Math.min(1, i / RATE / len))); y = g * ex[i] + c * y1 - R * R * y2; y2 = y1; y1 = y; o[i] += y; }
+    });
+    for (i = 0; i < 300; i++) o[n - 1 - i] *= i / 300;
+    return o;
+  }
+  function pond(pairs, near0, near1, gain) { // 組の数（1組は2匹で、かわりばんこに鳴く）、近さの下と上（1=目の前）、大きさ
+    return function (n, r0, ch) {
+      var f = function () { return 0; };
+      f.after = function (out) {
+        var r = rnd(4242), sec = n / RATE, k = FROG;
+        for (var g = 0; g < pairs; g++) {
+          var rate = k.rate + (r() - 0.5) * k.rv, start = r() * sec, end = start + sec * (0.4 + r() * 0.38), base = near0 + (near1 - near0) * r();
+          for (var m = 0; m < 2; m++) {
+            var near = base * (0.75 + r() * 0.35), fr = k.f + (r() + r() - 1) * k.df * 1.6, len0 = k.len + (r() - 0.5) * k.lv, pan = r() * 1.7 - 0.85, lp = 0.28 + 0.62 * near, taps = [], q, t = start + (m ? 0.5 / rate + r() * 1.5 : 0), t1 = end - (m ? r() * 3 : 0), i0 = 0;
+            var side = Math.sqrt((1 + (ch ? pan : -pan)) / 2), late = Math.max(0, ch ? -pan : pan) * 0.0006 * RATE, amp = gain * near * near;
+            for (q = 0; q < 7; q++) taps.push([Math.floor((0.008 + Math.pow(r(), 1.4) * 0.16 + ch * 0.003 * (q % 3)) * RATE), (r() < 0.5 ? -1 : 1) * (0.1 + 0.42 * (1 - near)) * (1 - q * 0.09) * 0.7]);
+            while (t < t1) {
+              var swell = Math.min(1, 0.35 + i0 * 0.09) * Math.min(1, 0.3 + (t1 - t) * 0.5), c = croak(r, k, fr * (0.985 + r() * 0.03), len0 * (0.9 + r() * 0.2), Math.round(k.pn + (r() - 0.5) * k.pv)), at = Math.floor(t * RATE + late), a = amp * swell * (0.75 + r() * 0.35), z = 0, z2 = 0, i;
+              for (i = 0; i < c.length; i++) { z += lp * (c[i] - z); z2 += lp * (z - z2); c[i] = z2 * a; out[(at + i) % n] += c[i] * side * (0.45 + 0.55 * near); }
+              for (q = 0; q < 7; q++) { var d = at + taps[q][0], b = taps[q][1] * 0.7; for (i = 0; i < c.length; i++) out[(d + i) % n] += c[i] * b; }
+              i0++; t += (1 / rate) * (0.93 + r() * 0.14); if (r() < 0.012) t += 0.4 + r() * 1.6; // ときどき ひと休み
+            }
+          }
+        }
+      };
+      return f;
+    };
+  }
+
   var MAKE = {
     rain: [9, function (n, r) { // サーッという雨と、近くに落ちる しずく
       var lo = 0, hi = 0, b = 0, f = function (x, i) { hi += 0.44 * (x - hi); lo += 0.16 * (hi - lo); b += 0.035 * (x - b); return (hi - lo) * 0.38 * (1 + 0.12 * sin(i, n, 2, 1) + 0.07 * sin(i, n, 5, 4)) + b * 0.42; };
@@ -69,14 +110,7 @@
     chime: [23, function (n, r) { // 風鈴。ときどき チリン
       var f = function () { return 0; }; f.after = function (out) { for (var d = 0; d < 6; d++) { var at = Math.floor((d + 0.15 + r() * 0.6) / 6 * n), k = 1 + Math.floor(r() * 3), base = 2350 * (1 + (r() - 0.5) * 0.02), j; for (j = 0; j < k; j++) { var a = 0.07 * (0.5 + r() * 0.5) / (1 + j * 0.5), s0 = at + Math.floor(j * RATE * (0.16 + r() * 0.14)), len = RATE * 0.75; for (var i = 0; i < len * 4; i++) out[(s0 + i) % n] += a * Math.min(1, i / 30) * Math.exp(-i / len) * (Math.sin(i / RATE * Math.PI * 2 * base) + 0.4 * Math.exp(-i / len * 1.5) * Math.sin(i / RATE * Math.PI * 2 * base * 2.42)); } } }; return f;
     }],
-    frogs: [12, function (n, r) { // 田んぼの かえるの合唱（ケロケロ・グワグワ）
-      var F = [], q, P = Math.PI * 2; for (q = 0; q < 9; q++) F.push({ f: Math.round((q % 3 ? 1250 + r() * 900 : 620 + r() * 180) * 12) / 12, c: q % 3 ? 26 + Math.floor(r() * 9) : 11 + Math.floor(r() * 4), o: r(), a: 0.3 + r() * 0.7, g: 1 + Math.floor(r() * 2), h: r(), l: q % 3 ? 0.55 : 0.62, w: q % 3 ? 60 : 38, s: r() });
-      return function (x, i) {
-        var t = i / RATE, u = i / n, v = 0;
-        F.forEach(function (m) { var rest = 0.5 + 0.5 * Math.sin(P * (m.g * u + m.h)); if (rest < 0.3) return; var p = (u * m.c + m.o) % 1; if (p > m.l) return; var e = Math.sin(Math.PI * p / m.l), b = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(P * m.w * t), 2); v += m.a * Math.min(1, (rest - 0.3) * 4) * e * b * (Math.sin(P * m.f * t) + 0.4 * Math.sin(P * m.f * 2 * t) + 0.15 * Math.sin(P * m.f * 3 * t)); });
-        return v * 0.14;
-      };
-    }]
+    frogs: [32, pond(13, 0.18, 0.42, 17.5)] // 田んぼの向こうの アマガエルの大合唱
   };
 
   // 場面ごとの音のまぜ方
