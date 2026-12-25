@@ -27,7 +27,10 @@
       morning: 'おはようございます', day: 'こんにちは', evening: 'こんばんは', night: 'おやすみなさい',
       am: '午前', pm: '午後',
       w: { clear: 'はれ', cloudy: 'くもり', rain: 'あめ', snow: 'ゆき', fog: 'きり', storm: 'かみなり' },
-      l: { auto: '日がわり（場所に合うもの）', mountains: 'やま', sea: 'うみ', hills: 'おか', city: 'まち', island: '南の島', snowland: '雪国', desert: 'さばく', none: 'そらだけ' }
+      landPick: '自分で選ぶ（いつも同じ）', landFit: 'この場所に合うけしき（いつも同じ）', landOther: 'ほかのけしき（場所や季節に合わない）', landAuto: '選んだ場所に合うけしきが、日がわりで出ます。きょうは「{0}」です。', landAny: '7つのけしきが、日がわりで出ます。きょうは「{0}」です。天気の場所を決めると、そこに合うけしきだけになります。',
+      landFixed: 'いつも「{0}」が出ます。日がわりにしたいときは、一番上の「おまかせ」を選んでください。',
+      landOdd: 'いつも「{0}」が出ます。選んだ場所や、いまの季節には合わないけしきです。合わせたいときは、「おまかせ」か「この場所に合うけしき」から選んでください。',
+      l: { auto: 'おまかせ（場所に合わせて日がわり）', mountains: 'やま', sea: 'うみ', hills: 'おか', city: 'まち', island: '南の島', snowland: '雪国', desert: 'さばく', none: 'そらだけ' }
     },
     en: {
       settings: 'Settings', place: 'Weather location', useHere: 'Use my location', noWeather: 'No weather', localSky: 'Match the sky to the local time there (the clock stays the same)', local: 'Local time {0}', cityPh: 'City name (e.g. Paris)', find: 'Search',
@@ -44,7 +47,10 @@
       morning: 'Good morning', day: 'Good afternoon', evening: 'Good evening', night: 'Good night',
       am: 'AM', pm: 'PM',
       w: { clear: 'Clear', cloudy: 'Cloudy', rain: 'Rain', snow: 'Snow', fog: 'Fog', storm: 'Thunderstorm' },
-      l: { auto: 'Changes daily (fits the place)', mountains: 'Mountains', sea: 'Sea', hills: 'Hills', city: 'City', island: 'Tropical island', snowland: 'Snow village', desert: 'Desert', none: 'Sky only' }
+      landPick: 'Choose one (always the same)', landFit: 'Fits this place (always the same)', landOther: 'Others (do not fit the place or season)', landAuto: 'Scenery that fits your chosen place, changing every day. Today: {0}.', landAny: 'One of 7 sceneries, changing every day. Today: {0}. Set a weather location to see only the ones that fit it.',
+      landFixed: 'Always shows {0}. For a daily change, choose "Automatic" at the top of the list.',
+      landOdd: 'Always shows {0}, which does not fit the chosen place or the current season. To match them, choose "Automatic" or one under "Fits this place".',
+      l: { auto: 'Automatic (fits the place, changes daily)', mountains: 'Mountains', sea: 'Sea', hills: 'Hills', city: 'City', island: 'Tropical island', snowland: 'Snow village', desert: 'Desert', none: 'Sky only' }
     }
   };
   var q = new URLSearchParams(location.search);
@@ -139,7 +145,7 @@
     var hour = Math.round(nowHour() * 12) / 12; // 5分ごとに描きなおす
     var key = [w, h, hour, weatherNow(), landNow(), seasonNow(), live()].join('|');
     if (!force && key === lastSky) return;
-    lastSky = key;
+    lastSky = key; landNote(); // 日付が変わると、おまかせのけしきも変わる
     sky.width = w; sky.height = h; fx.width = fb.width = ff.width = w; fx.height = fb.height = ff.height = h; landC.width = w; landC.height = h;
     // 空・雲・けしきを 3枚に分けて描き、雲だけ ゆっくり流す（雲は よこに つなぎ目なしで 2まい ならべる）
     var o = { type: 'sky', hour: hour, weather: weatherNow(), land: landNow(), seed: daySeed(), season: seasonNow(), calm: true, live: live(), moonPhase: moonPhase(), cloudSeed: CLOUDS };
@@ -376,11 +382,22 @@
     $('q').placeholder = t.search;
     $('gear').title = t.settings; $('gear').setAttribute('aria-label', t.settings); $('vol').setAttribute('aria-label', t.volume); soundUi();
     var ls = $('land'); ls.innerHTML = '';
-    Object.keys(t.l).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = t.l[k]; ls.appendChild(o); });
-    ls.value = cfg.land;
+    // おまかせ ／ この場所に合うもの ／ ほか。場所が決まっていなければ、おまかせ ／ 自分で選ぶ
+    var group = function (label) { var g = document.createElement('optgroup'); g.label = label; return g; };
+    var fit = group(cfg.place ? t.landFit : t.landPick), other = group(t.landOther);
+    Object.keys(t.l).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = t.l[k]; (k === 'auto' ? ls : landFits(k) ? fit : other).appendChild(o); });
+    ls.appendChild(fit); if (other.children.length) ls.appendChild(other);
+    ls.value = cfg.land; landNote();
     $('h12').checked = cfg.h12; $('showSearch').checked = cfg.showSearch; $('anim').checked = cfg.anim; $('langSel').value = cfg.lang; $('localSky').checked = cfg.localSky;
     $('search').style.display = cfg.showSearch ? '' : 'none';
     $('placeNow').textContent = cfg.place ? '📍 ' + placeName() : t.noPlace;
+  }
+  // 「そらだけ」は、どこにでも合う
+  function landFits(k) { return k === 'none' || landsFor(cfg.place).indexOf(k) >= 0; }
+  // けしきの欄の下の説明。いま何が出ていて、なぜそうなるか
+  function landNote() {
+    var t = L(), s = cfg.land !== 'auto' ? (landFits(cfg.land) ? t.landFixed : t.landOdd) : cfg.place ? t.landAuto : t.landAny;
+    $('landNote').textContent = s.replace('{0}', t.l[landNow()] || '');
   }
   function setPlace(p) {
     geoRun++; cfg.place = p; cfg.wx = null; save(); texts(); drawClock();
@@ -453,7 +470,7 @@
       }).catch(function () { box.textContent = L().notFound; });
   });
   $('localSky').onchange = function (e) { cfg.localSky = e.target.checked; save(); drawSky(); drawClock(); };
-  $('land').onchange = function (e) { cfg.land = e.target.value; save(); drawSky(true); };
+  $('land').onchange = function (e) { cfg.land = e.target.value; save(); landNote(); drawSky(true); };
   $('h12').onchange = function (e) { cfg.h12 = e.target.checked; save(); drawClock(); };
   $('showSearch').onchange = function (e) { cfg.showSearch = e.target.checked; save(); texts(); };
   $('anim').onchange = function (e) { cfg.anim = e.target.checked; save(); drawSky(true); };

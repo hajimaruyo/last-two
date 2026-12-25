@@ -39,10 +39,11 @@ input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 input[type=text], select { font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-height: 40px; flex: 1; min-width: 0; }
 select { width: 100%; }
-select option { color: #222; }
+select option, select optgroup { color: #222; }
 .chk { display: flex; gap: 8px; align-items: center; margin: 8px 0; font-size: 14px; }
 .chk input { flex: none; width: 18px; height: 18px; accent-color: var(--accent); }
 .now { margin: 0 0 6px; font-size: 14px; }
+.note { margin: 6px 0 0; font-size: 13px; line-height: 1.6; color: var(--sub); }
 .small { font-size: 12px; color: var(--sub); line-height: 1.6; margin-top: 18px; }
 #cities p, #cities ol { margin: 6px 0; font-size: 14px; line-height: 1.6; }
 #cities ol { padding-left: 1.5em; }
