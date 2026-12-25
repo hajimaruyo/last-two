@@ -155,6 +155,10 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
 (function () {
   'use strict';
   var B = window.Backdrop;
+  // そらタブで有料のパックにする予定のけしき。公開する無料版（FREE_ONLY が true）では出さない。ほかの機能は全部 無料版にも入る。
+  // お試しページでは全部出す。true に変えるのは build-free.sh だけ
+  var FREE_ONLY = false, PACKS = ['lake', 'paddy', 'oldtown', 'falls', 'ice', 'flowers'];
+  function hasLand(k) { return !FREE_ONLY || PACKS.indexOf(k) < 0; }
   var T = {
     ja: {
       title: 'もよう・背景メーカー', tag: 'AIなし・画像ファイルなし。プログラムが その場で描きます', prev: '↶ もどる', dice: '🎲 べつの形',
@@ -214,7 +218,7 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
     st.seed = +get('s', st.seed); st.density = +get('d', st.density); st.scale = +get('z', st.scale); st.soft = +get('f', st.soft); st.grain = +get('g', st.grain);
     if (old) { if (softDef(st.type) === 0) st.soft = 0; st.grain = Math.round(st.grain * 0.4); }
     st.tile = get('tl', '0') === '1'; st.texture = get('tx', 'none'); st.size = get('sz', st.size); st.W = +get('W', st.W); st.H = +get('H', st.H);
-    st.hour = +get('hr', st.hour); st.weather = get('wx', st.weather); st.land = get('ld', st.land); st.season = get('se', st.season);
+    st.hour = +get('hr', st.hour); st.weather = get('wx', st.weather); st.land = get('ld', st.land); if (!hasLand(st.land)) st.land = 'mountains'; st.season = get('se', st.season);
   }
   function hashOf() {
     var h = new URLSearchParams();
@@ -254,7 +258,7 @@ select { border: 1px solid var(--line); background: var(--panel); border-radius:
     Object.keys(L.w).forEach(function (k) { var op = document.createElement('option'); op.value = k; op.textContent = L.w[k]; ws.appendChild(op); });
     ws.value = st.weather;
     var ls = $('land'); ls.innerHTML = '';
-    Object.keys(L.l).forEach(function (k) { var op = document.createElement('option'); op.value = k; op.textContent = L.l[k]; ls.appendChild(op); });
+    Object.keys(L.l).filter(hasLand).forEach(function (k) { var op = document.createElement('option'); op.value = k; op.textContent = L.l[k]; ls.appendChild(op); });
     ls.value = st.land;
     var ss = $('season'); ss.innerHTML = '';
     Object.keys(L.se).forEach(function (k) { var op = document.createElement('option'); op.value = k; op.textContent = L.se[k]; ss.appendChild(op); });
