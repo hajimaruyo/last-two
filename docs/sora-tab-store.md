@@ -34,7 +34,7 @@
 ■ できること
 ・大きな時計と日付、あいさつ（12時間表示もえらべます）
 ・いまの場所か、都市の名前で天気を表示（はれ・くもり・あめ・ゆき・きり・かみなり）
-・けしきは8つ：やま、うみ、おか、まち、みずうみ、南の島、雪国、さばく（「おまかせ」なら、あなたの町に合うものが日がわりで出ます）
+・けしきは7つ：やま、うみ、おか、まち、南の島、雪国、さばく（「おまかせ」なら、あなたの町に合うものが日がわりで出ます）
 ・季節のかざり：春はさくら、夏は花火、秋は紅葉、冬は雪
 ・雲が流れ、雨や雪が降り、花びらや花火が動きます（動きは止められます）
 ・雨・波・風・虫などの音（最初は切ってあります）
@@ -62,7 +62,7 @@ Sunrise in the morning, blue sky at noon, sunset in the evening, stars at night.
 FEATURES
 - A large clock, the date and a greeting (12- or 24-hour)
 - Weather for your location or any city: clear, cloudy, rain, snow, fog, thunderstorm
-- 8 sceneries: mountains, sea, hills, city, lake, tropical island, snow village, desert (or a daily change that fits your place)
+- 7 sceneries: mountains, sea, hills, city, tropical island, snow village, desert (or a daily change that fits your place)
 - Seasonal touches: cherry blossoms in spring, fireworks in summer, autumn leaves, winter snow
 - Drifting clouds, falling rain and snow, petals and fireworks (animation can be turned off)
 - Optional sounds: rain, waves, wind, insects and more (off by default)
@@ -122,6 +122,7 @@ Made by hajimaruyo.
 
 - **`sora-b38a187702cb7596/` は、お店に出したあとは名前を変えない・消さない**（お店のページからリンクされるため）。人に見られる前提の場所なので、ほかの試作や道具を置かず、元のかくしフォルダへのリンクや名前も書かない。アイコンは `privacy/` の中にコピーしてある（そらタブのアイコンを作り直したら、ここの `icon32.png`・`icon128.png` も入れかえる）。
 - 2026-12-25 に確かめたこと: 説明ページ・zip の中身・お店用の画像・お店に入れる文のどれにも、元のかくしフォルダの名前は入っていない。
+- お店の説明文に書くけしきの数は、無料のものだけにする（いまは7つ。草原ができたら8つ）。有料の予定のけしきは、売り始めるまで書かない。
 - 画面の画像は Playwright（ブラウザを自動で動かす道具）で `sora-tab/newtab.html` を 1280×800 で撮った。時刻・天気・けしきは URL（`?hour=&weather=&land=&lang=&still=1`）で決め、日付（季節）は時計を止めて決め、場所と気温は設定の保存場所に見本の値を入れた（東京 はれ 12° など）。外への通信は止めて撮った。
   - ja: 1 春の朝・やま／2 秋の夕方・おか／3 夏の夜・うみ・花火／4 冬・雪国・ゆき／5 くもりの昼・まち と 設定画面
   - en: 同じ順で、3 は 南の島。英語は12時間表示。
