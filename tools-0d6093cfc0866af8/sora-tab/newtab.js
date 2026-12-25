@@ -27,10 +27,10 @@
       morning: 'おはようございます', day: 'こんにちは', evening: 'こんばんは', night: 'おやすみなさい',
       am: '午前', pm: '午後',
       w: { clear: 'はれ', cloudy: 'くもり', rain: 'あめ', snow: 'ゆき', fog: 'きり', storm: 'かみなり' },
-      landPick: '自分で選ぶ（いつも同じ）', landFit: 'この場所に合うけしき（いつも同じ）', landOther: 'ほかのけしき（場所や季節に合わない）', landAuto: '選んだ場所に合うけしきが、日がわりで出ます。きょうは「{0}」です。', landAny: '12のけしきが、日がわりで出ます。きょうは「{0}」です。天気の場所を決めると、そこに合うけしきだけになります。',
+      landPick: '自分で選ぶ（いつも同じ）', landFit: 'この場所に合うけしき（いつも同じ）', landOther: 'ほかのけしき（場所や季節に合わない）', landAuto: '選んだ場所に合うけしきが、日がわりで出ます。きょうは「{0}」です。', landAny: '14のけしきが、日がわりで出ます。きょうは「{0}」です。天気の場所を決めると、そこに合うけしきだけになります。',
       landFixed: 'いつも「{0}」が出ます。日がわりにしたいときは、一番上の「おまかせ」を選んでください。',
       landOdd: 'いつも「{0}」が出ます。選んだ場所や、いまの季節には合わないけしきです。合わせたいときは、「おまかせ」か「この場所に合うけしき」から選んでください。',
-      l: { auto: 'おまかせ（場所に合わせて日がわり）', mountains: 'やま', sea: 'うみ', lake: 'みずうみ', paddy: '田んぼと里山', falls: '森と滝', hills: 'おか', city: 'まち', island: '南の島', snowland: '雪国', desert: 'さばく', savanna: '草原', ice: '北の海と氷', none: 'そらだけ' }
+      l: { auto: 'おまかせ（場所に合わせて日がわり）', mountains: 'やま', sea: 'うみ', lake: 'みずうみ', paddy: '田んぼと里山', falls: '森と滝', flowers: '花畑', hills: 'おか', city: 'まち', oldtown: '古い町並み', island: '南の島', snowland: '雪国', desert: 'さばく', savanna: '草原', ice: '北の海と氷', none: 'そらだけ' }
     },
     en: {
       settings: 'Settings', place: 'Weather location', useHere: 'Use my location', noWeather: 'No weather', localSky: 'Match the sky to the local time there (the clock stays the same)', local: 'Local time {0}', cityPh: 'City name (e.g. Paris)', find: 'Search',
@@ -47,10 +47,10 @@
       morning: 'Good morning', day: 'Good afternoon', evening: 'Good evening', night: 'Good night',
       am: 'AM', pm: 'PM',
       w: { clear: 'Clear', cloudy: 'Cloudy', rain: 'Rain', snow: 'Snow', fog: 'Fog', storm: 'Thunderstorm' },
-      landPick: 'Choose one (always the same)', landFit: 'Fits this place (always the same)', landOther: 'Others (do not fit the place or season)', landAuto: 'Scenery that fits your chosen place, changing every day. Today: {0}.', landAny: 'One of 12 sceneries, changing every day. Today: {0}. Set a weather location to see only the ones that fit it.',
+      landPick: 'Choose one (always the same)', landFit: 'Fits this place (always the same)', landOther: 'Others (do not fit the place or season)', landAuto: 'Scenery that fits your chosen place, changing every day. Today: {0}.', landAny: 'One of 14 sceneries, changing every day. Today: {0}. Set a weather location to see only the ones that fit it.',
       landFixed: 'Always shows {0}. For a daily change, choose "Automatic" at the top of the list.',
       landOdd: 'Always shows {0}, which does not fit the chosen place or the current season. To match them, choose "Automatic" or one under "Fits this place".',
-      l: { auto: 'Automatic (fits the place, changes daily)', mountains: 'Mountains', sea: 'Sea', lake: 'Lake', paddy: 'Rice fields', falls: 'Forest waterfall', hills: 'Hills', city: 'City', island: 'Tropical island', snowland: 'Snow village', desert: 'Desert', savanna: 'Savanna', ice: 'Northern sea ice', none: 'Sky only' }
+      l: { auto: 'Automatic (fits the place, changes daily)', mountains: 'Mountains', sea: 'Sea', lake: 'Lake', paddy: 'Rice fields', falls: 'Forest waterfall', flowers: 'Flower fields', hills: 'Hills', city: 'City', oldtown: 'Old Japanese town', island: 'Tropical island', snowland: 'Snow village', desert: 'Desert', savanna: 'Savanna', ice: 'Northern sea ice', none: 'Sky only' }
     }
   };
   var q = new URLSearchParams(location.search);
@@ -96,7 +96,7 @@
   }
   // 選んだ場所の気候（おおまかに）。DRY は乾いた砂漠のある所 [南, 北, 西, 東]
   var DRY = [[15, 32, -17, 36], [12, 33, 36, 60], [24, 32, 60, 73], [36, 45, 76, 108], [31, 37, -118, -106], [24, 31, -115, -103], [-29, -4, -82, -68], [-30, -17, 12, 22], [-31, -19, 116, 142]];
-  // 田んぼと里山は かやぶきの家のある日本の里なので、九州〜北海道だけ。草原（サバンナ）は アフリカ・ブラジル高原・インド・オーストラリア北部
+  // 田んぼと里山・古い町並みは 日本の家なので、九州〜北海道だけ。草原（サバンナ）は アフリカ・ブラジル高原・インド・オーストラリア北部
   var SATO = [[30, 41.5, 128.5, 142.5], [41.4, 45.6, 139.3, 146]], SAVANNA = [[-30, 15, -17, 45], [-24, -5, -60, -40], [10, 24, 73, 84], [-19, -11, 123, 146]];
   function inBox(l, n, e) { return l.some(function (b) { return n >= b[0] && n <= b[1] && e >= b[2] && e <= b[3]; }); }
   function climate(p) {
@@ -118,12 +118,13 @@
   }
   // 日がわりで出すけしき。場所が決まっていれば、そこに合うものだけ
   function landsFor(p) {
-    if (!p) return ['mountains', 'sea', 'hills', 'city', 'lake', 'paddy', 'falls', 'island', 'snowland', 'desert', 'savanna', 'ice'];
+    if (!p) return ['mountains', 'sea', 'hills', 'city', 'lake', 'paddy', 'falls', 'flowers', 'oldtown', 'island', 'snowland', 'desert', 'savanna', 'ice'];
     var c = climate(p);
     if (c.dry) return ['desert', 'city', 'sea'];
     var l = ['mountains', 'sea', 'hills', 'city'];
-    if (c.warm) l.push('island'); else l.push('lake', 'falls'); // みずうみ・森と滝は もみの林なので、一年中暖かい所には出さない
-    if (c.sato) l.push('paddy');
+    if (c.warm) l.push('island'); else { l.push('lake', 'falls'); if (!(c.snow && seasonNow() === 'winter')) l.push('flowers'); } // 雪の降る所の冬は 花畑を出さない
+    // みずうみ・森と滝は もみの林なので、一年中暖かい所には出さない
+    if (c.sato) l.push('paddy', 'oldtown');
     if (c.savanna) l.push('savanna');
     if (c.snow && seasonNow() === 'winter') l.push('snowland');
     if (c.ice && (seasonNow() === 'winter' || Math.abs(p.lat) >= 66)) l.push('ice');
@@ -259,7 +260,7 @@
     cancelAnimationFrame(fxRaf); ctx.clearRect(0, 0, W, H); bc.clearRect(0, 0, W, H); fc.clearRect(0, 0, W, H);
     if (!scene || !live() || document.hidden) return;
     var w = scene.weather, I = B.skyInfo(W, H, scene), k = I.k.light, i, tint = (1 - k) * 0.45;
-    var wet = w === 'rain' || w === 'storm', snow = w === 'snow', drops = [], flakes = [], bits = [], glints = [], flies = [], flock = [], dust = [], fallW = [], stars = [], shows = [];
+    var wet = w === 'rain' || w === 'storm', snow = w === 'snow', drops = [], flakes = [], bits = [], glints = [], flies = [], flock = [], dust = [], flits = [], fallW = [], stars = [], shows = [];
     if (wet) for (i = 0; i < (w === 'storm' ? 300 : 190); i++) drops.push({ x: Math.random() * W * 1.15, y: Math.random() * H, z: Math.random() });
     if (snow) for (i = 0; i < 190; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, z: Math.pow(Math.random(), 1.6), p: Math.random() * 6.28 });
     if (!wet && !snow && I.fall) {
@@ -280,12 +281,13 @@
     }
     if (I.night > 0.25) for (i = 0; i < 26; i++) stars.push({ x: Math.random() * W, y: Math.random() * I.horizon * 0.8, p: Math.random() * 6.28, v: rand(0.012, 0.035), r: rand(5, 11) * S });
     if (I.flies) for (i = 0; i < 28; i++) flies.push({ x: Math.random() * W, y: rand(0.755, 0.975) * H, p: Math.random() * 6.28, v: rand(0.016, 0.03), a: Math.random() * 6.28 });
-    var bird = { x: rand(0.1, 0.5) * W, y: rand(0.42, 0.52) * H, d: Math.random() < 0.5 ? 1 : -1 }; // 草原と 北の海の空を わたる鳥の群れ
-    if ((scene.land === 'savanna' || scene.land === 'ice') && !wet && !snow && w !== 'fog' && I.night < 0.3) for (i = 0; i < (scene.land === 'ice' ? 4 : 7); i++) { var side = i % 2 ? 1 : -1, n = Math.ceil(i / 2); flock.push({ x: -n * 24 * S + rand(-4, 4) * S, y: side * n * 9 * S + rand(-3, 3) * S, p: Math.random() * 6.28, r: rand(6.5, 8.5) * S }); }
+    var bird = { x: rand(0.1, 0.5) * W, y: rand(0.42, 0.52) * H, d: Math.random() < 0.5 ? 1 : -1 }; // 草原・北の海・古い町の空を わたる鳥の群れ
+    if (/^(savanna|ice|oldtown)$/.test(scene.land) && !wet && !snow && w !== 'fog' && I.night < 0.3) for (i = 0; i < (scene.land === 'savanna' ? 7 : scene.land === 'ice' ? 4 : 3); i++) { var side = i % 2 ? 1 : -1, n = Math.ceil(i / 2); flock.push({ x: -n * 24 * S + rand(-4, 4) * S, y: side * n * 9 * S + rand(-3, 3) * S, p: Math.random() * 6.28, r: rand(6.5, 8.5) * S }); }
     if (scene.land === 'ice' && w === 'clear' && I.night < 0.3) for (i = 0; i < 44; i++) dust.push({ x: Math.random() * W, y: rand(0.3, 1) * H, p: Math.random() * 6.28, v: rand(0.03, 0.07), z: Math.random() }); // 空気の中で光る 氷のつぶ
+    if (scene.land === 'flowers' && !wet && !snow && w !== 'fog' && I.night < 0.3) for (i = 0; i < 6; i++) flits.push({ x: Math.random() * W, y: rand(0.78, 0.94) * H, a: Math.random() * 6.28, p: Math.random() * 6.28, c: ['#ffffff', '#ffe066', '#ffffff', '#8fc7ff', '#ffb45c', '#ffffff'][i] }); // ちょうちょ
     var D = I.drop; if (D) for (i = 0; i < 60; i++) fallW.push({ k: rand(-0.92, 0.92), t: Math.random(), z: Math.random() }); // 落ちる水のすじ
     var fire = I.fire, aur = I.aurora > 0.02, nextFire = 500, sky2 = stars.length || fire || aur;
-    if (!drops.length && !flakes.length && !bits.length && !glints.length && !flies.length && !flock.length && !dust.length && !D && !sky2) return;
+    if (!drops.length && !flakes.length && !bits.length && !glints.length && !flies.length && !flock.length && !dust.length && !flits.length && !D && !sky2) return;
     var last = performance.now(), flash = 0, gust = 0, gushT = 0, aurT = Math.random() * 60, backWait = 0;
 
     // 花火の場所。月・時計・ほかの花火に 重ならず、画面からも はみ出さない所をさがす
@@ -323,6 +325,13 @@
         });
         gushT += 0.012 * dt; for (var m = 0; m < 6; m++) { var gt = (gushT + m / 6) % 1, gx = D.x + Math.sin(m * 2.4) * D.w * 0.75; B.puff(ctx, gx + wind * gt * 14 * S, D.y1 - gt * 34 * S, D.w * (0.4 + gt * 0.5), (12 + gt * 18) * S, B.mix('#ffffff', I.mid, tint), 0.3 * Math.sin(Math.PI * gt) * (0.4 + 0.6 * k), 0); }
       }
+      flits.forEach(function (o) {
+        o.p += 0.26 * dt; o.a += rand(-0.14, 0.14) * dt; o.x += Math.cos(o.a) * 0.75 * S * dt; o.y += (Math.sin(o.a) * 0.4 + Math.sin(o.p * 0.5) * 0.5) * S * dt;
+        if (o.y < H * 0.76 || o.y > H * 0.96) o.a = -o.a; o.y = Math.max(H * 0.76, Math.min(H * 0.96, o.y)); o.x = (o.x + W) % W;
+        var r = (3.5 + (o.y / H - 0.76) * 22) * S, f = 0.25 + 0.75 * Math.abs(Math.sin(o.p)); ctx.fillStyle = B.rgba(B.mix(o.c, I.mid, tint), 0.95); ctx.beginPath();
+        [-1, 1].forEach(function (d) { ctx.moveTo(o.x, o.y); ctx.bezierCurveTo(o.x + d * r * f * 0.4, o.y - r * 1.2, o.x + d * r * f * 1.5, o.y - r * 1.1, o.x + d * r * f * 1.1, o.y - r * 0.1); ctx.bezierCurveTo(o.x + d * r * f * 1.2, o.y + r * 0.7, o.x + d * r * f * 0.3, o.y + r * 0.8, o.x, o.y); }); ctx.fill();
+        ctx.strokeStyle = 'rgba(60,45,40,0.8)'; ctx.lineWidth = r * 0.16; ctx.beginPath(); ctx.moveTo(o.x, o.y - r * 0.35); ctx.lineTo(o.x, o.y + r * 0.4); ctx.stroke();
+      });
       dust.forEach(function (o) {
         o.p += o.v * dt; o.y += (0.12 + o.z * 0.2) * S * dt; o.x += (0.15 + wind * 0.2) * S * dt; if (o.y > H) { o.y = H * 0.3; o.x = Math.random() * W; } if (o.x > W) o.x = 0;
         var a = Math.pow(Math.max(0, Math.sin(o.p)), 8); if (a < 0.05) return; var r = (2 + o.z * 3) * S; ctx.strokeStyle = 'rgba(255,255,255,' + a * 0.9 + ')'; ctx.lineWidth = 1.1 * S; ctx.beginPath(); ctx.moveTo(o.x - r, o.y); ctx.lineTo(o.x + r, o.y); ctx.moveTo(o.x, o.y - r); ctx.lineTo(o.x, o.y + r); ctx.stroke();
